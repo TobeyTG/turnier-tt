@@ -1,0 +1,14 @@
+{
+  "identifier": "main-permissions",
+  "description": "This feature grants the necessary permissions to open file explorer and import player data from CSV files, enabling smooth data reading and integration within the application.",
+  "local": true,
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "fs:allow-read-file",
+    "dialog:allow-open",
+    "fs:default",
+    "dialog:default",
+    "dialog:allow-save"
+  ]
+}

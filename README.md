@@ -1,0 +1,91 @@
+# Turnier-TT
+![App Icon](./public/logo.svg)
+
+Welcome to Turnier-TT, the Table Tennis Tournament Software! This application is designed to help manage and organize table tennis tournaments with ease. Built using modern technologies, it leverages Tauri, Vite, React, and SeaORM to provide a smooth and efficient user experience. Please note that the software is currently under development as part of a Bachelor’s thesis project.
+
+## Table of Contents
+
+- [Features](#features)
+- [Technologies](#technologies)
+- [Installation](#installation)
+- [Development](#development)
+- [Usage](#usage)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Features
+
+#### TODO
+
+## Technologies
+
+## Technologies
+
+- **[Tauri](https://tauri.app/)** A framework for building smaller, faster, and more secure desktop applications with web technologies.
+- **[Vite](https://vitejs.dev/)** A fast build tool and development server for modern web projects.
+- **[React](https://reactjs.org/)** A popular JavaScript library for building user interfaces.
+- **[SeaORM](https://www.sea-ql.org/SeaORM/)** An asynchronous ORM (Object-Relational Mapper) for Rust, used for database management.
+
+## Installation
+
+To get started with this project, follow these steps:
+
+1. **Clone the repository:**
+
+   ```bash
+   git clone https://github.com/your-username/your-repo.git
+   cd your-rep
+
+   ```
+
+2. **Install dependencies**
+   ```bash
+   bun install
+   ```
+3. **Start dev Mode**
+   ```bash
+     bunx run dev
+   ```
+
+### SeaORM migration guide
+
+1. Installing sea-orm-cli
+
+    ```bash
+    cargo install sea-orm-cli
+    ```
+
+2. Changing working directory
+
+    ```bash
+    cd src-tauri
+    ```
+
+3. Creating new migration
+    ```
+    sea-orm-cli migrate generate create_post_table
+    ```
+
+4. Regenerate entity files
+
+    ```bash
+    sea-orm-cli generate entity -o entity/src --lib --with-serde both --serde-skip-deserializing-primary-key
+    ```
+## Contributing
+
+#### TODO
+
+## Development
+
+#### TODO
+
+## Usage
+
+#### TODO
+
+## License
+
+#### TODO
+
+
+

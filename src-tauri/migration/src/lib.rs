@@ -1,0 +1,24 @@
+pub use sea_orm_migration::prelude::*;
+
+mod m20240818_183529_create_division;
+mod m20240825_222711_create_player_table;
+mod m20240828_134459_create_player_division_table;
+mod m20240913_144432_create_group_table;
+mod m20240913_145426_create_group_player_table;
+mod m20241002_144258_create_match_table;
+
+pub struct Migrator;
+
+#[async_trait::async_trait]
+impl MigratorTrait for Migrator {
+    fn migrations() -> Vec<Box<dyn MigrationTrait>> {
+        vec![
+            Box::new(m20240818_183529_create_division::Migration),
+            Box::new(m20240825_222711_create_player_table::Migration),
+            Box::new(m20240828_134459_create_player_division_table::Migration),
+            Box::new(m20240913_144432_create_group_table::Migration),
+            Box::new(m20240913_145426_create_group_player_table::Migration),
+            Box::new(m20241002_144258_create_match_table::Migration),
+        ]
+    }
+}

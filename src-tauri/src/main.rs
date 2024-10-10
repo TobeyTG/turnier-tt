@@ -1,0 +1,92 @@
+// Prevents additional console window on Windows in release, DO NOT REMOVE!!
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod app_state;
+mod commands;
+
+use app_state::AppState;
+use migration::{Migrator, MigratorTrait};
+use sea_orm::{Database, DatabaseConnection};
+use std::fs::OpenOptions;
+use tauri::{App, Manager as _};
+
+#[tokio::main]
+async fn main() {
+    let app = tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
+        .invoke_handler(tauri::generate_handler![
+            commands::player::create_player,
+            commands::player::delete_player_by_id,
+            commands::player::get_player_by_id,
+            commands::player::get_players,
+            commands::player::update_player_by_id,
+            commands::player::get_players_by_division_id,
+            commands::splashscreen::close_splashscreen,
+            commands::division::create_division,
+            commands::division::get_division_by_id,
+            commands::division::get_divisions,
+            commands::player_division::create_player_division,
+            commands::player_division::get_player_division_by_player_id,
+            commands::player_division::get_player_division_by_division_id,
+            commands::player_division::delete_all_player_division_by_player_id,
+            commands::player_division::add_player_to_division_by_name,
+            commands::group::create_groups,
+            commands::group::get_groups_by_division_id,
+            commands::group::get_group_by_id,
+            commands::group::remove_all_players_from_division_groups,
+            commands::group::delete_all_groups_by_division_id,
+            commands::group_player::create_group_player,
+            commands::group_player::get_group_player_by_group_id,
+            commands::group_player::get_players_by_group_id,
+            commands::group_player::delete_group_player_by_ids,
+            commands::group_player::get_group_player_by_division_id,
+            commands::r#match::create_match,
+            commands::r#match::get_all_matches,
+            commands::r#match::get_matches_by_division_id,
+            commands::r#match::delete_matches_by_player_id_and_division_id,
+            commands::r#match::delete_matches_by_division_id,
+            commands::r#match::delete_matches_by_group_id,
+            commands::r#match::update_match_by_id,
+        ])
+        .build(tauri::generate_context!())
+        .expect("Error building the app");
+
+    let db = setup_db(&app).await;
+
+    app.manage(AppState { db });
+
+    app.run(|_, _| {});
+}
+
+async fn setup_db(app: &App) -> DatabaseConnection {
+    let mut path = app
+        .path()
+        .app_data_dir()
+        .expect("Could not get app_data_dir");
+
+    if let Err(err) = std::fs::create_dir_all(&path) {
+        panic!("Error creating directory: {}", err);
+    }
+
+    path.push("db.sqlite");
+
+    if let Err(err) = OpenOptions::new().create_new(true).write(true).open(&path) {
+        if err.kind() != std::io::ErrorKind::AlreadyExists {
+            panic!("Error creating database file: {}", err);
+        }
+    } else {
+        println!("Database file created at: {:?}", path);
+    }
+
+    let db_url = format!("sqlite:{}", path.to_str().unwrap());
+    let db = Database::connect(&db_url)
+        .await
+        .expect("Database connection failed");
+
+    Migrator::up(&db, None)
+        .await
+        .expect("Failed to run migrations");
+
+    db
+}

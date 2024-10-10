@@ -1,0 +1,72 @@
+export interface Player {
+  id: number;
+  first_name: string;
+  last_name: string;
+  club?: string;
+  birth_year: number;
+  ttr: number;
+  paid?: boolean;
+  divisions?: Record<string, boolean>;
+  divisionName?: string;
+  gender?: "men" | "woman";
+}
+
+export interface Division {
+  id: number;
+  name: string;
+  division_type?: string;
+  gender?: string;
+  birth_year_from?: number;
+  birth_year_till?: number;
+  date?: string;
+  time?: string;
+  ttr_from?: number;
+  ttr_until?: number;
+  win_sets?: number;
+  start_money?: number;
+  late_registration_fee?: number;
+  winning_points?: number;
+  ko_rounds?: number;
+  play_out_third_place?: boolean;
+  play_out_all_ko_places?: boolean;
+  ko_troust_round?: boolean;
+}
+
+export interface Group {
+  id: number;
+  name: string;
+  division_id: number;
+}
+
+export interface GroupPlayer {
+  group_id: number;
+  player_id: number;
+}
+
+export interface PlayerDivision {
+  player_id: number;
+  division_id: number;
+}
+
+export interface Match {
+  id?: number;
+  player1: number;
+  player2: number;
+  division_id: number;
+  group_id?: number;
+  match_date?: string;
+  table_name?: string;
+}
+
+export interface MatchSet {
+  id: number;
+  match_id: number;
+  set_number: number;
+  player1_points: number;
+  player2_points: number;
+}
+
+export interface Club {
+  id: number;
+  name: string;
+}

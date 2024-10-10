@@ -1,0 +1,60 @@
+import { addMatchToTable, getAllMatches } from "@/backend/match";
+import MatchList from "@/components/Matches/MatchList";
+import { Division, Group, Match, Player } from "@/types/db";
+import { DndContext, DragEndEvent, DragOverlay, DragStartEvent } from "@dnd-kit/core";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { snapCenterToCursor } from "@dnd-kit/modifiers";
+import Tables from "@/components/Matches/Tables";
+import { fixCursorSnapOffset } from "@/utils/dnd";
+
+export const Route = createFileRoute("/matches")({
+  component: Matches,
+});
+
+function Matches() {
+  const [activeMatch, setActiveMatch] = useState<[Match, Player, Player, Group, Division] | null>();
+  const queryClient = useQueryClient();
+
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { over } = event;
+    if (!over) return;
+    const tableId = String(over.id).split("-")[1];
+    if (!activeMatch) return;
+
+    await addMatchToTable(activeMatch[0], Number(tableId));
+    queryClient.invalidateQueries({ queryKey: ["matches"] });
+  };
+
+  const matchesQuery = useQuery({
+    queryKey: ["matches"],
+    queryFn: getAllMatches,
+  });
+
+  const matches = matchesQuery.data || [];
+
+  const handleDragStart = (event: DragStartEvent) => {
+    const { active } = event;
+    const draggedMatch = matches.find((match) => "match-" + match[0].id === active.id);
+    setActiveMatch(draggedMatch);
+  };
+
+  return (
+    <DndContext onDragEnd={handleDragEnd} onDragStart={handleDragStart} collisionDetection={fixCursorSnapOffset}>
+      <div className="min-w-screen flex min-h-[calc(100vh-102px)] flex-row gap-8 p-6">
+        <MatchList />
+        <Tables matches={matches} />
+      </div>
+      <DragOverlay modifiers={[snapCenterToCursor]}>
+        {activeMatch ? (
+          <div className="pointer-events-none flex max-w-fit justify-center rounded bg-gray-200 p-2 shadow-lg">
+            <span>
+              {activeMatch[1].last_name} vs {activeMatch[2].last_name}
+            </span>
+          </div>
+        ) : null}
+      </DragOverlay>
+    </DndContext>
+  );
+}

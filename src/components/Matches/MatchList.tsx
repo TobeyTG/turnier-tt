@@ -1,0 +1,94 @@
+import { getDivisions } from "@/backend/division";
+import { Division, Group, Match, Player } from "@/types/db";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { getMatchesByDivisionId } from "@/backend/match";
+import { useDraggable } from "@dnd-kit/core";
+
+export default function MatchList() {
+  const [selectedDivision, setSelectedDivision] = useState<Division>();
+  const divisionQuery = useQuery({
+    queryKey: ["divisions"],
+    queryFn: getDivisions,
+  });
+
+  const matchesQuery = useQuery({
+    queryKey: ["matches", selectedDivision?.id],
+    queryFn: () => getMatchesByDivisionId(selectedDivision?.id),
+  });
+
+  const selectDivision = (value: string) => {
+    const division = divisionQuery.data?.find((div) => String(div.id) === value);
+    setSelectedDivision(division);
+  };
+
+  return (
+    <div className="flex w-1/3 flex-col">
+      <div className="flex flex-row items-center gap-4">
+        <h2 className="font-bold">Spielklasse</h2>
+        <Select value={String(selectedDivision?.id || "null")} onValueChange={selectDivision}>
+          <SelectTrigger className="w-44 border-4 border-solid border-gray-200 p-4">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {divisionQuery.isLoading ? (
+              <div>Loading...</div>
+            ) : divisionQuery.data ? (
+              <>
+                <SelectItem key="alle" value="null">
+                  Alle
+                </SelectItem>
+                {divisionQuery.data.map((division) => (
+                  <SelectItem key={division.id} value={String(division.id)}>
+                    {division.name}
+                  </SelectItem>
+                ))}
+              </>
+            ) : (
+              <div>Keine Turniere</div>
+            )}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="grid w-full grid-cols-9 overflow-x-scroll">
+        <span className="font-bold">Spiel</span>
+        <span className="font-bold">Gruppe</span>
+        <span className="font-bold">TYP</span>
+        <span className="col-span-2 font-bold">Spieler 1</span>
+        <span className="col-span-2 font-bold">Spieler 2</span>
+        <span className="font-bold">Tisch</span>
+        <span className="font-bold">Runde</span>
+
+        <div className="col-span-9 mb-2 border-b-4 border-blue-500"></div>
+        <div className="col-span-9 flex flex-col">
+          {matchesQuery.data?.map((match: [Match, Player, Player, Group, Division]) => (
+            <MatchEntry match={match} key={match[0].id} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MatchEntry({ match }: { match: [Match, Player, Player, Group, Division] }) {
+  const { attributes, listeners, setNodeRef } = useDraggable({
+    id: "match-" + match[0].id,
+  });
+
+  return (
+    <div ref={setNodeRef} {...listeners} {...attributes} className="grid w-full cursor-grab grid-cols-9 items-center">
+      <span className="truncate">{match[0].id}</span>
+      <span className="truncate">{match[3].name}</span>
+      <span className="truncate">{"Einzel"}</span>
+      <span className="col-span-2 truncate">
+        {match[1].last_name}, {match[1].first_name.charAt(0)}.
+      </span>
+      <span className="col-span-2 truncate">
+        {match[2].last_name}, {match[2].first_name.charAt(0)}.
+      </span>
+      <span className="truncate">{match[0].table_name}</span>
+      <div className="col-span-9 mb-2 border-b-2 border-gray-200"></div>
+    </div>
+  );
+}
