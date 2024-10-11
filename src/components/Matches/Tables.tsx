@@ -1,12 +1,33 @@
 import { Division, Group, Match, Player } from "@/types/db";
 import { useDroppable } from "@dnd-kit/core";
 import { useEffect, useState } from "react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
+import { removeMatchFromTable } from "@/backend/match";
+import { QueryClient, useQueryClient } from "@tanstack/react-query";
 
 interface TablesProps {
   matches: [Match, Player, Player, Group, Division][];
 }
 
 export default function Tables({ matches }: TablesProps) {
+  const [currentTime, setCurrentTime] = useState<Date>(new Date());
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 5000);
+
+    return () => clearInterval(intervalId);
+  }, []);
+
   return (
     <div className="flex max-h-fit w-2/3 flex-row flex-wrap gap-x-10 gap-y-12 p-6">
       {Array.from({ length: 10 }, (_, i) => (
@@ -14,6 +35,8 @@ export default function Tables({ matches }: TablesProps) {
           key={i}
           number={i + 1}
           match={matches && matches.find((match) => match[0].table_name === (i + 1).toString())}
+          currentTime={currentTime}
+          queryClient={queryClient}
         />
       ))}
     </div>
@@ -23,40 +46,66 @@ export default function Tables({ matches }: TablesProps) {
 interface TableProps {
   number: number;
   match?: [Match, Player, Player, Group, Division];
+  currentTime: Date;
+  queryClient: QueryClient;
 }
 
-function Table({ number, match }: TableProps) {
+function Table({ number, match, currentTime, queryClient }: TableProps) {
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+
+  const handleRightClick = (event: React.MouseEvent) => {
+    event.preventDefault();
+    setPosition({ x: event.clientX, y: event.clientY });
+    setDropdownOpen(true);
+  };
+
+  const handleDropdownChange = (isOpen: boolean) => {
+    setDropdownOpen(isOpen);
+  };
+
   const { isOver, setNodeRef } = useDroppable({
     id: "table-" + number,
   });
 
-  const [duration, setDuration] = useState<string>("00:00");
-
-  useEffect(() => {
+  const calculateDuration = () => {
     if (match && match[0].match_date) {
       const startTime = new Date(match[0].match_date);
-      const intervalId = setInterval(() => {
-        const now = new Date();
-        const diff = Math.floor((now.getTime() - startTime.getTime()) / 1000);
+      const diff = Math.floor((currentTime.getTime() - startTime.getTime()) / 1000);
 
-        const minutes = String(Math.floor(diff / 60)).padStart(2, "0");
-        const seconds = String(diff % 60).padStart(2, "0");
-        setDuration(`${minutes}:${seconds}`);
-      }, 5000);
-
-      return () => clearInterval(intervalId);
+      const minutes = String(Math.floor(diff / 60)).padStart(2, "0");
+      const seconds = String(diff % 60).padStart(2, "0");
+      if (diff >= 0) return `${minutes}:${seconds}`;
+      return "00:00";
     }
-  }, [match]);
+    return "00:00";
+  };
+
+  const duration = calculateDuration();
 
   const style = {
     color: isOver ? "green" : undefined,
   };
 
+  const handleDelete = async () => {
+    if (!match) return;
+    await removeMatchFromTable(match[0]);
+    queryClient.invalidateQueries({ queryKey: ["matches"] });
+  };
+
+  const handlePrint = async () => {
+    console.error("Not implemented");
+  };
+
+  const handleLock = async () => {
+    console.error("Not implemented");
+  };
+
   return (
-    <div ref={setNodeRef} className="relative h-fit max-h-fit min-h-fit">
+    <div ref={setNodeRef} className="relative h-fit max-h-fit min-h-fit" onContextMenu={handleRightClick}>
       <svg
         viewBox="0 0 247 137"
-        className="text-table w-48"
+        className="w-48 text-table"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         style={style}
@@ -84,6 +133,26 @@ function Table({ number, match }: TableProps) {
           </div>
         </>
       )}
+      <DropdownMenu open={dropdownOpen} onOpenChange={handleDropdownChange}>
+        <DropdownMenuTrigger asChild>
+          <button className="hidden">Open</button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          className="w-48"
+          style={{
+            position: "absolute",
+            top: position.y,
+            left: position.x,
+            zIndex: 1000,
+          }}
+        >
+          <DropdownMenuLabel>Tisch {number}</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={handleDelete}>zurücknehmen</DropdownMenuItem>
+          <DropdownMenuItem onClick={handlePrint}>neu drucken</DropdownMenuItem>
+          <DropdownMenuItem onClick={handleLock}>tisch sperren</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }

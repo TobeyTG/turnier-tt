@@ -1,12 +1,4 @@
-import {
-  IconBrandGithub,
-  IconBrandX,
-  IconHome,
-  IconUsers,
-  IconTournament,
-  IconSwords,
-  IconBorderAll,
-} from "@tabler/icons-react";
+import { IconHome, IconUsers, IconTournament, IconSwords, IconBorderAll } from "@tabler/icons-react";
 import { FloatingDock } from "../ui/floating-dock";
 
 export default function Footer() {
@@ -35,16 +27,6 @@ export default function Footer() {
       title: "Gruppen",
       icon: <IconBorderAll className="h-full w-full text-gray-600" />,
       href: "/groups",
-    },
-    {
-      title: "Twitter",
-      icon: <IconBrandX className="h-full w-full text-gray-600" />,
-      href: "#",
-    },
-    {
-      title: "GitHub",
-      icon: <IconBrandGithub className="h-full w-full text-gray-600" />,
-      href: "#",
     },
   ];
 
