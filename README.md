@@ -82,19 +82,19 @@ To get started with this project, follow these steps:
 ## Usage
 To use Turnier-TT, follow these steps:
 
-Download the Installer:
+**Download the Installer**:
 Visit the releases page of the repository to download the installer for your operating system (e.g., Windows, macOS, or Linux).
 
-Run the Installer:
+**Run the Installer**:
 After downloading the installer, run the application setup for your OS.
 
-Launch the Application:
+**Launch the Application**:
 Once the installation is complete, open Turnier-TT from your applications folder (macOS), start menu (Windows), or application launcher (Linux).
 
-Begin Managing Tournaments:
+**Begin Managing Tournaments**:
 Start organizing, managing, and tracking your table tennis tournaments using the provided features.
 
-MacOS:
+**MacOS**:
 
 If you're encountering issues with macOS security settings when running the app, try resetting extended attributes and re-signing the application:
 
