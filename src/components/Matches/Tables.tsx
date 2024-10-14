@@ -14,9 +14,11 @@ import { QueryClient, useQueryClient } from "@tanstack/react-query";
 
 interface TablesProps {
   matches: [Match, Player, Player, Group, Division][];
+  setDialogOpen: (open: boolean) => void;
+  setDialogMatch: (match: [Match, Player, Player, Group, Division]) => void;
 }
 
-export default function Tables({ matches }: TablesProps) {
+export default function Tables({ matches, setDialogOpen, setDialogMatch }: TablesProps) {
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
   const queryClient = useQueryClient();
 
@@ -37,6 +39,8 @@ export default function Tables({ matches }: TablesProps) {
           match={matches && matches.find((match) => match[0].table_name === (i + 1).toString())}
           currentTime={currentTime}
           queryClient={queryClient}
+          setDialogOpen={setDialogOpen}
+          setDialogMatch={setDialogMatch}
         />
       ))}
     </div>
@@ -48,9 +52,11 @@ interface TableProps {
   match?: [Match, Player, Player, Group, Division];
   currentTime: Date;
   queryClient: QueryClient;
+  setDialogOpen: (open: boolean) => void;
+  setDialogMatch: (match: [Match, Player, Player, Group, Division]) => void;
 }
 
-function Table({ number, match, currentTime, queryClient }: TableProps) {
+function Table({ number, match, currentTime, queryClient, setDialogOpen, setDialogMatch }: TableProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
 
@@ -58,6 +64,14 @@ function Table({ number, match, currentTime, queryClient }: TableProps) {
     event.preventDefault();
     setPosition({ x: event.clientX, y: event.clientY });
     setDropdownOpen(true);
+  };
+
+  const handleDoubleClick = () => {
+    if (!match) {
+      return;
+    }
+    setDialogOpen(true);
+    setDialogMatch(match);
   };
 
   const handleDropdownChange = (isOpen: boolean) => {
@@ -102,7 +116,12 @@ function Table({ number, match, currentTime, queryClient }: TableProps) {
   };
 
   return (
-    <div ref={setNodeRef} className="relative h-fit max-h-fit min-h-fit" onContextMenu={handleRightClick}>
+    <div
+      ref={setNodeRef}
+      className="relative h-fit max-h-fit min-h-fit"
+      onContextMenu={handleRightClick}
+      onDoubleClick={handleDoubleClick}
+    >
       <svg
         viewBox="0 0 247 137"
         className="w-48 text-table"
@@ -123,10 +142,10 @@ function Table({ number, match, currentTime, queryClient }: TableProps) {
       {match && (
         <>
           <div className="absolute bottom-0 left-1/2 mb-2 -translate-x-1/2 transform">
-            <span className="font-bold text-white">{match[1].last_name}</span>
+            <span className="font-bold text-white">{match[2].last_name}</span>
           </div>
           <div className="absolute left-1/2 top-0 mt-2 -translate-x-1/2 transform">
-            <span className="font-bold text-white">{match[2].last_name}</span>
+            <span className="font-bold text-white">{match[1].last_name}</span>
           </div>
           <div className="absolute left-1/4 top-0 -mt-6 -translate-x-1/2 transform">
             <span className="font-bold text-green-600">{duration}</span>

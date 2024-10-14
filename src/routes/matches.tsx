@@ -1,4 +1,4 @@
-import { addMatchToTable, getAllMatches } from "@/backend/match";
+import { addMatchToTable, getAllMatchesNotDone } from "@/backend/match";
 import MatchList from "@/components/Matches/MatchList";
 import { Division, Group, Match, Player } from "@/types/db";
 import { DndContext, DragEndEvent, DragOverlay, DragStartEvent } from "@dnd-kit/core";
@@ -8,13 +8,16 @@ import { useState } from "react";
 import { snapCenterToCursor } from "@dnd-kit/modifiers";
 import Tables from "@/components/Matches/Tables";
 import { fixCursorSnapOffset } from "@/utils/dnd";
+import MatchDialog from "@/components/Matches/MatchDialog";
 
 export const Route = createFileRoute("/matches")({
   component: Matches,
 });
 
 function Matches() {
-  const [activeMatch, setActiveMatch] = useState<[Match, Player, Player, Group, Division] | null>();
+  const [activeMatch, setActiveMatch] = useState<[Match, Player, Player, Group, Division]>();
+  const [matchDialogOpen, setMatchDialogOpen] = useState(false);
+  const [dialogMatch, setDialogMatch] = useState<[Match, Player, Player, Group, Division]>();
   const queryClient = useQueryClient();
 
   const handleDragEnd = async (event: DragEndEvent) => {
@@ -29,7 +32,7 @@ function Matches() {
 
   const matchesQuery = useQuery({
     queryKey: ["matches"],
-    queryFn: getAllMatches,
+    queryFn: getAllMatchesNotDone,
   });
 
   const matches = matchesQuery.data || [];
@@ -44,7 +47,7 @@ function Matches() {
     <DndContext onDragEnd={handleDragEnd} onDragStart={handleDragStart} collisionDetection={fixCursorSnapOffset}>
       <div className="min-w-screen flex min-h-[calc(100vh-102px)] flex-row gap-8 p-6">
         <MatchList />
-        <Tables matches={matches} />
+        <Tables matches={matches} setDialogOpen={setMatchDialogOpen} setDialogMatch={setDialogMatch} />
       </div>
       <DragOverlay modifiers={[snapCenterToCursor]}>
         {activeMatch ? (
@@ -55,6 +58,7 @@ function Matches() {
           </div>
         ) : null}
       </DragOverlay>
+      <MatchDialog open={matchDialogOpen} setOpen={setMatchDialogOpen} match={dialogMatch} />
     </DndContext>
   );
 }

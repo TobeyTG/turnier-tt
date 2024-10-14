@@ -41,6 +41,27 @@ pub async fn get_all_matches(
 }
 
 #[tauri::command]
+pub async fn get_all_matches_not_done(
+    state: State<'_, AppState>,
+) -> Result<
+    Vec<(
+        entity::r#match::Model,
+        Option<entity::player::Model>,
+        Option<entity::player::Model>,
+        Option<entity::group::Model>,
+        Option<entity::division::Model>,
+    )>,
+    String,
+> {
+    let db = &state.db;
+    let result = MatchService::get_all_matches_not_done(db).await;
+    match result {
+        Ok(entities) => Ok(entities),
+        Err(err) => Err(format!("Error getting all matches: {}", err)),
+    }
+}
+
+#[tauri::command]
 pub async fn get_matches_by_division_id(
     state: State<'_, AppState>,
     division_id: i32,
@@ -56,6 +77,28 @@ pub async fn get_matches_by_division_id(
 > {
     let db = &state.db;
     let result = MatchService::get_matches_by_division_id(db, division_id).await;
+    match result {
+        Ok(entities) => Ok(entities),
+        Err(err) => Err(format!("Error getting matches by division id: {}", err)),
+    }
+}
+
+#[tauri::command]
+pub async fn get_matches_by_division_id_not_done(
+    state: State<'_, AppState>,
+    division_id: i32,
+) -> Result<
+    Vec<(
+        entity::r#match::Model,
+        Option<entity::player::Model>,
+        Option<entity::player::Model>,
+        Option<entity::group::Model>,
+        Option<entity::division::Model>,
+    )>,
+    String,
+> {
+    let db = &state.db;
+    let result = MatchService::get_matches_by_division_id_not_done(db, division_id).await;
     match result {
         Ok(entities) => Ok(entities),
         Err(err) => Err(format!("Error getting matches by division id: {}", err)),

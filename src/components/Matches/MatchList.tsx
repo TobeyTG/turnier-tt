@@ -3,7 +3,7 @@ import { Division, Group, Match, Player } from "@/types/db";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
-import { getMatchesByDivisionId } from "@/backend/match";
+import { getMatchesByDivisionIdNotDone } from "@/backend/match";
 import { useDraggable } from "@dnd-kit/core";
 
 export default function MatchList() {
@@ -15,7 +15,7 @@ export default function MatchList() {
 
   const matchesQuery = useQuery({
     queryKey: ["matches", selectedDivision?.id],
-    queryFn: () => getMatchesByDivisionId(selectedDivision?.id),
+    queryFn: () => getMatchesByDivisionIdNotDone(selectedDivision?.id),
   });
 
   const selectDivision = (value: string) => {

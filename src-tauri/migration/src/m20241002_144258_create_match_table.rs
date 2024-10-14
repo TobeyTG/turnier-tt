@@ -24,6 +24,12 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(Match::GroupId).unsigned().null())
                     .col(ColumnDef::new(Match::MatchDate).string().null())
                     .col(ColumnDef::new(Match::TableName).string().null())
+                    .col(
+                        ColumnDef::new(Match::Done)
+                            .boolean()
+                            .not_null()
+                            .default(false),
+                    )
                     .foreign_key(
                         ForeignKey::create()
                             .name("fk_player1")
@@ -78,6 +84,7 @@ pub enum Match {
     GroupId,
     MatchDate,
     TableName,
+    Done,
 }
 
 #[derive(DeriveIden)]

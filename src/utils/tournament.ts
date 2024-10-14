@@ -95,8 +95,8 @@ async function generateMatchesForGroup(group: Groups) {
         player2: playerIds[j],
         division_id: group.division_id,
         group_id: group.id,
+        done: false,
       };
-      console.log(match);
       promises.push(createMatch(match));
     }
   }

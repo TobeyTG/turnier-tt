@@ -43,11 +43,14 @@ async fn main() {
             commands::group_player::get_group_player_by_division_id,
             commands::r#match::create_match,
             commands::r#match::get_all_matches,
+            commands::r#match::get_all_matches_not_done,
             commands::r#match::get_matches_by_division_id,
+            commands::r#match::get_matches_by_division_id_not_done,
             commands::r#match::delete_matches_by_player_id_and_division_id,
             commands::r#match::delete_matches_by_division_id,
             commands::r#match::delete_matches_by_group_id,
             commands::r#match::update_match_by_id,
+            commands::set::create_set,
         ])
         .build(tauri::generate_context!())
         .expect("Error building the app");
