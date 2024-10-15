@@ -1,4 +1,4 @@
-import { Division, Group, Match, Player } from "@/types/db";
+import { Division, Group, Match, MatchSet, Player } from "@/types/db";
 import { useDroppable } from "@dnd-kit/core";
 import { useEffect, useState } from "react";
 import {
@@ -13,9 +13,9 @@ import { removeMatchFromTable } from "@/backend/match";
 import { QueryClient, useQueryClient } from "@tanstack/react-query";
 
 interface TablesProps {
-  matches: [Match, Player, Player, Group, Division][];
+  matches: [Match, Player, Player, Group, Division, MatchSet[]][];
   setDialogOpen: (open: boolean) => void;
-  setDialogMatch: (match: [Match, Player, Player, Group, Division]) => void;
+  setDialogMatch: (match: [Match, Player, Player, Group, Division, MatchSet[]]) => void;
 }
 
 export default function Tables({ matches, setDialogOpen, setDialogMatch }: TablesProps) {
@@ -49,11 +49,11 @@ export default function Tables({ matches, setDialogOpen, setDialogMatch }: Table
 
 interface TableProps {
   number: number;
-  match?: [Match, Player, Player, Group, Division];
+  match?: [Match, Player, Player, Group, Division, MatchSet[]];
   currentTime: Date;
   queryClient: QueryClient;
   setDialogOpen: (open: boolean) => void;
-  setDialogMatch: (match: [Match, Player, Player, Group, Division]) => void;
+  setDialogMatch: (match: [Match, Player, Player, Group, Division, MatchSet[]]) => void;
 }
 
 function Table({ number, match, currentTime, queryClient, setDialogOpen, setDialogMatch }: TableProps) {

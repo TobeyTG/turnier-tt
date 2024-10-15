@@ -1,4 +1,4 @@
-import { Division, Group, Match, Player } from "@/types/db";
+import { Division, Group, Match, MatchSet, Player } from "@/types/db";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
 import { useState } from "react";
 import { cn } from "@/utils/cn";
@@ -10,7 +10,7 @@ import { setMatchDone } from "@/backend/match";
 interface MatchDialogProps {
   open: boolean;
   setOpen: (value: boolean) => void;
-  match: [Match, Player, Player, Group, Division] | undefined;
+  match: [Match, Player, Player, Group, Division, MatchSet[]] | undefined;
 }
 
 export default function MatchDialog({ open, setOpen, match }: MatchDialogProps) {

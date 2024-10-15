@@ -10,7 +10,7 @@ export async function createSet(set: MatchSet): Promise<void> {
 export const saveMatchStats = async (match: Match, matchStats: MatchStats) => {
   const promises = [];
   for (let i = 0; i < 5; i++) {
-    if (matchStats.player1_scores[i] === undefined && matchStats.player2_scores[i] === undefined) break;
+    if (matchStats.player1_scores[i] === 0 && matchStats.player2_scores[i] === 0) break;
     promises.push(
       createSet({
         match_id: Number(match.id),

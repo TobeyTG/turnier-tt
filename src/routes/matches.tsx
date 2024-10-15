@@ -1,6 +1,6 @@
 import { addMatchToTable, getAllMatchesNotDone } from "@/backend/match";
 import MatchList from "@/components/Matches/MatchList";
-import { Division, Group, Match, Player } from "@/types/db";
+import { Division, Group, Match, MatchSet, Player } from "@/types/db";
 import { DndContext, DragEndEvent, DragOverlay, DragStartEvent } from "@dnd-kit/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -15,9 +15,9 @@ export const Route = createFileRoute("/matches")({
 });
 
 function Matches() {
-  const [activeMatch, setActiveMatch] = useState<[Match, Player, Player, Group, Division]>();
+  const [activeMatch, setActiveMatch] = useState<[Match, Player, Player, Group, Division, MatchSet[]]>();
   const [matchDialogOpen, setMatchDialogOpen] = useState(false);
-  const [dialogMatch, setDialogMatch] = useState<[Match, Player, Player, Group, Division]>();
+  const [dialogMatch, setDialogMatch] = useState<[Match, Player, Player, Group, Division, MatchSet[]]>();
   const queryClient = useQueryClient();
 
   const handleDragEnd = async (event: DragEndEvent) => {

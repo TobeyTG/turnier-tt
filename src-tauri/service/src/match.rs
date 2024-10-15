@@ -2,6 +2,7 @@ use ::entity::division;
 use ::entity::group;
 use ::entity::player;
 use ::entity::r#match;
+use ::entity::set;
 use sea_orm::*;
 use std::collections::HashMap;
 
@@ -44,6 +45,23 @@ impl MatchService {
         Ok(divisions.into_iter().map(|d| (d.id, d)).collect())
     }
 
+    async fn fetch_sets(
+        db: &DatabaseConnection,
+        match_ids: Vec<i32>,
+    ) -> Result<HashMap<i32, Vec<set::Model>>, DbErr> {
+        let sets = set::Entity::find()
+            .filter(set::Column::MatchId.is_in(match_ids))
+            .all(db)
+            .await?;
+
+        let mut set_map: HashMap<i32, Vec<set::Model>> = HashMap::new();
+        for set in sets {
+            set_map.entry(set.match_id).or_default().push(set);
+        }
+
+        Ok(set_map)
+    }
+
     async fn get_match_data(
         db: &DatabaseConnection,
         match_filter: Option<Condition>,
@@ -54,6 +72,7 @@ impl MatchService {
             Option<player::Model>,
             Option<group::Model>,
             Option<division::Model>,
+            Vec<set::Model>,
         )>,
         DbErr,
     > {
@@ -69,10 +88,12 @@ impl MatchService {
             .collect();
         let group_ids: Vec<i32> = matches.iter().filter_map(|m| m.group_id).collect();
         let division_ids: Vec<i32> = matches.iter().filter_map(|m| m.division_id).collect();
+        let match_ids: Vec<i32> = matches.iter().map(|m| m.id).collect();
 
         let player_map = Self::fetch_players(db, player_ids).await?;
         let group_map = Self::fetch_groups(db, group_ids).await?;
         let division_map = Self::fetch_divisions(db, division_ids).await?;
+        let set_map = Self::fetch_sets(db, match_ids).await?;
 
         let results = matches
             .into_iter()
@@ -85,7 +106,8 @@ impl MatchService {
                 let division = match_item
                     .division_id
                     .and_then(|id| division_map.get(&id).cloned());
-                (match_item, player1, player2, group, division)
+                let sets = set_map.get(&match_item.id).cloned().unwrap_or_default();
+                (match_item, player1, player2, group, division, sets)
             })
             .collect();
 
@@ -119,6 +141,7 @@ impl MatchService {
             Option<player::Model>,
             Option<group::Model>,
             Option<division::Model>,
+            Vec<set::Model>,
         )>,
         DbErr,
     > {
@@ -134,10 +157,28 @@ impl MatchService {
             Option<player::Model>,
             Option<group::Model>,
             Option<division::Model>,
+            Vec<set::Model>,
         )>,
         DbErr,
     > {
         let filter = Condition::all().add(r#match::Column::Done.eq(false));
+        Self::get_match_data(db, Some(filter)).await
+    }
+
+    pub async fn get_all_matches_done(
+        db: &DatabaseConnection,
+    ) -> Result<
+        Vec<(
+            r#match::Model,
+            Option<player::Model>,
+            Option<player::Model>,
+            Option<group::Model>,
+            Option<division::Model>,
+            Vec<set::Model>,
+        )>,
+        DbErr,
+    > {
+        let filter = Condition::all().add(r#match::Column::Done.eq(true));
         Self::get_match_data(db, Some(filter)).await
     }
 
@@ -161,6 +202,7 @@ impl MatchService {
             Option<player::Model>,
             Option<group::Model>,
             Option<division::Model>,
+            Vec<set::Model>,
         )>,
         DbErr,
     > {
@@ -178,12 +220,33 @@ impl MatchService {
             Option<player::Model>,
             Option<group::Model>,
             Option<division::Model>,
+            Vec<set::Model>,
         )>,
         DbErr,
     > {
         let filter = Condition::all()
             .add(r#match::Column::DivisionId.eq(division_id))
             .add(r#match::Column::Done.eq(false));
+        Self::get_match_data(db, Some(filter)).await
+    }
+
+    pub async fn get_matches_by_division_id_done(
+        db: &DatabaseConnection,
+        division_id: i32,
+    ) -> Result<
+        Vec<(
+            r#match::Model,
+            Option<player::Model>,
+            Option<player::Model>,
+            Option<group::Model>,
+            Option<division::Model>,
+            Vec<set::Model>,
+        )>,
+        DbErr,
+    > {
+        let filter = Condition::all()
+            .add(r#match::Column::DivisionId.eq(division_id))
+            .add(r#match::Column::Done.eq(true));
         Self::get_match_data(db, Some(filter)).await
     }
 

@@ -1,3 +1,4 @@
+import { MatchSet } from "@/types/db";
 export interface MatchStats {
   player1_scores: number[];
   player2_scores: number[];
@@ -58,4 +59,20 @@ export const parseScoreInput = (scoreInput: string): MatchStats => {
     won,
     winner,
   };
+};
+
+export const calculateEndScore = (matchSets: MatchSet[]): [number, number] => {
+  let player1Score = 0;
+  let player2Score = 0;
+
+  for (const set of matchSets) {
+    if (set.player1_score > set.player2_score) {
+      player1Score++;
+    }
+    if (set.player2_score > set.player1_score) {
+      player2Score++;
+    }
+  }
+
+  return [player1Score, player2Score];
 };

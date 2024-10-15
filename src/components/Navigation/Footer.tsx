@@ -1,4 +1,4 @@
-import { IconHome, IconUsers, IconTournament, IconSwords, IconBorderAll } from "@tabler/icons-react";
+import { IconHome, IconUsers, IconTournament, IconSwords, IconBorderAll, IconReport } from "@tabler/icons-react";
 import { FloatingDock } from "../ui/floating-dock";
 
 export default function Footer() {
@@ -27,6 +27,11 @@ export default function Footer() {
       title: "Gruppen",
       icon: <IconBorderAll className="h-full w-full text-gray-600" />,
       href: "/groups",
+    },
+    {
+      title: "Ergebnisse",
+      icon: <IconReport className="h-full w-full text-gray-600" />,
+      href: "/results",
     },
   ];
 
