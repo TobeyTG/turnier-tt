@@ -53,7 +53,7 @@ export default function SettingsSheet() {
 
   const updateTournament = useCallback((updatedData: tournamentData) => {
     debouncedUpdateTournament(updatedData);
-  }, []);
+  }, [debouncedUpdateTournament]);
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newName = e.target.value;

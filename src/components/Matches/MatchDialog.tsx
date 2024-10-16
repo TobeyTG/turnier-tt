@@ -14,11 +14,10 @@ interface MatchDialogProps {
 }
 
 export default function MatchDialog({ open, setOpen, match }: MatchDialogProps) {
-  if (!match) return null;
-
   const [matchStats, setMatchStats] = useState<MatchStats>(initialMatchStats);
   const debounceRef = useRef<boolean>(false);
   const queryClient = useQueryClient();
+  if (!match) return null;
 
   const handleSave = async () => {
     if (debounceRef.current) return;
