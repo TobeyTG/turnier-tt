@@ -53,6 +53,9 @@ async fn main() {
             commands::r#match::delete_matches_by_group_id,
             commands::r#match::update_match_by_id,
             commands::set::create_set,
+            commands::general::truncate_all_tables,
+            commands::tournament::create_or_update_tournament,
+            commands::tournament::get_tournament,
         ])
         .build(tauri::generate_context!())
         .expect("Error building the app");

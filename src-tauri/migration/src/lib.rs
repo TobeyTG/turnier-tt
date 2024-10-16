@@ -7,6 +7,7 @@ mod m20240913_144432_create_group_table;
 mod m20240913_145426_create_group_player_table;
 mod m20241002_144258_create_match_table;
 mod m20241012_204535_create_set_table;
+mod m20241015_220701_create_tournament_table;
 
 pub struct Migrator;
 
@@ -21,6 +22,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20240913_145426_create_group_player_table::Migration),
             Box::new(m20241002_144258_create_match_table::Migration),
             Box::new(m20241012_204535_create_set_table::Migration),
+            Box::new(m20241015_220701_create_tournament_table::Migration),
         ]
     }
 }

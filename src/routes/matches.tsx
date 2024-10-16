@@ -45,7 +45,7 @@ function Matches() {
 
   return (
     <DndContext onDragEnd={handleDragEnd} onDragStart={handleDragStart} collisionDetection={fixCursorSnapOffset}>
-      <div className="min-w-screen flex min-h-[calc(100vh-102px)] flex-row gap-8 p-6">
+      <div className="min-w-screen flex max-h-[calc(100vh-102px)] min-h-[calc(100vh-102px)] gap-8 p-6 first-letter:flex-row">
         <MatchList />
         <Tables matches={matches} setDialogOpen={setMatchDialogOpen} setDialogMatch={setDialogMatch} />
       </div>

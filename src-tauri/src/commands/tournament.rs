@@ -1,0 +1,31 @@
+use crate::app_state::AppState;
+use ::entity::tournament;
+use service::TournamentService;
+use tauri::State;
+
+#[tauri::command]
+pub async fn create_or_update_tournament(
+    state: State<'_, AppState>,
+    tournament: tournament::Model,
+) -> Result<tournament::Model, String> {
+    let db = &state.db;
+    let result = TournamentService::create_or_update_tournament(db, tournament).await;
+    match result {
+        Ok(active_model) => match active_model.try_into() {
+            Ok(created_tournament) => Ok(created_tournament),
+            Err(e) => Err(format!("Error converting ActiveModel to Model: {}", e)),
+        },
+        Err(err) => Err(format!("Error creating tournament: {}", err)),
+    }
+}
+
+#[tauri::command]
+pub async fn get_tournament(state: State<'_, AppState>) -> Result<tournament::Model, String> {
+    let db = &state.db;
+    let result = TournamentService::get_tournament(db).await;
+    match result {
+        Ok(Some(tournament)) => Ok(tournament),
+        Ok(None) => Err("Tournament not found".to_string()),
+        Err(err) => Err(format!("Error getting tournament: {}", err)),
+    }
+}

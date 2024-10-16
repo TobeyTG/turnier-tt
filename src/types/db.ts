@@ -71,3 +71,10 @@ export interface Club {
   id: number;
   name: string;
 }
+
+export interface Tournament {
+  id?: number;
+  name: string;
+  place: string;
+  print_on_shout: boolean;
+}

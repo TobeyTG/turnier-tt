@@ -1,6 +1,6 @@
-import { IconSettings } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
+import SettingsSheet from "../Settings.tsx/SettingsSheet";
 
 export default function Header() {
   return (
@@ -15,10 +15,7 @@ export default function Header() {
           <motion.img src="/logo.svg" alt="TurnierTT Logo" />
         </Link>
       </motion.div>
-
-      <motion.div whileHover={{ rotate: 90, scale: 1.1 }} whileTap={{ scale: 0.9 }} className="text-gray-700">
-        <IconSettings className="h-8 w-8 transition-colors duration-200 hover:cursor-pointer hover:text-gray-900" />
-      </motion.div>
+      <SettingsSheet />
     </motion.header>
   );
 }

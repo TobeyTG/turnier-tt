@@ -1,8 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Division } from "@/types/db";
 import LoadingIndicator from "@/components/LoadingIndicator";
-import { useDivisionStore } from "@/hooks/state";
-import { getDivisionByID, getDivisions } from "@/backend/division";
+import { getDivisions } from "@/backend/division";
 import { useQuery } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/division/list")({
@@ -13,9 +12,7 @@ function DivisionList() {
   const navigate = useNavigate();
 
   const openDivision = async (id: number) => {
-    const division = await getDivisionByID(id);
-    useDivisionStore.setState({ division: division });
-    navigate({ to: "/division/page" });
+    navigate({ to: "/division/$divisionId", params: { divisionId: String(id) } });
   };
 
   const divisionQuery = useQuery({

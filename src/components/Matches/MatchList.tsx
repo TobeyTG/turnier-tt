@@ -25,7 +25,7 @@ export default function MatchList() {
 
   return (
     <div className="flex w-1/3 flex-col">
-      <div className="flex flex-row items-center gap-4">
+      <div className="mb-4 flex flex-row items-center gap-4">
         <h2 className="font-bold">Spielklasse</h2>
         <Select value={String(selectedDivision?.id || "null")} onValueChange={selectDivision}>
           <SelectTrigger className="w-44 border-4 border-solid border-gray-200 p-4">

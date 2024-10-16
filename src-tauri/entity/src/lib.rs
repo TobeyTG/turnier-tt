@@ -9,3 +9,4 @@ pub mod r#match;
 pub mod player;
 pub mod player_division;
 pub mod set;
+pub mod tournament;
