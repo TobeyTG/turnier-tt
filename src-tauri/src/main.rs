@@ -53,6 +53,7 @@ async fn main() {
             commands::r#match::delete_matches_by_group_id,
             commands::r#match::update_match_by_id,
             commands::set::create_set,
+            commands::set::delete_all_sets_by_match_id,
             commands::general::truncate_all_tables,
             commands::tournament::create_or_update_tournament,
             commands::tournament::get_tournament,

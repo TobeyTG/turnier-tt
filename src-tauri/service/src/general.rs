@@ -12,7 +12,7 @@ impl GeneralService {
             "DELETE FROM \"player\"",
             "DELETE FROM \"group\"",
             "DELETE FROM \"division\"",
-            "DELETE FROM \"tournament\""
+            "DELETE FROM \"tournament\"",
         ];
 
         for query in queries {

@@ -1,9 +1,15 @@
 import { Division, Group, Match, MatchSet, Player } from "@/types/db";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/utils/cn";
 import { saveMatchStats } from "@/backend/set";
-import { initialMatchStats, MatchStats, parseScoreInput } from "@/utils/matchUtils";
+import {
+  generateMatchStats,
+  generateInputStringFromMatchStats,
+  initialMatchStats,
+  MatchStats,
+  parseScoreInput,
+} from "@/utils/matchUtils";
 import { useQueryClient } from "@tanstack/react-query";
 import { setMatchDone } from "@/backend/match";
 
@@ -11,19 +17,34 @@ interface MatchDialogProps {
   open: boolean;
   setOpen: (value: boolean) => void;
   match: [Match, Player, Player, Group, Division, MatchSet[]] | undefined;
+  setSelectedMatch?: (value: [Match, Player, Player, Group, Division, MatchSet[]] | undefined) => void;
 }
 
-export default function MatchDialog({ open, setOpen, match }: MatchDialogProps) {
+export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: MatchDialogProps) {
   const [matchStats, setMatchStats] = useState<MatchStats>(initialMatchStats);
+  const [scoreInput, setScoreInput] = useState<string>("");
   const debounceRef = useRef<boolean>(false);
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (match) {
+      const existingStats = generateMatchStats(match[5]);
+      if (match[5].length > 0) {
+        setMatchStats(existingStats);
+        setScoreInput(generateInputStringFromMatchStats(existingStats));
+      } else {
+        setMatchStats(initialMatchStats);
+      }
+    }
+  }, [match]);
+
   if (!match) return null;
 
   const handleSave = async () => {
     if (debounceRef.current) return;
     debounceRef.current = true;
     try {
-      await Promise.all([saveMatchStats(match[0], matchStats), setMatchDone(match[0])]);
+      await Promise.all([saveMatchStats(match[0], matchStats, match[0].done), setMatchDone(match[0])]);
       queryClient.invalidateQueries({ queryKey: ["matches"] });
       handleDialogChange(false);
     } finally {
@@ -37,6 +58,9 @@ export default function MatchDialog({ open, setOpen, match }: MatchDialogProps) 
     setOpen(isOpen);
     if (!isOpen) {
       setTimeout(() => {
+        if (setSelectedMatch) {
+          setSelectedMatch(undefined);
+        }
         setMatchStats(initialMatchStats);
       }, 200);
     }
@@ -44,6 +68,7 @@ export default function MatchDialog({ open, setOpen, match }: MatchDialogProps) 
 
   const handleScoreInput = (event: React.ChangeEvent<HTMLInputElement>) => {
     const scoreInput = event.target.value;
+    setScoreInput(scoreInput);
     const updatedMatchStats = parseScoreInput(scoreInput);
     setMatchStats(updatedMatchStats);
   };
@@ -96,13 +121,17 @@ export default function MatchDialog({ open, setOpen, match }: MatchDialogProps) 
           <div className="mt-12 flex flex-row justify-between">
             <div className="flex items-center gap-2 text-black">
               <span>Ergebnis (Detail):</span>
-              <input className="rounded-md border-4 border-solid border-gray-200" onChange={handleScoreInput} />
+              <input
+                className="rounded-md border-4 border-solid border-gray-200"
+                onChange={handleScoreInput}
+                value={scoreInput}
+              />
             </div>
             <button
               className="max-h-fit rounded-md bg-green-500 p-2 font-bold text-white transition-colors duration-200 hover:bg-green-700"
               onClick={handleSave}
             >
-              Speichern
+              {match[0].done ? "Ändern" : "Speichern"}
             </button>
           </div>
         </div>

@@ -4,10 +4,12 @@ use sea_orm::*;
 pub struct TournamentService;
 
 impl TournamentService {
-    pub async fn get_tournament(db: &DatabaseConnection) -> Result<Option<tournament::Model>, DbErr> {
+    pub async fn get_tournament(
+        db: &DatabaseConnection,
+    ) -> Result<Option<tournament::Model>, DbErr> {
         tournament::Entity::find().one(db).await
     }
-    
+
     pub async fn create_or_update_tournament(
         db: &DatabaseConnection,
         form_data: tournament::Model,

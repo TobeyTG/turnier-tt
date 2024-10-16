@@ -91,7 +91,6 @@ export async function addMatchToTable(match: Match, table: number): Promise<void
 
 export async function removeMatchFromTable(match: Match): Promise<void> {
   const new_match = { ...match, table_name: null, match_date: null };
-
   await invokeWithErrorHandling<void>("update_match_by_id", {
     id: match.id,
     match: new_match,

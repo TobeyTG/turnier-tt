@@ -2,10 +2,19 @@ import { Division, Group, Match, MatchSet, Player } from "@/types/db";
 import { calculateEndScore } from "@/utils/matchUtils";
 
 interface ResultsListProps {
-  matches: [Match, Player, Player, Group, Division, MatchSet[]][];
+  matches: [Match, Player, Player, Group, Division, MatchSet[]][] | [];
+  setOpen: (value: boolean) => void;
+  setSelectedMatch: (value: [Match, Player, Player, Group, Division, MatchSet[]]) => void;
 }
 
-export default function ResultsList({ matches }: ResultsListProps) {
+export default function ResultsList({ matches, setOpen, setSelectedMatch }: ResultsListProps) {
+  const handleDoubleClick = (id: number | undefined) => {
+    const match = matches.find((match) => match[0].id === id);
+    if (!match) return;
+    setSelectedMatch(match);
+    setOpen(true);
+  };
+
   return (
     <div className="flex w-2/3 flex-col gap-3 p-3">
       <div className="grid grid-cols-12 gap-2 border-b-2 border-sky-500 pb-2 font-bold">
@@ -21,7 +30,11 @@ export default function ResultsList({ matches }: ResultsListProps) {
       </div>
 
       {matches.map((match) => (
-        <div key={match[0].id} className="grid grid-cols-12 gap-2 border-b-2 border-gray-200 pb-2">
+        <div
+          key={match[0].id}
+          className="grid grid-cols-12 gap-2 border-b-2 border-gray-200 pb-2 hover:cursor-pointer"
+          onDoubleClick={() => handleDoubleClick(match[0].id)}
+        >
           <span>{match[0].id}</span>
           <span className="col-span-2">
             {match[1].first_name} {match[1].last_name}

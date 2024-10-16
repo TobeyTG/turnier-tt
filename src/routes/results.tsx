@@ -2,9 +2,10 @@ import { getDivisions } from "@/backend/division";
 import { getGroupsByDivisionId } from "@/backend/group";
 import { getMatchesByDivisionIdDone } from "@/backend/match";
 import { getPlayersByDivisionId } from "@/backend/player";
+import MatchDialog from "@/components/Matches/MatchDialog";
 import ResultsList from "@/components/Results/ResultsList";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Division, Group, Player } from "@/types/db";
+import { Division, Group, Match, MatchSet, Player } from "@/types/db";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -14,9 +15,11 @@ export const Route = createFileRoute("/results")({
 });
 
 function Results() {
-  const [selectedDivision, setSelectedDivision] = useState<Division | null>(null);
-  const [selectedGroup, setSelectedGroup] = useState<Group | null>(null);
-  const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
+  const [selectedDivision, setSelectedDivision] = useState<Division>();
+  const [selectedGroup, setSelectedGroup] = useState<Group>();
+  const [selectedPlayer, setSelectedPlayer] = useState<Player>();
+  const [selectedMatch, setSelectedMatch] = useState<[Match, Player, Player, Group, Division, MatchSet[]]>();
+  const [open, setOpen] = useState(false);
 
   const divisionQuery = useQuery({
     queryKey: ["divisions"],
@@ -41,20 +44,20 @@ function Results() {
   });
 
   const selectDivision = (value: string) => {
-    const division = divisionQuery.data?.find((div) => String(div.id) === value) || null;
+    const division = divisionQuery.data?.find((div) => String(div.id) === value) || undefined;
     setSelectedDivision(division);
-    setSelectedGroup(null);
-    setSelectedPlayer(null);
+    setSelectedGroup(undefined);
+    setSelectedPlayer(undefined);
   };
 
   const selectGroup = (value: string) => {
-    const group = groupsQuery.data?.find((group) => String(group.id) === value) || null;
+    const group = groupsQuery.data?.find((group) => String(group.id) === value) || undefined;
     setSelectedGroup(group);
-    setSelectedPlayer(null);
+    setSelectedPlayer(undefined);
   };
 
   const selectPlayer = (value: string) => {
-    const player = playersQuery.data?.find((player) => String(player.id) === value) || null;
+    const player = playersQuery.data?.find((player) => String(player.id) === value) || undefined;
     setSelectedPlayer(player);
   };
 
@@ -144,14 +147,14 @@ function Results() {
           </>
         )}
       </div>
-
       {matchesQuery.isLoading ? (
         <div>Loading matches...</div>
       ) : matches.length > 0 ? (
-        <ResultsList matches={filteredMatches} />
+        <ResultsList matches={filteredMatches} setOpen={setOpen} setSelectedMatch={setSelectedMatch} />
       ) : (
         <div className="mt-4 p-2 font-bold">Keine Spieleinträge gefunden!</div>
       )}
+      <MatchDialog open={open} setOpen={setOpen} match={selectedMatch} setSelectedMatch={setSelectedMatch} />
     </div>
   );
 }

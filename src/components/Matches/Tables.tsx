@@ -118,7 +118,7 @@ function Table({ number, match, currentTime, queryClient, setDialogOpen, setDial
   return (
     <div
       ref={setNodeRef}
-      className="relative h-fit max-h-fit min-h-fit"
+      className="relative h-fit max-h-fit min-h-fit hover:cursor-pointer"
       onContextMenu={handleRightClick}
       onDoubleClick={handleDoubleClick}
     >

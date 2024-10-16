@@ -18,4 +18,19 @@ impl SetService {
         .save(db)
         .await
     }
+
+    pub async fn delete_all_sets_by_match_id(
+        db: &DatabaseConnection,
+        match_id: i32,
+    ) -> Result<(), DbErr> {
+        let sets = set::Entity::find()
+            .filter(set::Column::MatchId.eq(match_id))
+            .all(db)
+            .await?;
+        for set in sets {
+            let set_active_model: set::ActiveModel = set.into();
+            set_active_model.delete(db).await?;
+        }
+        Ok(())
+    }
 }
