@@ -9,6 +9,7 @@ import { snapCenterToCursor } from "@dnd-kit/modifiers";
 import Tables from "@/components/Matches/Tables";
 import { fixCursorSnapOffset } from "@/utils/dnd";
 import MatchDialog from "@/components/Matches/MatchDialog";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/matches")({
   component: Matches,
@@ -25,6 +26,7 @@ function Matches() {
     if (!over) return;
     const tableId = String(over.id).split("-")[1];
     if (!activeMatch) return;
+    if (matches.some((match) => match[0].table_name === tableId)) return toast.error("Tisch bereits belegt");
 
     await addMatchToTable(activeMatch[0], Number(tableId));
     queryClient.invalidateQueries({ queryKey: ["matches"] });
