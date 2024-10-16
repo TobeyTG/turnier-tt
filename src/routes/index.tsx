@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { TrophyIcon } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -29,16 +28,6 @@ function Index() {
           className="mx-auto mb-4"
         />
         <div className="space-y-4">
-          <motion.div
-            className="flex w-full items-center justify-center gap-4"
-            initial={{ x: -20, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            transition={{ delay: 0.6, duration: 0.5 }}
-          >
-            <TrophyIcon className="h-12 w-12 text-yellow-400" />
-            <h1 className="header-font text-3xl font-semibold text-gray-800">TurnierTT</h1>
-          </motion.div>
-
           <motion.div
             initial={{ x: -20, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}

@@ -12,7 +12,7 @@ export default function Header() {
     >
       <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="flex items-center space-x-2">
         <Link to="/">
-          <motion.img src="/logo.svg" alt="TurnierTT Logo" />
+          <motion.img src="/logo.svg" alt="TurnierTT Logo" className="w-52" />
         </Link>
       </motion.div>
       <SettingsSheet />
