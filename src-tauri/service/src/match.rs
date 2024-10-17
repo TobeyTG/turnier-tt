@@ -210,6 +210,24 @@ impl MatchService {
         Self::get_match_data(db, Some(filter)).await
     }
 
+    pub async fn get_matches_by_group_id(
+        db: &DatabaseConnection,
+        group_id: i32,
+    ) -> Result<
+        Vec<(
+            r#match::Model,
+            Option<player::Model>,
+            Option<player::Model>,
+            Option<group::Model>,
+            Option<division::Model>,
+            Vec<set::Model>,
+        )>,
+        DbErr,
+    > {
+        let filter = Condition::all().add(r#match::Column::GroupId.eq(group_id));
+        Self::get_match_data(db, Some(filter)).await
+    }
+
     pub async fn get_matches_by_division_id_not_done(
         db: &DatabaseConnection,
         division_id: i32,

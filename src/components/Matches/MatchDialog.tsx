@@ -45,6 +45,7 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
     debounceRef.current = true;
     try {
       await Promise.all([saveMatchStats(match[0], matchStats, match[0].done), setMatchDone(match[0])]);
+      queryClient.invalidateQueries({ queryKey: ["matches-in-group", match[0].group_id] });
       queryClient.invalidateQueries({ queryKey: ["matches"] });
       handleDialogChange(false);
     } finally {

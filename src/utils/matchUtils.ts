@@ -1,4 +1,4 @@
-import { MatchSet } from "@/types/db";
+import { Division, Group, Match, MatchSet, Player } from "@/types/db";
 
 export interface MatchStats {
   player1_scores: number[];
@@ -94,4 +94,121 @@ export const generateInputStringFromMatchStats = ({ player1_scores, player2_scor
     })
     .filter(Boolean)
     .join(",");
+};
+
+export const calcuateWinLossRatioGame = (
+  matchSets: [Match, Player, Player, Group, Division, MatchSet[]][],
+  playerId: number,
+): [number, number] => {
+  let wins = 0;
+  let losses = 0;
+
+  matchSets.forEach(([, player1, player2, , , matchSets]) => {
+    const matchStats = generateMatchStats(matchSets);
+    if (player1.id == playerId) {
+      if (matchStats.winner === "player1") {
+        wins++;
+      } else if (matchStats.winner === "player2") {
+        losses++;
+      }
+    } else if (player2.id === playerId) {
+      if (matchStats.winner === "player2") {
+        wins++;
+      } else if (matchStats.winner === "player1") {
+        losses++;
+      }
+    }
+  });
+
+  return [wins, losses];
+};
+
+export const calcuateWinLossRatioSet = (
+  matchSets: [Match, Player, Player, Group, Division, MatchSet[]][],
+  playerId: number,
+): [number, number] => {
+  let setsWon = 0;
+  let setsLost = 0;
+
+  matchSets.forEach(([, player1, player2, , , matchSets]) => {
+    const matchStats = generateMatchStats(matchSets);
+    if (player1.id === playerId) {
+      for (let i = 0; i < 5; i++) {
+        if (matchStats.player1_scores[i] > matchStats.player2_scores[i]) {
+          setsWon++;
+        } else if (matchStats.player2_scores[i] > matchStats.player1_scores[i]) {
+          setsLost++;
+        }
+      }
+    } else if (player2.id === playerId) {
+      for (let i = 0; i < 5; i++) {
+        if (matchStats.player2_scores[i] > matchStats.player1_scores[i]) {
+          setsWon++;
+        } else if (matchStats.player1_scores[i] > matchStats.player2_scores[i]) {
+          setsLost++;
+        }
+      }
+    }
+  });
+
+  return [setsWon, setsLost];
+};
+
+export const calcuateWinLossRatioScore = (
+  matchSets: [Match, Player, Player, Group, Division, MatchSet[]][],
+  playerId: number,
+): [number, number] => {
+  let pointsWon = 0;
+  let pointsLost = 0;
+
+  matchSets.forEach(([, player1, player2, , , matchSets]) => {
+    const matchStats = generateMatchStats(matchSets);
+    if (player1.id === playerId) {
+      for (let i = 0; i < 5; i++) {
+        pointsWon += matchStats.player1_scores[i];
+        pointsLost += matchStats.player2_scores[i];
+      }
+    } else if (player2.id === playerId) {
+      for (let i = 0; i < 5; i++) {
+        pointsWon += matchStats.player2_scores[i];
+        pointsLost += matchStats.player1_scores[i];
+      }
+    }
+  });
+
+  return [pointsWon, pointsLost];
+};
+
+export const sortPlayers = (
+  players: Player[],
+  matches: [Match, Player, Player, Group, Division, MatchSet[]][],
+): Player[] => {
+  return players.sort((a, b) => {
+    const aWinLoss = calcuateWinLossRatioGame(matches, a.id);
+    const bWinLoss = calcuateWinLossRatioGame(matches, b.id);
+
+    const aWinRate = aWinLoss[0] / (aWinLoss[0] + aWinLoss[1] || 1);
+    const bWinRate = bWinLoss[0] / (bWinLoss[0] + bWinLoss[1] || 1);
+
+    if (aWinRate !== bWinRate) {
+      return bWinRate - aWinRate;
+    }
+    const aSetRatio = calcuateWinLossRatioSet(matches, a.id);
+    const bSetRatio = calcuateWinLossRatioSet(matches, b.id);
+
+    const aSetWinRate = aSetRatio[0] / (aSetRatio[0] + aSetRatio[1] || 1);
+    const bSetWinRate = bSetRatio[0] / (bSetRatio[0] + bSetRatio[1] || 1);
+
+    if (aSetWinRate !== bSetWinRate) {
+      return bSetWinRate - aSetWinRate;
+    }
+
+    const aScoreRatio = calcuateWinLossRatioScore(matches, a.id);
+    const bScoreRatio = calcuateWinLossRatioScore(matches, b.id);
+
+    const aScoreWinRate = aScoreRatio[0] / (aScoreRatio[0] + aScoreRatio[1] || 1);
+    const bScoreWinRate = bScoreRatio[0] / (bScoreRatio[0] + bScoreRatio[1] || 1);
+
+    return bScoreWinRate - aScoreWinRate;
+  });
 };

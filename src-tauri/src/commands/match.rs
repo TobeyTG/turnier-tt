@@ -212,3 +212,26 @@ pub async fn update_match_by_id(
         Err(err) => Err(format!("Error updating match by id: {}", err)),
     }
 }
+
+#[tauri::command]
+pub async fn get_matches_by_group_id(
+    state: State<'_, AppState>,
+    group_id: i32,
+) -> Result<
+    Vec<(
+        entity::r#match::Model,
+        Option<entity::player::Model>,
+        Option<entity::player::Model>,
+        Option<entity::group::Model>,
+        Option<entity::division::Model>,
+        Vec<entity::set::Model>,
+    )>,
+    String,
+> {
+    let db = &state.db;
+    let result = MatchService::get_matches_by_group_id(db, group_id).await;
+    match result {
+        Ok(entities) => Ok(entities),
+        Err(err) => Err(format!("Error getting matches by group id: {}", err)),
+    }
+}

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { Group, Player } from "@/types/db";
 import { calculateAverageTTR, calculateGroupSizes, shufflePlayersToGroups } from "@/utils/tournament";
 
-describe("Group Utility Functions", () => {
+describe("Test Tournament Utility Functions", () => {
   describe("calculateGroupSizes", () => {
     it("should return correct group sizes for 10 players and 3 groups", () => {
       const result = calculateGroupSizes(10, 3);

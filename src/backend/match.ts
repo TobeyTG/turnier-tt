@@ -10,6 +10,17 @@ export async function createMatch(match: Match): Promise<void> {
   });
 }
 
+export async function getMatchesByGroupID(
+  groupid: number,
+): Promise<[Match, Player, Player, Group, Division, MatchSet[]][]> {
+  return await invokeWithErrorHandling<[Match, Player, Player, Group, Division, MatchSet[]][]>(
+    "get_matches_by_group_id",
+    {
+      groupId: groupid,
+    },
+  );
+}
+
 export async function getAllMatches(): Promise<[Match, Player, Player, Group, Division, MatchSet[]][]> {
   return await invokeWithErrorHandling<[Match, Player, Player, Group, Division, MatchSet[]][]>("get_all_matches");
 }
