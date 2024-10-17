@@ -1,13 +1,26 @@
+import { getDivisionByID } from "@/backend/division";
+import LoadingIndicator from "@/components/LoadingIndicator";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useDivisionStore } from "@/hooks/state";
 import { format } from "date-fns";
 
-export const Route = createFileRoute("/division/page")({
+export const Route = createFileRoute("/division/$divisionId")({
   component: DivisionPage,
 });
 
 function DivisionPage() {
-  const division = useDivisionStore((state) => state.division);
+  const { divisionId } = Route.useParams();
+  const divisionQuery = useQuery({
+    queryKey: ["division", "$divisionId"],
+    queryFn: () => getDivisionByID(Number(divisionId)),
+  });
+
+  if (divisionQuery.isLoading) {
+    return <LoadingIndicator />;
+  }
+
+  const division = divisionQuery.data;
+
   return (
     <main className="base-font min-w-screen flex min-h-[calc(100vh-102px)] flex-col items-center">
       <h1 className="header-font text-2xl">Spielklasse {division?.name}</h1>

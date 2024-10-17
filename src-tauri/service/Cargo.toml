@@ -8,7 +8,7 @@ edition = "2021"
 entity = { path = "../entity" }
 
 [dependencies.sea-orm]
-version = "1.0.0-rc.5" # sea-orm version
+version = "1.1.0" # sea-orm version
 features = [
     "debug-print",
     "runtime-tokio-native-tls",
@@ -16,4 +16,4 @@ features = [
 ]
 
 [dev-dependencies]
-tokio = { version = "1.20.0", features = ["macros", "rt"] }
+tokio = { version = "1.40.0", features = ["macros", "rt"] }

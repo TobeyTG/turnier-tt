@@ -56,17 +56,25 @@ export interface Match {
   group_id?: number;
   match_date?: string;
   table_name?: string;
+  done: boolean;
 }
 
 export interface MatchSet {
-  id: number;
+  id?: number;
   match_id: number;
   set_number: number;
-  player1_points: number;
-  player2_points: number;
+  player1_score: number;
+  player2_score: number;
 }
 
 export interface Club {
   id: number;
   name: string;
+}
+
+export interface Tournament {
+  id?: number;
+  name: string;
+  place: string;
+  print_on_shout: boolean;
 }

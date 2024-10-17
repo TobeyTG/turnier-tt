@@ -15,6 +15,7 @@ pub struct Model {
     pub group_id: Option<i32>,
     pub match_date: Option<String>,
     pub table_name: Option<String>,
+    pub done: bool,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
@@ -51,6 +52,8 @@ pub enum Relation {
         on_delete = "Cascade"
     )]
     Player1,
+    #[sea_orm(has_many = "super::set::Entity")]
+    Set,
 }
 
 impl Related<super::division::Entity> for Entity {
@@ -62,6 +65,12 @@ impl Related<super::division::Entity> for Entity {
 impl Related<super::group::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::Group.def()
+    }
+}
+
+impl Related<super::set::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Set.def()
     }
 }
 

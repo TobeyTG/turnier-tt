@@ -1,9 +1,9 @@
 import { getDivisions } from "@/backend/division";
-import { Division, Group, Match, Player } from "@/types/db";
+import { Division, Group, Match, MatchSet, Player } from "@/types/db";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
-import { getMatchesByDivisionId } from "@/backend/match";
+import { getMatchesByDivisionIdNotDone } from "@/backend/match";
 import { useDraggable } from "@dnd-kit/core";
 
 export default function MatchList() {
@@ -15,7 +15,7 @@ export default function MatchList() {
 
   const matchesQuery = useQuery({
     queryKey: ["matches", selectedDivision?.id],
-    queryFn: () => getMatchesByDivisionId(selectedDivision?.id),
+    queryFn: () => getMatchesByDivisionIdNotDone(selectedDivision?.id),
   });
 
   const selectDivision = (value: string) => {
@@ -25,7 +25,7 @@ export default function MatchList() {
 
   return (
     <div className="flex w-1/3 flex-col">
-      <div className="flex flex-row items-center gap-4">
+      <div className="mb-4 flex flex-row items-center gap-4">
         <h2 className="font-bold">Spielklasse</h2>
         <Select value={String(selectedDivision?.id || "null")} onValueChange={selectDivision}>
           <SelectTrigger className="w-44 border-4 border-solid border-gray-200 p-4">
@@ -62,7 +62,7 @@ export default function MatchList() {
 
         <div className="col-span-9 mb-2 border-b-4 border-blue-500"></div>
         <div className="col-span-9 flex flex-col">
-          {matchesQuery.data?.map((match: [Match, Player, Player, Group, Division]) => (
+          {matchesQuery.data?.map((match: [Match, Player, Player, Group, Division, MatchSet[]]) => (
             <MatchEntry match={match} key={match[0].id} />
           ))}
         </div>
@@ -71,7 +71,7 @@ export default function MatchList() {
   );
 }
 
-function MatchEntry({ match }: { match: [Match, Player, Player, Group, Division] }) {
+function MatchEntry({ match }: { match: [Match, Player, Player, Group, Division, MatchSet[]] }) {
   const { attributes, listeners, setNodeRef } = useDraggable({
     id: "match-" + match[0].id,
   });

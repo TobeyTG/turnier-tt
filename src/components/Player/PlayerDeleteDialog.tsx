@@ -77,7 +77,7 @@ export default function PlayerDeleteDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>abbrechen</AlertDialogCancel>
-          <AlertDialogAction onClick={handleDelete} className="bg-red-700 hover:bg-red-900">
+          <AlertDialogAction onClick={handleDelete} className="bg-red-500 hover:bg-red-700">
             Löschen
           </AlertDialogAction>
         </AlertDialogFooter>

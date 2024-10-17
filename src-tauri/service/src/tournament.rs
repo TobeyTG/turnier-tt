@@ -1,0 +1,36 @@
+use ::entity::tournament;
+use sea_orm::*;
+
+pub struct TournamentService;
+
+impl TournamentService {
+    pub async fn get_tournament(
+        db: &DatabaseConnection,
+    ) -> Result<Option<tournament::Model>, DbErr> {
+        tournament::Entity::find().one(db).await
+    }
+
+    pub async fn create_or_update_tournament(
+        db: &DatabaseConnection,
+        form_data: tournament::Model,
+    ) -> Result<tournament::ActiveModel, DbErr> {
+        if let Some(existing_tournament) = tournament::Entity::find().one(db).await? {
+            let mut tournament: tournament::ActiveModel = existing_tournament.into();
+
+            tournament.name = Set(form_data.name);
+            tournament.place = Set(form_data.place);
+            tournament.print_on_shout = Set(form_data.print_on_shout);
+
+            tournament.save(db).await
+        } else {
+            tournament::ActiveModel {
+                name: Set(form_data.name),
+                place: Set(form_data.place),
+                print_on_shout: Set(form_data.print_on_shout),
+                ..Default::default()
+            }
+            .save(db)
+            .await
+        }
+    }
+}

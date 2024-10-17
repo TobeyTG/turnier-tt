@@ -4,6 +4,8 @@ import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 import eslintPluginUnicorn from "eslint-plugin-unicorn";
+import { fixupPluginRules } from "@eslint/compat";
+import eslintPluginReact from "eslint-plugin-react";
 
 export default tseslint.config({
   extends: [js.configs.recommended, ...tseslint.configs.recommended],
@@ -14,7 +16,8 @@ export default tseslint.config({
     globals: globals.browser,
   },
   plugins: {
-    "react-hooks": reactHooks,
+    "react-hooks": fixupPluginRules(reactHooks),
+    react: eslintPluginReact,
     "react-refresh": reactRefresh,
     unicorn: eslintPluginUnicorn,
   },

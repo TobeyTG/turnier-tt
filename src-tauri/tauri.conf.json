@@ -36,7 +36,7 @@
   },
   "productName": "TurnierTT",
   "mainBinaryName": "TurnierTT",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "identifier": "turnier-tt",
   "plugins": {},
   "app": {

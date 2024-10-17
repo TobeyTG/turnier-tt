@@ -1,6 +1,6 @@
-import { addMatchToTable, getAllMatches } from "@/backend/match";
+import { addMatchToTable, getAllMatchesNotDone } from "@/backend/match";
 import MatchList from "@/components/Matches/MatchList";
-import { Division, Group, Match, Player } from "@/types/db";
+import { Division, Group, Match, MatchSet, Player } from "@/types/db";
 import { DndContext, DragEndEvent, DragOverlay, DragStartEvent } from "@dnd-kit/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -8,13 +8,17 @@ import { useState } from "react";
 import { snapCenterToCursor } from "@dnd-kit/modifiers";
 import Tables from "@/components/Matches/Tables";
 import { fixCursorSnapOffset } from "@/utils/dnd";
+import MatchDialog from "@/components/Matches/MatchDialog";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/matches")({
   component: Matches,
 });
 
 function Matches() {
-  const [activeMatch, setActiveMatch] = useState<[Match, Player, Player, Group, Division] | null>();
+  const [activeMatch, setActiveMatch] = useState<[Match, Player, Player, Group, Division, MatchSet[]]>();
+  const [matchDialogOpen, setMatchDialogOpen] = useState(false);
+  const [dialogMatch, setDialogMatch] = useState<[Match, Player, Player, Group, Division, MatchSet[]]>();
   const queryClient = useQueryClient();
 
   const handleDragEnd = async (event: DragEndEvent) => {
@@ -22,6 +26,7 @@ function Matches() {
     if (!over) return;
     const tableId = String(over.id).split("-")[1];
     if (!activeMatch) return;
+    if (matches.some((match) => match[0].table_name === tableId)) return toast.error("Tisch bereits belegt");
 
     await addMatchToTable(activeMatch[0], Number(tableId));
     queryClient.invalidateQueries({ queryKey: ["matches"] });
@@ -29,7 +34,7 @@ function Matches() {
 
   const matchesQuery = useQuery({
     queryKey: ["matches"],
-    queryFn: getAllMatches,
+    queryFn: getAllMatchesNotDone,
   });
 
   const matches = matchesQuery.data || [];
@@ -42,9 +47,9 @@ function Matches() {
 
   return (
     <DndContext onDragEnd={handleDragEnd} onDragStart={handleDragStart} collisionDetection={fixCursorSnapOffset}>
-      <div className="min-w-screen flex min-h-[calc(100vh-102px)] flex-row gap-8 p-6">
+      <div className="min-w-screen flex max-h-[calc(100vh-102px)] min-h-[calc(100vh-102px)] gap-8 p-6 first-letter:flex-row">
         <MatchList />
-        <Tables matches={matches} />
+        <Tables matches={matches} setDialogOpen={setMatchDialogOpen} setDialogMatch={setDialogMatch} />
       </div>
       <DragOverlay modifiers={[snapCenterToCursor]}>
         {activeMatch ? (
@@ -55,6 +60,7 @@ function Matches() {
           </div>
         ) : null}
       </DragOverlay>
+      <MatchDialog open={matchDialogOpen} setOpen={setMatchDialogOpen} match={dialogMatch} />
     </DndContext>
   );
 }

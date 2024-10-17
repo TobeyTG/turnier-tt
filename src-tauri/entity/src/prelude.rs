@@ -6,3 +6,5 @@ pub use super::group_player::Entity as GroupPlayer;
 pub use super::player::Entity as Player;
 pub use super::player_division::Entity as PlayerDivision;
 pub use super::r#match::Entity as Match;
+pub use super::set::Entity as Set;
+pub use super::tournament::Entity as Tournament;

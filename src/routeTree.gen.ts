@@ -13,14 +13,15 @@ import { createFileRoute } from '@tanstack/react-router'
 // Import Routes
 
 import { Route as rootRoute } from './routes/__root'
+import { Route as ResultsImport } from './routes/results'
 import { Route as PlayersImport } from './routes/players'
 import { Route as MatchesImport } from './routes/matches'
 import { Route as GroupsImport } from './routes/groups'
 import { Route as IndexImport } from './routes/index'
 import { Route as DivisionIndexImport } from './routes/division/index'
-import { Route as DivisionPageImport } from './routes/division/page'
 import { Route as DivisionListImport } from './routes/division/list'
 import { Route as DivisionCreateImport } from './routes/division/create'
+import { Route as DivisionDivisionIdImport } from './routes/division/$divisionId'
 
 // Create Virtual Routes
 
@@ -32,6 +33,11 @@ const AboutLazyRoute = AboutLazyImport.update({
   path: '/about',
   getParentRoute: () => rootRoute,
 } as any).lazy(() => import('./routes/about.lazy').then((d) => d.Route))
+
+const ResultsRoute = ResultsImport.update({
+  path: '/results',
+  getParentRoute: () => rootRoute,
+} as any)
 
 const PlayersRoute = PlayersImport.update({
   path: '/players',
@@ -58,11 +64,6 @@ const DivisionIndexRoute = DivisionIndexImport.update({
   getParentRoute: () => rootRoute,
 } as any)
 
-const DivisionPageRoute = DivisionPageImport.update({
-  path: '/division/page',
-  getParentRoute: () => rootRoute,
-} as any)
-
 const DivisionListRoute = DivisionListImport.update({
   path: '/division/list',
   getParentRoute: () => rootRoute,
@@ -70,6 +71,11 @@ const DivisionListRoute = DivisionListImport.update({
 
 const DivisionCreateRoute = DivisionCreateImport.update({
   path: '/division/create',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const DivisionDivisionIdRoute = DivisionDivisionIdImport.update({
+  path: '/division/$divisionId',
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -105,11 +111,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlayersImport
       parentRoute: typeof rootRoute
     }
+    '/results': {
+      id: '/results'
+      path: '/results'
+      fullPath: '/results'
+      preLoaderRoute: typeof ResultsImport
+      parentRoute: typeof rootRoute
+    }
     '/about': {
       id: '/about'
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutLazyImport
+      parentRoute: typeof rootRoute
+    }
+    '/division/$divisionId': {
+      id: '/division/$divisionId'
+      path: '/division/$divisionId'
+      fullPath: '/division/$divisionId'
+      preLoaderRoute: typeof DivisionDivisionIdImport
       parentRoute: typeof rootRoute
     }
     '/division/create': {
@@ -124,13 +144,6 @@ declare module '@tanstack/react-router' {
       path: '/division/list'
       fullPath: '/division/list'
       preLoaderRoute: typeof DivisionListImport
-      parentRoute: typeof rootRoute
-    }
-    '/division/page': {
-      id: '/division/page'
-      path: '/division/page'
-      fullPath: '/division/page'
-      preLoaderRoute: typeof DivisionPageImport
       parentRoute: typeof rootRoute
     }
     '/division/': {
@@ -150,10 +163,11 @@ export interface FileRoutesByFullPath {
   '/groups': typeof GroupsRoute
   '/matches': typeof MatchesRoute
   '/players': typeof PlayersRoute
+  '/results': typeof ResultsRoute
   '/about': typeof AboutLazyRoute
+  '/division/$divisionId': typeof DivisionDivisionIdRoute
   '/division/create': typeof DivisionCreateRoute
   '/division/list': typeof DivisionListRoute
-  '/division/page': typeof DivisionPageRoute
   '/division': typeof DivisionIndexRoute
 }
 
@@ -162,10 +176,11 @@ export interface FileRoutesByTo {
   '/groups': typeof GroupsRoute
   '/matches': typeof MatchesRoute
   '/players': typeof PlayersRoute
+  '/results': typeof ResultsRoute
   '/about': typeof AboutLazyRoute
+  '/division/$divisionId': typeof DivisionDivisionIdRoute
   '/division/create': typeof DivisionCreateRoute
   '/division/list': typeof DivisionListRoute
-  '/division/page': typeof DivisionPageRoute
   '/division': typeof DivisionIndexRoute
 }
 
@@ -175,10 +190,11 @@ export interface FileRoutesById {
   '/groups': typeof GroupsRoute
   '/matches': typeof MatchesRoute
   '/players': typeof PlayersRoute
+  '/results': typeof ResultsRoute
   '/about': typeof AboutLazyRoute
+  '/division/$divisionId': typeof DivisionDivisionIdRoute
   '/division/create': typeof DivisionCreateRoute
   '/division/list': typeof DivisionListRoute
-  '/division/page': typeof DivisionPageRoute
   '/division/': typeof DivisionIndexRoute
 }
 
@@ -189,10 +205,11 @@ export interface FileRouteTypes {
     | '/groups'
     | '/matches'
     | '/players'
+    | '/results'
     | '/about'
+    | '/division/$divisionId'
     | '/division/create'
     | '/division/list'
-    | '/division/page'
     | '/division'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -200,10 +217,11 @@ export interface FileRouteTypes {
     | '/groups'
     | '/matches'
     | '/players'
+    | '/results'
     | '/about'
+    | '/division/$divisionId'
     | '/division/create'
     | '/division/list'
-    | '/division/page'
     | '/division'
   id:
     | '__root__'
@@ -211,10 +229,11 @@ export interface FileRouteTypes {
     | '/groups'
     | '/matches'
     | '/players'
+    | '/results'
     | '/about'
+    | '/division/$divisionId'
     | '/division/create'
     | '/division/list'
-    | '/division/page'
     | '/division/'
   fileRoutesById: FileRoutesById
 }
@@ -224,10 +243,11 @@ export interface RootRouteChildren {
   GroupsRoute: typeof GroupsRoute
   MatchesRoute: typeof MatchesRoute
   PlayersRoute: typeof PlayersRoute
+  ResultsRoute: typeof ResultsRoute
   AboutLazyRoute: typeof AboutLazyRoute
+  DivisionDivisionIdRoute: typeof DivisionDivisionIdRoute
   DivisionCreateRoute: typeof DivisionCreateRoute
   DivisionListRoute: typeof DivisionListRoute
-  DivisionPageRoute: typeof DivisionPageRoute
   DivisionIndexRoute: typeof DivisionIndexRoute
 }
 
@@ -236,10 +256,11 @@ const rootRouteChildren: RootRouteChildren = {
   GroupsRoute: GroupsRoute,
   MatchesRoute: MatchesRoute,
   PlayersRoute: PlayersRoute,
+  ResultsRoute: ResultsRoute,
   AboutLazyRoute: AboutLazyRoute,
+  DivisionDivisionIdRoute: DivisionDivisionIdRoute,
   DivisionCreateRoute: DivisionCreateRoute,
   DivisionListRoute: DivisionListRoute,
-  DivisionPageRoute: DivisionPageRoute,
   DivisionIndexRoute: DivisionIndexRoute,
 }
 
@@ -259,10 +280,11 @@ export const routeTree = rootRoute
         "/groups",
         "/matches",
         "/players",
+        "/results",
         "/about",
+        "/division/$divisionId",
         "/division/create",
         "/division/list",
-        "/division/page",
         "/division/"
       ]
     },
@@ -278,17 +300,20 @@ export const routeTree = rootRoute
     "/players": {
       "filePath": "players.tsx"
     },
+    "/results": {
+      "filePath": "results.tsx"
+    },
     "/about": {
       "filePath": "about.lazy.tsx"
+    },
+    "/division/$divisionId": {
+      "filePath": "division/$divisionId.tsx"
     },
     "/division/create": {
       "filePath": "division/create.tsx"
     },
     "/division/list": {
       "filePath": "division/list.tsx"
-    },
-    "/division/page": {
-      "filePath": "division/page.tsx"
     },
     "/division/": {
       "filePath": "division/index.tsx"
