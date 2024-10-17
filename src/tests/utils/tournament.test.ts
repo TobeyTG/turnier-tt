@@ -1,8 +1,55 @@
 import { describe, it, expect } from "vitest";
 import { Group, Player } from "@/types/db";
 import { calculateAverageTTR, calculateGroupSizes, shufflePlayersToGroups } from "@/utils/tournament";
+import { parseScoreInput } from "@/utils/matchUtils";
 
 describe("Test Tournament Utility Functions", () => {
+  describe("parseScoreInput", () => {
+    it("should parse score input correctly 1", () => {
+      const scoreInput = "3, 4, 5";
+      const result = parseScoreInput(scoreInput);
+      expect(result).toEqual({
+        player1_scores: [11, 11, 11, 0, 0],
+        player2_scores: [3, 4, 5, 0, 0],
+        won: true,
+        winner: "player1",
+      });
+    });
+
+    it("should parse score input correctly 2", () => {
+      const scoreInput = "11, -11, 10, -10, 12";
+      const result = parseScoreInput(scoreInput);
+      expect(result).toEqual({
+        player1_scores: [13, 11, 12, 10, 14],
+        player2_scores: [11, 13, 10, 12, 12],
+        won: true,
+        winner: "player1",
+      });
+    });
+
+    it("should parse score input correctly 3", () => {
+      const scoreInput = "11, -11, -10, -10, 12";
+      const result = parseScoreInput(scoreInput);
+      expect(result).toEqual({
+        player1_scores: [13, 11, 10, 10, 0],
+        player2_scores: [11, 13, 12, 12, 0],
+        won: true,
+        winner: "player2",
+      });
+    });
+
+    it("should parse score input correctly 4", () => {
+      const scoreInput = "-8, 11, 2, -11,";
+      const result = parseScoreInput(scoreInput);
+      console.log(result);
+      expect(result).toEqual({
+        player1_scores: [8, 13, 11, 11, 0],
+        player2_scores: [11, 11, 2, 13, 0],
+        won: false,
+        winner: null,
+      });
+    });
+  });
   describe("calculateGroupSizes", () => {
     it("should return correct group sizes for 10 players and 3 groups", () => {
       const result = calculateGroupSizes(10, 3);

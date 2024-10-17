@@ -37,7 +37,7 @@ export const parseScoreInput = (scoreInput: string): MatchStats => {
     player1_scores.push(p1);
     player2_scores.push(p2);
     if (p1 > p2) player1Wins++;
-    else player2Wins++;
+    else if (p1 < p2) player2Wins++;
   });
 
   padScores(player1_scores, player2_scores);
