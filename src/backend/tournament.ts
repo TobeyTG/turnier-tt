@@ -1,5 +1,6 @@
 import { Tournament } from "@/types/db";
 import { invokeWithErrorHandling } from "./invoke";
+import { invoke } from "@tauri-apps/api/core";
 
 export async function createOrUpdateTournament(tournament: Tournament): Promise<void> {
   return await invokeWithErrorHandling<void>("create_or_update_tournament", {
@@ -8,5 +9,14 @@ export async function createOrUpdateTournament(tournament: Tournament): Promise<
 }
 
 export async function getTournament(): Promise<Tournament> {
-  return await invokeWithErrorHandling<Tournament>("get_tournament");
+  try {
+    const tournament = await invoke<Tournament>("get_tournament");
+    return tournament;
+  } catch {
+    return {
+      name: "",
+      place: "",
+      print_on_shout: false,
+    };
+  }
 }
