@@ -41,7 +41,6 @@ describe("Test Tournament Utility Functions", () => {
     it("should parse score input correctly 4", () => {
       const scoreInput = "-8, 11, 2, -11,";
       const result = parseScoreInput(scoreInput);
-      console.log(result);
       expect(result).toEqual({
         player1_scores: [8, 13, 11, 11, 0],
         player2_scores: [11, 11, 2, 13, 0],
