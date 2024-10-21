@@ -55,6 +55,7 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
     } finally {
       setTimeout(() => {
         debounceRef.current = false;
+        setScoreInput("");
       }, 300);
     }
   };
