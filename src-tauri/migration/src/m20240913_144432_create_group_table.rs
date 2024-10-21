@@ -13,7 +13,6 @@ impl MigrationTrait for Migration {
                     .if_not_exists()
                     .col(pk_auto(Group::Id))
                     .col(string(Group::Name))
-                    .col(integer(Group::QualifyingPlaces))
                     .col(integer(Group::DivisionId).not_null())
                     .foreign_key(
                         ForeignKey::create()
@@ -38,7 +37,6 @@ enum Group {
     Table,
     Id,
     Name,
-    QualifyingPlaces,
     DivisionId,
 }
 

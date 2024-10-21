@@ -30,6 +30,7 @@ export interface Division {
   play_out_third_place?: boolean;
   play_out_all_ko_places?: boolean;
   ko_troust_round?: boolean;
+  qualifying_places?: number;
 }
 
 export interface Group {
@@ -50,13 +51,17 @@ export interface PlayerDivision {
 
 export interface Match {
   id?: number;
-  player1: number;
-  player2: number;
+  player1?: number;
+  player2?: number;
   division_id: number;
   group_id?: number;
   match_date?: string;
   table_name?: string;
   done: boolean;
+  winner?: number;
+  parent_match_id?: number;
+  round?: number;
+  match_type: "ko" | "group";
 }
 
 export interface MatchSet {

@@ -43,6 +43,7 @@ impl MigrationTrait for Migration {
                             .null(),
                     )
                     .col(ColumnDef::new(Division::KoTroustRound).boolean().null())
+                    .col(ColumnDef::new(Division::QualifyingPlaces).unsigned().null())
                     .to_owned(),
             )
             .await
@@ -76,4 +77,5 @@ pub enum Division {
     PlayOutThirdPlace,
     PlayOutAllKoPlaces,
     KoTroustRound,
+    QualifyingPlaces,
 }

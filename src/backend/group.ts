@@ -2,11 +2,10 @@ import { Group } from "@/types/db";
 import { invokeWithErrorHandling } from "./invoke";
 import { deleteMatchesByDivisionId } from "./match";
 
-export async function createGroups(divisionId: number, count: number, qualifyingPlaces: number): Promise<Group[]> {
+export async function createGroups(divisionId: number, count: number): Promise<Group[]> {
   return invokeWithErrorHandling<Group[]>("create_groups", {
     divisionId,
     groupCount: count,
-    qualifyingPlaces,
   });
 }
 

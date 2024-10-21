@@ -16,6 +16,7 @@ import { Route as rootRoute } from './routes/__root'
 import { Route as ResultsImport } from './routes/results'
 import { Route as PlayersImport } from './routes/players'
 import { Route as MatchesImport } from './routes/matches'
+import { Route as KoImport } from './routes/ko'
 import { Route as GroupsImport } from './routes/groups'
 import { Route as IndexImport } from './routes/index'
 import { Route as DivisionIndexImport } from './routes/division/index'
@@ -46,6 +47,11 @@ const PlayersRoute = PlayersImport.update({
 
 const MatchesRoute = MatchesImport.update({
   path: '/matches',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const KoRoute = KoImport.update({
+  path: '/ko',
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -95,6 +101,13 @@ declare module '@tanstack/react-router' {
       path: '/groups'
       fullPath: '/groups'
       preLoaderRoute: typeof GroupsImport
+      parentRoute: typeof rootRoute
+    }
+    '/ko': {
+      id: '/ko'
+      path: '/ko'
+      fullPath: '/ko'
+      preLoaderRoute: typeof KoImport
       parentRoute: typeof rootRoute
     }
     '/matches': {
@@ -161,6 +174,7 @@ declare module '@tanstack/react-router' {
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/groups': typeof GroupsRoute
+  '/ko': typeof KoRoute
   '/matches': typeof MatchesRoute
   '/players': typeof PlayersRoute
   '/results': typeof ResultsRoute
@@ -174,6 +188,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/groups': typeof GroupsRoute
+  '/ko': typeof KoRoute
   '/matches': typeof MatchesRoute
   '/players': typeof PlayersRoute
   '/results': typeof ResultsRoute
@@ -188,6 +203,7 @@ export interface FileRoutesById {
   __root__: typeof rootRoute
   '/': typeof IndexRoute
   '/groups': typeof GroupsRoute
+  '/ko': typeof KoRoute
   '/matches': typeof MatchesRoute
   '/players': typeof PlayersRoute
   '/results': typeof ResultsRoute
@@ -203,6 +219,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/groups'
+    | '/ko'
     | '/matches'
     | '/players'
     | '/results'
@@ -215,6 +232,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/groups'
+    | '/ko'
     | '/matches'
     | '/players'
     | '/results'
@@ -227,6 +245,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/groups'
+    | '/ko'
     | '/matches'
     | '/players'
     | '/results'
@@ -241,6 +260,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   GroupsRoute: typeof GroupsRoute
+  KoRoute: typeof KoRoute
   MatchesRoute: typeof MatchesRoute
   PlayersRoute: typeof PlayersRoute
   ResultsRoute: typeof ResultsRoute
@@ -254,6 +274,7 @@ export interface RootRouteChildren {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   GroupsRoute: GroupsRoute,
+  KoRoute: KoRoute,
   MatchesRoute: MatchesRoute,
   PlayersRoute: PlayersRoute,
   ResultsRoute: ResultsRoute,
@@ -278,6 +299,7 @@ export const routeTree = rootRoute
       "children": [
         "/",
         "/groups",
+        "/ko",
         "/matches",
         "/players",
         "/results",
@@ -293,6 +315,9 @@ export const routeTree = rootRoute
     },
     "/groups": {
       "filePath": "groups.tsx"
+    },
+    "/ko": {
+      "filePath": "ko.tsx"
     },
     "/matches": {
       "filePath": "matches.tsx"

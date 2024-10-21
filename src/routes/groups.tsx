@@ -1,6 +1,6 @@
 import { createGroups, deleteGroups, getGroupsByDivisionId, removeAllPlayersFromDivisionGroups } from "@/backend/group";
 import { getPlayers, getPlayersByDivisionId } from "@/backend/player";
-import { getDivisions } from "@/backend/division";
+import { getDivisions, setQualifyingPlacesForDivision } from "@/backend/division";
 import GroupComponent from "@/components/Group/Group";
 import LoadingIndicator from "@/components/LoadingIndicator";
 import PlayerListComponent from "@/components/Player/PlayerList";
@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Division } from "@/types/db";
 import { calculateGroupSizes, generateShuffledGroups } from "@/utils/tournament";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { DndContext, DragEndEvent } from "@dnd-kit/core";
 import { createGroupPlayerWithMatches } from "@/backend/group-player";
@@ -24,6 +24,7 @@ function Groups() {
   const [qualifyingPlaces, setQualifyingPlaces] = useState<number>(2);
   const [system, setSystem] = useState<string>("gruppe-ko");
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const divisionQuery = useQuery({
     queryKey: ["divisions"],
@@ -47,7 +48,11 @@ function Groups() {
     if (!selectedDivision) {
       return;
     }
-    await createGroups(selectedDivision.id, groupsCount, qualifyingPlaces);
+    await Promise.all([
+      createGroups(selectedDivision.id, groupsCount),
+      setQualifyingPlacesForDivision(selectedDivision.id, qualifyingPlaces),
+    ]);
+
     queryClient.invalidateQueries({ queryKey: ["groups", selectedDivision.id] });
   };
 
@@ -156,6 +161,19 @@ function Groups() {
             ) : (
               <span className="font-semibold text-green-600">{playersQuery.data?.length}</span>
             )}
+          </div>
+          <div className="mb-5 mt-2 flex gap-2">
+            <Button className="w-max rounded bg-green-600 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-green-700">
+              Vorrunde Gruppe
+            </Button>
+            <Button
+              className="w-max rounded border-2 border-solid border-green-600 bg-white px-4 py-2 text-center font-semibold text-green-600 transition-colors duration-200 hover:bg-white hover:text-green-700"
+              onClick={() => {
+                navigate({ to: "/ko" });
+              }}
+            >
+              Endrunde KO
+            </Button>
           </div>
           <div className="flex items-center gap-2">
             <span>Annzahl der Gruppen</span>

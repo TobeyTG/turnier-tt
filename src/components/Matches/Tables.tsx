@@ -104,7 +104,7 @@ function Table({ number, match, currentTime, queryClient, setDialogOpen, setDial
   const handleDelete = async () => {
     if (!match) return;
     await removeMatchFromTable(match[0]);
-    queryClient.invalidateQueries({ queryKey: ["matches"] });
+    queryClient.invalidateQueries({ queryKey: ["matches-not-done"] });
   };
 
   const handlePrint = async () => {

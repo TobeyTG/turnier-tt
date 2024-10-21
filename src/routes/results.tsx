@@ -27,7 +27,7 @@ function Results() {
   });
 
   const matchesQuery = useQuery({
-    queryKey: ["matches", selectedDivision?.id],
+    queryKey: ["matches-done", selectedDivision?.id],
     queryFn: () => getMatchesByDivisionIdDone(selectedDivision?.id),
   });
 

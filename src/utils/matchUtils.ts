@@ -1,3 +1,8 @@
+import { getDivisionByID } from "@/backend/division";
+import { getGroupsByDivisionId } from "@/backend/group";
+import { getGroupPlayersByGroupId } from "@/backend/group-player";
+import { getMatchesByDivisionIdDone } from "@/backend/match";
+import { getPlayerByDivisionIdNotInKo, getPlayersByDivisionId } from "@/backend/player";
 import { Division, Group, Match, MatchSet, Player } from "@/types/db";
 
 export interface MatchStats {
@@ -121,6 +126,60 @@ export const calcuateWinLossRatioGame = (
   });
 
   return [wins, losses];
+};
+
+export const getPlayersQualifiedForKo = async (division_id: number) => {
+  const [players, matches, groups, playersNotInKo, division] = await Promise.all([
+    getPlayersByDivisionId(division_id),
+    getMatchesByDivisionIdDone(division_id),
+    getGroupsByDivisionId(division_id),
+    getPlayerByDivisionIdNotInKo(division_id),
+    getDivisionByID(division_id),
+  ]);
+
+  const sortedPlayers = sortPlayers(players, matches);
+
+  const groupPlayersPromises = groups.map((group) => getGroupPlayersByGroupId(group.id));
+  const groupPlayersArrays = await Promise.all(groupPlayersPromises);
+  const groupPlayers = groupPlayersArrays.flat();
+
+  const playerGroupMap = new Map<number, number>();
+  groupPlayers.forEach((gp) => {
+    playerGroupMap.set(gp.player_id, gp.group_id);
+  });
+
+  const playersByGroup = sortedPlayers.reduce(
+    (acc, player) => {
+      const groupId = playerGroupMap.get(player.id);
+      if (groupId) {
+        if (!acc[groupId]) acc[groupId] = [];
+        acc[groupId].push(player);
+      }
+      return acc;
+    },
+    {} as Record<number, Player[]>,
+  );
+
+  let qualifiedPlayers: Player[] = [];
+  groups.forEach((group) => {
+    const qualifyingPlaces = division.qualifying_places || 0;
+    const groupPlayers = playersByGroup[group.id] || [];
+    qualifiedPlayers = qualifiedPlayers.concat(groupPlayers.slice(0, qualifyingPlaces));
+  });
+
+  const koTreeSize = Math.pow(2, Math.ceil(Math.log2(qualifiedPlayers.length)));
+  const spotsToFill = koTreeSize - qualifiedPlayers.length;
+
+  if (spotsToFill > 0) {
+    const remainingPlayers = sortedPlayers.filter((player) => !qualifiedPlayers.includes(player));
+    qualifiedPlayers = qualifiedPlayers.concat(remainingPlayers.slice(0, spotsToFill));
+  }
+
+  const playersNotInKoButQualified = qualifiedPlayers.filter((player) =>
+    playersNotInKo.some((p) => p.id === player.id),
+  );
+
+  return playersNotInKoButQualified;
 };
 
 export const calcuateWinLossRatioSet = (

@@ -29,11 +29,11 @@ function Matches() {
     if (matches.some((match) => match[0].table_name === tableId)) return toast.error("Tisch bereits belegt");
 
     await addMatchToTable(activeMatch[0], Number(tableId));
-    queryClient.invalidateQueries({ queryKey: ["matches"] });
+    queryClient.invalidateQueries({ queryKey: ["matches-not-done"] });
   };
 
   const matchesQuery = useQuery({
-    queryKey: ["matches"],
+    queryKey: ["matches-not-done"],
     queryFn: getAllMatchesNotDone,
   });
 

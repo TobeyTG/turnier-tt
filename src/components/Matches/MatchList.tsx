@@ -14,7 +14,7 @@ export default function MatchList() {
   });
 
   const matchesQuery = useQuery({
-    queryKey: ["matches", selectedDivision?.id],
+    queryKey: ["matches-not-done", selectedDivision?.id],
     queryFn: () => getMatchesByDivisionIdNotDone(selectedDivision?.id),
   });
 
@@ -76,10 +76,14 @@ function MatchEntry({ match }: { match: [Match, Player, Player, Group, Division,
     id: "match-" + match[0].id,
   });
 
+  if (match[1] == null || match[2] == null) {
+    return;
+  }
+
   return (
     <div ref={setNodeRef} {...listeners} {...attributes} className="grid w-full cursor-grab grid-cols-9 items-center">
       <span className="truncate">{match[0].id}</span>
-      <span className="truncate">{match[3].name}</span>
+      <span className="truncate">{match[3] ? match[3].name : "ko"}</span>
       <span className="truncate">{"Einzel"}</span>
       <span className="col-span-2 truncate">
         {match[1].last_name}, {match[1].first_name.charAt(0)}.

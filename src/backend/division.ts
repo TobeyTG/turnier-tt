@@ -13,3 +13,7 @@ export async function getDivisions(): Promise<Division[]> {
 export async function getDivisionByID(id: number): Promise<Division> {
   return invokeWithErrorHandling<Division>("get_division_by_id", { id });
 }
+
+export async function setQualifyingPlacesForDivision(divisionId: number, places: number): Promise<void> {
+  await invokeWithErrorHandling<void>("set_qualifying_places", { divisionId, qualifyingPlaces: places });
+}

@@ -44,9 +44,13 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
     if (debounceRef.current) return;
     debounceRef.current = true;
     try {
-      await Promise.all([saveMatchStats(match[0], matchStats, match[0].done), setMatchDone(match[0])]);
+      await Promise.all([
+        saveMatchStats(match[0], matchStats, match[0].done),
+        setMatchDone(match[0], matchStats.winner!),
+      ]);
       queryClient.invalidateQueries({ queryKey: ["matches-in-group", match[0].group_id] });
-      queryClient.invalidateQueries({ queryKey: ["matches"] });
+      queryClient.invalidateQueries({ queryKey: ["matches-not-done"] });
+      queryClient.invalidateQueries({ queryKey: ["matches-done"] });
       handleDialogChange(false);
     } finally {
       setTimeout(() => {
@@ -80,7 +84,7 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
         <DialogHeader className="mt-4 flex flex-row items-center justify-between">
           <DialogTitle className="header-font text-xl font-bold text-green-600">Spieleingabe</DialogTitle>
           <span className="header-font flex items-center justify-center text-sm font-bold text-gray-500">
-            {match[3].name}
+            {match[3]?.name}
           </span>
         </DialogHeader>
         <span className="mb-5 w-full border-b-2 border-solid border-blue-500"></span>

@@ -10,7 +10,6 @@ pub struct Model {
     #[serde(skip_deserializing)]
     pub id: i32,
     pub name: String,
-    pub qualifying_places: i32,
     pub division_id: i32,
 }
 

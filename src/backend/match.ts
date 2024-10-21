@@ -1,12 +1,10 @@
 import { Division, Group, Match, Player, MatchSet } from "@/types/db";
 import { invokeWithErrorHandling } from "./invoke";
+import { advancePlayerInKo } from "@/utils/ko";
 
-export async function createMatch(match: Match): Promise<void> {
-  await invokeWithErrorHandling<void>("create_match", {
-    match: {
-      ...match,
-      done: false,
-    },
+export async function createMatch(match: Match): Promise<Match> {
+  return await invokeWithErrorHandling<Match>("create_match", {
+    match: match,
   });
 }
 
@@ -108,11 +106,49 @@ export async function removeMatchFromTable(match: Match): Promise<void> {
   });
 }
 
-export async function setMatchDone(match: Match): Promise<void> {
-  const new_match = { ...match, done: true, match_date: null };
+export async function setMatchDone(match: Match, winner: "player1" | "player2"): Promise<void> {
+  const new_match = {
+    ...match,
+    done: true,
+    winner: winner === "player1" ? match.player1 : match.player2,
+  };
+  if (match.match_type === "ko") {
+    await advancePlayerInKo(new_match);
+  }
 
   await invokeWithErrorHandling<void>("update_match_by_id", {
     id: match.id,
     match: new_match,
+  });
+}
+
+export async function updateMatchById(match: Match): Promise<void> {
+  await invokeWithErrorHandling<void>("update_match_by_id", {
+    id: match.id,
+    match: match,
+  });
+}
+
+export async function getKoMatchesByDivisionId(
+  division_id: number,
+): Promise<[Match, Player | undefined, Player | undefined, Group, Division, MatchSet[]][]> {
+  return await invokeWithErrorHandling<[Match, Player | undefined, Player | undefined, Group, Division, MatchSet[]][]>(
+    "get_ko_matches_by_division_id",
+    {
+      divisionId: division_id,
+    },
+  );
+}
+
+export async function deleteKoMatchesByDivisionId(division_id: number): Promise<void> {
+  await invokeWithErrorHandling<void>("delete_ko_matches_by_division_id", { divisionId: division_id });
+}
+
+export async function removeAllPlayersFromKoByDivisionID(divisionId: number): Promise<void> {
+  await invokeWithErrorHandling<void>("remove_all_players_from_ko_by_division_id", { divisionId });
+}
+export async function getMatchById(id: number): Promise<[Match, Player, Player, Group, Division, MatchSet[]]> {
+  return await invokeWithErrorHandling<[Match, Player, Player, Group, Division, MatchSet[]]>("get_match_by_id", {
+    id: id,
   });
 }
