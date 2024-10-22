@@ -27,6 +27,19 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
   const queryClient = useQueryClient();
 
   useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Enter") {
+        handleSave();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [matchStats]);
+
+  useEffect(() => {
     if (match) {
       const existingStats = generateMatchStats(match[5]);
       if (match[5].length > 0) {
