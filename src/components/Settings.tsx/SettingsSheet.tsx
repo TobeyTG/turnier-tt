@@ -9,6 +9,7 @@ import { createOrUpdateTournament, getTournament } from "@/backend/tournament";
 import { CheckedState } from "@radix-ui/react-checkbox";
 import LoadingIndicator from "../LoadingIndicator";
 import { debounce } from "@/utils/debounce";
+import { createWindow } from "@/backend/window";
 
 interface tournamentData {
   name: string;
@@ -51,9 +52,12 @@ export default function SettingsSheet() {
     }
   }, [tournamentData]);
 
-  const updateTournament = useCallback((updatedData: tournamentData) => {
-    debouncedUpdateTournament(updatedData);
-  }, [debouncedUpdateTournament]);
+  const updateTournament = useCallback(
+    (updatedData: tournamentData) => {
+      debouncedUpdateTournament(updatedData);
+    },
+    [debouncedUpdateTournament],
+  );
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newName = e.target.value;
@@ -80,6 +84,10 @@ export default function SettingsSheet() {
     } catch (error) {
       console.error("Error deleting data", error);
     }
+  };
+
+  const showOnSecondaryScreen = async () => {
+    await createWindow("http://localhost:3000/show-results", "results", "Ergebnisse Turnier-TT");
   };
 
   if (isLoading) {
@@ -135,7 +143,14 @@ export default function SettingsSheet() {
           <div className="p-2">TODO</div>
 
           <h2 className="font-bold text-green-600">Ergebnisanzeige</h2>
-          <div className="p-2">TODO</div>
+          <div className="p-2">
+            <button
+              className="rounded bg-green-500 p-4 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-green-700"
+              onClick={showOnSecondaryScreen}
+            >
+              Ergebnisse anzeigen
+            </button>
+          </div>
 
           <h2 className="font-bold text-green-600">Daten Synchronisieren</h2>
           <div className="p-2">TODO</div>

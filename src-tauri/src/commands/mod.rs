@@ -8,3 +8,4 @@ pub mod player_division;
 pub mod set;
 pub mod splashscreen;
 pub mod tournament;
+pub mod window;

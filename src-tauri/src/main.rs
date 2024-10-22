@@ -63,6 +63,7 @@ async fn main() {
             commands::general::truncate_all_tables,
             commands::tournament::create_or_update_tournament,
             commands::tournament::get_tournament,
+            commands::window::create_window,
         ])
         .build(tauri::generate_context!())
         .expect("Error building the app");
