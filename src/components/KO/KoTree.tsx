@@ -26,24 +26,21 @@ export default function KoTree({ selectedDivision }: KoTreeProps) {
   const rounds = Math.max(...matchesSorted.map((match) => match[0].round ?? 0));
 
   return (
-    <div className="p-4">
-      <h2 className="mb-4 text-2xl font-bold">Turnierbaum</h2>
-      <div
-        className="grid gap-4"
-        style={{
-          gridTemplateColumns: `repeat(${rounds}, minmax(200px, 1fr))`,
-        }}
-      >
+    <div className="overflow-x-auto p-4">
+      <h2 className="mb-4 text-2xl font-bold">KO-Baum</h2>
+      <div className="flex">
         {Array.from({ length: rounds }, (_, i) => i + 1).map((round) => (
-          <div key={round} className="flex flex-col gap-4">
+          <div key={round} className="mr-32 flex flex-col last:mr-0">
             <h3 className="mb-2 text-lg font-semibold">
               {round === rounds ? "Finale" : round === rounds - 1 ? "Halbfinale" : `Round ${round}`}
             </h3>
-            {matchesSorted
-              .filter((match) => match[0].round === round)
-              .map((match) => (
-                <MatchCard key={match[0].id} match={match} />
-              ))}
+            <div className="flex h-full flex-col justify-around">
+              {matchesSorted
+                .filter((match) => match[0].round === round)
+                .map((match) => (
+                  <MatchCard key={match[0].id} match={match} />
+                ))}
+            </div>
           </div>
         ))}
       </div>
@@ -66,29 +63,31 @@ function MatchCard({ match }: MatchCardProps) {
   }, [matchData, player1, player2, group, division, matchSets]);
 
   return (
-    <div className="flex flex-col justify-center rounded border bg-white p-2 shadow-md">
-      <div
-        className={cn(
-          "mt-1 flex items-center justify-between",
-          matchData.winner === player1?.id ? "bg-green-100" : matchData.winner === player2?.id ? "bg-red-100" : "",
-        )}
-      >
-        <div className="max-w-fit">{player1 ? `${player1?.first_name} ${player1?.last_name}` : "TBD"}</div>
-        <div className="text-sm text-gray-500">{winLossSet[0]}</div>
-      </div>
-      <div className="border-t"></div>
-      <div
-        className={cn(
-          "mt-1 flex items-center justify-between",
-          matchData.winner === player2?.id
-            ? "bg-green-100 font-bold"
-            : matchData.winner === player1?.id
-              ? "bg-red-100"
-              : "",
-        )}
-      >
-        <div className="max-w-fit">{player2 ? `${player2?.first_name} ${player2?.last_name}` : "TBD"}</div>
-        <div className="text-sm text-gray-500">{winLossSet[1]}</div>
+    <div className="relative mb-4 last:mb-0">
+      <div className="flex w-48 flex-col justify-center rounded border bg-white p-2 shadow-md">
+        <div
+          className={cn(
+            "mt-1 flex items-center justify-between",
+            matchData.winner === player1?.id ? "bg-green-100" : matchData.winner === player2?.id ? "bg-red-100" : "",
+          )}
+        >
+          <div className="max-w-fit">{player1 ? `${player1?.first_name} ${player1?.last_name}` : "TBD"}</div>
+          <div className="text-sm text-gray-500">{winLossSet[0]}</div>
+        </div>
+        <div className="border-t"></div>
+        <div
+          className={cn(
+            "mt-1 flex items-center justify-between",
+            matchData.winner === player2?.id
+              ? "bg-green-100 font-bold"
+              : matchData.winner === player1?.id
+                ? "bg-red-100"
+                : "",
+          )}
+        >
+          <div className="max-w-fit">{player2 ? `${player2?.first_name} ${player2?.last_name}` : "TBD"}</div>
+          <div className="text-sm text-gray-500">{winLossSet[1]}</div>
+        </div>
       </div>
     </div>
   );
