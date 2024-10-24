@@ -3,6 +3,7 @@
 
 mod app_state;
 mod commands;
+mod print;
 
 use app_state::AppState;
 use migration::{Migrator, MigratorTrait};
@@ -13,6 +14,7 @@ use tauri::{App, Manager as _};
 #[tokio::main]
 async fn main() {
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .invoke_handler(tauri::generate_handler![
@@ -64,9 +66,16 @@ async fn main() {
             commands::tournament::create_or_update_tournament,
             commands::tournament::get_tournament,
             commands::window::create_window,
+            commands::print::get_printers,
+            commands::print::print_pdf,
+            commands::print::generate_match_sheet,
+            commands::print::generate_test_sheet,
         ])
         .build(tauri::generate_context!())
         .expect("Error building the app");
+    if cfg!(windows) {
+        print::init_printing_on_windows();
+    }
 
     let db = setup_db(&app).await;
 

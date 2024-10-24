@@ -1,6 +1,8 @@
-import { Division, Group, Match, Player, MatchSet } from "@/types/db";
+import { Division, Group, Match, Player, MatchSet, Tournament } from "@/types/db";
 import { invokeWithErrorHandling } from "./invoke";
 import { advancePlayerInKo } from "@/utils/ko";
+import { generateMatchSheet, printfile } from "./print";
+import { QueryClient } from "@tanstack/react-query";
 
 export async function createMatch(match: Match): Promise<Match> {
   return await invokeWithErrorHandling<Match>("create_match", {
@@ -87,15 +89,41 @@ export async function deleteMatchesByGroupId(groupId: number): Promise<void> {
   await invokeWithErrorHandling<void>("delete_matches_by_group_id", { groupId });
 }
 
-export async function addMatchToTable(match: Match, table: number): Promise<void> {
+export async function addMatchToTable(
+  match: Match,
+  table: number,
+  tournament: Tournament | undefined,
+  queryClient: QueryClient,
+): Promise<void> {
   const matchDate = new Date(Date.now());
 
   const new_match = { ...match, table_name: String(table), match_date: matchDate };
-
-  await invokeWithErrorHandling<void>("update_match_by_id", {
+  await invokeWithErrorHandling<Match>("update_match_by_id", {
     id: match.id,
     match: new_match,
   });
+  await queryClient.invalidateQueries({ queryKey: ["matches-not-done"] });
+
+  if (new_match.id !== undefined && tournament && tournament.print_on_shout) {
+    const path = await generateMatchSheet(new_match.id);
+    console.log(tournament.printer);
+    await printfile({
+      id: tournament.printer || "",
+      name: "Match Sheet",
+      path: path,
+      remove_temp: true,
+      print_setting: {
+        paper: "A5",
+        color_type: "monochrome",
+        orientation: "portrait",
+        method: "simplex",
+        range: {
+          from: 1,
+          to: 1,
+        },
+      },
+    });
+  }
 }
 
 export async function removeMatchFromTable(match: Match): Promise<void> {

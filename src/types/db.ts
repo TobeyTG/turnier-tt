@@ -82,4 +82,5 @@ export interface Tournament {
   name: string;
   place: string;
   print_on_shout: boolean;
+  printer?: string;
 }

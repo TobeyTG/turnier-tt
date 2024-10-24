@@ -20,6 +20,7 @@ impl TournamentService {
             tournament.name = Set(form_data.name);
             tournament.place = Set(form_data.place);
             tournament.print_on_shout = Set(form_data.print_on_shout);
+            tournament.printer = Set(form_data.printer);
 
             tournament.save(db).await
         } else {
@@ -27,6 +28,7 @@ impl TournamentService {
                 name: Set(form_data.name),
                 place: Set(form_data.place),
                 print_on_shout: Set(form_data.print_on_shout),
+                printer: Set(form_data.printer),
                 ..Default::default()
             }
             .save(db)

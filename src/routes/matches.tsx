@@ -10,6 +10,7 @@ import Tables from "@/components/Matches/Tables";
 import { fixCursorSnapOffset } from "@/utils/dnd";
 import MatchDialog from "@/components/Matches/MatchDialog";
 import { toast } from "sonner";
+import { getTournament } from "@/backend/tournament";
 
 export const Route = createFileRoute("/matches")({
   component: Matches,
@@ -19,6 +20,11 @@ function Matches() {
   const [activeMatch, setActiveMatch] = useState<[Match, Player, Player, Group, Division, MatchSet[]]>();
   const [matchDialogOpen, setMatchDialogOpen] = useState(false);
   const [dialogMatch, setDialogMatch] = useState<[Match, Player, Player, Group, Division, MatchSet[]]>();
+  const queryTournament = useQuery({
+    queryKey: ["tournament"],
+    queryFn: getTournament,
+  });
+  
   const queryClient = useQueryClient();
 
   const handleDragEnd = async (event: DragEndEvent) => {
@@ -28,8 +34,7 @@ function Matches() {
     if (!activeMatch) return;
     if (matches.some((match) => match[0].table_name === tableId)) return toast.error("Tisch bereits belegt");
 
-    await addMatchToTable(activeMatch[0], Number(tableId));
-    queryClient.invalidateQueries({ queryKey: ["matches-not-done"] });
+    await addMatchToTable(activeMatch[0], Number(tableId), queryTournament.data, queryClient);
   };
 
   const matchesQuery = useQuery({

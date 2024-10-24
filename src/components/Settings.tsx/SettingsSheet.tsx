@@ -10,11 +10,15 @@ import { CheckedState } from "@radix-ui/react-checkbox";
 import LoadingIndicator from "../LoadingIndicator";
 import { debounce } from "@/utils/debounce";
 import { createWindow } from "@/backend/window";
+import { generateTestSheet, getPrinters, printfile } from "@/backend/print";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { Printer } from "@/types/print";
 
 interface tournamentData {
   name: string;
   place: string;
   printOnShout: boolean;
+  printer: string;
 }
 
 export default function SettingsSheet() {
@@ -32,6 +36,14 @@ export default function SettingsSheet() {
   const [name, setName] = useState("");
   const [place, setPlace] = useState("");
   const [printOnShout, setPrintOnShout] = useState(false);
+  const [selectedPrinter, setSelectedPrinter] = useState<string>("");
+
+  const printersQuery = useQuery({
+    queryKey: ["printers"],
+    queryFn: getPrinters,
+  });
+
+  const printers = printersQuery.data || [];
 
   const debouncedUpdateTournament = useRef(
     debounce(async (updatedData: tournamentData) => {
@@ -39,6 +51,7 @@ export default function SettingsSheet() {
         name: updatedData.name,
         place: updatedData.place,
         print_on_shout: updatedData.printOnShout,
+        printer: updatedData.printer,
       });
       queryClient.invalidateQueries({ queryKey: ["tournament"] });
     }, 500),
@@ -49,6 +62,7 @@ export default function SettingsSheet() {
       setName(tournamentData.name || "");
       setPlace(tournamentData.place || "");
       setPrintOnShout(tournamentData.print_on_shout || false);
+      setSelectedPrinter(tournamentData.printer || "");
     }
   }, [tournamentData]);
 
@@ -62,19 +76,44 @@ export default function SettingsSheet() {
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newName = e.target.value;
     setName(newName);
-    updateTournament({ name: newName, place, printOnShout });
+    updateTournament({
+      name: newName,
+      place,
+      printOnShout,
+      printer: selectedPrinter,
+    });
   };
 
   const handlePlaceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newPlace = e.target.value;
     setPlace(newPlace);
-    updateTournament({ name, place: newPlace, printOnShout });
+    updateTournament({
+      name,
+      place: newPlace,
+      printOnShout,
+      printer: selectedPrinter,
+    });
   };
 
   const handlePrintOnShoutChange = (checked: CheckedState) => {
     const newPrintOnShout = Boolean(checked);
     setPrintOnShout(newPrintOnShout);
-    updateTournament({ name, place, printOnShout: newPrintOnShout });
+    updateTournament({
+      name,
+      place,
+      printOnShout: newPrintOnShout,
+      printer: selectedPrinter,
+    });
+  };
+
+  const handlePrinterChange = (printer: string) => {
+    setSelectedPrinter(printer);
+    updateTournament({
+      name,
+      place,
+      printOnShout,
+      printer,
+    });
   };
 
   const handleDelete = async () => {
@@ -86,8 +125,28 @@ export default function SettingsSheet() {
     }
   };
 
+  const handleTestPrint = async () => {
+    const path = await generateTestSheet();
+    await printfile({
+      id: selectedPrinter || "",
+      name: "Testdruck",
+      path: path,
+      remove_temp: true,
+      print_setting: {
+        paper: "A4",
+        color_type: "monochrome",
+        orientation: "portrait",
+        method: "simplex",
+        range: {
+          from: 1,
+          to: 1,
+        },
+      },
+    });
+  };
+
   const showOnSecondaryScreen = async () => {
-    await createWindow("http://localhost:3000/show-results", "results", "Ergebnisse Turnier-TT");
+    await createWindow("/show-results", "results", "Ergebnisse Turnier-TT");
   };
 
   if (isLoading) {
@@ -140,7 +199,34 @@ export default function SettingsSheet() {
           </div>
 
           <h2 className="font-bold text-green-600">Drucker</h2>
-          <div className="p-2">TODO</div>
+          <div className="p-2">
+            <Select value={selectedPrinter || ""} onValueChange={handlePrinterChange}>
+              <SelectTrigger className="w-44 border-4 border-solid border-gray-200 p-4">
+                <SelectValue placeholder="Drucker wählen" />
+              </SelectTrigger>
+              <SelectContent>
+                {printersQuery.isLoading ? (
+                  <div>Loading...</div>
+                ) : printersQuery.data ? (
+                  <>
+                    {printers.map((printer: Printer) => (
+                      <SelectItem key={printer.Name} value={printer.Name}>
+                        {printer.Name}
+                      </SelectItem>
+                    ))}
+                  </>
+                ) : (
+                  <div>Keine Drucker verfügbar</div>
+                )}
+              </SelectContent>
+            </Select>
+            <button
+              className="mt-5 rounded bg-green-500 p-4 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-green-700"
+              onClick={handleTestPrint}
+            >
+              Drucker testen
+            </button>
+          </div>
 
           <h2 className="font-bold text-green-600">Ergebnisanzeige</h2>
           <div className="p-2">

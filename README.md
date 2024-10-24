@@ -94,6 +94,8 @@ Once the installation is complete, open Turnier-TT from your applications folder
 **Begin Managing Tournaments**:
 Start organizing, managing, and tracking your table tennis tournaments using the provided features.
 
+Note: Printing functionality is currently only available on Windows.
+
 **MacOS**:
 
 If you're encountering issues with macOS security settings when running the app, try resetting extended attributes and re-signing the application:
