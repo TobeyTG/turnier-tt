@@ -27,7 +27,7 @@
       "signingIdentity": null
     },
     "resources": {
-      "src/bin/sm": "sm.exe"
+      "src/bin/sm": "sm"
     },
     "shortDescription": "",
     "linux": {
