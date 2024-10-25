@@ -95,6 +95,7 @@ async function generateMatchesForGroup(group: Groups) {
         player2: playerIds[j],
         division_id: group.division_id,
         group_id: group.id,
+        match_type: "group",
         done: false,
       };
       promises.push(createMatch(match));

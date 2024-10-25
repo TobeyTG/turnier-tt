@@ -3,6 +3,7 @@
 
 mod app_state;
 mod commands;
+mod print;
 
 use app_state::AppState;
 use migration::{Migrator, MigratorTrait};
@@ -13,6 +14,7 @@ use tauri::{App, Manager as _};
 #[tokio::main]
 async fn main() {
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .invoke_handler(tauri::generate_handler![
@@ -26,6 +28,7 @@ async fn main() {
             commands::division::create_division,
             commands::division::get_division_by_id,
             commands::division::get_divisions,
+            commands::division::set_qualifying_places,
             commands::player_division::create_player_division,
             commands::player_division::get_player_division_by_player_id,
             commands::player_division::get_player_division_by_division_id,
@@ -53,14 +56,26 @@ async fn main() {
             commands::r#match::delete_matches_by_group_id,
             commands::r#match::update_match_by_id,
             commands::r#match::get_matches_by_group_id,
+            commands::r#match::get_ko_matches_by_division_id,
+            commands::r#match::delete_ko_matches_by_division_id,
+            commands::r#match::remove_all_players_from_ko_by_division_id,
+            commands::r#match::get_match_by_id,
             commands::set::create_set,
             commands::set::delete_all_sets_by_match_id,
             commands::general::truncate_all_tables,
             commands::tournament::create_or_update_tournament,
             commands::tournament::get_tournament,
+            commands::window::create_window,
+            commands::print::get_printers,
+            commands::print::print_pdf,
+            commands::print::generate_match_sheet,
+            commands::print::generate_test_sheet,
         ])
         .build(tauri::generate_context!())
         .expect("Error building the app");
+    if cfg!(windows) {
+        print::init_printing_on_windows();
+    }
 
     let db = setup_db(&app).await;
 

@@ -235,3 +235,80 @@ pub async fn get_matches_by_group_id(
         Err(err) => Err(format!("Error getting matches by group id: {}", err)),
     }
 }
+
+#[tauri::command]
+pub async fn get_ko_matches_by_division_id(
+    state: State<'_, AppState>,
+    division_id: i32,
+) -> Result<
+    Vec<(
+        entity::r#match::Model,
+        Option<entity::player::Model>,
+        Option<entity::player::Model>,
+        Option<entity::group::Model>,
+        Option<entity::division::Model>,
+        Vec<entity::set::Model>,
+    )>,
+    String,
+> {
+    let db = &state.db;
+    let result = MatchService::get_ko_matches_by_division_id(db, division_id).await;
+    match result {
+        Ok(entities) => Ok(entities),
+        Err(err) => Err(format!(
+            "Error getting all ko matches by division id: {}",
+            err
+        )),
+    }
+}
+
+#[tauri::command]
+pub async fn delete_ko_matches_by_division_id(
+    state: State<'_, AppState>,
+    division_id: i32,
+) -> Result<(), String> {
+    let db = &state.db;
+    match MatchService::delete_ko_matches_by_division_id(db, division_id).await {
+        Ok(_) => Ok(()),
+        Err(err) => Err(format!("Error deleting ko matches by division id: {}", err)),
+    }
+}
+
+#[tauri::command]
+pub async fn remove_all_players_from_ko_by_division_id(
+    state: State<'_, AppState>,
+    division_id: i32,
+) -> Result<(), String> {
+    let db = &state.db;
+    match MatchService::remove_all_players_from_ko_by_division_id(db, division_id).await {
+        Ok(_) => Ok(()),
+        Err(err) => Err(format!(
+            "Error removing all players from ko matches by division id: {}",
+            err
+        )),
+    }
+}
+
+#[tauri::command]
+pub async fn get_match_by_id(
+    state: State<'_, AppState>,
+    id: i32,
+) -> Result<
+    (
+        entity::r#match::Model,
+        Option<entity::player::Model>,
+        Option<entity::player::Model>,
+        Option<entity::group::Model>,
+        Option<entity::division::Model>,
+        Vec<entity::set::Model>,
+    ),
+    String,
+> {
+    let db = &state.db;
+    let result = MatchService::get_match_by_id(db, id).await;
+
+    match result {
+        Ok(entities) => Ok(entities),
+        Err(err) => Err(format!("Error getting match by id: {}", err)),
+    }
+}

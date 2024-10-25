@@ -18,12 +18,16 @@ impl MigrationTrait for Migration {
                             .primary_key()
                             .auto_increment(),
                     )
-                    .col(ColumnDef::new(Match::Player1).unsigned().not_null())
-                    .col(ColumnDef::new(Match::Player2).unsigned().not_null())
+                    .col(ColumnDef::new(Match::Player1).unsigned().null())
+                    .col(ColumnDef::new(Match::Player2).unsigned().null())
                     .col(ColumnDef::new(Match::DivisionId).unsigned().null())
                     .col(ColumnDef::new(Match::GroupId).unsigned().null())
                     .col(ColumnDef::new(Match::MatchDate).string().null())
                     .col(ColumnDef::new(Match::TableName).string().null())
+                    .col(ColumnDef::new(Match::MatchType).string().not_null())
+                    .col(ColumnDef::new(Match::Winner).unsigned().null())
+                    .col(ColumnDef::new(Match::ParentMatchId).unsigned().null())
+                    .col(ColumnDef::new(Match::Round).integer().null())
                     .col(
                         ColumnDef::new(Match::Done)
                             .boolean()
@@ -85,6 +89,10 @@ pub enum Match {
     MatchDate,
     TableName,
     Done,
+    MatchType,
+    Winner,
+    Round,
+    ParentMatchId,
 }
 
 #[derive(DeriveIden)]

@@ -51,7 +51,7 @@ export default function ResultsList({ matches, setOpen, setSelectedMatch }: Resu
           </span>
           <span>{match[4].name}</span>
           <span>{match[4].division_type}</span>
-          <span>{match[3].name}</span>
+          <span>{match[3]?.name || "ko"}</span>
           <span>{match[0].table_name}</span>
         </div>
       ))}

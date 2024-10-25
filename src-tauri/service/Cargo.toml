@@ -6,6 +6,7 @@ edition = "2021"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 [dependencies]
 entity = { path = "../entity" }
+printpdf = "0.3"
 
 [dependencies.sea-orm]
 version = "1.1.0" # sea-orm version
@@ -16,4 +17,4 @@ features = [
 ]
 
 [dev-dependencies]
-tokio = { version = "1.40.0", features = ["macros", "rt"] }
+tokio = { version = "1.41.0", features = ["macros", "rt"] }

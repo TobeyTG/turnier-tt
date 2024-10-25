@@ -12,6 +12,7 @@ pub struct Model {
     pub name: String,
     pub place: String,
     pub print_on_shout: bool,
+    pub printer: String,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

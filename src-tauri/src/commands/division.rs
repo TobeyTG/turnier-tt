@@ -39,3 +39,17 @@ pub async fn get_division_by_id(
         Err(err) => Err(format!("Error getting division: {}", err)),
     }
 }
+
+#[tauri::command]
+pub async fn set_qualifying_places(
+    state: State<'_, AppState>,
+    division_id: i32,
+    qualifying_places: i32,
+) -> Result<(), String> {
+    let db = &state.db;
+    let result = DivisionService::set_qualifying_places(db, division_id, qualifying_places).await;
+    match result {
+        Ok(_) => Ok(()),
+        Err(err) => Err(format!("Error setting qualifying places: {}", err)),
+    }
+}

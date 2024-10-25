@@ -9,12 +9,16 @@ pub struct Model {
     #[sea_orm(primary_key)]
     #[serde(skip_deserializing)]
     pub id: i32,
-    pub player1: i32,
-    pub player2: i32,
+    pub player1: Option<i32>,
+    pub player2: Option<i32>,
     pub division_id: Option<i32>,
     pub group_id: Option<i32>,
     pub match_date: Option<String>,
     pub table_name: Option<String>,
+    pub match_type: String,
+    pub winner: Option<i32>,
+    pub parent_match_id: Option<i32>,
+    pub round: Option<i32>,
     pub done: bool,
 }
 

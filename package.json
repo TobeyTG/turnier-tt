@@ -1,6 +1,6 @@
 {
   "name": "turnier-tt",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "author": "Tobias Blättermann",
   "description": "Tournament software for table tennis. Bachelor's thesis for the Media Informatics program at the Berliner Hochschule für Technik.",
   "private": true,
@@ -24,6 +24,7 @@
     "@radix-ui/react-dropdown-menu": "^2.1.2",
     "@radix-ui/react-label": "^2.1.0",
     "@radix-ui/react-popover": "^1.1.2",
+    "@radix-ui/react-progress": "^1.1.0",
     "@radix-ui/react-radio-group": "^1.2.1",
     "@radix-ui/react-select": "^2.1.2",
     "@radix-ui/react-slot": "^1.1.0",

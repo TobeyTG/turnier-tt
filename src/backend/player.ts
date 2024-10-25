@@ -1,6 +1,7 @@
 import { GroupPlayer, Player } from "@/types/db";
 import { addPlayerToDivisionByName } from "./player-division";
 import { invokeWithErrorHandling } from "./invoke";
+import { getKoMatchesByDivisionId } from "./match";
 
 async function handlePlayerDivisions(playerId: number, divisions: Record<string, boolean>) {
   const divisionPromises = Object.entries(divisions)
@@ -61,5 +62,15 @@ export async function getPlayersByDivisionIdNotInGroup(divisionId: number): Prom
   ]);
 
   const playerIds = group_players.map((gp) => gp.player_id);
+  return players.filter((player) => !playerIds.includes(player.id));
+}
+
+export async function getPlayerByDivisionIdNotInKo(divisionId: number): Promise<Player[]> {
+  const [ko_matches, players] = await Promise.all([
+    getKoMatchesByDivisionId(divisionId),
+    getPlayersByDivisionId(divisionId),
+  ]);
+
+  const playerIds = ko_matches.map((match) => match[1]?.id).concat(ko_matches.map((match) => match[2]?.id));
   return players.filter((player) => !playerIds.includes(player.id));
 }

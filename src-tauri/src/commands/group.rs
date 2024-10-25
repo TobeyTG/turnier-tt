@@ -8,11 +8,10 @@ pub async fn create_groups(
     state: State<'_, AppState>,
     division_id: i32,
     group_count: i32,
-    qualifying_places: i32,
 ) -> Result<Vec<group::Model>, String> {
     let db = &state.db;
 
-    let result = GroupService::create_groups(db, division_id, group_count, qualifying_places).await;
+    let result = GroupService::create_groups(db, division_id, group_count).await;
 
     match result {
         Ok(active_groups) => {

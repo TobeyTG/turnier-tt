@@ -25,6 +25,7 @@ impl MigrationTrait for Migration {
                             .boolean()
                             .not_null(),
                     )
+                    .col(ColumnDef::new(Tournament::Printer).string().not_null())
                     .to_owned(),
             )
             .await
@@ -44,4 +45,5 @@ enum Tournament {
     Name,
     Place,
     PrintOnShout,
+    Printer,
 }

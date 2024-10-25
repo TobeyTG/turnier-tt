@@ -26,7 +26,9 @@
       "providerShortName": null,
       "signingIdentity": null
     },
-    "resources": [],
+    "resources": {
+      "src/bin/sm": "sm.exe"
+    },
     "shortDescription": "",
     "linux": {
       "deb": {
@@ -36,7 +38,7 @@
   },
   "productName": "TurnierTT",
   "mainBinaryName": "TurnierTT",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "identifier": "turnier-tt",
   "plugins": {},
   "app": {

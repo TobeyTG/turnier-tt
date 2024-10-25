@@ -12,7 +12,6 @@ impl GroupService {
         group::ActiveModel {
             name: Set(form_data.name),
             division_id: Set(form_data.division_id),
-            qualifying_places: Set(form_data.qualifying_places),
             ..Default::default()
         }
         .save(db)
@@ -60,7 +59,6 @@ impl GroupService {
             let mut group_active_model: group::ActiveModel = group.into();
             group_active_model.name = Set(form_data.name);
             group_active_model.division_id = Set(form_data.division_id);
-            group_active_model.qualifying_places = Set(form_data.qualifying_places);
             group_active_model.save(db).await
         } else {
             Err(DbErr::RecordNotFound(String::from("Group not found")))
@@ -81,7 +79,6 @@ impl GroupService {
         db: &DatabaseConnection,
         division_id: i32,
         group_count: i32,
-        qualifying_places: i32,
     ) -> Result<Vec<group::ActiveModel>, DbErr> {
         let mut groups = Vec::new();
         for i in 0..group_count {
@@ -89,7 +86,6 @@ impl GroupService {
             let new_group = group::ActiveModel {
                 name: Set(format!("Group {}", group_name)),
                 division_id: Set(division_id),
-                qualifying_places: Set(qualifying_places),
                 ..Default::default()
             };
             groups.push(new_group.save(db).await?);

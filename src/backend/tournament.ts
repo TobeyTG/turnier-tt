@@ -17,6 +17,7 @@ export async function getTournament(): Promise<Tournament> {
       name: "",
       place: "",
       print_on_shout: false,
+      printer: "",
     };
   }
 }

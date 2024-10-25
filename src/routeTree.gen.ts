@@ -13,9 +13,11 @@ import { createFileRoute } from '@tanstack/react-router'
 // Import Routes
 
 import { Route as rootRoute } from './routes/__root'
+import { Route as ShowResultsImport } from './routes/show-results'
 import { Route as ResultsImport } from './routes/results'
 import { Route as PlayersImport } from './routes/players'
 import { Route as MatchesImport } from './routes/matches'
+import { Route as KoImport } from './routes/ko'
 import { Route as GroupsImport } from './routes/groups'
 import { Route as IndexImport } from './routes/index'
 import { Route as DivisionIndexImport } from './routes/division/index'
@@ -34,6 +36,11 @@ const AboutLazyRoute = AboutLazyImport.update({
   getParentRoute: () => rootRoute,
 } as any).lazy(() => import('./routes/about.lazy').then((d) => d.Route))
 
+const ShowResultsRoute = ShowResultsImport.update({
+  path: '/show-results',
+  getParentRoute: () => rootRoute,
+} as any)
+
 const ResultsRoute = ResultsImport.update({
   path: '/results',
   getParentRoute: () => rootRoute,
@@ -46,6 +53,11 @@ const PlayersRoute = PlayersImport.update({
 
 const MatchesRoute = MatchesImport.update({
   path: '/matches',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const KoRoute = KoImport.update({
+  path: '/ko',
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -97,6 +109,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GroupsImport
       parentRoute: typeof rootRoute
     }
+    '/ko': {
+      id: '/ko'
+      path: '/ko'
+      fullPath: '/ko'
+      preLoaderRoute: typeof KoImport
+      parentRoute: typeof rootRoute
+    }
     '/matches': {
       id: '/matches'
       path: '/matches'
@@ -116,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/results'
       fullPath: '/results'
       preLoaderRoute: typeof ResultsImport
+      parentRoute: typeof rootRoute
+    }
+    '/show-results': {
+      id: '/show-results'
+      path: '/show-results'
+      fullPath: '/show-results'
+      preLoaderRoute: typeof ShowResultsImport
       parentRoute: typeof rootRoute
     }
     '/about': {
@@ -161,9 +187,11 @@ declare module '@tanstack/react-router' {
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/groups': typeof GroupsRoute
+  '/ko': typeof KoRoute
   '/matches': typeof MatchesRoute
   '/players': typeof PlayersRoute
   '/results': typeof ResultsRoute
+  '/show-results': typeof ShowResultsRoute
   '/about': typeof AboutLazyRoute
   '/division/$divisionId': typeof DivisionDivisionIdRoute
   '/division/create': typeof DivisionCreateRoute
@@ -174,9 +202,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/groups': typeof GroupsRoute
+  '/ko': typeof KoRoute
   '/matches': typeof MatchesRoute
   '/players': typeof PlayersRoute
   '/results': typeof ResultsRoute
+  '/show-results': typeof ShowResultsRoute
   '/about': typeof AboutLazyRoute
   '/division/$divisionId': typeof DivisionDivisionIdRoute
   '/division/create': typeof DivisionCreateRoute
@@ -188,9 +218,11 @@ export interface FileRoutesById {
   __root__: typeof rootRoute
   '/': typeof IndexRoute
   '/groups': typeof GroupsRoute
+  '/ko': typeof KoRoute
   '/matches': typeof MatchesRoute
   '/players': typeof PlayersRoute
   '/results': typeof ResultsRoute
+  '/show-results': typeof ShowResultsRoute
   '/about': typeof AboutLazyRoute
   '/division/$divisionId': typeof DivisionDivisionIdRoute
   '/division/create': typeof DivisionCreateRoute
@@ -203,9 +235,11 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/groups'
+    | '/ko'
     | '/matches'
     | '/players'
     | '/results'
+    | '/show-results'
     | '/about'
     | '/division/$divisionId'
     | '/division/create'
@@ -215,9 +249,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/groups'
+    | '/ko'
     | '/matches'
     | '/players'
     | '/results'
+    | '/show-results'
     | '/about'
     | '/division/$divisionId'
     | '/division/create'
@@ -227,9 +263,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/groups'
+    | '/ko'
     | '/matches'
     | '/players'
     | '/results'
+    | '/show-results'
     | '/about'
     | '/division/$divisionId'
     | '/division/create'
@@ -241,9 +279,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   GroupsRoute: typeof GroupsRoute
+  KoRoute: typeof KoRoute
   MatchesRoute: typeof MatchesRoute
   PlayersRoute: typeof PlayersRoute
   ResultsRoute: typeof ResultsRoute
+  ShowResultsRoute: typeof ShowResultsRoute
   AboutLazyRoute: typeof AboutLazyRoute
   DivisionDivisionIdRoute: typeof DivisionDivisionIdRoute
   DivisionCreateRoute: typeof DivisionCreateRoute
@@ -254,9 +294,11 @@ export interface RootRouteChildren {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   GroupsRoute: GroupsRoute,
+  KoRoute: KoRoute,
   MatchesRoute: MatchesRoute,
   PlayersRoute: PlayersRoute,
   ResultsRoute: ResultsRoute,
+  ShowResultsRoute: ShowResultsRoute,
   AboutLazyRoute: AboutLazyRoute,
   DivisionDivisionIdRoute: DivisionDivisionIdRoute,
   DivisionCreateRoute: DivisionCreateRoute,
@@ -278,9 +320,11 @@ export const routeTree = rootRoute
       "children": [
         "/",
         "/groups",
+        "/ko",
         "/matches",
         "/players",
         "/results",
+        "/show-results",
         "/about",
         "/division/$divisionId",
         "/division/create",
@@ -294,6 +338,9 @@ export const routeTree = rootRoute
     "/groups": {
       "filePath": "groups.tsx"
     },
+    "/ko": {
+      "filePath": "ko.tsx"
+    },
     "/matches": {
       "filePath": "matches.tsx"
     },
@@ -302,6 +349,9 @@ export const routeTree = rootRoute
     },
     "/results": {
       "filePath": "results.tsx"
+    },
+    "/show-results": {
+      "filePath": "show-results.tsx"
     },
     "/about": {
       "filePath": "about.lazy.tsx"
