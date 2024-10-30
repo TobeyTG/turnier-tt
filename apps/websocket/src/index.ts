@@ -12,7 +12,6 @@ app.get("/ping", (c) => {
 });
 
 app.get("/refetch", (c) => {
-  console.log(webSocketClients);
   webSocketClients.forEach((ws) => {
     if (ws.readyState === 1) {
       ws.send("refetch");

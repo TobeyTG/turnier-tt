@@ -1,7 +1,7 @@
 export interface SyncType {
   tournament: Tournament;
   event: {
-    data: Division | Player;
+    data: Division | Player | PlayerDivision | Tournament | Group | GroupPlayer | Match;
     destination_table: string;
     method: "create" | "update" | "delete" | "INSERT" | "UPDATE" | "DELETE";
   };
@@ -50,4 +50,35 @@ export interface Tournament {
   printer?: string;
   sync_data: boolean;
   uuid: string;
+}
+
+export interface PlayerDivision {
+  player_id: number;
+  division_id: number;
+}
+
+export interface Group {
+  id: number;
+  name: string;
+  division_id: number;
+}
+
+export interface GroupPlayer {
+  group_id: string;
+  player_id: string;
+}
+
+export interface Match {
+  id?: number;
+  player1?: number;
+  player2?: number;
+  division_id: number;
+  group_id?: number;
+  match_date?: string;
+  table_name?: string;
+  done: boolean;
+  winner?: string;
+  parent_match_id?: string;
+  round?: number;
+  match_type: "ko" | "group";
 }

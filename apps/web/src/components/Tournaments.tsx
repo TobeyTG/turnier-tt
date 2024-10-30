@@ -17,7 +17,7 @@ export default function Tournaments() {
   }
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-4">
       {data.map((tournament) => (
         <div key={tournament.uuid} className="flex flex-col gap-4 items-center text-black">
           <Link

@@ -3,6 +3,7 @@
 
 
 Welcome to **Turnier-TT-Live-Mono**, the repository that powers live synchronization for Turnier-TT, an advanced table tennis tournament management system. This mono-repo combines a **Next.js frontend** with a **WebSocket/Hono service** for real-time data synchronization, extending the capabilities of Turnier-TT from desktop to web.
+Currently running on [turnier-tt.tobeytg.de](https://turnier-tt.tobeytg.de/)
 
 ## Table of Contents
 - [Features](#features)
@@ -33,7 +34,7 @@ To get started with this project, follow these steps:
 1. **Clone the repository:**
 
     ```bash
-    git clone https://github.com/your-username/your-repo.git
+    git clone https://github.com/TobeyTG/turnier-tt-live
     cd your-rep
    ```
 

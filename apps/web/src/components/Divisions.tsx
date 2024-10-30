@@ -1,18 +1,25 @@
 "use client";
 
-import { fetchDivisions } from "@/backend/server";
+import { fetchDivisions, getTournament } from "@/backend/server";
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 
 interface DivisionsProps {
   id: string;
 }
 
 export default function Divisions({ id }: DivisionsProps) {
-  const { data } = useQuery({
+  const divisionsQuery = useQuery({
     queryKey: ["divisions", id],
     queryFn: () => fetchDivisions(id),
   });
-  if (!data) {
+
+  const tournamentQuery = useQuery({
+    queryKey: ["tournament", id],
+    queryFn: () => getTournament(id),
+  });
+
+  if (!divisionsQuery.data || !tournamentQuery.data) {
     return (
       <div className="grid place-items-center min-h-screen p-8 font-[family-name:var(--font-geist-sans)]">
         <h1 className="header-font text-2xl">Loading...</h1>
@@ -22,30 +29,20 @@ export default function Divisions({ id }: DivisionsProps) {
 
   return (
     <div className="flex flex-col">
-      {data.map((division) => (
-        <div key={division.id} className="flex flex-col gap-4 items-center text-black">
-          <h1 className="header-font text-2xl">Spielklasse {division?.name}</h1>
-          <p>Typ: {division?.division_type}</p>
-          <p>Geschlecht: {division?.gender}</p>
-          <p>
-            Geburtsjahr:
-            {division?.birth_year_from}-{division?.birth_year_till}
-          </p>
-          <p>Datum: {(new Date(division?.date ?? ""), "dd.MM.yyyy")}</p>
-          <p>Startzeit: {division?.time}</p>
-          <p>
-            TTR: {division?.ttr_from}-{division?.ttr_until}
-          </p>
-          <p>Gewinnsätze: {division?.win_sets}</p>
-          <p>Startgeld: {division?.start_money}</p>
-          <p>Nachmeldegebühr: {division?.late_registration_fee}</p>
-          <p>Siegpunkte: {division?.winning_points}</p>
-          <p>KO Runden: {division?.ko_rounds}</p>
-          <p>3. Platz im KO ausspielen: {String(division?.play_out_third_place)}</p>
-          <p>im KO alle Plätze ausspielen: {String(division?.play_out_all_ko_places)}</p>
-          <p>mit KO trostrunde: {String(division?.ko_troust_round)}</p>
-        </div>
-      ))}
+      <h2 className="flex font-bold items-center justify-center text-2xl w-full">
+        Spielklassen von {tournamentQuery.data[0].name}
+      </h2>
+      <div className="flex flex-row flex-wrap md:w-1/2 items-center justify-center mt-5 gap-8 w-full">
+        {divisionsQuery.data.map((division) => (
+          <Link
+            key={division.id}
+            href={`/division/${division.id}`}
+            className="block  rounded bg-green-600 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-green-700 hover:cursor-pointer"
+          >
+            {division?.name}
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { pgTable, varchar, serial, integer, boolean } from "drizzle-orm/pg-core";
 
 export const divisionTable = pgTable("division", {
-  id: serial("id").primaryKey(),
+  id: varchar("id").primaryKey(),
   name: varchar("name", { length: 255 }).notNull(),
   division_type: varchar("division_type", { length: 255 }),
   gender: varchar("gender", { length: 255 }),
@@ -20,15 +20,80 @@ export const divisionTable = pgTable("division", {
   play_out_all_ko_places: boolean("play_out_all_ko_places"),
   ko_troust_round: boolean("ko_troust_round"),
   qualifying_places: integer("qualifying_places"),
-  tournament_id: varchar("tournament_id").notNull(),
+  tournament_id: varchar("tournament_id")
+    .notNull()
+    .references(() => tournamentTable.uuid),
 });
 
-
 export const tournamentTable = pgTable("tournament", {
-  id: serial("id").primaryKey(),
-  uuid: varchar("uuid", { length: 36 }).unique(),
+  id: serial("id"),
+  uuid: varchar("uuid", { length: 36 }).primaryKey().unique(),
   name: varchar("name", { length: 255 }).notNull(),
   place: varchar("place", { length: 255 }).notNull(),
   print_on_shout: boolean("print_on_shout").notNull(),
-  sync_data: boolean("sync_data").notNull(), 
+  sync_data: boolean("sync_data").notNull(),
+});
+
+export const playerTable = pgTable("player", {
+  id: varchar("id").primaryKey(),
+  first_name: varchar("first_name", { length: 255 }).notNull(),
+  last_name: varchar("last_name", { length: 255 }).notNull(),
+  club: varchar("club", { length: 255 }),
+  birth_year: integer("birth_year").notNull(),
+  ttr: integer("ttr").notNull(),
+  paid: boolean("paid"),
+  gender: varchar("gender", { length: 50 }).notNull(),
+  tournament_id: varchar("tournament_id")
+    .notNull()
+    .references(() => tournamentTable.uuid),
+});
+
+export const playerDivisionTable = pgTable("player_division", {
+  player_id: varchar("player_id")
+    .notNull()
+    .references(() => playerTable.id),
+  division_id: varchar("division_id")
+    .notNull()
+    .references(() => divisionTable.id),
+  tournament_id: varchar("tournament_id")
+    .notNull()
+    .references(() => tournamentTable.uuid),
+});
+
+export const groupTable = pgTable("group", {
+  id: varchar("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  division_id: varchar("division_id")
+    .notNull()
+    .references(() => divisionTable.id),
+});
+
+export const groupPlayerTable = pgTable("group_player", {
+  player_id: varchar("player_id")
+    .notNull()
+    .references(() => playerTable.id),
+  group_id: varchar("group_id")
+    .notNull()
+    .references(() => groupTable.id),
+});
+
+export const matchTable = pgTable("match", {
+  id: varchar("id").primaryKey(),
+  player1: varchar("player1")
+    .notNull()
+    .references(() => playerTable.id),
+  player2: varchar("player2")
+    .notNull()
+    .references(() => playerTable.id),
+  division_id: varchar("division_id")
+    .notNull()
+    .references(() => divisionTable.id),
+  group_id: varchar("group_id").references(() => groupTable.id),
+  match_date: varchar("match_date"),
+  table_name: varchar("table_name"),
+  done: boolean("done").notNull(),
+  winner: varchar("winner").references(() => playerTable.id),
+  parent_match_id: varchar("parent_match_id"),
+  round: integer("round"),
+  match_type: varchar("match_type", { length: 10 }).notNull(),
 });
