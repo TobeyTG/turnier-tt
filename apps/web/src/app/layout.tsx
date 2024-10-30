@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import ReactQueryProvider from "@/providers/ReactQueryProvider";
 import Header from "@/components/Header";
-import Websocket from "@/components/WebsocketProvider";
+import Websocket from "@/providers/WebsocketProvider";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",

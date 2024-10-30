@@ -1,43 +1,45 @@
 import { Hono } from "hono";
+import type { ServerWebSocket } from "bun";
+import { createBunWebSocket } from "hono/bun";
+
 const app = new Hono();
 
-let webSocketClients = new Set<WebSocket>();
+let webSocketClients = new Set<ServerWebSocket>();
+const { upgradeWebSocket, websocket } = createBunWebSocket<ServerWebSocket>();
+
+app.get("/ping", (c) => {
+  return c.text("Hello Hono!");
+});
 
 app.get("/refetch", (c) => {
   console.log(webSocketClients);
   webSocketClients.forEach((ws) => {
-    if (ws.readyState === WebSocket.OPEN) {
+    if (ws.readyState === 1) {
       ws.send("refetch");
     }
   });
   return c.text("Refetch message sent to WebSocket clients");
 });
 
-app.get("/", (c) => {
-  return c.text("Hello Hono!");
-});
+app.get(
+  "/ws",
+  upgradeWebSocket((_) => ({
+    onOpen(_, ws) {
+      const rawWs = ws.raw as ServerWebSocket;
+      webSocketClients.add(rawWs);
+
+    },
+    onClose(_, ws) {
+      const rawWs = ws.raw as ServerWebSocket;
+      webSocketClients.delete(rawWs);
+    },
+  }))
+);
 
 const server = Bun.serve({
+  fetch: app.fetch,
   port: 8080,
-  fetch(req, server) {
-    if (server.upgrade(req)) {
-      return;
-    }
-    return new Response("Upgrade failed :(", { status: 500 });
-  },
-  websocket: {
-    async message(ws, message) {
-      console.log("Message was received from server:", message);
-      ws.send("I received your message");
-    },
-    open(ws) {
-      console.log("Connection opened");
-      webSocketClients.add(ws as unknown as WebSocket);
-    },
-    close(ws, code, message) {
-      console.log("Connection closed");
-    },
-    drain(ws) {},
-  },
+  websocket,
 });
+
 export default app;

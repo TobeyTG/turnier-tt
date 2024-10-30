@@ -1,0 +1,55 @@
+name: Deploy Websocket-Server
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v2
+          
+      - name: Check SSH connection
+        run: |
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > private_key
+          chmod 600 private_key
+          eval $(ssh-agent -s)
+          ssh-add private_key
+          ssh -o StrictHostKeyChecking=no ${{ vars.SERVER_USER }}@${{ vars.SERVER_HOST }} "echo SSH connection established."
+
+      - name: Remove current folder
+        run: |
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > private_key
+          chmod 600 private_key
+          eval $(ssh-agent -s)
+          ssh-add private_key
+          ssh -o StrictHostKeyChecking=no ${{ vars.SERVER_USER }}@${{ vars.SERVER_HOST }} "rm -rf ${{ vars.DEPLOY_PATH_WEBSOCKET }}/*"
+
+      - name: Deploy to Server
+        env:
+          HOST: ${{ vars.SERVER_HOST }}
+          USERNAME: ${{ vars.SERVER_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > private_key
+          chmod 600 private_key
+          eval $(ssh-agent -s)
+          ssh-add private_key
+          rsync -avz -e "ssh -o StrictHostKeyChecking=no -i private_key" ./apps/websocket/ ${{ vars.SERVER_USER }}@${{ vars.SERVER_HOST }}:${{ vars.DEPLOY_PATH_WEBSOCKET }} -vv
+
+      - name: Build and deploy Docker container
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          echo "$SSH_PRIVATE_KEY" > private_key
+          chmod 600 private_key
+          eval $(ssh-agent -s)
+          ssh-add private_key
+          ssh -i private_key.pem -o StrictHostKeyChecking=no ${{ vars.SERVER_USER }}@${{ vars.SERVER_HOST }} << 'EOF'
+            cd ${{ vars.DEPLOY_PATH_WEBSOCKET }}
+            docker stop turnier-tt-live-websocket
+            docker rm turnier-tt-live-websocket
+            docker rmi turnier-tt-live-websocket
+            docker build -t turnier-tt-live-websocket .
+            docker compose up -d
+          EOF

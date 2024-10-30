@@ -1,8 +1,9 @@
 {
-  "name": "my-app",
+  "name": "turnier-tt-live-websocket",
   "scripts": {
     "dev": "bun run --hot src/index.ts",
-    "build": "bun build src/index.ts"
+    "build": "bun build src/index.ts",
+    "start": "bun run src/index.ts"
   },
   "dependencies": {
     "hono": "^4.6.7"
