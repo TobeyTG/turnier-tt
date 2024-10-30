@@ -1,7 +1,7 @@
 use std::env;
+use std::fs::remove_file as rmf;
 use std::fs::File;
 use std::io::Write;
-use std::fs::remove_file as rmf;
 
 fn create_file(path: String, bin: &[u8]) -> std::io::Result<()> {
     let mut f = File::create(format!("{}sm.exe", path))?;
@@ -24,5 +24,3 @@ pub fn init_printing_on_windows() {
         panic!("Gagal")
     }
 }
-
- 

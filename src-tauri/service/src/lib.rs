@@ -1,4 +1,6 @@
 mod division;
+mod event;
+mod event_consumer;
 pub mod general;
 mod group;
 mod group_player;
@@ -10,6 +12,8 @@ mod set;
 mod tournament;
 
 pub use division::*;
+pub use event::*;
+pub use event_consumer::*;
 pub use general::*;
 pub use group::*;
 pub use group_player::*;

@@ -19,8 +19,6 @@ Welcome to Turnier-TT, the Table Tennis Tournament Software! This application is
 
 ## Technologies
 
-## Technologies
-
 - **[Tauri](https://tauri.app/)** A framework for building smaller, faster, and more secure desktop applications with web technologies.
 - **[Vite](https://vitejs.dev/)** A fast build tool and development server for modern web projects.
 - **[React](https://reactjs.org/)** A popular JavaScript library for building user interfaces.

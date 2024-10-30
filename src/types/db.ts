@@ -83,4 +83,6 @@ export interface Tournament {
   place: string;
   print_on_shout: boolean;
   printer?: string;
+  sync_data: boolean;  
+  uuid?: string;
 }

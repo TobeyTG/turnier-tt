@@ -3,6 +3,8 @@
 pub mod prelude;
 
 pub mod division;
+pub mod event;
+pub mod event_consumer;
 pub mod group;
 pub mod group_player;
 pub mod r#match;

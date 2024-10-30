@@ -1,7 +1,5 @@
 {
   "bundle": {
-    "resources": {
-      "src/bin/sm": "sm.exe"
-    }
+  
   }
 }
