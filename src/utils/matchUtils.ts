@@ -246,28 +246,28 @@ export const sortPlayers = (
     const aWinLoss = calcuateWinLossRatioGame(matches, a.id);
     const bWinLoss = calcuateWinLossRatioGame(matches, b.id);
 
-    const aWinRate = aWinLoss[0] / (aWinLoss[0] + aWinLoss[1] || 1);
-    const bWinRate = bWinLoss[0] / (bWinLoss[0] + bWinLoss[1] || 1);
+    const aPointsGame = aWinLoss[0] - aWinLoss[1];
+    const bPointsGame = bWinLoss[0] - bWinLoss[1];
 
-    if (aWinRate !== bWinRate) {
-      return bWinRate - aWinRate;
+    if (aPointsGame !== bPointsGame) {
+      return bPointsGame - aPointsGame;
     }
     const aSetRatio = calcuateWinLossRatioSet(matches, a.id);
     const bSetRatio = calcuateWinLossRatioSet(matches, b.id);
 
-    const aSetWinRate = aSetRatio[0] / (aSetRatio[0] + aSetRatio[1] || 1);
-    const bSetWinRate = bSetRatio[0] / (bSetRatio[0] + bSetRatio[1] || 1);
+    const aPointsSet = aSetRatio[0] - aSetRatio[1];
+    const bPointsSet = bSetRatio[0] - bSetRatio[1];
 
-    if (aSetWinRate !== bSetWinRate) {
-      return bSetWinRate - aSetWinRate;
+    if (aPointsSet !== bPointsSet) {
+      return bPointsSet - aPointsSet;
     }
 
     const aScoreRatio = calcuateWinLossRatioScore(matches, a.id);
     const bScoreRatio = calcuateWinLossRatioScore(matches, b.id);
 
-    const aScoreWinRate = aScoreRatio[0] / (aScoreRatio[0] + aScoreRatio[1] || 1);
-    const bScoreWinRate = bScoreRatio[0] / (bScoreRatio[0] + bScoreRatio[1] || 1);
+    const aPointsScore = aScoreRatio[0] - aScoreRatio[1];
+    const bPointsScore = bScoreRatio[0] - bScoreRatio[1];
 
-    return bScoreWinRate - aScoreWinRate;
+    return bPointsScore - aPointsScore;
   });
 };

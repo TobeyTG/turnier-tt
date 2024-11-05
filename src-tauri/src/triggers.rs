@@ -328,7 +328,7 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
                     'match_date', OLD.match_date,
                     'table_name', OLD.table_name,
                     'match_type', OLD.match_type,
-                    'winner', NEW.winner,
+                    'winner', OLD.winner,
                     'parent_match_id', OLD.parent_match_id,
                     'round', OLD.round,
                     'done', OLD.done

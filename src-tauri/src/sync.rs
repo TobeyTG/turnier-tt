@@ -53,14 +53,13 @@ pub async fn start_sync_thread(state: Arc<&AppState>) {
                 Ok(events) => events,
                 Err(err) => {
                     eprintln!("Error fetching events: {:?}", err);
-                    time::sleep(Duration::from_secs(5)).await;
+                    time::sleep(Duration::from_secs(1)).await;
                     continue;
                 }
             };
-            println!("Events: {:?}", events);
 
             if events.is_empty() {
-                time::sleep(Duration::from_secs(5)).await;
+                time::sleep(Duration::from_secs(1)).await;
                 continue;
             }
 
@@ -71,7 +70,7 @@ pub async fn start_sync_thread(state: Arc<&AppState>) {
             }
 
             if events.len() < limit {
-                time::sleep(Duration::from_secs(5)).await;
+                time::sleep(Duration::from_secs(1)).await;
             }
         }
     });
@@ -88,8 +87,6 @@ pub async fn send_event_data(
         "tournament": tournament,
     });
     let sync_url = env::var("LIVE_SYNC_URL").unwrap();
-    println!("Sending event data to: {}", sync_url);
-
     let res = client.post(&sync_url).json(&event_json).send().await?;
 
     if res.status().is_success() {
@@ -99,4 +96,21 @@ pub async fn send_event_data(
     }
 
     Ok(())
+}
+
+
+pub async fn delete_all_data(
+    db: &DatabaseConnection,
+) -> Result<String, SyncError> {
+    let client = Client::new();
+    let sync_url = env::var("LIVE_DELETE_URL").unwrap();
+    let tournament_id = TournamentService::get_tournament(db).await?.unwrap().uuid;
+    let res = client.post(&sync_url).json(&json!({ "id": tournament_id })).send().await?;
+
+    if res.status().is_success() {
+        Ok("All data deleted successfully".to_string())
+    } else {
+        println!("Failed to delete all data: {:?}", res.status());
+        Err(SyncError::Reqwest)
+    }
 }

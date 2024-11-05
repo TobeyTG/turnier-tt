@@ -5,6 +5,8 @@ pub struct GeneralService;
 impl GeneralService {
     pub async fn truncate_all_tables(db: &DatabaseConnection) -> Result<String, String> {
         let queries = vec![
+            "DELETE FROM \"event_consumer\"",
+            "DELETE FROM \"event\"",
             "DELETE FROM \"set\"",
             "DELETE FROM \"match\"",
             "DELETE FROM \"group_player\"",
