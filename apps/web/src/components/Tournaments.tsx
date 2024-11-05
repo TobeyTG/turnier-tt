@@ -1,23 +1,39 @@
+"use client";
+
 import { fetchTournaments } from "@/backend/server";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Tournaments() {
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["tournaments"],
     queryFn: fetchTournaments,
   });
 
-  if (!data) {
+  if (isLoading) {
     return (
-      <div className="grid place-items-center min-h-screen p-8 font-[family-name:var(--font-geist-sans)]">
-        <h1 className="header-font text-2xl">Loading...</h1>
+      <div className="flex flex-col gap-4 p-8 font-[family-name:var(--font-geist-sans)]">
+        <h1 className="text-2xl font-bold text-center mb-4">Turniere</h1>
+        {[...Array(1)].map((_, index) => (
+          <Skeleton key={index} className="w-full h-12 rounded" />
+        ))}
+      </div>
+    );
+  }
+
+  if (!data || data.length === 0) {
+    return (
+      <div className="grid place-items-center p-8 font-[family-name:var(--font-geist-sans)]">
+        <div className="text-center space-y-4">
+          <h1 className="text-2xl font-bold">Keine Turniere gefunden</h1>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 p-8 font-[family-name:var(--font-geist-sans)]">
       {data.map((tournament) => (
         <div key={tournament.uuid} className="flex flex-col gap-4 items-center text-black">
           <Link

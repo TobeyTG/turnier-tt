@@ -22,7 +22,7 @@ export const divisionTable = pgTable("division", {
   qualifying_places: integer("qualifying_places"),
   tournament_id: varchar("tournament_id")
     .notNull()
-    .references(() => tournamentTable.uuid),
+    .references(() => tournamentTable.uuid, { onDelete: "cascade" }),
 });
 
 export const tournamentTable = pgTable("tournament", {
@@ -45,19 +45,19 @@ export const playerTable = pgTable("player", {
   gender: varchar("gender", { length: 50 }).notNull(),
   tournament_id: varchar("tournament_id")
     .notNull()
-    .references(() => tournamentTable.uuid),
+    .references(() => tournamentTable.uuid, { onDelete: "cascade" }),
 });
 
 export const playerDivisionTable = pgTable("player_division", {
   player_id: varchar("player_id")
     .notNull()
-    .references(() => playerTable.id),
+    .references(() => playerTable.id, { onDelete: "cascade" }),
   division_id: varchar("division_id")
     .notNull()
-    .references(() => divisionTable.id),
+    .references(() => divisionTable.id, { onDelete: "cascade" }),
   tournament_id: varchar("tournament_id")
     .notNull()
-    .references(() => tournamentTable.uuid),
+    .references(() => tournamentTable.uuid, { onDelete: "cascade" }),
 });
 
 export const groupTable = pgTable("group", {
@@ -65,35 +65,43 @@ export const groupTable = pgTable("group", {
   name: varchar("name", { length: 255 }).notNull(),
   division_id: varchar("division_id")
     .notNull()
-    .references(() => divisionTable.id),
+    .references(() => divisionTable.id, { onDelete: "cascade" }),
 });
 
 export const groupPlayerTable = pgTable("group_player", {
   player_id: varchar("player_id")
     .notNull()
-    .references(() => playerTable.id),
+    .references(() => playerTable.id, { onDelete: "cascade" }),
   group_id: varchar("group_id")
     .notNull()
-    .references(() => groupTable.id),
+    .references(() => groupTable.id, { onDelete: "cascade" }),
 });
 
 export const matchTable = pgTable("match", {
   id: varchar("id").primaryKey(),
   player1: varchar("player1")
-    .notNull()
-    .references(() => playerTable.id),
+    .references(() => playerTable.id, { onDelete: "cascade" }),
   player2: varchar("player2")
-    .notNull()
-    .references(() => playerTable.id),
+    .references(() => playerTable.id, { onDelete: "cascade" }),
   division_id: varchar("division_id")
     .notNull()
-    .references(() => divisionTable.id),
+    .references(() => divisionTable.id, { onDelete: "cascade" }),
   group_id: varchar("group_id").references(() => groupTable.id),
   match_date: varchar("match_date"),
   table_name: varchar("table_name"),
   done: boolean("done").notNull(),
-  winner: varchar("winner").references(() => playerTable.id),
+  winner: varchar("winner").references(() => playerTable.id, { onDelete: "cascade" }),
   parent_match_id: varchar("parent_match_id"),
   round: integer("round"),
   match_type: varchar("match_type", { length: 10 }).notNull(),
+});
+
+export const matchSetTable = pgTable("match_set", {
+  id: varchar("id").primaryKey(),
+  match_id: varchar("match_id")
+    .notNull()
+    .references(() => matchTable.id, { onDelete: "cascade" }),
+  set_number: integer("set_number").notNull(),
+  player1_score: integer("player1_score").notNull(),
+  player2_score: integer("player2_score").notNull(),
 });

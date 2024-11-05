@@ -1,29 +1,37 @@
-import { Division, Group, GroupPlayer, Match, Player, PlayerDivision, SyncType, Tournament } from "@/types/sync";
+import {
+  Division,
+  Group,
+  GroupPlayer,
+  Match,
+  MatchSet,
+  Player,
+  PlayerDivision,
+  SyncType,
+  Tournament,
+} from "@/types/client";
 import { drizzle } from "drizzle-orm/node-postgres";
 import {
   divisionTable,
   groupPlayerTable,
   groupTable,
+  matchSetTable,
   matchTable,
   playerDivisionTable,
   playerTable,
   tournamentTable,
 } from "./schema";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 
 const db = drizzle(process.env.DATABASE_URL!);
 
 export async function saveToDb(data: SyncType) {
-  console.log("Data received:", data);
   try {
-    console.log("Event method:", data.event.method);
     switch (data.event.method) {
       case "INSERT":
         switch (data.event.destination_table) {
           case "division":
             const division = data.event.data as Division;
             const tournament_id = data.tournament.uuid;
-            console.log(division);
             await db.insert(divisionTable).values({
               ...division,
               id: division.id + tournament_id,
@@ -31,14 +39,12 @@ export async function saveToDb(data: SyncType) {
             });
             break;
           case "tournament":
-            console.log("Inserting tournament data");
             const tournament = data.event.data as Tournament;
             await db.insert(tournamentTable).values({
               ...tournament,
             });
             break;
           case "player":
-            console.log("Inserting player data");
             const player = data.event.data as Player;
             await db.insert(playerTable).values({
               ...player,
@@ -48,7 +54,6 @@ export async function saveToDb(data: SyncType) {
             });
             break;
           case "player_division":
-            console.log("Inserting player division data");
             const player_division = data.event.data as PlayerDivision;
             await db.insert(playerDivisionTable).values({
               ...player_division,
@@ -58,7 +63,6 @@ export async function saveToDb(data: SyncType) {
             });
             break;
           case "group":
-            console.log("Inserting group data");
             const group = data.event.data as Group;
             await db.insert(groupTable).values({
               ...group,
@@ -67,7 +71,6 @@ export async function saveToDb(data: SyncType) {
             });
             break;
           case "group_player":
-            console.log("Inserting group player data");
             const group_player = data.event.data as GroupPlayer;
             await db.insert(groupPlayerTable).values({
               ...group_player,
@@ -76,15 +79,23 @@ export async function saveToDb(data: SyncType) {
             });
             break;
           case "match":
-            console.log("Inserting match data");
             const match = data.event.data as Match;
             await db.insert(matchTable).values({
               ...match,
               id: match.id + data.tournament.uuid,
-              player1: match.player1 + data.tournament.uuid,
-              player2: match.player2 + data.tournament.uuid,
+              player1: match.player1 ? match.player1 + data.tournament.uuid : null,
+              player2: match.player2 ? match.player2 + data.tournament.uuid : null,
               division_id: match.division_id + data.tournament.uuid,
-              group_id: match.group_id + data.tournament.uuid,
+              group_id: match.group_id ? match.group_id + data.tournament.uuid : null,
+              winner: match.winner ? match.winner + data.tournament.uuid : null,
+            });
+            break;
+          case "set":
+            const set = data.event.data as MatchSet;
+            await db.insert(matchSetTable).values({
+              ...set,
+              id: set.id + data.tournament.uuid,
+              match_id: set.match_id + data.tournament.uuid,
             });
             break;
           default:
@@ -110,7 +121,6 @@ export async function saveToDb(data: SyncType) {
               );
             break;
           case "tournament":
-            console.log("Updating tournament data");
             const tournament = data.event.data as Tournament;
             await db.update(tournamentTable).set({
               ...tournament,
@@ -118,9 +128,7 @@ export async function saveToDb(data: SyncType) {
             break;
 
           case "player":
-            console.log("Updating player data");
             const player = data.event.data as Player;
-            console.log(player);
             await db
               .update(playerTable)
               .set({
@@ -184,26 +192,46 @@ export async function saveToDb(data: SyncType) {
 
           case "match":
             const match = data.event.data as Match;
+            console.log(match.player1 ? "player1" : "no player1");
             await db
+
               .update(matchTable)
               .set({
                 ...match,
                 id: match.id + data.tournament.uuid,
-                player1: match.player1 + data.tournament.uuid,
-                player2: match.player2 + data.tournament.uuid,
+                player1: match.player1 ? match.player1 + data.tournament.uuid : null,
+                player2: match.player2 ? match.player2 + data.tournament.uuid : null,
                 division_id: match.division_id + data.tournament.uuid,
-                group_id: match.group_id + data.tournament.uuid,
+                group_id: match.group_id ? match.group_id + data.tournament.uuid : null,
+                winner: match.winner ? match.winner + data.tournament.uuid : null,
               })
               .where(
                 and(
                   eq(matchTable.id, match.id + data.tournament.uuid),
                   eq(matchTable.division_id, match.division_id + data.tournament.uuid),
-                  eq(matchTable.group_id, match.group_id + data.tournament.uuid)
+                  match.group_id
+                    ? eq(matchTable.group_id, match.group_id + data.tournament.uuid)
+                    : isNull(matchTable.group_id)
+                )
+              );
+            break;
+          case "set":
+            const set = data.event.data as MatchSet;
+            await db
+              .update(matchSetTable)
+              .set({
+                ...set,
+                id: set.id + data.tournament.uuid,
+                match_id: set.match_id + data.tournament.uuid,
+              })
+              .where(
+                and(
+                  eq(matchSetTable.id, set.id + data.tournament.uuid),
+                  eq(matchSetTable.match_id, set.match_id + data.tournament.uuid)
                 )
               );
             break;
         }
-
         break;
       case "DELETE":
         switch (data.event.destination_table) {
@@ -279,6 +307,17 @@ export async function saveToDb(data: SyncType) {
                 )
               );
             break;
+          case "set":
+            const set = data.event.data as MatchSet;
+            await db
+              .delete(matchSetTable)
+              .where(
+                and(
+                  eq(matchSetTable.id, String(set.id + data.tournament.uuid)),
+                  eq(matchSetTable.match_id, String(set.match_id + data.tournament.uuid))
+                )
+              );
+            break;
         }
         break;
       default:
@@ -289,7 +328,6 @@ export async function saveToDb(data: SyncType) {
     console.error("Error saving to database:", error);
     throw new Error("Failed to save to database");
   } finally {
-    console.log("Data saved to database");
     await fetch(`${process.env.WEBSOCKET_REST_URL}/refetch` || "", {
       method: "GET",
     });

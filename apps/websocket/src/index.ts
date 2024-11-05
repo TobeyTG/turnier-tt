@@ -11,12 +11,27 @@ app.get("/ping", (c) => {
   return c.text("Hello Hono!");
 });
 
-app.get("/refetch", (c) => {
+function debounce(func: () => void, delay: number) {
+  let timeout: ReturnType<typeof setTimeout> | null = null;
+  return () => {
+    if (timeout) clearTimeout(timeout);
+    timeout = setTimeout(() => {
+      func();
+      timeout = null;
+    }, delay);
+  };
+}
+
+const debouncedBroadcast = debounce(() => {
   webSocketClients.forEach((ws) => {
     if (ws.readyState === 1) {
       ws.send("refetch");
     }
   });
+}, 300);
+
+app.get("/refetch", (c) => {
+  debouncedBroadcast();
   return c.text("Refetch message sent to WebSocket clients");
 });
 
@@ -26,7 +41,6 @@ app.get(
     onOpen(_, ws) {
       const rawWs = ws.raw as ServerWebSocket;
       webSocketClients.add(rawWs);
-
     },
     onClose(_, ws) {
       const rawWs = ws.raw as ServerWebSocket;
