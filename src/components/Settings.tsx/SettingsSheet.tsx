@@ -19,6 +19,7 @@ interface tournamentData {
   place: string;
   printOnShout: boolean;
   printer: string;
+  liveResults: boolean;
 }
 
 export default function SettingsSheet() {
@@ -37,6 +38,7 @@ export default function SettingsSheet() {
   const [place, setPlace] = useState("");
   const [printOnShout, setPrintOnShout] = useState(false);
   const [selectedPrinter, setSelectedPrinter] = useState<string>("");
+  const [liveResults, setLiveResults] = useState(false);
 
   const printersQuery = useQuery({
     queryKey: ["printers"],
@@ -52,6 +54,7 @@ export default function SettingsSheet() {
         place: updatedData.place,
         print_on_shout: updatedData.printOnShout,
         printer: updatedData.printer,
+        sync_data: updatedData.liveResults,
       });
       queryClient.invalidateQueries({ queryKey: ["tournament"] });
     }, 500),
@@ -63,6 +66,7 @@ export default function SettingsSheet() {
       setPlace(tournamentData.place || "");
       setPrintOnShout(tournamentData.print_on_shout || false);
       setSelectedPrinter(tournamentData.printer || "");
+      setLiveResults(tournamentData.sync_data || false);
     }
   }, [tournamentData]);
 
@@ -81,6 +85,7 @@ export default function SettingsSheet() {
       place,
       printOnShout,
       printer: selectedPrinter,
+      liveResults,
     });
   };
 
@@ -92,6 +97,7 @@ export default function SettingsSheet() {
       place: newPlace,
       printOnShout,
       printer: selectedPrinter,
+      liveResults,
     });
   };
 
@@ -103,6 +109,7 @@ export default function SettingsSheet() {
       place,
       printOnShout: newPrintOnShout,
       printer: selectedPrinter,
+      liveResults,
     });
   };
 
@@ -113,6 +120,19 @@ export default function SettingsSheet() {
       place,
       printOnShout,
       printer,
+      liveResults,
+    });
+  };
+
+  const handleLiveResultsChange = (checked: CheckedState) => {
+    const newLiveResults = Boolean(checked);
+    setLiveResults(newLiveResults);
+    updateTournament({
+      name,
+      place,
+      printOnShout,
+      printer: selectedPrinter,
+      liveResults: newLiveResults,
     });
   };
 
@@ -229,6 +249,10 @@ export default function SettingsSheet() {
           </div>
 
           <h2 className="font-bold text-green-600">Ergebnisanzeige</h2>
+          <div className="flex items-center gap-3 p-2">
+            <label className="font-semibold text-gray-800">Ergebnisse live anzeigen</label>
+            <Checkbox checked={liveResults} onCheckedChange={handleLiveResultsChange} />
+          </div>
           <div className="p-2">
             <button
               className="rounded bg-green-500 p-4 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-green-700"
@@ -245,7 +269,7 @@ export default function SettingsSheet() {
             className="mt-36 w-full rounded bg-red-500 p-4 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-red-700"
             onClick={handleDelete}
           >
-            Alle Daten löschen
+            ALLE DATEN LÖSCHEN
           </button>
         </div>
       </SheetContent>

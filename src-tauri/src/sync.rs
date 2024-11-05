@@ -1,0 +1,116 @@
+use crate::app_state::AppState;
+use entity::event;
+use reqwest::Client;
+use sea_orm::DatabaseConnection;
+use sea_orm::DbErr;
+use serde_json::json;
+use service::EventConsumerService;
+use service::EventService;
+use service::TournamentService;
+use std::env;
+use std::sync::{
+    atomic::{Ordering},
+    Arc,
+};
+use tokio::task;
+use tokio::time::{self, Duration};
+
+#[derive(Debug)]
+pub enum SyncError {
+    Reqwest,   
+    SeaOrm,    
+}
+
+impl From<reqwest::Error> for SyncError {
+    fn from(err: reqwest::Error) -> Self {
+        eprintln!("Reqwest error occurred: {:?}", err);  
+        SyncError::Reqwest
+    }
+}
+
+impl From<DbErr> for SyncError {
+    fn from(err: DbErr) -> Self {
+        eprintln!("SeaOrm error occurred: {:?}", err);
+        SyncError::SeaOrm
+    }
+}
+
+pub async fn start_sync_thread(state: Arc<&AppState>) {
+    let db = Arc::clone(&state.db);
+    let running = Arc::clone(&state.sync_running);
+
+    task::spawn(async move {
+        let client = Client::new();
+        let limit = 20;
+
+        while running.load(Ordering::Relaxed) {
+            let last_event_id = match EventConsumerService::get_event_consumer(&db).await {
+                Ok(Some(ec)) => ec.latest_event_id.unwrap_or(0),
+                _ => 0,
+            };
+
+            let events = match EventService::get_events_above_id(&db, last_event_id, limit).await {
+                Ok(events) => events,
+                Err(err) => {
+                    eprintln!("Error fetching events: {:?}", err);
+                    time::sleep(Duration::from_secs(1)).await;
+                    continue;
+                }
+            };
+
+            if events.is_empty() {
+                time::sleep(Duration::from_secs(1)).await;
+                continue;
+            }
+
+            for event in &events {
+                if let Err(err) = send_event_data(&db, &client, &event).await {
+                    eprintln!("Error sending event: {:?}", err);
+                }
+            }
+
+            if events.len() < limit {
+                time::sleep(Duration::from_secs(1)).await;
+            }
+        }
+    });
+}
+
+pub async fn send_event_data(
+    db: &DatabaseConnection,
+    client: &Client,
+    event: &event::Model,
+) -> Result<(), SyncError> {
+    let tournament = TournamentService::get_tournament(db).await?;
+    let event_json = json!({
+        "event": event,
+        "tournament": tournament,
+    });
+    let sync_url = env::var("LIVE_SYNC_URL").unwrap();
+    let res = client.post(&sync_url).json(&event_json).send().await?;
+
+    if res.status().is_success() {
+        EventConsumerService::create_or_update_event_consumer(db, Some(event.id)).await?;
+    } else {
+        println!("Failed to send event data: {:?}", res.status());
+    }
+
+    Ok(())
+}
+
+
+pub async fn delete_all_data(
+    db: &DatabaseConnection,
+) -> Result<String, SyncError> {
+    let client = Client::new();
+    let sync_url = env::var("LIVE_DELETE_URL").unwrap();
+    let tournament_id = TournamentService::get_tournament(db).await?.unwrap().uuid;
+    let res = client.post(&sync_url).json(&json!({ "id": tournament_id })).send().await?;
+
+    if res.status().is_success() {
+        Ok("All data deleted successfully".to_string())
+    } else {
+        println!("Failed to delete all data: {:?}", res.status());
+        Err(SyncError::Reqwest)
+    }
+}

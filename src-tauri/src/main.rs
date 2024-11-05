@@ -4,12 +4,18 @@
 mod app_state;
 mod commands;
 mod print;
+mod sync;
+mod triggers;
 
 use app_state::AppState;
 use migration::{Migrator, MigratorTrait};
 use sea_orm::{Database, DatabaseConnection};
+use service::TournamentService;
 use std::fs::OpenOptions;
+use std::sync::atomic::AtomicBool;
+use std::sync::Arc;
 use tauri::{App, Manager as _};
+use triggers::create_triggers;
 
 #[tokio::main]
 async fn main() {
@@ -76,15 +82,23 @@ async fn main() {
     if cfg!(windows) {
         print::init_printing_on_windows();
     }
+    dotenvy::dotenv().ok();
+    let (db, sync_running) = setup_db(&app).await;
+    let app_state = AppState {
+        db: Arc::new(db),
+        sync_running: Arc::new(AtomicBool::new(sync_running)),
+    };
 
-    let db = setup_db(&app).await;
+    if sync_running {
+        sync::start_sync_thread(Arc::new(&app_state.clone())).await;
+    }
 
-    app.manage(AppState { db });
+    app.manage(app_state);
 
     app.run(|_, _| {});
 }
 
-async fn setup_db(app: &App) -> DatabaseConnection {
+async fn setup_db(app: &App) -> (DatabaseConnection, bool) {
     let mut path = app
         .path()
         .app_data_dir()
@@ -113,5 +127,12 @@ async fn setup_db(app: &App) -> DatabaseConnection {
         .await
         .expect("Failed to run migrations");
 
-    db
+    let _ = create_triggers(&db).await;
+
+    let sync_running = match TournamentService::get_tournament(&db).await {
+        Ok(Some(tournament)) => tournament.sync_data,
+        _ => false,
+    };
+
+    (db, sync_running)
 }

@@ -4,7 +4,7 @@
     "beforeBuildCommand": "bun run build",
     "beforeDevCommand": "bun run dev",
     "frontendDist": "../out",
-    "devUrl": "http://localhost:3000"
+    "devUrl": "http://localhost:3003"
   },
   "bundle": {
     "active": true,
@@ -38,7 +38,7 @@
   },
   "productName": "TurnierTT",
   "mainBinaryName": "TurnierTT",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "identifier": "turnier-tt",
   "plugins": {},
   "app": {

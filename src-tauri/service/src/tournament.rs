@@ -1,5 +1,6 @@
 use ::entity::tournament;
 use sea_orm::*;
+use uuid::Uuid;
 
 pub struct TournamentService;
 
@@ -21,14 +22,18 @@ impl TournamentService {
             tournament.place = Set(form_data.place);
             tournament.print_on_shout = Set(form_data.print_on_shout);
             tournament.printer = Set(form_data.printer);
+            tournament.sync_data = Set(form_data.sync_data);
 
             tournament.save(db).await
         } else {
+            let id = Uuid::new_v4();
             tournament::ActiveModel {
                 name: Set(form_data.name),
                 place: Set(form_data.place),
                 print_on_shout: Set(form_data.print_on_shout),
                 printer: Set(form_data.printer),
+                sync_data: Set(form_data.sync_data),
+                uuid: Set(Some(id)),
                 ..Default::default()
             }
             .save(db)

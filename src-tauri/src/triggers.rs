@@ -1,0 +1,529 @@
+use sea_orm::ConnectionTrait;
+use sea_orm::DatabaseConnection;
+use sea_orm::DbBackend;
+use sea_orm::DbErr;
+use sea_orm::Statement;
+
+pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(), DbErr> {
+    let division_trigger = "
+        CREATE TRIGGER IF NOT EXISTS log_division_insert
+        AFTER INSERT ON \"division\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'division',
+                'INSERT',
+                json_object(
+                    'id', NEW.id,
+                    'name', NEW.name,
+                    'division_type', NEW.division_type,
+                    'gender', NEW.gender,
+                    'birth_year_from', NEW.birth_year_from,
+                    'birth_year_till', NEW.birth_year_till,
+                    'date', NEW.date,
+                    'time', NEW.time,
+                    'ttr_from', NEW.ttr_from,
+                    'ttr_until', NEW.ttr_until,
+                    'win_sets', NEW.win_sets,
+                    'start_money', NEW.start_money,
+                    'late_registration_fee', NEW.late_registration_fee,
+                    'winning_points', NEW.winning_points,
+                    'ko_rounds', NEW.ko_rounds,
+                    'play_out_third_place', NEW.play_out_third_place,
+                    'play_out_all_ko_places', NEW.play_out_all_ko_places,
+                    'ko_troust_round', NEW.ko_troust_round,
+                    'qualifying_places', NEW.qualifying_places
+                )
+            );
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS log_division_update
+        AFTER UPDATE ON \"division\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'division',
+                'UPDATE',
+                json_object(
+                    'id', NEW.id,
+                    'name', NEW.name,
+                    'division_type', NEW.division_type,
+                    'gender', NEW.gender,
+                    'birth_year_from', NEW.birth_year_from,
+                    'birth_year_till', NEW.birth_year_till,
+                    'date', NEW.date,
+                    'time', NEW.time,
+                    'ttr_from', NEW.ttr_from,
+                    'ttr_until', NEW.ttr_until,
+                    'win_sets', NEW.win_sets,
+                    'start_money', NEW.start_money,
+                    'late_registration_fee', NEW.late_registration_fee,
+                    'winning_points', NEW.winning_points,
+                    'ko_rounds', NEW.ko_rounds,
+                    'play_out_third_place', NEW.play_out_third_place,
+                    'play_out_all_ko_places', NEW.play_out_all_ko_places,
+                    'ko_troust_round', NEW.ko_troust_round,
+                    'qualifying_places', NEW.qualifying_places
+                )
+            );
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS log_division_delete
+        AFTER DELETE ON \"division\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'division',
+                'DELETE',
+                json_object(
+                    'id', OLD.id,
+                    'name', OLD.name,
+                    'division_type', OLD.division_type,
+                    'gender', OLD.gender,
+                    'birth_year_from', OLD.birth_year_from,
+                    'birth_year_till', OLD.birth_year_till,
+                    'date', OLD.date,
+                    'time', OLD.time,
+                    'ttr_from', OLD.ttr_from,
+                    'ttr_until', OLD.ttr_until,
+                    'win_sets', OLD.win_sets,
+                    'start_money', OLD.start_money,
+                    'late_registration_fee', OLD.late_registration_fee,
+                    'winning_points', OLD.winning_points,
+                    'ko_rounds', OLD.ko_rounds,
+                    'play_out_third_place', OLD.play_out_third_place,
+                    'play_out_all_ko_places', OLD.play_out_all_ko_places,
+                    'ko_troust_round', OLD.ko_troust_round,
+                    'qualifying_places', OLD.qualifying_places
+                )
+            );
+        END;
+    "
+    .to_string();
+
+    let set_trigger = "
+        CREATE TRIGGER IF NOT EXISTS log_set_insert
+        AFTER INSERT ON \"set\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'set',
+                'INSERT',
+                json_object(
+                    'id', NEW.id,
+                    'match_id', NEW.match_id,
+                    'set_number', NEW.set_number,
+                    'player1_score', NEW.player1_score,
+                    'player2_score', NEW.player2_score
+                )
+            );
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS log_set_update
+        AFTER UPDATE ON \"set\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'set',
+                'UPDATE',
+                json_object(
+                    'id', NEW.id,
+                    'match_id', NEW.match_id,
+                    'set_number', NEW.set_number,
+                    'player1_score', NEW.player1_score,
+                    'player2_score', NEW.player2_score
+                )
+            );
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS log_set_delete
+        AFTER DELETE ON \"set\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'set',
+                'DELETE',
+                json_object(
+                    'id', OLD.id,
+                    'match_id', OLD.match_id,
+                    'set_number', OLD.set_number,
+                    'player1_score', OLD.player1_score,
+                    'player2_score', OLD.player2_score
+                )
+            );
+        END;
+    "
+    .to_string();
+
+    let player_trigger = "
+        CREATE TRIGGER IF NOT EXISTS log_player_insert
+        AFTER INSERT ON \"player\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'player',
+                'INSERT',
+                json_object(
+                    'id', NEW.id,
+                    'first_name', NEW.first_name,
+                    'last_name', NEW.last_name,
+                    'club', NEW.club,
+                    'birth_year', NEW.birth_year,
+                    'ttr', NEW.ttr,
+                    'paid', NEW.paid,
+                    'gender', NEW.gender
+                )
+            );
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS log_player_update
+        AFTER UPDATE ON \"player\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'player',
+                'UPDATE',
+                 json_object(
+                    'id', NEW.id,
+                    'first_name', NEW.first_name,
+                    'last_name', NEW.last_name,
+                    'club', NEW.club,
+                    'birth_year', NEW.birth_year,
+                    'ttr', NEW.ttr,
+                    'paid', NEW.paid,
+                    'gender', NEW.gender
+                )
+            );
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS log_player_delete
+        AFTER DELETE ON \"player\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'player',
+                'DELETE',
+                 json_object(
+                    'id', OLD.id,
+                    'first_name', OLD.first_name,
+                    'last_name', OLD.last_name,
+                    'club', OLD.club,
+                    'birth_year', OLD.birth_year,
+                    'ttr', OLD.ttr,
+                    'paid', OLD.paid,
+                    'gender', OLD.gender
+                )
+            );
+        END;
+    "
+    .to_string();
+
+    let player_division_trigger = "
+        CREATE TRIGGER IF NOT EXISTS log_player_division_insert
+        AFTER INSERT ON \"player_division\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'player_division',
+                'INSERT',
+                json_object(
+                    'player_id', NEW.player_id,
+                    'division_id', NEW.division_id
+                )
+            );
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS log_player_division_update
+        AFTER UPDATE ON \"player_division\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'player_division',
+                'UPDATE',
+                json_object(
+                    'player_id', NEW.player_id,
+                    'division_id', NEW.division_id
+                )
+            );
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS log_player_division_delete
+        AFTER DELETE ON \"player_division\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'player_division',
+                'DELETE',
+                json_object(
+                    'player_id', OLD.player_id,
+                    'division_id', OLD.division_id
+                )
+            );
+        END;
+    "
+    .to_string();
+
+    let match_trigger = "
+        CREATE TRIGGER IF NOT EXISTS log_match_insert
+        AFTER INSERT ON \"match\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'match',
+                'INSERT',
+                json_object(
+                    'id', NEW.id,
+                    'group_id', NEW.group_id,
+                    'player1', NEW.player1,
+                    'player2', NEW.player2,
+                    'division_id', NEW.division_id,
+                    'match_date', NEW.match_date,
+                    'table_name', NEW.table_name,
+                    'match_type', NEW.match_type,
+                    'winner', NEW.winner,
+                    'parent_match_id', NEW.parent_match_id,
+                    'round', NEW.round,
+                    'done', NEW.done
+                )
+            );
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS log_match_update
+        AFTER UPDATE ON \"match\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'match',
+                'UPDATE',
+                   json_object(
+                    'id', NEW.id,
+                    'group_id', NEW.group_id,
+                    'player1', NEW.player1,
+                    'player2', NEW.player2,
+                    'division_id', NEW.division_id,
+                    'match_date', NEW.match_date,
+                    'table_name', NEW.table_name,
+                    'match_type', NEW.match_type,
+                    'winner', NEW.winner,
+                    'parent_match_id', NEW.parent_match_id,
+                    'round', NEW.round,
+                    'done', NEW.done
+                )
+            );
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS log_match_delete
+        AFTER DELETE ON \"match\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'match',
+                'DELETE',
+                   json_object(
+                    'id', OLD.id,
+                    'group_id', OLD.group_id,
+                    'player1', OLD.player1,
+                    'player2', OLD.player2,
+                    'division_id', OLD.division_id,
+                    'match_date', OLD.match_date,
+                    'table_name', OLD.table_name,
+                    'match_type', OLD.match_type,
+                    'winner', OLD.winner,
+                    'parent_match_id', OLD.parent_match_id,
+                    'round', OLD.round,
+                    'done', OLD.done
+                )
+            );
+        END;
+    "
+    .to_string();
+
+    let group_trigger = "
+        CREATE TRIGGER IF NOT EXISTS log_group_insert
+        AFTER INSERT ON \"group\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'group',
+                'INSERT',
+                json_object(
+                    'id', NEW.id,
+                    'name', NEW.name,
+                    'division_id', NEW.division_id
+                )
+            );
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS log_group_update
+        AFTER UPDATE ON \"group\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'group',
+                'UPDATE',
+                json_object(
+                    'id', NEW.id,
+                    'name', NEW.name,
+                    'division_id', NEW.division_id
+                )
+            );
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS log_group_delete
+        AFTER DELETE ON \"group\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'group',
+                'DELETE',
+                json_object(
+                    'id', OLD.id,
+                    'name', OLD.name,
+                    'division_id', OLD.division_id
+                )
+            );
+        END;
+    "
+    .to_string();
+
+    let group_player_trigger = "
+        CREATE TRIGGER IF NOT EXISTS log_group_player_insert
+        AFTER INSERT ON \"group_player\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'group_player',
+                'INSERT',
+                json_object(
+                    'group_id', NEW.group_id,
+                    'player_id', NEW.player_id
+                )
+            );
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS log_group_player_update
+        AFTER UPDATE ON \"group_player\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'group_player',
+                'UPDATE',
+                json_object(
+                    'group_id', NEW.group_id,
+                    'player_id', NEW.player_id
+                )
+            );
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS log_group_player_delete
+        AFTER DELETE ON \"group_player\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'group_player',
+                'DELETE',
+                json_object(
+                    'group_id', OLD.group_id,
+                    'player_id', OLD.player_id
+                )
+            );
+        END;
+    "
+    .to_string();
+
+    let tournament_trigger = "
+    CREATE TRIGGER IF NOT EXISTS log_tournament_insert
+    AFTER INSERT ON \"tournament\"
+    BEGIN
+    INSERT INTO event (destination_table, method, data)
+    VALUES (
+        'tournament',
+        'INSERT',
+        json_object(
+            'id', NEW.id,
+             'uuid', lower(substr(hex(NEW.uuid), 1, 8)) || '-' ||
+                     lower(substr(hex(NEW.uuid), 9, 4)) || '-' ||
+                     lower(substr(hex(NEW.uuid), 13, 4)) || '-' ||
+                     lower(substr(hex(NEW.uuid), 17, 4)) || '-' ||
+                     lower(substr(hex(NEW.uuid), 21, 12)),
+            'name', NEW.name,
+            'place', NEW.place,
+            'print_on_shout', NEW.print_on_shout,
+            'sync_data', NEW.sync_data,
+            'printer', NEW.printer
+        )
+    );
+    END;
+
+    CREATE TRIGGER IF NOT EXISTS log_tournament_update
+    AFTER UPDATE ON \"tournament\"
+    BEGIN
+    INSERT INTO event (destination_table, method, data)
+    VALUES (
+        'tournament',
+        'UPDATE',
+        json_object(
+            'id', NEW.id,
+             'uuid', lower(substr(hex(NEW.uuid), 1, 8)) || '-' ||
+                     lower(substr(hex(NEW.uuid), 9, 4)) || '-' ||
+                     lower(substr(hex(NEW.uuid), 13, 4)) || '-' ||
+                     lower(substr(hex(NEW.uuid), 17, 4)) || '-' ||
+                     lower(substr(hex(NEW.uuid), 21, 12)),
+            'name', NEW.name,
+            'place', NEW.place,
+            'print_on_shout', NEW.print_on_shout,
+            'sync_data', NEW.sync_data,
+            'printer', NEW.printer
+        )
+    );
+    END;
+
+    CREATE TRIGGER IF NOT EXISTS log_tournament_delete
+    AFTER DELETE ON \"tournament\"
+    BEGIN
+    INSERT INTO event (destination_table, method, data)
+    VALUES (
+        'tournament',
+        'DELETE',
+        json_object(
+            'id', OLD.id,
+             'uuid', lower(substr(hex(OLD.uuid), 1, 8)) || '-' ||
+                     lower(substr(hex(OLD.uuid), 9, 4)) || '-' ||
+                     lower(substr(hex(OLD.uuid), 13, 4)) || '-' ||
+                     lower(substr(hex(OLD.uuid), 17, 4)) || '-' ||
+                     lower(substr(hex(OLD.uuid), 21, 12)),
+            'name', OLD.name,
+            'place', OLD.place,
+            'print_on_shout', OLD.print_on_shout,
+            'sync_data', OLD.sync_data,
+            'printer', OLD.printer
+        )
+    );
+    END"
+    .to_string();
+
+    let triggers = vec![
+        division_trigger,
+        set_trigger,
+        player_trigger,
+        player_division_trigger,
+        match_trigger,
+        group_trigger,
+        group_player_trigger,
+        tournament_trigger,
+    ];
+
+    for trigger in triggers {
+        match db
+            .execute(Statement::from_string(DbBackend::Sqlite, trigger))
+            .await
+        {
+            Ok(_) => {}
+            Err(err) => {
+                println!("Error executing trigger: {}", err);
+                return Err(err);
+            }
+        }
+    }
+    Ok(())
+}

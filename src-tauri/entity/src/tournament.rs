@@ -9,9 +9,12 @@ pub struct Model {
     #[sea_orm(primary_key)]
     #[serde(skip_deserializing)]
     pub id: i32,
+    #[sea_orm(unique)]
+    pub uuid: Option<Uuid>,
     pub name: String,
     pub place: String,
     pub print_on_shout: bool,
+    pub sync_data: bool,
     pub printer: String,
 }
 

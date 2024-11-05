@@ -1,3 +1,4 @@
+use crate::print::remove_file;
 use crate::AppState;
 use serde::{Deserialize, Serialize};
 use service::generate_match_pdf;
@@ -9,7 +10,6 @@ use std::thread;
 use tauri::async_runtime::block_on;
 use tauri::State;
 use tauri_plugin_shell::ShellExt;
-use crate::print::remove_file;
 
 #[tauri::command]
 pub async fn get_printers(app_handle: tauri::AppHandle) -> String {
@@ -72,7 +72,7 @@ pub fn print_pdf(app_handle: tauri::AppHandle, options: PrintOptions) -> String 
         print_setting,
         options.path
     );
-    
+
     let (sender, receiver) = mpsc::channel();
 
     thread::spawn(move || {
