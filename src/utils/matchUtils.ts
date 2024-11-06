@@ -19,14 +19,14 @@ export const initialMatchStats: MatchStats = {
   winner: null,
 };
 
-export const parseIndividualScore = (score: number): [number, number] => {
+export const parseIndividualScore = (score: number): [number, number] | [undefined, undefined] => {
   if (score > 0 && score < 10) return [11, score];
   if (score < 0 && score > -10) return [Math.abs(score), 11];
   if (score === 10) return [12, 10];
   if (score === -10) return [10, 12];
   if (score > 10) return [score + 2, score];
   if (score < -10) return [Math.abs(score), Math.abs(score) + 2];
-  return [0, 0];
+  return [undefined, undefined];
 };
 
 export const parseScoreInput = (scoreInput: string): MatchStats => {
@@ -39,6 +39,7 @@ export const parseScoreInput = (scoreInput: string): MatchStats => {
   scores.forEach((score) => {
     if (player1Wins >= 3 || player2Wins >= 3) return;
     const [p1, p2] = parseIndividualScore(score);
+    if (p1 === undefined || p2 === undefined) return;
     player1_scores.push(p1);
     player2_scores.push(p2);
     if (p1 > p2) player1Wins++;
