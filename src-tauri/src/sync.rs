@@ -7,7 +7,6 @@ use serde_json::json;
 use service::EventConsumerService;
 use service::EventService;
 use service::TournamentService;
-use std::env;
 use std::sync::{
     atomic::{Ordering},
     Arc,
@@ -86,8 +85,7 @@ pub async fn send_event_data(
         "event": event,
         "tournament": tournament,
     });
-    let sync_url = env::var("LIVE_SYNC_URL").unwrap();
-    let res = client.post(&sync_url).json(&event_json).send().await?;
+    let res = client.post("https://turnier-tt.tobeytg.de/api/sync").json(&event_json).send().await?;
 
     if res.status().is_success() {
         EventConsumerService::create_or_update_event_consumer(db, Some(event.id)).await?;
@@ -103,9 +101,8 @@ pub async fn delete_all_data(
     db: &DatabaseConnection,
 ) -> Result<String, SyncError> {
     let client = Client::new();
-    let sync_url = env::var("LIVE_DELETE_URL").unwrap();
     let tournament_id = TournamentService::get_tournament(db).await?.unwrap().uuid;
-    let res = client.post(&sync_url).json(&json!({ "id": tournament_id })).send().await?;
+    let res = client.post("https://turnier-tt.tobeytg.de/api/delete").json(&json!({ "id": tournament_id })).send().await?;
 
     if res.status().is_success() {
         Ok("All data deleted successfully".to_string())
