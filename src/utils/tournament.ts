@@ -30,7 +30,7 @@ export function calculateGroupSizes(players: number, groups: number): string {
 
 export interface Groups {
   id: number;
-  playerIds: number[];
+  players: Player[];
   division_id: number;
 }
 
@@ -46,7 +46,7 @@ export function shufflePlayersToGroups(players: Player[], groups: Group[]): Grou
 
     result.push({
       id: groups[i].id,
-      playerIds: group.map((player) => player.id),
+      players: group,
       division_id: groups[i].division_id,
     });
   }
@@ -57,7 +57,7 @@ export function shufflePlayersToGroups(players: Player[], groups: Group[]): Grou
 export async function generateShuffledGroups(players: Player[], groups: Group[]) {
   const shuffledGroups = shufflePlayersToGroups(players, groups);
   const promises = shuffledGroups.map((group) =>
-    Promise.all(group.playerIds.map((playerId) => createGroupPlayer({ group_id: group.id, player_id: playerId }))),
+    Promise.all(group.players.map((playerId) => createGroupPlayer({ group_id: group.id, player_id: playerId.id }))),
   );
   await Promise.all(promises);
   await generateMatchesForGroups(shuffledGroups);
@@ -85,21 +85,40 @@ export async function generateMatchesForGroups(groups: Groups[]) {
 }
 
 async function generateMatchesForGroup(group: Groups) {
-  const playerIds = group.playerIds;
-  const promises = [];
+  const players: Player[] = [...group.players];
+  const BYE_PLAYER: Player = { id: -1, first_name: "Bye", last_name: "", ttr: 0, birth_year: 0 };
 
-  for (let i = 0; i < playerIds.length; i++) {
-    for (let j = i + 1; j < playerIds.length; j++) {
+  players.sort((a, b) => b.ttr - a.ttr);
+  if (players.length % 2 !== 0) players.push(BYE_PLAYER);
+
+  const numRounds = players.length - 1;
+  const numPlayers = players.length;
+  const promises: Promise<Match>[] = [];
+
+  const isBye = (player: Player) => player.id === BYE_PLAYER.id;
+
+  const createMatchIfValid = (player1: Player, player2: Player, round: number) => {
+    if (!isBye(player1) && !isBye(player2)) {
       const match: Match = {
-        player1: playerIds[i],
-        player2: playerIds[j],
+        player1: player1.id,
+        player2: player2.id,
         division_id: group.division_id,
         group_id: group.id,
         match_type: "group",
         done: false,
+        round,
       };
       promises.push(createMatch(match));
     }
+  };
+
+  for (let round = 0; round < numRounds; round++) {
+    for (let i = 0; i < numPlayers / 2; i++) {
+      const player1 = players[i];
+      const player2 = players[numPlayers - 1 - i];
+      createMatchIfValid(player1, player2, round + 1);
+    }
+    players.splice(1, 0, players.pop()!);
   }
 
   await Promise.all(promises);
