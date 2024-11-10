@@ -148,6 +148,11 @@ export async function setMatchDone(match: Match, winner: "player1" | "player2"):
     id: match.id,
     match: new_match,
   });
+
+  const group_matches = await countAllGroupMatchesByDivsionIdNotDone(match.division_id);
+  if (group_matches === 0) {
+    await invokeWithErrorHandling<void>("set_phase", { divisionId: match.division_id, phase: "ko" });
+  }
 }
 
 export async function updateMatchById(match: Match): Promise<void> {
@@ -179,4 +184,8 @@ export async function getMatchById(id: number): Promise<[Match, Player, Player, 
   return await invokeWithErrorHandling<[Match, Player, Player, Group, Division, MatchSet[]]>("get_match_by_id", {
     id: id,
   });
+}
+
+export async function countAllGroupMatchesByDivsionIdNotDone(divisionId: number): Promise<number> {
+  return await invokeWithErrorHandling<number>("count_all_group_matches_by_division_id_not_done", { divisionId });
 }

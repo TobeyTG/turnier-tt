@@ -27,6 +27,7 @@ impl DivisionService {
             play_out_all_ko_places: Set(form_data.play_out_all_ko_places),
             ko_troust_round: Set(form_data.ko_troust_round),
             qualifying_places: Set(form_data.qualifying_places),
+            phase: Set(Some("group".to_string())),
             ..Default::default()
         }
         .save(db)
@@ -59,6 +60,24 @@ impl DivisionService {
         {
             let mut division_active_model: division::ActiveModel = division.into();
             division_active_model.qualifying_places = Set(Some(qualifying_places));
+            division_active_model.save(db).await
+        } else {
+            Err(DbErr::RecordNotFound(String::from("Division not found")))
+        }
+    }
+
+    pub async fn set_phase(
+        db: &DatabaseConnection,
+        id: i32,
+        phase: String,
+    ) -> Result<division::ActiveModel, DbErr> {
+        if let Some(division) = division::Entity::find()
+            .filter(division::Column::Id.eq(id))
+            .one(db)
+            .await?
+        {
+            let mut division_active_model: division::ActiveModel = division.into();
+            division_active_model.phase = Set(Some(phase));
             division_active_model.save(db).await
         } else {
             Err(DbErr::RecordNotFound(String::from("Division not found")))

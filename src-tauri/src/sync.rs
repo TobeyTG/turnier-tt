@@ -8,22 +8,19 @@ use service::EventConsumerService;
 use service::EventService;
 use service::TournamentService;
 use std::env;
-use std::sync::{
-    atomic::{Ordering},
-    Arc,
-};
+use std::sync::{atomic::Ordering, Arc};
 use tokio::task;
 use tokio::time::{self, Duration};
 
 #[derive(Debug)]
 pub enum SyncError {
-    Reqwest,   
-    SeaOrm,    
+    Reqwest,
+    SeaOrm,
 }
 
 impl From<reqwest::Error> for SyncError {
     fn from(err: reqwest::Error) -> Self {
-        eprintln!("Reqwest error occurred: {:?}", err);  
+        eprintln!("Reqwest error occurred: {:?}", err);
         SyncError::Reqwest
     }
 }
@@ -98,14 +95,15 @@ pub async fn send_event_data(
     Ok(())
 }
 
-
-pub async fn delete_all_data(
-    db: &DatabaseConnection,
-) -> Result<String, SyncError> {
+pub async fn delete_all_data(db: &DatabaseConnection) -> Result<String, SyncError> {
     let client = Client::new();
     let sync_url = env::var("LIVE_DELETE_URL").unwrap();
     let tournament_id = TournamentService::get_tournament(db).await?.unwrap().uuid;
-    let res = client.post(&sync_url).json(&json!({ "id": tournament_id })).send().await?;
+    let res = client
+        .post(&sync_url)
+        .json(&json!({ "id": tournament_id }))
+        .send()
+        .await?;
 
     if res.status().is_success() {
         Ok("All data deleted successfully".to_string())

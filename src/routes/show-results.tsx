@@ -1,6 +1,7 @@
 import { getDivisions } from "@/backend/division";
 import { getGroupsByDivisionId } from "@/backend/group";
 import GroupComponent from "@/components/Group/Group";
+import KoTree from "@/components/KO/KoTree";
 import { Progress } from "@/components/ui/progress";
 import { Division } from "@/types/db";
 import { useQuery } from "@tanstack/react-query";
@@ -80,9 +81,11 @@ function ShowResults() {
         {selectedDivision?.name}
       </h1>
       <div className="mt-4 flex flex-row flex-wrap justify-around gap-20 p-4">
-        {displayedGroups.map((group) => (
-          <GroupComponent key={group.id} groupID={group.id} />
-        ))}
+        {selectedDivision && selectedDivision.phase === "ko" ? (
+          <KoTree selectedDivision={selectedDivision} />
+        ) : (
+          displayedGroups.map((group) => <GroupComponent key={group.id} groupID={group.id} />)
+        )}
       </div>
       <div className="mt-20 flex flex-row items-center justify-center">
         <Progress value={(seconds / 30) * 100} className="w-[60%] bg-gray-300" />

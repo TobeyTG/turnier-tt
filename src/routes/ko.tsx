@@ -12,13 +12,16 @@ import KoTree from "@/components/KO/KoTree";
 import { deleteKoMatchesByDivisionId, removeAllPlayersFromKoByDivisionID } from "@/backend/match";
 import KoPlayerListComponent from "@/components/KO/KoPlayerList";
 import { getPlayersQualifiedForKo } from "@/utils/matchUtils";
+import { toast } from "sonner";
+import { useDivisionStore } from "@/hooks/useDivisionStore";
 
 export const Route = createFileRoute("/ko")({
   component: Ko,
 });
 
 function Ko() {
-  const [selectedDivision, setSelectedDivision] = useState<Division>();
+  const division = useDivisionStore((state) => state.division);
+  const [selectedDivision, setSelectedDivision] = useState<Division | undefined>(division);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -55,6 +58,7 @@ function Ko() {
     }
     const division = divisionQuery.data.find((t) => String(t.id) === value);
     setSelectedDivision(division || undefined);
+    useDivisionStore.setState({ division: division });
     if (!division) {
       return;
     }
@@ -64,6 +68,11 @@ function Ko() {
     if (!selectedDivision || !playersQuery.data || !groups) {
       return;
     }
+
+    if (selectedDivision && selectedDivision.phase !== "ko") {
+      return toast.error("Die Gruppenphase ist noch nicht abgeschlossen");
+    }
+
     await drawToKo(players, selectedDivision.id);
     queryClient.invalidateQueries({ queryKey: ["ko-matches", selectedDivision.id] });
     queryClient.invalidateQueries({ queryKey: ["players-list-ko", selectedDivision.id] });
@@ -73,22 +82,35 @@ function Ko() {
     if (!selectedDivision) {
       return;
     }
+    if (selectedDivision && selectedDivision.phase !== "ko") {
+      return toast.error("Die Gruppenphase ist noch nicht abgeschlossen");
+    }
+
     await removeAllPlayersFromKoByDivisionID(selectedDivision.id);
     queryClient.invalidateQueries({ queryKey: ["ko-matches", selectedDivision.id] });
     queryClient.invalidateQueries({ queryKey: ["players-list-ko", selectedDivision.id] });
   };
 
   const doGenerateKoTree = async () => {
+    if (selectedDivision && selectedDivision.phase !== "ko") {
+      return toast.error("Die Gruppenphase ist noch nicht abgeschlossen");
+    }
     await generateKoTree(selectedDivision!.qualifying_places! * groups.length, selectedDivision?.id || 0);
     await queryClient.invalidateQueries({ queryKey: ["ko-matches", selectedDivision?.id] });
     await queryClient.invalidateQueries({ queryKey: ["players-list-ko", selectedDivision?.id] });
   };
 
   const deleteKoTree = async () => {
+    if (selectedDivision && selectedDivision.phase !== "ko") {
+      return toast.error("Die Gruppenphase ist noch nicht abgeschlossen");
+    }
+
     await deleteKoMatchesByDivisionId(selectedDivision?.id || 0);
     await queryClient.invalidateQueries({ queryKey: ["ko-matches", selectedDivision?.id] });
     await queryClient.invalidateQueries({ queryKey: ["players-list-ko", selectedDivision?.id] });
   };
+
+  console.log("selectedDivision", selectedDivision);
 
   return (
     <div className="min-w-screen flex min-h-[calc(100vh-102px)] justify-between bg-gray-50">
@@ -146,7 +168,11 @@ function Ko() {
             KO-Baum löschen
           </Button>
         </div>
-        <KoTree selectedDivision={selectedDivision} />
+        {selectedDivision && selectedDivision.phase == "ko" ? (
+          <KoTree selectedDivision={selectedDivision} />
+        ) : (
+          <div className="mt-4 text-xl font-bold italic"> Gruppenphase noch nicht abgeschlossen</div>
+        )}
       </div>
 
       <div className="flex flex-col gap-2 p-4">

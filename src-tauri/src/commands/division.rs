@@ -53,3 +53,17 @@ pub async fn set_qualifying_places(
         Err(err) => Err(format!("Error setting qualifying places: {}", err)),
     }
 }
+
+#[tauri::command]
+pub async fn set_phase(
+    state: State<'_, AppState>,
+    division_id: i32,
+    phase: String,
+) -> Result<(), String> {
+    let db = &state.db;
+    let result = DivisionService::set_phase(db, division_id, phase).await;
+    match result {
+        Ok(_) => Ok(()),
+        Err(err) => Err(format!("Error setting qualifying places: {}", err)),
+    }
+}

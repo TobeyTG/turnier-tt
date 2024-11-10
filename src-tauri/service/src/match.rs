@@ -424,4 +424,18 @@ impl MatchService {
             )))
         }
     }
+
+    pub async fn count_all_group_matches_by_division_id_not_done(
+        db: &DatabaseConnection,
+        division_id: i32,
+    ) -> Result<u64, DbErr> {
+        let count = r#match::Entity::find()
+            .filter(r#match::Column::DivisionId.eq(division_id))
+            .filter(r#match::Column::Done.eq(false))
+            .filter(r#match::Column::GroupId.is_not_null())
+            .count(db)
+            .await?;
+
+        Ok(count)
+    }
 }

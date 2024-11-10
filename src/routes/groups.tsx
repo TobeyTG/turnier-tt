@@ -1,6 +1,6 @@
 import { createGroups, deleteGroups, getGroupsByDivisionId, removeAllPlayersFromDivisionGroups } from "@/backend/group";
 import { getPlayers, getPlayersByDivisionId } from "@/backend/player";
-import { getDivisions, setQualifyingPlacesForDivision } from "@/backend/division";
+import { getDivisions, setQualifyingPlacesAndPhaseForDivision } from "@/backend/division";
 import GroupComponent from "@/components/Group/Group";
 import LoadingIndicator from "@/components/LoadingIndicator";
 import PlayerListComponent from "@/components/Player/PlayerList";
@@ -13,13 +13,15 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { DndContext, DragEndEvent } from "@dnd-kit/core";
 import { createGroupPlayerWithMatches } from "@/backend/group-player";
+import { useDivisionStore } from "@/hooks/useDivisionStore";
 
 export const Route = createFileRoute("/groups")({
   component: Groups,
 });
 
 function Groups() {
-  const [selectedDivision, setSelectedDivision] = useState<Division>();
+  const division = useDivisionStore((state) => state.division);
+  const [selectedDivision, setSelectedDivision] = useState<Division | undefined>(division);
   const [groupsCount, setGroupsCount] = useState<number>(2);
   const [qualifyingPlaces, setQualifyingPlaces] = useState<number>(2);
   const [system, setSystem] = useState<string>("gruppe-ko");
@@ -50,10 +52,11 @@ function Groups() {
     }
     await Promise.all([
       createGroups(selectedDivision.id, groupsCount),
-      setQualifyingPlacesForDivision(selectedDivision.id, qualifyingPlaces),
+      setQualifyingPlacesAndPhaseForDivision(selectedDivision.id, qualifyingPlaces, "group"),
     ]);
 
     queryClient.invalidateQueries({ queryKey: ["groups", selectedDivision.id] });
+    queryClient.invalidateQueries({ queryKey: ["divisions", selectedDivision?.id] });
   };
 
   const deleteDivisionGroups = async () => {
@@ -84,6 +87,7 @@ function Groups() {
     }
     const division = divisionQuery.data.find((t) => String(t.id) === value);
     setSelectedDivision(division || undefined);
+    useDivisionStore.setState({ division: division });
     if (!division) {
       return;
     }

@@ -31,6 +31,7 @@ export interface Division {
   play_out_all_ko_places?: boolean;
   ko_troust_round?: boolean;
   qualifying_places?: number;
+  phase?: string;
 }
 
 export interface Group {

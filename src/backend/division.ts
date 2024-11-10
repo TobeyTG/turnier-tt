@@ -14,6 +14,16 @@ export async function getDivisionByID(id: number): Promise<Division> {
   return invokeWithErrorHandling<Division>("get_division_by_id", { id });
 }
 
-export async function setQualifyingPlacesForDivision(divisionId: number, places: number): Promise<void> {
-  await invokeWithErrorHandling<void>("set_qualifying_places", { divisionId, qualifyingPlaces: places });
+export async function setQualifyingPlacesAndPhaseForDivision(
+  divisionId: number,
+  places: number,
+  phase: string,
+): Promise<void> {
+  await Promise.all([
+    invokeWithErrorHandling<void>("set_qualifying_places", {
+      divisionId,
+      qualifyingPlaces: places,
+    }),
+    invokeWithErrorHandling<void>("set_phase", { divisionId, phase }),
+  ]);
 }
