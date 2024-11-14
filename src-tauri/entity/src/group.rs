@@ -20,7 +20,7 @@ pub enum Relation {
         from = "Column::DivisionId",
         to = "super::division::Column::Id",
         on_update = "NoAction",
-        on_delete = "NoAction"
+        on_delete = "Cascade"
     )]
     Division,
     #[sea_orm(has_many = "super::group_player::Entity")]

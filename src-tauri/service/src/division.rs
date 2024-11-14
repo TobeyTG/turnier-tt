@@ -48,6 +48,60 @@ impl DivisionService {
             .await
     }
 
+    pub async fn delete_division_by_id(
+        db: &DatabaseConnection,
+        id: i32,
+    ) -> Result<DeleteResult, DbErr> {
+        if let Some(division) = division::Entity::find()
+            .filter(division::Column::Id.eq(id))
+            .one(db)
+            .await?
+        {
+            let division_active_model: division::ActiveModel = division.into();
+
+            division_active_model.delete(db).await?;
+            Ok(DeleteResult { rows_affected: 1 })
+        } else {
+            Err(DbErr::RecordNotFound(String::from("Division not found")))
+        }
+    }
+
+    pub async fn update_by_id(
+        db: &DatabaseConnection,
+        id: i32,
+        form_data: division::Model,
+    ) -> Result<division::ActiveModel, DbErr> {
+        if let Some(division) = division::Entity::find()
+            .filter(division::Column::Id.eq(id))
+            .one(db)
+            .await?
+        {
+            let mut division_active_model: division::ActiveModel = division.into();
+            division_active_model.name = Set(form_data.name);
+            division_active_model.division_type = Set(form_data.division_type);
+            division_active_model.gender = Set(form_data.gender);
+            division_active_model.birth_year_from = Set(form_data.birth_year_from);
+            division_active_model.birth_year_till = Set(form_data.birth_year_till);
+            division_active_model.ttr_from = Set(form_data.ttr_from);
+            division_active_model.ttr_until = Set(form_data.ttr_until);
+            division_active_model.date = Set(form_data.date);
+            division_active_model.time = Set(form_data.time);
+            division_active_model.win_sets = Set(form_data.win_sets);
+            division_active_model.start_money = Set(form_data.start_money);
+            division_active_model.late_registration_fee = Set(form_data.late_registration_fee);
+            division_active_model.winning_points = Set(form_data.winning_points);
+            division_active_model.ko_rounds = Set(form_data.ko_rounds);
+            division_active_model.play_out_third_place = Set(form_data.play_out_third_place);
+            division_active_model.play_out_all_ko_places = Set(form_data.play_out_all_ko_places);
+            division_active_model.ko_troust_round = Set(form_data.ko_troust_round);
+            division_active_model.qualifying_places = Set(form_data.qualifying_places);
+            division_active_model.phase = Set(form_data.phase);
+            division_active_model.save(db).await
+        } else {
+            Err(DbErr::RecordNotFound(String::from("Division not found")))
+        }
+    }
+
     pub async fn set_qualifying_places(
         db: &DatabaseConnection,
         id: i32,

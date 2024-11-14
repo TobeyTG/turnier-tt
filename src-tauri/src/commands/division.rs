@@ -67,3 +67,27 @@ pub async fn set_phase(
         Err(err) => Err(format!("Error setting qualifying places: {}", err)),
     }
 }
+
+#[tauri::command]
+pub async fn delete_division_by_id(state: State<'_, AppState>, id: i32) -> Result<(), String> {
+    let db = &state.db;
+    let result = DivisionService::delete_division_by_id(db, id).await;
+    match result {
+        Ok(_) => Ok(()),
+        Err(err) => Err(format!("Error deleting division: {}", err)),
+    }
+}
+
+#[tauri::command]
+pub async fn update_division_by_id(
+    state: State<'_, AppState>,
+    id: i32,
+    division: division::Model,
+) -> Result<(), String> {
+    let db = &state.db;
+    let result = DivisionService::update_by_id(db, id, division).await;
+    match result {
+        Ok(_) => Ok(()),
+        Err(err) => Err(format!("Error updating division: {}", err)),
+    }
+}

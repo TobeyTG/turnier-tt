@@ -24,6 +24,7 @@ import { Route as DivisionIndexImport } from './routes/division/index'
 import { Route as DivisionListImport } from './routes/division/list'
 import { Route as DivisionCreateImport } from './routes/division/create'
 import { Route as DivisionDivisionIdImport } from './routes/division/$divisionId'
+import { Route as DivisionUpdateDivisionIdImport } from './routes/division/update/$divisionId'
 
 // Create Virtual Routes
 
@@ -100,6 +101,12 @@ const DivisionCreateRoute = DivisionCreateImport.update({
 const DivisionDivisionIdRoute = DivisionDivisionIdImport.update({
   id: '/division/$divisionId',
   path: '/division/$divisionId',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const DivisionUpdateDivisionIdRoute = DivisionUpdateDivisionIdImport.update({
+  id: '/division/update/$divisionId',
+  path: '/division/update/$divisionId',
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -191,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DivisionIndexImport
       parentRoute: typeof rootRoute
     }
+    '/division/update/$divisionId': {
+      id: '/division/update/$divisionId'
+      path: '/division/update/$divisionId'
+      fullPath: '/division/update/$divisionId'
+      preLoaderRoute: typeof DivisionUpdateDivisionIdImport
+      parentRoute: typeof rootRoute
+    }
   }
 }
 
@@ -209,6 +223,7 @@ export interface FileRoutesByFullPath {
   '/division/create': typeof DivisionCreateRoute
   '/division/list': typeof DivisionListRoute
   '/division': typeof DivisionIndexRoute
+  '/division/update/$divisionId': typeof DivisionUpdateDivisionIdRoute
 }
 
 export interface FileRoutesByTo {
@@ -224,6 +239,7 @@ export interface FileRoutesByTo {
   '/division/create': typeof DivisionCreateRoute
   '/division/list': typeof DivisionListRoute
   '/division': typeof DivisionIndexRoute
+  '/division/update/$divisionId': typeof DivisionUpdateDivisionIdRoute
 }
 
 export interface FileRoutesById {
@@ -240,6 +256,7 @@ export interface FileRoutesById {
   '/division/create': typeof DivisionCreateRoute
   '/division/list': typeof DivisionListRoute
   '/division/': typeof DivisionIndexRoute
+  '/division/update/$divisionId': typeof DivisionUpdateDivisionIdRoute
 }
 
 export interface FileRouteTypes {
@@ -257,6 +274,7 @@ export interface FileRouteTypes {
     | '/division/create'
     | '/division/list'
     | '/division'
+    | '/division/update/$divisionId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -271,6 +289,7 @@ export interface FileRouteTypes {
     | '/division/create'
     | '/division/list'
     | '/division'
+    | '/division/update/$divisionId'
   id:
     | '__root__'
     | '/'
@@ -285,6 +304,7 @@ export interface FileRouteTypes {
     | '/division/create'
     | '/division/list'
     | '/division/'
+    | '/division/update/$divisionId'
   fileRoutesById: FileRoutesById
 }
 
@@ -301,6 +321,7 @@ export interface RootRouteChildren {
   DivisionCreateRoute: typeof DivisionCreateRoute
   DivisionListRoute: typeof DivisionListRoute
   DivisionIndexRoute: typeof DivisionIndexRoute
+  DivisionUpdateDivisionIdRoute: typeof DivisionUpdateDivisionIdRoute
 }
 
 const rootRouteChildren: RootRouteChildren = {
@@ -316,6 +337,7 @@ const rootRouteChildren: RootRouteChildren = {
   DivisionCreateRoute: DivisionCreateRoute,
   DivisionListRoute: DivisionListRoute,
   DivisionIndexRoute: DivisionIndexRoute,
+  DivisionUpdateDivisionIdRoute: DivisionUpdateDivisionIdRoute,
 }
 
 export const routeTree = rootRoute
@@ -339,7 +361,8 @@ export const routeTree = rootRoute
         "/division/$divisionId",
         "/division/create",
         "/division/list",
-        "/division/"
+        "/division/",
+        "/division/update/$divisionId"
       ]
     },
     "/": {
@@ -377,6 +400,9 @@ export const routeTree = rootRoute
     },
     "/division/": {
       "filePath": "division/index.tsx"
+    },
+    "/division/update/$divisionId": {
+      "filePath": "division/update/$divisionId.tsx"
     }
   }
 }

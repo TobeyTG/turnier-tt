@@ -36,6 +36,8 @@ async fn main() {
             commands::division::get_divisions,
             commands::division::set_qualifying_places,
             commands::division::set_phase,
+            commands::division::delete_division_by_id,
+            commands::division::update_division_by_id,
             commands::player_division::create_player_division,
             commands::player_division::get_player_division_by_player_id,
             commands::player_division::get_player_division_by_division_id,
