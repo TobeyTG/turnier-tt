@@ -178,6 +178,10 @@ export const sortPlayers = (
     const aPointsScore = aScoreRatio[0] - aScoreRatio[1];
     const bPointsScore = bScoreRatio[0] - bScoreRatio[1];
 
-    return bPointsScore - aPointsScore;
+    if (aPointsScore !== bPointsScore) {
+      return bPointsScore - aPointsScore;
+    }
+
+    return b.ttr - a.ttr;
   });
 };

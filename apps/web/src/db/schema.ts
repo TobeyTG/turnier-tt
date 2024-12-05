@@ -41,7 +41,6 @@ export const playerTable = pgTable("player", {
   club: varchar("club", { length: 255 }),
   birth_year: integer("birth_year").notNull(),
   ttr: integer("ttr").notNull(),
-  paid: boolean("paid"),
   gender: varchar("gender", { length: 50 }).notNull(),
   tournament_id: varchar("tournament_id")
     .notNull()
@@ -58,6 +57,8 @@ export const playerDivisionTable = pgTable("player_division", {
   tournament_id: varchar("tournament_id")
     .notNull()
     .references(() => tournamentTable.uuid, { onDelete: "cascade" }),
+  is_present: boolean("is_present"),
+  set_position: integer("set_position"),
 });
 
 export const groupTable = pgTable("group", {
