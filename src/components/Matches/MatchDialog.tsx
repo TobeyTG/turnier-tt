@@ -12,6 +12,7 @@ import {
 } from "@/utils/matchUtils";
 import { useQueryClient } from "@tanstack/react-query";
 import { setMatchDone } from "@/backend/match";
+import { toast } from "sonner";
 
 interface MatchDialogProps {
   open: boolean;
@@ -65,6 +66,14 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
       queryClient.invalidateQueries({ queryKey: ["matches-not-done"] });
       queryClient.invalidateQueries({ queryKey: ["matches-done"] });
       handleDialogChange(false);
+    } catch (error) {
+      if (error instanceof Error) {
+        toast.error("Fehler beim Speichern: " + error.message);
+        setScoreInput("");
+        setMatchStats(initialMatchStats);
+      } else {
+        toast.error("Fehler beim Speichern");
+      }
     } finally {
       setTimeout(() => {
         debounceRef.current = false;
@@ -113,7 +122,7 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
               {matchStats.player1_scores.map((score, index) => (
                 <div
                   key={index}
-                  className="w-10 border-2 border-solid border-black p-2 text-center font-semibold text-black"
+                  className="w-10 truncate border-2 border-solid border-black p-2 text-center font-semibold text-black"
                 >
                   {score}
                 </div>
@@ -130,7 +139,7 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
               {matchStats.player2_scores.map((score, index) => (
                 <div
                   key={index}
-                  className="w-10 border-2 border-solid border-black p-2 text-center font-semibold text-black"
+                  className="w-10 truncate border-2 border-solid border-black p-2 text-center font-semibold text-black"
                 >
                   {score}
                 </div>

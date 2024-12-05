@@ -13,7 +13,9 @@ export async function deleteAllSetsByMatchId(matchId: number): Promise<void> {
 export const saveMatchStats = async (match: Match, matchStats: MatchStats, done: boolean) => {
   if (done) await deleteAllSetsByMatchId(Number(match.id));
   const promises = [];
-
+  if (matchStats.won === false) {
+    throw new Error("Spiel wurde falsch eingetragen");
+  }
   for (let i = 0; i < 5; i++) {
     if (matchStats.player1_scores[i] === 0 && matchStats.player2_scores[i] === 0) break;
     promises.push(

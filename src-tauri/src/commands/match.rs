@@ -312,3 +312,15 @@ pub async fn get_match_by_id(
         Err(err) => Err(format!("Error getting match by id: {}", err)),
     }
 }
+
+#[tauri::command]
+pub async fn count_all_group_matches_by_division_id_not_done(
+    state: State<'_, AppState>,
+    division_id: i32,
+) -> Result<u64, String> {
+    let db = &state.db;
+    match MatchService::count_all_group_matches_by_division_id_not_done(db, division_id).await {
+        Ok(count) => Ok(count),
+        Err(err) => Err(format!("Error fetching count of group matches: {}", err)),
+    }
+}

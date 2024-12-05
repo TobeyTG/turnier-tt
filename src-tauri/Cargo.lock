@@ -3,6 +3,28 @@
 version = 3
 
 [[package]]
+name = "Turnier-TT"
+version = "0.0.5"
+dependencies = [
+ "dotenvy",
+ "entity",
+ "futures",
+ "migration",
+ "reqwest",
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "service",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-fs",
+ "tauri-plugin-shell",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
 name = "addr2line"
 version = "0.24.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -157,27 +179,6 @@ name = "anyhow"
 version = "1.0.89"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "86fdf8605db99b54d3cd748a44c6d04df638eb5dafb219b135d0149bd0db01f6"
-
-[[package]]
-name = "app"
-version = "0.1.0"
-dependencies = [
- "dotenvy",
- "entity",
- "futures",
- "migration",
- "reqwest",
- "sea-orm",
- "serde",
- "serde_json",
- "service",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-fs",
- "tauri-plugin-shell",
- "tokio",
-]
 
 [[package]]
 name = "approx"

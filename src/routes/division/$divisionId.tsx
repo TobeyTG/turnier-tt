@@ -1,7 +1,8 @@
 import { getDivisionByID } from "@/backend/division";
+import DivisionDeleteDialog from "@/components/Division/DivisionDeleteDialog";
 import LoadingIndicator from "@/components/LoadingIndicator";
-import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { format } from "date-fns";
 
 export const Route = createFileRoute("/division/$divisionId")({
@@ -11,9 +12,11 @@ export const Route = createFileRoute("/division/$divisionId")({
 function DivisionPage() {
   const { divisionId } = Route.useParams();
   const divisionQuery = useQuery({
-    queryKey: ["division", "$divisionId"],
+    queryKey: ["division", divisionId],
     queryFn: () => getDivisionByID(Number(divisionId)),
   });
+
+  const queryClient = useQueryClient();
 
   if (divisionQuery.isLoading) {
     return <LoadingIndicator />;
@@ -43,6 +46,15 @@ function DivisionPage() {
       <p>3. Platz im KO ausspielen: {String(division?.play_out_third_place)}</p>
       <p>im KO alle Plätze ausspielen: {String(division?.play_out_all_ko_places)}</p>
       <p>mit KO trostrunde: {String(division?.ko_troust_round)}</p>
+      <div className="mt-5 flex flex-row gap-4">
+        <Link
+          to={`/division/update/${divisionId}`}
+          className="rounded bg-green-600 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-green-700"
+        >
+          Bearbeiten
+        </Link>
+        {division && <DivisionDeleteDialog division={division} queryClient={queryClient} />}
+      </div>
     </main>
   );
 }

@@ -14,7 +14,6 @@ impl PlayerService {
             club: Set(form_data.club),
             birth_year: Set(form_data.birth_year),
             ttr: Set(form_data.ttr),
-            paid: Set(form_data.paid),
             gender: Set(form_data.gender),
             ..Default::default()
         }
@@ -66,7 +65,6 @@ impl PlayerService {
             player_active_model.club = Set(form_data.club);
             player_active_model.birth_year = Set(form_data.birth_year);
             player_active_model.ttr = Set(form_data.ttr);
-            player_active_model.paid = Set(form_data.paid);
             player_active_model.gender = Set(form_data.gender);
             player_active_model.save(db).await
         } else {

@@ -22,6 +22,10 @@ window.addEventListener("DOMContentLoaded", () => {
   invoke("close_splashscreen");
 });
 
+document.addEventListener("contextmenu", (e) => {
+  e.preventDefault();
+});
+
 const rootElement = document.getElementById("root")!;
 if (!rootElement.innerHTML) {
   const root = createRoot(rootElement);

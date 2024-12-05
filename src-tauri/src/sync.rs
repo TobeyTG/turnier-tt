@@ -16,13 +16,13 @@ use tokio::time::{self, Duration};
 
 #[derive(Debug)]
 pub enum SyncError {
-    Reqwest,   
-    SeaOrm,    
+    Reqwest,
+    SeaOrm,
 }
 
 impl From<reqwest::Error> for SyncError {
     fn from(err: reqwest::Error) -> Self {
-        eprintln!("Reqwest error occurred: {:?}", err);  
+        eprintln!("Reqwest error occurred: {:?}", err);
         SyncError::Reqwest
     }
 }
@@ -96,10 +96,7 @@ pub async fn send_event_data(
     Ok(())
 }
 
-
-pub async fn delete_all_data(
-    db: &DatabaseConnection,
-) -> Result<String, SyncError> {
+pub async fn delete_all_data(db: &DatabaseConnection) -> Result<String, SyncError> {
     let client = Client::new();
     let tournament_id = TournamentService::get_tournament(db).await?.unwrap().uuid;
     let res = client.post("https://turnier-tt.tobeytg.de/api/delete").json(&json!({ "id": tournament_id })).send().await?;

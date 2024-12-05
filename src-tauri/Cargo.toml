@@ -1,11 +1,11 @@
 [package]
-name = "app"
-version = "0.1.0"
-description = "A Tauri App"
-authors = ["you"]
+name = "Turnier-TT"
+version = "0.0.5"
+description = "Turnier-TT is a tournament management software for table tennis."
+authors = ["Tobias Blättermann"]
 license = ""
 repository = ""
-default-run = "app"
+default-run = "Turnier-TT"
 edition = "2021"
 rust-version = "1.60"
 
@@ -33,6 +33,15 @@ tauri-plugin-dialog = "2.0.3"
 tauri-plugin-shell = "2.0.2"
 reqwest = "0.12.8"
 dotenvy = "0.15.7"
+
+[dependencies.uuid]
+version = "1.11.0"
+features = [
+    "v4",              
+    "fast-rng",         
+    "macro-diagnostics",
+]
+
 
 [features]
 # this feature is used for production builds or when `devPath` points to the filesystem and the built-in dev server is disabled.

@@ -1,4 +1,7 @@
 use sea_orm::*;
+use uuid::Uuid;
+use ::entity::tournament;
+use crate::TournamentService;
 
 pub struct GeneralService;
 
@@ -15,6 +18,8 @@ impl GeneralService {
             "DELETE FROM \"group\"",
             "DELETE FROM \"division\"",
             "DELETE FROM \"tournament\"",
+            "DELETE FROM \"event_consumer\"",
+            "DELETE FROM \"event\"",
         ];
 
         for query in queries {
@@ -24,6 +29,21 @@ impl GeneralService {
                 Err(err) => return Err(format!("Failed to execute query '{}': {}", query, err)),
             }
         }
+
+        TournamentService::create_or_update_tournament(
+            &db,
+            tournament::Model {
+                id: 1,
+                uuid: Some(Uuid::new_v4()),
+                name: "".to_string(),
+                sync_data: false,
+                place: "".to_string(),
+                print_on_shout: false,
+                printer: "".to_string(),
+            },
+        )
+        .await
+        .expect("Failed to create default tournament");
 
         Ok("All tables truncated successfully".to_string())
     }

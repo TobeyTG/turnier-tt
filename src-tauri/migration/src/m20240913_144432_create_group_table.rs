@@ -18,7 +18,8 @@ impl MigrationTrait for Migration {
                         ForeignKey::create()
                             .name("fk-group-division")
                             .from(Group::Table, Group::DivisionId)
-                            .to(Division::Table, Division::Id),
+                            .to(Division::Table, Division::Id)
+                            .on_delete(ForeignKeyAction::Cascade),
                     )
                     .to_owned(),
             )

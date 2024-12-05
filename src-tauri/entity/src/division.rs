@@ -27,6 +27,7 @@ pub struct Model {
     pub play_out_all_ko_places: Option<bool>,
     pub ko_troust_round: Option<bool>,
     pub qualifying_places: Option<i32>,
+    pub phase: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

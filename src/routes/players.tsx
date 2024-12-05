@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Player } from "@/types/db";
+import { Division, Player } from "@/types/db";
 import PlayerForm from "@/components/Player/PlayerForm";
 import { createFileRoute } from "@tanstack/react-router";
 import { getPlayers } from "@/backend/player";
@@ -8,6 +8,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { open } from "@tauri-apps/plugin-dialog";
 import { importPlayersCSV } from "@/utils/csv";
 import PlayerDivisionViewer from "@/components/Player/PlayerDivisionViewer";
+import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
+import { SelectTrigger } from "@radix-ui/react-select";
+import { setBestPlayers } from "@/backend/player-division";
 
 export const Route = createFileRoute("/players")({
   component: Players,
@@ -15,7 +18,9 @@ export const Route = createFileRoute("/players")({
 
 function Players() {
   const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
+  const [selectedDivision, setSelectedDivision] = useState<Division | null>(null);
   const [divisionValues, setDivisionValues] = useState<Record<string, boolean>>({});
+  const [setPlayersCount, setSetPlayersCount] = useState<string>("1");
   const queryClient = useQueryClient();
 
   const playersQuery = useQuery({
@@ -46,8 +51,15 @@ function Players() {
     queryClient.invalidateQueries({ queryKey: ["players-list"] });
   };
 
+  const setPlayers = async (count: string) => {
+    if (!selectedDivision || !playersQuery.data) return;
+    const playerCount = count === "all" ? -1 : Number(count);
+    await setBestPlayers(selectedDivision.id, playerCount);
+    queryClient.invalidateQueries({ queryKey: ["player-division", selectedDivision.id] });
+  };
+
   return (
-    <div className="min-w-screen flex min-h-[calc(100vh-102px)] flex-row gap-20 bg-gray-50 p-10">
+    <div className="min-w-screen flex max-h-[calc(100vh-102px)] min-h-[calc(100vh-102px)] flex-row gap-20 bg-gray-50 p-10">
       <PlayerForm
         selectedPlayer={selectedPlayer}
         resetSelectedPlayer={resetSelectedPlayer}
@@ -60,13 +72,40 @@ function Players() {
         divisions={divisionQuery.data || []}
         selectedPlayer={selectedPlayer}
         setSelectedPlayer={(player) => setSelectedPlayer(player)}
+        setSelectedDivisionParent={setSelectedDivision}
       />
-      <button
-        className="h-min rounded bg-green-600 p-4 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-green-700"
-        onClick={importPlayers}
-      >
-        Spieler importieren
-      </button>
+      <div className="flex flex-col gap-4">
+        <button
+          className="h-min rounded bg-green-600 p-4 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-green-700"
+          onClick={importPlayers}
+        >
+          Spieler importieren
+        </button>
+        {selectedDivision && (
+          <div className="flex flex-row gap-2">
+            <Select defaultValue="all" value={setPlayersCount} onValueChange={(value) => setSetPlayersCount(value)}>
+              <SelectTrigger className="max-h-full rounded-md border-4 border-solid border-gray-200 p-2 font-semibold">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Alle</SelectItem>
+
+                {Array.from({ length: 10 }, (_, i) => (
+                  <SelectItem key={i + 1} value={String(i + 1)}>
+                    {i + 1}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <button
+              className="h-min rounded-md bg-green-600 p-4 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-green-700"
+              onClick={() => setPlayers(setPlayersCount)}
+            >
+              Spieler setzen
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

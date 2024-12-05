@@ -47,7 +47,7 @@ function Index() {
           >
             <Link
               to="/division/list"
-              className="block w-full rounded bg-gray-200 px-4 py-2 text-center font-semibold text-gray-800 transition-colors duration-200 hover:bg-gray-300"
+              className="header-font block w-full rounded bg-gray-200 px-4 py-2 text-center font-bold font-semibold text-gray-800 transition-colors duration-200 hover:bg-gray-300"
             >
               Spielklasse öffnen
             </Link>

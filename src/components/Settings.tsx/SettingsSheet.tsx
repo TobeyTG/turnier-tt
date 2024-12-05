@@ -248,11 +248,12 @@ export default function SettingsSheet() {
             </button>
           </div>
 
-          <h2 className="font-bold text-green-600">Ergebnisanzeige</h2>
+          <h2 className="mt-5 font-bold text-green-600">Ergebnisanzeige bei Turnier-TT Live</h2>
           <div className="flex items-center gap-3 p-2">
-            <label className="font-semibold text-gray-800">Ergebnisse live anzeigen</label>
+            <label className="font-semibold text-gray-800">Ergebnisse bei Turnier-TT Live anzeigen</label>
             <Checkbox checked={liveResults} onCheckedChange={handleLiveResultsChange} />
           </div>
+          <h2 className="mt-5 font-bold text-green-600">Ergebnisanzeige auf zweiten Bildschirm</h2>
           <div className="p-2">
             <button
               className="rounded bg-green-500 p-4 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-green-700"
@@ -261,10 +262,6 @@ export default function SettingsSheet() {
               Ergebnisse anzeigen
             </button>
           </div>
-
-          <h2 className="font-bold text-green-600">Daten Synchronisieren</h2>
-          <div className="p-2">TODO</div>
-
           <button
             className="mt-36 w-full rounded bg-red-500 p-4 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-red-700"
             onClick={handleDelete}

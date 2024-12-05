@@ -24,12 +24,15 @@ export async function createGroupPlayerWithMatches(groupPlayer: GroupPlayer): Pr
   const playerIds = await getGroupPlayersByGroupId(groupPlayer.group_id).then((groupPlayers) =>
     groupPlayers.map((groupPlayer) => groupPlayer.player_id),
   );
+  const players = await Promise.all(
+    playerIds.map((playerId) => invokeWithErrorHandling<Player>("get_player_by_id", { id: playerId })),
+  );
   const group = await getGroupById(groupPlayer.group_id);
 
   const groupData = {
     id: groupPlayer.group_id,
     division_id: group.division_id,
-    playerIds,
+    players,
   };
 
   await generateMatchesForGroups([groupData]);

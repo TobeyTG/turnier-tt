@@ -1,7 +1,7 @@
 import { getDivisions } from "@/backend/division";
 import { Division, Group, Match, MatchSet, Player } from "@/types/db";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { getMatchesByDivisionIdNotDone } from "@/backend/match";
 import { useDraggable } from "@dnd-kit/core";
@@ -22,6 +22,9 @@ export default function MatchList() {
     const division = divisionQuery.data?.find((div) => String(div.id) === value);
     setSelectedDivision(division);
   };
+  const sortedMatches = useMemo(() => {
+    return (matchesQuery.data ?? []).sort((a, b) => (a[0]?.round ?? 0) - (b[0]?.round ?? 0));
+  }, [matchesQuery.data]);
 
   return (
     <div className="flex w-1/3 flex-col">
@@ -62,7 +65,7 @@ export default function MatchList() {
 
         <div className="col-span-9 mb-2 border-b-4 border-blue-500"></div>
         <div className="col-span-9 flex flex-col">
-          {matchesQuery.data?.map((match: [Match, Player, Player, Group, Division, MatchSet[]]) => (
+          {sortedMatches.map((match: [Match, Player, Player, Group, Division, MatchSet[]]) => (
             <MatchEntry match={match} key={match[0].id} />
           ))}
         </div>
@@ -92,6 +95,7 @@ function MatchEntry({ match }: { match: [Match, Player, Player, Group, Division,
         {match[2].last_name}, {match[2].first_name.charAt(0)}.
       </span>
       <span className="truncate">{match[0].table_name}</span>
+      <span className="truncate">{match[0].round}</span>
       <div className="col-span-9 mb-2 border-b-2 border-gray-200"></div>
     </div>
   );
