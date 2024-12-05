@@ -20,7 +20,6 @@ const schema = z.object({
   club: z.string().min(2, { message: "Der Verein muss mindestens 2 Zeichen lang sein" }),
   birth_year: z.number({ message: "Das Geburtsjahr muss eine Zahl sein" }),
   ttr: z.number({ message: "Der TTR-Wert muss eine Zahl sein" }),
-  paid: z.boolean(),
   divisions: z.record(z.boolean()),
   gender: z.enum(["men", "woman"]),
 });
@@ -58,7 +57,6 @@ export default function PlayerForm({
       club: "",
       birth_year: 2009,
       ttr: 0,
-      paid: false,
       divisions: {},
       gender: "men",
     },
@@ -74,7 +72,6 @@ export default function PlayerForm({
         setValue("club", selectedPlayer.club ?? "");
         setValue("birth_year", selectedPlayer.birth_year);
         setValue("ttr", selectedPlayer.ttr);
-        setValue("paid", selectedPlayer.paid ?? false);
         setValue("gender", selectedPlayer.gender ?? "men");
 
         const divisions = await getPlayerDivisionByPlayerId(selectedPlayer.id);

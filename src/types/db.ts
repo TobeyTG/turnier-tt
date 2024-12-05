@@ -5,7 +5,6 @@ export interface Player {
   club?: string;
   birth_year: number;
   ttr: number;
-  paid?: boolean;
   divisions?: Record<string, boolean>;
   divisionName?: string;
   gender?: "men" | "woman";
@@ -48,6 +47,8 @@ export interface GroupPlayer {
 export interface PlayerDivision {
   player_id: number;
   division_id: number;
+  is_present?: boolean;
+  set_position?: number;
 }
 
 export interface Match {

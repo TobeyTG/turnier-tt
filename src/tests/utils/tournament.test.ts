@@ -99,11 +99,11 @@ describe("Test Tournament Utility Functions", () => {
         },
       ];
 
-      const result = shufflePlayersToGroups(players, groups);
+      const result = shufflePlayersToGroups(players, groups, []);
 
       expect(result.length).toBe(groups.length);
-      expect(result[0].playerIds.length).toBeGreaterThan(0);
-      expect(result[1].playerIds.length).toBeGreaterThan(0);
+      expect(result[0].players.length).toBeGreaterThan(0);
+      expect(result[1].players.length).toBeGreaterThan(0);
     });
 
     it("should handle edge case with more groups than players", () => {
@@ -140,11 +140,11 @@ describe("Test Tournament Utility Functions", () => {
         },
       ];
 
-      const result = shufflePlayersToGroups(players, groups);
+      const result = shufflePlayersToGroups(players, groups, []);
 
       expect(result.length).toBe(groups.length);
-      expect(result.filter((group) => group.playerIds.length > 0).length).toBeLessThanOrEqual(players.length);
-      expect(result.filter((group) => group.playerIds.length === 0).length).toBeGreaterThan(0);
+      expect(result.filter((group) => group.players.length > 0).length).toBeLessThanOrEqual(players.length);
+      expect(result.filter((group) => group.players.length === 0).length).toBeGreaterThan(0);
     });
   });
 

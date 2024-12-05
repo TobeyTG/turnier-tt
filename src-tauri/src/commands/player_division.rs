@@ -71,3 +71,35 @@ pub async fn add_player_to_division_by_name(
         Err(err) => Err(format!("Error adding player to division: {}", err)),
     }
 }
+
+#[tauri::command]
+pub async fn update_player_division(
+    state: State<'_, AppState>,
+    player_id: i32,
+    division_id: i32,
+    is_present: bool,
+    set_position: Option<i32>,
+) -> Result<(), String> {
+    let db = &state.db;
+    let result =
+        PlayerDivisionService::update_entry(db, player_id, division_id, is_present, set_position)
+            .await;
+    match result {
+        Ok(_) => Ok(()),
+        Err(err) => Err(format!("Error updating player-division entry: {}", err)),
+    }
+}
+
+#[tauri::command]
+pub async fn set_best_players(
+    state: State<'_, AppState>,
+    division_id: i32,
+    count: i32,
+) -> Result<(), String> {
+    let db = &state.db;
+    let result = PlayerDivisionService::set_best_players(db, division_id, count).await;
+    match result {
+        Ok(_) => Ok(()),
+        Err(err) => Err(format!("Error setting best players: {}", err)),
+    }
+}

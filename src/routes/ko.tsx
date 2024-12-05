@@ -110,8 +110,6 @@ function Ko() {
     await queryClient.invalidateQueries({ queryKey: ["players-list-ko", selectedDivision?.id] });
   };
 
-  console.log("selectedDivision", selectedDivision);
-
   return (
     <div className="min-w-screen flex min-h-[calc(100vh-102px)] justify-between bg-gray-50">
       <div className="flex w-full flex-col gap-2 p-4">

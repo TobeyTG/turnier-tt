@@ -1,6 +1,6 @@
 import { createGroupPlayer } from "@/backend/group-player";
 import { createMatch } from "@/backend/match";
-import { Group, Match, Player } from "@/types/db";
+import { Group, Match, Player, PlayerDivision } from "@/types/db";
 
 export function calculateGroupSizes(players: number, groups: number): string {
   if (players === 0) {
@@ -34,30 +34,47 @@ export interface Groups {
   division_id: number;
 }
 
-export function shufflePlayersToGroups(players: Player[], groups: Group[]): Groups[] {
-  const shuffledPlayers = shuffle(players);
-  const groupSize = Math.floor(players.length / groups.length);
-  const extraPlayers = players.length % groups.length;
-  const result: Groups[] = [];
+export function shufflePlayersToGroups(
+  players: Player[],
+  groups: Group[],
+  playerDivisions: PlayerDivision[],
+): Groups[] {
+  const setPlayers = playerDivisions
+    .filter((pd) => pd.set_position !== null && pd.set_position !== undefined)
+    .map((pd) => ({
+      ...players.find((player) => player.id === pd.player_id),
+      set_number: pd.set_position,
+      division_id: pd.division_id,
+    }))
+    .sort((a, b) => a.set_number! - b.set_number!);
 
-  for (let i = 0; i < groups.length; i++) {
-    const size = i < extraPlayers ? groupSize + 1 : groupSize;
-    const group = shuffledPlayers.splice(0, size);
+  const result: Groups[] = groups.map((group) => ({
+    id: group.id,
+    players: [],
+    division_id: group.division_id,
+  }));
 
-    result.push({
-      id: groups[i].id,
-      players: group,
-      division_id: groups[i].division_id,
-    });
-  }
+  setPlayers.forEach((player, index) => {
+    const groupIndex = index % groups.length;
+    result[groupIndex].players.push(player as Player);
+  });
+
+  const remainingPlayers = players.filter((player) => !setPlayers.some((setPlayer) => setPlayer.id === player.id));
+  const shuffledRemainingPlayers = shuffle(remainingPlayers);
+  let groupIndex = 0;
+
+  shuffledRemainingPlayers.forEach((player) => {
+    result[groupIndex].players.push(player);
+    groupIndex = (groupIndex + 1) % groups.length;
+  });
 
   return result;
 }
 
-export async function generateShuffledGroups(players: Player[], groups: Group[]) {
-  const shuffledGroups = shufflePlayersToGroups(players, groups);
+export async function generateShuffledGroups(players: Player[], groups: Group[], playerDivisions: PlayerDivision[]) {
+  const shuffledGroups = shufflePlayersToGroups(players, groups, playerDivisions);
   const promises = shuffledGroups.map((group) =>
-    Promise.all(group.players.map((playerId) => createGroupPlayer({ group_id: group.id, player_id: playerId.id }))),
+    Promise.all(group.players.map((player) => createGroupPlayer({ group_id: group.id, player_id: player.id }))),
   );
   await Promise.all(promises);
   await generateMatchesForGroups(shuffledGroups);

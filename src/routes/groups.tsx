@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { DndContext, DragEndEvent } from "@dnd-kit/core";
 import { createGroupPlayerWithMatches } from "@/backend/group-player";
 import { useDivisionStore } from "@/hooks/useDivisionStore";
+import { getPlayerDivisionByDivisionId } from "@/backend/player-division";
 
 export const Route = createFileRoute("/groups")({
   component: Groups,
@@ -45,6 +46,14 @@ function Groups() {
     queryFn: () => (selectedDivision ? getPlayersByDivisionId(selectedDivision.id) : getPlayers()),
     enabled: !!selectedDivision,
   });
+
+  const playerDivisionQuery = useQuery({
+    queryKey: ["player-division", selectedDivision?.id],
+    queryFn: () => (selectedDivision ? getPlayerDivisionByDivisionId(selectedDivision?.id) : Promise.resolve([])),
+    enabled: !!playersQuery.data && !!selectedDivision,
+  });
+
+  const playerDivisions = playerDivisionQuery.data || [];
 
   const createDivisionGroups = async () => {
     if (!selectedDivision) {
@@ -97,7 +106,7 @@ function Groups() {
     if (!selectedDivision || !playersQuery.data || !groups) {
       return;
     }
-    await generateShuffledGroups(playersQuery.data, groups);
+    await generateShuffledGroups(playersQuery.data, groups, playerDivisions);
     queryClient.invalidateQueries({ queryKey: ["players-list", selectedDivision?.id] });
     queryClient.invalidateQueries({ queryKey: ["players-list-no-group", selectedDivision.id] });
     for (const group of groups) {

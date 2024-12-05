@@ -170,7 +170,6 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
                     'club', NEW.club,
                     'birth_year', NEW.birth_year,
                     'ttr', NEW.ttr,
-                    'paid', NEW.paid,
                     'gender', NEW.gender
                 )
             );
@@ -190,7 +189,6 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
                     'club', NEW.club,
                     'birth_year', NEW.birth_year,
                     'ttr', NEW.ttr,
-                    'paid', NEW.paid,
                     'gender', NEW.gender
                 )
             );
@@ -210,7 +208,6 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
                     'club', OLD.club,
                     'birth_year', OLD.birth_year,
                     'ttr', OLD.ttr,
-                    'paid', OLD.paid,
                     'gender', OLD.gender
                 )
             );

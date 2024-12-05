@@ -14,7 +14,6 @@ pub struct Model {
     pub club: Option<String>,
     pub birth_year: i32,
     pub ttr: i32,
-    pub paid: Option<bool>,
     pub gender: String,
 }
 

@@ -23,7 +23,6 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(Player::Club).string().null())
                     .col(ColumnDef::new(Player::BirthYear).integer().not_null())
                     .col(ColumnDef::new(Player::Ttr).integer().not_null())
-                    .col(ColumnDef::new(Player::Paid).boolean().null())
                     .col(ColumnDef::new(Player::Gender).string().not_null())
                     .to_owned(),
             )
@@ -46,6 +45,5 @@ pub enum Player {
     Club,
     BirthYear,
     Ttr,
-    Paid,
     Gender,
 }

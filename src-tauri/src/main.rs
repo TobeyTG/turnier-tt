@@ -8,6 +8,7 @@ mod sync;
 mod triggers;
 
 use app_state::AppState;
+use entity::tournament;
 use migration::{Migrator, MigratorTrait};
 use sea_orm::{Database, DatabaseConnection};
 use service::TournamentService;
@@ -16,6 +17,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use tauri::{App, Manager as _};
 use triggers::create_triggers;
+use uuid::Uuid;
 
 #[tokio::main]
 async fn main() {
@@ -43,6 +45,8 @@ async fn main() {
             commands::player_division::get_player_division_by_division_id,
             commands::player_division::delete_all_player_division_by_player_id,
             commands::player_division::add_player_to_division_by_name,
+            commands::player_division::update_player_division,
+            commands::player_division::set_best_players,
             commands::group::create_groups,
             commands::group::get_groups_by_division_id,
             commands::group::get_group_by_id,
@@ -132,6 +136,24 @@ async fn setup_db(app: &App) -> (DatabaseConnection, bool) {
         .expect("Failed to run migrations");
 
     let _ = create_triggers(&db).await;
+    //if not tournament exists, create one
+    let tournament = TournamentService::get_tournament(&db).await.unwrap();
+    if tournament.is_none() {
+        TournamentService::create_or_update_tournament(
+            &db,
+            tournament::Model {
+                id: 1,
+                uuid: Some(Uuid::new_v4()),
+                name: "".to_string(),
+                sync_data: false,
+                place: "".to_string(),
+                print_on_shout: false,
+                printer: "".to_string(),
+            },
+        )
+        .await
+        .expect("Failed to create default tournament");
+    }
 
     let sync_running = match TournamentService::get_tournament(&db).await {
         Ok(Some(tournament)) => tournament.sync_data,

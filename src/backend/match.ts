@@ -106,7 +106,6 @@ export async function addMatchToTable(
 
   if (new_match.id !== undefined && tournament && tournament.print_on_shout) {
     const path = await generateMatchSheet(new_match.id);
-    console.log(tournament.printer);
     await printfile({
       id: tournament.printer || "",
       name: "Match Sheet",

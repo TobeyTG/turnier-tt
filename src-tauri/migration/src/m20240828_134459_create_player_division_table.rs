@@ -23,6 +23,12 @@ impl MigrationTrait for Migration {
                             .unsigned()
                             .not_null(),
                     )
+                    .col(
+                        ColumnDef::new(PlayerDivision::IsPresent)
+                            .boolean()
+                            .default(false),
+                    )
+                    .col(ColumnDef::new(PlayerDivision::SetPosition).integer().null())
                     .foreign_key(
                         ForeignKey::create()
                             .name("fk-player_id")
@@ -56,7 +62,9 @@ impl MigrationTrait for Migration {
 
 #[derive(DeriveIden)]
 enum PlayerDivision {
-    Table,
     PlayerId,
     DivisionId,
+    Table,
+    IsPresent,
+    SetPosition,
 }
