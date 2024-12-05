@@ -5,7 +5,7 @@ description = "Turnier-TT is a tournament management software for table tennis."
 authors = ["Tobias Blättermann"]
 license = ""
 repository = ""
-default-run = "app"
+default-run = "Turnier-TT"
 edition = "2021"
 rust-version = "1.60"
 
