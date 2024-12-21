@@ -97,7 +97,7 @@ function CreateDivision() {
   };
 
   return (
-    <main className="base-font min-w-screen mt-3 flex min-h-screen flex-col items-center">
+    <main className="base-font min-w-screen mt-3 flex min-h-[1000px] flex-col items-center">
       <h1 className="header-font text-3xl font-bold">Spielklasse erstellen</h1>
       <form
         className="page-padding mt-8 flex flex-col items-center gap-12 text-center"
