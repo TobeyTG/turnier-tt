@@ -20,6 +20,7 @@ interface tournamentData {
   printOnShout: boolean;
   printer: string;
   liveResults: boolean;
+  tableNumber: number;
 }
 
 export default function SettingsSheet() {
@@ -39,6 +40,7 @@ export default function SettingsSheet() {
   const [printOnShout, setPrintOnShout] = useState(false);
   const [selectedPrinter, setSelectedPrinter] = useState<string>("");
   const [liveResults, setLiveResults] = useState(false);
+  const [tableNumber, setTableNumber] = useState(tournamentData?.table_number || 0);
 
   const printersQuery = useQuery({
     queryKey: ["printers"],
@@ -55,6 +57,7 @@ export default function SettingsSheet() {
         print_on_shout: updatedData.printOnShout,
         printer: updatedData.printer,
         sync_data: updatedData.liveResults,
+        table_number: updatedData.tableNumber,
       });
       queryClient.invalidateQueries({ queryKey: ["tournament"] });
     }, 500),
@@ -67,6 +70,7 @@ export default function SettingsSheet() {
       setPrintOnShout(tournamentData.print_on_shout || false);
       setSelectedPrinter(tournamentData.printer || "");
       setLiveResults(tournamentData.sync_data || false);
+      setTableNumber(tournamentData.table_number || 0);
     }
   }, [tournamentData]);
 
@@ -86,6 +90,7 @@ export default function SettingsSheet() {
       printOnShout,
       printer: selectedPrinter,
       liveResults,
+      tableNumber,
     });
   };
 
@@ -98,6 +103,7 @@ export default function SettingsSheet() {
       printOnShout,
       printer: selectedPrinter,
       liveResults,
+      tableNumber,
     });
   };
 
@@ -110,6 +116,7 @@ export default function SettingsSheet() {
       printOnShout: newPrintOnShout,
       printer: selectedPrinter,
       liveResults,
+      tableNumber,
     });
   };
 
@@ -121,6 +128,20 @@ export default function SettingsSheet() {
       printOnShout,
       printer,
       liveResults,
+      tableNumber,
+    });
+  };
+
+  const handleTableNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newTableNumber = Number(e.target.value);
+    setTableNumber(newTableNumber);
+    updateTournament({
+      name,
+      place,
+      printOnShout,
+      printer: selectedPrinter,
+      liveResults,
+      tableNumber: newTableNumber,
     });
   };
 
@@ -133,6 +154,7 @@ export default function SettingsSheet() {
       printOnShout,
       printer: selectedPrinter,
       liveResults: newLiveResults,
+      tableNumber,
     });
   };
 
@@ -261,6 +283,16 @@ export default function SettingsSheet() {
             >
               Ergebnisse anzeigen
             </button>
+          </div>
+          <h2 className="mt-5 font-bold text-green-600">Anzahl Tische</h2>
+          <div className="p-2">
+            <input
+              type="number"
+              value={tableNumber}
+              onChange={handleTableNumberChange}
+              className="w-full rounded-md border-2 border-solid border-gray-200 p-2"
+              placeholder="Anzahl Tische"
+            />
           </div>
           <button
             className="mt-36 w-full rounded bg-red-500 p-4 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-red-700"

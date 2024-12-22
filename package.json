@@ -1,6 +1,6 @@
 {
   "name": "turnier-tt",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "author": "Tobias Blättermann",
   "description": "Tournament software for table tennis. Bachelor's thesis for the Media Informatics program at the Berliner Hochschule für Technik.",
   "private": true,

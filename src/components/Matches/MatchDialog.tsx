@@ -90,6 +90,7 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
           setSelectedMatch(undefined);
         }
         setMatchStats(initialMatchStats);
+        setScoreInput("");
       }, 200);
     }
   };

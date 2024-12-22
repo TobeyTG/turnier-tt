@@ -1,4 +1,4 @@
-import { Division, Group, Match, MatchSet, Player } from "@/types/db";
+import { Division, Group, Match, MatchSet, Player, Tournament } from "@/types/db";
 import { useDroppable } from "@dnd-kit/core";
 import { useEffect, useState } from "react";
 import {
@@ -11,14 +11,16 @@ import {
 } from "../ui/dropdown-menu";
 import { removeMatchFromTable } from "@/backend/match";
 import { QueryClient, useQueryClient } from "@tanstack/react-query";
+import { generateMatchSheet, printfile } from "@/backend/print";
 
 interface TablesProps {
   matches: [Match, Player, Player, Group, Division, MatchSet[]][];
   setDialogOpen: (open: boolean) => void;
   setDialogMatch: (match: [Match, Player, Player, Group, Division, MatchSet[]]) => void;
+  tournament: Tournament | undefined;
 }
 
-export default function Tables({ matches, setDialogOpen, setDialogMatch }: TablesProps) {
+export default function Tables({ matches, setDialogOpen, setDialogMatch, tournament }: TablesProps) {
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
   const queryClient = useQueryClient();
 
@@ -32,7 +34,7 @@ export default function Tables({ matches, setDialogOpen, setDialogMatch }: Table
 
   return (
     <div className="flex max-h-fit w-2/3 flex-row flex-wrap gap-x-10 gap-y-12 p-6">
-      {Array.from({ length: 10 }, (_, i) => (
+      {Array.from({ length: tournament?.table_number || 10 }, (_, i) => (
         <Table
           key={i}
           number={i + 1}
@@ -41,6 +43,7 @@ export default function Tables({ matches, setDialogOpen, setDialogMatch }: Table
           queryClient={queryClient}
           setDialogOpen={setDialogOpen}
           setDialogMatch={setDialogMatch}
+          tournament={tournament}
         />
       ))}
     </div>
@@ -54,11 +57,13 @@ interface TableProps {
   queryClient: QueryClient;
   setDialogOpen: (open: boolean) => void;
   setDialogMatch: (match: [Match, Player, Player, Group, Division, MatchSet[]]) => void;
+  tournament: Tournament | undefined;
 }
 
-function Table({ number, match, currentTime, queryClient, setDialogOpen, setDialogMatch }: TableProps) {
+function Table({ number, match, currentTime, queryClient, setDialogOpen, setDialogMatch, tournament }: TableProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [isLocked, setIsLocked] = useState(false);
 
   const handleRightClick = (event: React.MouseEvent) => {
     event.preventDefault();
@@ -79,7 +84,7 @@ function Table({ number, match, currentTime, queryClient, setDialogOpen, setDial
   };
 
   const { isOver, setNodeRef } = useDroppable({
-    id: "table-" + number,
+    id: `table-${number}-${isLocked ? "locked" : "unlocked"}`,
   });
 
   const calculateDuration = () => {
@@ -98,7 +103,7 @@ function Table({ number, match, currentTime, queryClient, setDialogOpen, setDial
   const duration = calculateDuration();
 
   const style = {
-    color: isOver ? "green" : undefined,
+    color: isOver ? "green" : isLocked ? "grey" : undefined,
   };
 
   const handleDelete = async () => {
@@ -108,11 +113,33 @@ function Table({ number, match, currentTime, queryClient, setDialogOpen, setDial
   };
 
   const handlePrint = async () => {
-    console.error("Not implemented");
+    if (match && match[0].id !== undefined) {
+      const path = await generateMatchSheet(match[0].id);
+
+      await printfile({
+        id: tournament?.printer || "",
+        name: "Match Sheet",
+        path: path,
+        remove_temp: true,
+        print_setting: {
+          paper: "A5",
+          color_type: "monochrome",
+          orientation: "portrait",
+          method: "simplex",
+          range: {
+            from: 1,
+            to: 1,
+          },
+        },
+      });
+    }
   };
 
   const handleLock = async () => {
-    console.error("Not implemented");
+    if (match) {
+      handleDelete();
+    }
+    setIsLocked((prev) => !prev);
   };
 
   return (
@@ -169,7 +196,7 @@ function Table({ number, match, currentTime, queryClient, setDialogOpen, setDial
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={handleDelete}>zurücknehmen</DropdownMenuItem>
           <DropdownMenuItem onClick={handlePrint}>neu drucken</DropdownMenuItem>
-          <DropdownMenuItem onClick={handleLock}>tisch sperren</DropdownMenuItem>
+          <DropdownMenuItem onClick={handleLock}>{isLocked ? "Tisch entsperren" : "Tisch sperren"}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
