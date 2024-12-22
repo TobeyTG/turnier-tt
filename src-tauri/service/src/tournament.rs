@@ -23,6 +23,7 @@ impl TournamentService {
             tournament.print_on_shout = Set(form_data.print_on_shout);
             tournament.printer = Set(form_data.printer);
             tournament.sync_data = Set(form_data.sync_data);
+            tournament.table_number = Set(form_data.table_number);
 
             tournament.save(db).await
         } else {
@@ -34,6 +35,7 @@ impl TournamentService {
                 printer: Set(form_data.printer),
                 sync_data: Set(form_data.sync_data),
                 uuid: Set(Some(id)),
+                table_number: Set(form_data.table_number),
                 ..Default::default()
             }
             .save(db)

@@ -19,6 +19,7 @@ export async function getTournament(): Promise<Tournament> {
       print_on_shout: false,
       printer: "",
       sync_data: false,
+      table_number: 10,
     };
   }
 }

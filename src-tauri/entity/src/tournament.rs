@@ -16,6 +16,7 @@ pub struct Model {
     pub print_on_shout: bool,
     pub sync_data: bool,
     pub printer: String,
+    pub table_number: i32,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

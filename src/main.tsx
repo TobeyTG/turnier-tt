@@ -1,9 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource/montserrat";
-import "@fontsource/open-sans";	
+import "@fontsource/open-sans";
 import "./styles/index.css";
-
 
 import { routeTree } from "./routeTree.gen";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
@@ -19,7 +18,9 @@ declare module "@tanstack/react-router" {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-  invoke("close_splashscreen");
+  setTimeout(() => {
+    invoke("close_splashscreen");
+  }, 250);
 });
 
 document.addEventListener("contextmenu", (e) => {

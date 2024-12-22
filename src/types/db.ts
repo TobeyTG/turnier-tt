@@ -87,4 +87,5 @@ export interface Tournament {
   printer?: string;
   sync_data: boolean;  
   uuid?: string;
+  table_number: number;
 }

@@ -19,18 +19,23 @@ export const initialMatchStats: MatchStats = {
   winner: null,
 };
 
-export const parseIndividualScore = (score: number): [number, number] | [undefined, undefined] => {
-  if (score > 0 && score < 10) return [11, score];
-  if (score < 0 && score > -10) return [Math.abs(score), 11];
-  if (score === 10) return [12, 10];
-  if (score === -10) return [10, 12];
-  if (score > 10) return [score + 2, score];
-  if (score < -10) return [Math.abs(score), Math.abs(score) + 2];
+export const parseIndividualScore = (score: number | string): [number, number] | [undefined, undefined] => {
+  if (score === "+0") return [11, 0]; 
+  if (score === "-0") return [0, 11];
+  const numericScore = typeof score === "string" ? parseInt(score, 10) : score;
+
+  if (numericScore === 0) return [0, 0];
+  if (numericScore > 0 && numericScore < 10) return [11, numericScore];
+  if (numericScore < 0 && numericScore > -10) return [Math.abs(numericScore), 11];
+  if (numericScore === 10) return [12, 10];
+  if (numericScore === -10) return [10, 12];
+  if (numericScore > 10) return [numericScore + 2, numericScore];
+  if (numericScore < -10) return [Math.abs(numericScore), Math.abs(numericScore) + 2];
   return [undefined, undefined];
 };
 
 export const parseScoreInput = (scoreInput: string): MatchStats => {
-  const scores = scoreInput.split(",").map((score) => parseInt(score.trim(), 10));
+  const scores = scoreInput.split(",").map((score) => score.trim()); 
   let player1Wins = 0;
   let player2Wins = 0;
   const player1_scores: number[] = [];

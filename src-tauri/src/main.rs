@@ -136,7 +136,7 @@ async fn setup_db(app: &App) -> (DatabaseConnection, bool) {
         .expect("Failed to run migrations");
 
     let _ = create_triggers(&db).await;
-    //if not tournament exists, create one
+
     let tournament = TournamentService::get_tournament(&db).await.unwrap();
     if tournament.is_none() {
         TournamentService::create_or_update_tournament(
@@ -149,6 +149,7 @@ async fn setup_db(app: &App) -> (DatabaseConnection, bool) {
                 place: "".to_string(),
                 print_on_shout: false,
                 printer: "".to_string(),
+                table_number: 10,
             },
         )
         .await

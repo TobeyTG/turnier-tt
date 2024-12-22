@@ -28,6 +28,7 @@ impl MigrationTrait for Migration {
                     )
                     .col(ColumnDef::new(Tournament::SyncData).boolean().not_null())
                     .col(ColumnDef::new(Tournament::Printer).string().not_null())
+                    .col(ColumnDef::new(Tournament::TableNumber).integer().not_null().default(10))
                     .to_owned(),
             )
             .await
@@ -50,4 +51,5 @@ enum Tournament {
     PrintOnShout,
     Printer,
     SyncData,
+    TableNumber,
 }

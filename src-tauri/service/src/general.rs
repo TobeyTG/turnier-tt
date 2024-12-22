@@ -40,6 +40,7 @@ impl GeneralService {
                 place: "".to_string(),
                 print_on_shout: false,
                 printer: "".to_string(),
+                table_number: 10,
             },
         )
         .await

@@ -24,14 +24,17 @@ function Matches() {
     queryKey: ["tournament"],
     queryFn: getTournament,
   });
-  
+
   const queryClient = useQueryClient();
 
   const handleDragEnd = async (event: DragEndEvent) => {
     const { over } = event;
     if (!over) return;
     const tableId = String(over.id).split("-")[1];
+    const locked = String(over.id).split("-")[2];
+
     if (!activeMatch) return;
+    if (locked === "locked") return toast.error("Tisch gesperrt");
     if (matches.some((match) => match[0].table_name === tableId)) return toast.error("Tisch bereits belegt");
 
     await addMatchToTable(activeMatch[0], Number(tableId), queryTournament.data, queryClient);
@@ -54,7 +57,12 @@ function Matches() {
     <DndContext onDragEnd={handleDragEnd} onDragStart={handleDragStart} collisionDetection={fixCursorSnapOffset}>
       <div className="min-w-screen flex max-h-[calc(100vh-102px)] min-h-[calc(100vh-102px)] gap-8 p-6 first-letter:flex-row">
         <MatchList />
-        <Tables matches={matches} setDialogOpen={setMatchDialogOpen} setDialogMatch={setDialogMatch} />
+        <Tables
+          matches={matches}
+          setDialogOpen={setMatchDialogOpen}
+          setDialogMatch={setDialogMatch}
+          tournament={queryTournament.data}
+        />
       </div>
       <DragOverlay modifiers={[snapCenterToCursor]}>
         {activeMatch ? (
