@@ -15,7 +15,24 @@ Welcome to Turnier-TT, the Table Tennis Tournament Software! This application is
 
 ## Features
 
-#### TODO
+- **Tournament Formats**:
+  - Support for **group stage** and **knockout (KO)** tournament systems.
+  - Automatic creation of matches for both formats.
+- **Player and Group Management**:
+  - Create, edit, and delete players with detailed profiles (e.g., name, club affiliation, ranking).
+  - Assign and edit players to groups manually or through automated random distribution.
+- **Match Management**:
+  - Matches are automatically generated and can be assigned to specific tables.
+  - Results can be entered, edited, and updated dynamically, affecting group rankings and knockout progress.
+  - Display the tournament tree and group status in a dedicated window.
+- **Game Sheet Printing**:
+  - Print game sheets when a match is assigned to a table, including match details and placeholders for result documentation. (only on Windows)
+- **Live Synchronization**:
+  - Real-time synchronization with a central web server to display live tournament results online.
+  - Automatic updates via WebSocket requests.
+- **Offline Capability**:
+  - Fully operational in offline mode, with data synchronization upon internet restoration.
+
 
 ## Technologies
 
