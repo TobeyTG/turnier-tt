@@ -1,6 +1,6 @@
 [package]
 name = "Turnier-TT"
-version = "0.0.5"
+version = "0.0.6"
 description = "Turnier-TT is a tournament management software for table tennis."
 authors = ["Tobias Blättermann"]
 license = ""
