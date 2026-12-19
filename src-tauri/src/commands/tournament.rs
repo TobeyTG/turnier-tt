@@ -1,5 +1,4 @@
 use crate::app_state::AppState;
-use crate::sync;
 use ::entity::tournament;
 use service::TournamentService;
 use std::sync::atomic::Ordering;
@@ -15,12 +14,9 @@ pub async fn create_or_update_tournament(
     match result {
         Ok(active_model) => match TryInto::<tournament::Model>::try_into(active_model) {
             Ok(created_tournament) => {
-                if created_tournament.sync_data {
-                    state.sync_running.store(true, Ordering::Relaxed);
-                    sync::start_sync_thread(state.inner()).await;
-                } else {
-                    state.sync_running.store(false, Ordering::Relaxed);
-                }
+                state
+                    .sync_running
+                    .store(created_tournament.sync_data, Ordering::Relaxed);
 
                 Ok(created_tournament)
             }

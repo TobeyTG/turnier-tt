@@ -9,13 +9,13 @@ use service::EventService;
 use service::TournamentService;
 use std::env;
 use std::sync::{Arc, atomic::Ordering};
-use tokio::task;
 use tokio::time::{self, Duration};
 
 #[derive(Debug)]
 pub enum SyncError {
     Reqwest,
     SeaOrm,
+    MissingSyncUrl,
 }
 
 impl From<reqwest::Error> for SyncError {
@@ -32,15 +32,20 @@ impl From<DbErr> for SyncError {
     }
 }
 
-pub async fn start_sync_thread(state: &AppState) {
+pub fn spawn_sync_worker(state: &AppState) {
     let db = Arc::clone(&state.db);
     let running = Arc::clone(&state.sync_running);
 
-    task::spawn(async move {
+    tauri::async_runtime::spawn(async move {
         let client = Client::new();
         let limit = 20;
 
-        while running.load(Ordering::Relaxed) {
+        loop {
+            if !running.load(Ordering::Relaxed) {
+                time::sleep(Duration::from_secs(1)).await;
+                continue;
+            }
+
             let last_event_id = match EventConsumerService::get_event_consumer(&db).await {
                 Ok(Some(ec)) => ec.latest_event_id.unwrap_or(0),
                 _ => 0,
@@ -83,7 +88,7 @@ pub async fn send_event_data(
         "event": event,
         "tournament": tournament,
     });
-    let sync_url = env::var("LIVE_SYNC_URL").unwrap();
+    let sync_url = env::var("LIVE_SYNC_URL").map_err(|_| SyncError::MissingSyncUrl)?;
     let res = client.post(&sync_url).json(&event_json).send().await?;
 
     if res.status().is_success() {
@@ -97,7 +102,7 @@ pub async fn send_event_data(
 
 pub async fn delete_all_data(db: &DatabaseConnection) -> Result<String, SyncError> {
     let client = Client::new();
-    let sync_url = env::var("LIVE_DELETE_URL").unwrap();
+    let sync_url = env::var("LIVE_DELETE_URL").map_err(|_| SyncError::MissingSyncUrl)?;
     let tournament_id = TournamentService::get_tournament(db).await?.unwrap().uuid;
     let res = client
         .post(&sync_url)

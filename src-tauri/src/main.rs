@@ -97,9 +97,7 @@ async fn main() {
         sync_running: Arc::new(AtomicBool::new(sync_running)),
     };
 
-    if sync_running {
-        sync::start_sync_thread(&app_state).await;
-    }
+    sync::spawn_sync_worker(&app_state);
 
     app.manage(app_state);
 

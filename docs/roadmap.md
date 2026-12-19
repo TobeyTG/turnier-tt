@@ -4,7 +4,7 @@ Incremental migration towards [architecture.md](architecture.md). After every ph
 
 ## Phase 0: bugs that hit a real tournament
 
-- [ ] Sync worker starts only once; settings changes only toggle it ([ADR 0004](decisions/0004-outbox-sync.md))
+- [x] Sync worker starts only once; settings changes only toggle it ([ADR 0004](decisions/0004-outbox-sync.md))
 - [ ] Group ranking follows the rules: direct comparison among tied players ([ADR 0005](decisions/0005-group-ranking-rules.md)). First code in the new `domain` crate, with tests for 2- and 3-way ties
 
 ## MKTT feature parity ([ADR 0006](decisions/0006-mktt-compatibility.md))
@@ -63,7 +63,6 @@ One use case at a time, each a single transactional command with tests on in-mem
 
 | Bug                                                                           | Phase |
 | ----------------------------------------------------------------------------- | ----- |
-| Settings save spawns an extra sync loop each time                             | 0     |
 | Ranking ignores direct comparison for tied players                            | 0     |
 | Multi-step operations (draw, KO creation, result + KO advance) are not atomic | 3     |
 | 2nd-screen results window never refreshes                                     | 2     |
