@@ -3,7 +3,6 @@ use crate::sync;
 use ::entity::tournament;
 use service::TournamentService;
 use std::sync::atomic::Ordering;
-use std::sync::Arc;
 use tauri::State;
 
 #[tauri::command]
@@ -17,9 +16,8 @@ pub async fn create_or_update_tournament(
         Ok(active_model) => match TryInto::<tournament::Model>::try_into(active_model) {
             Ok(created_tournament) => {
                 if created_tournament.sync_data {
-                    let state_clone = Arc::new(state.inner());
-                    state_clone.sync_running.store(true, Ordering::Relaxed);
-                    sync::start_sync_thread(state_clone).await;
+                    state.sync_running.store(true, Ordering::Relaxed);
+                    sync::start_sync_thread(state.inner()).await;
                 } else {
                     state.sync_running.store(false, Ordering::Relaxed);
                 }

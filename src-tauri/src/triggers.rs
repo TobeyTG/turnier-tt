@@ -512,7 +512,7 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
 
     for trigger in triggers {
         match db
-            .execute(Statement::from_string(DbBackend::Sqlite, trigger))
+            .execute_raw(Statement::from_string(DbBackend::Sqlite, trigger))
             .await
         {
             Ok(_) => {}

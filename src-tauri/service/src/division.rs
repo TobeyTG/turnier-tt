@@ -59,8 +59,7 @@ impl DivisionService {
         {
             let division_active_model: division::ActiveModel = division.into();
 
-            division_active_model.delete(db).await?;
-            Ok(DeleteResult { rows_affected: 1 })
+            division_active_model.delete(db).await
         } else {
             Err(DbErr::RecordNotFound(String::from("Division not found")))
         }

@@ -1,14 +1,12 @@
 use entity::division;
 use entity::group;
-use entity::player;
 use entity::r#match;
+use entity::player;
 use entity::set;
 use printpdf::*;
 use std::env;
-use std::fs::File;
-use std::io::BufWriter;
 
-type MatchData = (
+pub type MatchData = (
     r#match::Model,
     Option<player::Model>,
     Option<player::Model>,
@@ -17,127 +15,138 @@ type MatchData = (
     Vec<set::Model>,
 );
 
+struct Sheet {
+    ops: Vec<Op>,
+}
+
+impl Sheet {
+    fn new() -> Self {
+        Self { ops: Vec::new() }
+    }
+
+    fn text(&mut self, text: impl Into<String>, size: f32, x: f32, y: f32, font: BuiltinFont) {
+        self.ops.extend([
+            Op::StartTextSection,
+            Op::SetFont {
+                font: PdfFontHandle::Builtin(font),
+                size: Pt(size),
+            },
+            Op::SetTextCursor {
+                pos: Point::new(Mm(x), Mm(y)),
+            },
+            Op::ShowText {
+                items: vec![TextItem::Text(text.into())],
+            },
+            Op::EndTextSection,
+        ]);
+    }
+
+    fn rect(&mut self, x: f32, y: f32, width: f32, height: f32) {
+        let mut rectangle = Rect::from_xywh(
+            Mm(x).into(),
+            Mm(y).into(),
+            Mm(width).into(),
+            Mm(height).into(),
+        );
+        rectangle.mode = Some(PaintMode::Stroke);
+        self.ops.push(Op::DrawRectangle { rectangle });
+    }
+
+    fn save(self, title: &str, file_name: &str) -> Result<String, Box<dyn std::error::Error>> {
+        let bytes = PdfDocument::new(title)
+            .with_pages(vec![PdfPage::new(Mm(105.0), Mm(148.0), self.ops)])
+            .save(&PdfSaveOptions::default(), &mut Vec::new());
+        let path = env::temp_dir().join(file_name);
+        std::fs::write(&path, bytes)?;
+        Ok(path.to_string_lossy().into_owned())
+    }
+}
+
 pub fn generate_match_pdf(match_data: MatchData) -> Result<String, Box<dyn std::error::Error>> {
     let (r#match, player1, player2, group, division, _sets) = match_data;
-    let (doc, page1, layer1) =
-        PdfDocument::new("Tournament Score Sheet", Mm(105.0), Mm(148.0), "Layer 1");
+    let bold = BuiltinFont::HelveticaBold;
+    let normal = BuiltinFont::Helvetica;
+    let mut sheet = Sheet::new();
 
-    let current_layer = doc.get_page(page1).get_layer(layer1);
-    let font = doc.add_builtin_font(BuiltinFont::HelveticaBold)?;
-    let font_normal = doc.add_builtin_font(BuiltinFont::Helvetica)?;
-
-    let draw_rectangle = |x: f64, y: f64, width: f64, height: f64| {
-        let points = vec![
-            (Point::new(Mm(x), Mm(y)), false),
-            (Point::new(Mm(x + width), Mm(y)), false),
-            (Point::new(Mm(x + width), Mm(y + height)), false),
-            (Point::new(Mm(x), Mm(y + height)), false),
-        ];
-        let line = Line {
-            points,
-            is_closed: true,
-            has_fill: false,
-            has_stroke: true,
-            is_clipping_path: false,
-        };
-        current_layer.add_shape(line);
-    };
-
-    current_layer.use_text("Ergebnisserfassung", 12.0, Mm(5.0), Mm(140.0), &font);
+    sheet.text("Ergebnisserfassung", 12.0, 5.0, 140.0, bold);
 
     let mut y_pos = 130.0;
     if let Some(group) = group {
-        current_layer.use_text(
-            format!("Gruppe: {}", group.name),
-            8.0,
-            Mm(5.0),
-            Mm(y_pos),
-            &font,
-        );
+        sheet.text(format!("Gruppe: {}", group.name), 8.0, 5.0, y_pos, bold);
     }
     if let Some(division) = division {
-        current_layer.use_text(
+        sheet.text(
             format!("Spielklasse: {}", division.name),
             8.0,
-            Mm(55.0),
-            Mm(y_pos),
-            &font,
+            55.0,
+            y_pos,
+            bold,
         );
     }
     y_pos -= 8.0;
 
-    let player_info = |player: Option<&player::Model>, y: f64| {
-        if let Some(player) = player {
-            current_layer.use_text(
-                format!("{} {}", player.first_name, player.last_name),
+    for player in [player1.as_ref(), player2.as_ref()] {
+        match player {
+            Some(p) => sheet.text(
+                format!("{} {}", p.first_name, p.last_name),
                 8.0,
-                Mm(5.0),
-                Mm(y),
-                &font,
-            );
-        } else {
-            current_layer.use_text("___________________", 8.0, Mm(5.0), Mm(y), &font_normal);
+                5.0,
+                y_pos,
+                bold,
+            ),
+            None => sheet.text("___________________", 8.0, 5.0, y_pos, normal),
         }
-    };
-
-    player_info(player1.as_ref(), y_pos);
-    y_pos -= 8.0;
-    player_info(player2.as_ref(), y_pos);
-    current_layer.use_text(
-        format!(
-            "Tisch: {}",
-            r#match.table_name.unwrap_or("Unknown Table".to_string())
-        ),
-        8.0,
-        Mm(55.0),
-        Mm(y_pos),
-        &font,
-    );
+        y_pos -= 8.0;
+    }
+    y_pos += 8.0; // table label sits on the second player's line
+    let table = r#match
+        .table_name
+        .unwrap_or_else(|| "Unknown Table".to_string());
+    sheet.text(format!("Tisch: {}", table), 8.0, 55.0, y_pos, bold);
     y_pos -= 10.0;
 
     let table_width = 85.0;
     let table_height = 60.0;
     let cell_width = table_width / 3.0;
-    draw_rectangle(5.0, y_pos - table_height, table_width, table_height);
+    sheet.rect(5.0, y_pos - table_height, table_width, table_height);
 
-    current_layer.use_text("Sätze", 8.0, Mm(8.0), Mm(y_pos - 6.0), &font);
-    current_layer.use_text("Spieler 1", 8.0, Mm(38.0), Mm(y_pos - 6.0), &font);
-    current_layer.use_text("Spieler 2", 8.0, Mm(68.0), Mm(y_pos - 6.0), &font);
+    sheet.text("Sätze", 8.0, 8.0, y_pos - 6.0, bold);
+    sheet.text("Spieler 1", 8.0, 38.0, y_pos - 6.0, bold);
+    sheet.text("Spieler 2", 8.0, 68.0, y_pos - 6.0, bold);
 
     for i in 0..=2 {
-        let x = 5.0 + (i as f64 * cell_width);
-        draw_rectangle(x, y_pos - table_height, cell_width, table_height);
+        sheet.rect(
+            5.0 + i as f32 * cell_width,
+            y_pos - table_height,
+            cell_width,
+            table_height,
+        );
     }
 
     for set_num in 1..=5 {
-        let y = y_pos - 16.0 - ((set_num - 1) as f64 * 9.0);
-        current_layer.use_text(format!("{}", set_num), 8.0, Mm(8.0), Mm(y), &font);
-        current_layer.use_text("_____", 8.0, Mm(38.0), Mm(y), &font_normal);
-        current_layer.use_text("_____", 8.0, Mm(68.0), Mm(y), &font_normal);
+        let y = y_pos - 16.0 - (set_num - 1) as f32 * 9.0;
+        sheet.text(set_num.to_string(), 8.0, 8.0, y, bold);
+        sheet.text("_____", 8.0, 38.0, y, normal);
+        sheet.text("_____", 8.0, 68.0, y, normal);
     }
 
-    let mut temp_file_path = env::temp_dir();
-    temp_file_path.push("tournament-score-sheet.pdf");
-
-    let mut output_file = BufWriter::new(File::create(&temp_file_path)?);
-    doc.save(&mut output_file)?;
-
-    Ok(temp_file_path.to_str().unwrap().to_string())
+    sheet.save("Tournament Score Sheet", "tournament-score-sheet.pdf")
 }
 
 pub fn generate_test_pdf() -> Result<String, Box<dyn std::error::Error>> {
-    let (doc, page1, layer1) = PdfDocument::new("Test PDF", Mm(105.0), Mm(148.0), "Layer 1");
+    let mut sheet = Sheet::new();
+    sheet.text("TESTDRUCK!", 12.0, 5.0, 140.0, BuiltinFont::HelveticaBold);
+    sheet.save("Test PDF", "test.pdf")
+}
 
-    let current_layer = doc.get_page(page1).get_layer(layer1);
-    let font = doc.add_builtin_font(BuiltinFont::HelveticaBold)?;
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-    current_layer.use_text("TESTDRUCK!", 12.0, Mm(5.0), Mm(140.0), &font);
-
-    let mut temp_file_path = env::temp_dir();
-    temp_file_path.push("test.pdf");
-
-    let mut output_file = BufWriter::new(File::create(&temp_file_path)?);
-    doc.save(&mut output_file)?;
-
-    Ok(temp_file_path.to_str().unwrap().to_string())
+    #[test]
+    fn test_pdf_is_written() {
+        let path = generate_test_pdf().unwrap();
+        let bytes = std::fs::read(path).unwrap();
+        assert!(bytes.starts_with(b"%PDF"));
+    }
 }

@@ -1,12 +1,7 @@
-/**
- * Note: Use position fixed according to your needs
- * Desktop navbar is better positioned at the bottom
- * Mobile navbar is better positioned at bottom right.
- **/
 import { cn } from "@/utils/cn";
 import { IconLayoutNavbarCollapse } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
-import { AnimatePresence, MotionValue, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, MotionValue, motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { useRef, useState } from "react";
 
 export const FloatingDock = ({
@@ -157,7 +152,7 @@ function IconContainer({
         style={{ width, height }}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        className="relative flex aspect-square items-center justify-center rounded-full bg-white text-gray-700 shadow-sm transition-colors duration-200 hover:bg-green-100 hover:text-green-700"
+        className="relative flex aspect-square items-center justify-center rounded-full bg-white text-gray-700 shadow-xs transition-colors duration-200 hover:bg-green-100 hover:text-green-700"
       >
         <AnimatePresence>
           {hovered && (
@@ -165,7 +160,7 @@ function IconContainer({
               initial={{ opacity: 0, y: 10, x: "-50%" }}
               animate={{ opacity: 1, y: 0, x: "-50%" }}
               exit={{ opacity: 0, y: 2, x: "-50%" }}
-              className="absolute -top-8 left-1/2 w-fit -translate-x-1/2 whitespace-pre rounded-md border border-gray-200 bg-white px-2 py-0.5 text-xs text-gray-700 shadow-sm"
+              className="absolute -top-8 left-1/2 w-fit -translate-x-1/2 rounded-md border border-gray-200 bg-white px-2 py-0.5 text-xs whitespace-pre text-gray-700 shadow-xs"
             >
               {title}
             </motion.div>

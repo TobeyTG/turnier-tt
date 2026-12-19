@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -11,7 +11,7 @@ function Index() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
-      className="min-w-screen flex min-h-[calc(100vh-102px)] flex-col items-center bg-gray-50 p-8 pt-20"
+      className="flex min-h-[calc(100vh-102px)] min-w-screen flex-col items-center bg-gray-50 p-8 pt-20"
     >
       <motion.div
         initial={{ y: -20, opacity: 0 }}

@@ -7,7 +7,6 @@ export type OrientationOption = "portrait" | "landscape";
 export type PrintType = "text" | "barCode" | "qrCode" | "image" | "table";
 export type PrintPosition = "left" | "center" | "right";
 
-
 export type PrintMargin = {
   marginType?: "default" | "none" | "printableArea" | "custom";
   top?: number;
@@ -64,7 +63,7 @@ export type PrintFileOptions = {
   id?: string;
   name?: string;
   path?: string;
-  file?: Buffer;
+  file?: Uint8Array;
   print_setting?: PrintSettings;
   remove_temp?: boolean;
 };

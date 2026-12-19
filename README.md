@@ -1,4 +1,5 @@
 # Turnier-TT
+
 ![App Icon](./public/logo.svg)
 
 Welcome to Turnier-TT, the Table Tennis Tournament Software! This application is designed to help manage and organize table tennis tournaments with ease. Built using modern technologies, it leverages Tauri, Vite, React, and SeaORM to provide a smooth and efficient user experience. Please note that the software is currently under development as part of a Bachelor’s thesis project.
@@ -33,7 +34,6 @@ Welcome to Turnier-TT, the Table Tennis Tournament Software! This application is
 - **Offline Capability**:
   - Fully operational in offline mode, with data synchronization upon internet restoration.
 
-
 ## Technologies
 
 - **[Tauri](https://tauri.app/)** A framework for building smaller, faster, and more secure desktop applications with web technologies.
@@ -66,26 +66,28 @@ To get started with this project, follow these steps:
 
 1. Installing sea-orm-cli
 
-    ```bash
-    cargo install sea-orm-cli
-    ```
+   ```bash
+   cargo install sea-orm-cli
+   ```
 
 2. Changing working directory
 
-    ```bash
-    cd src-tauri
-    ```
+   ```bash
+   cd src-tauri
+   ```
 
 3. Creating new migration
-    ```
-    sea-orm-cli migrate generate create_post_table
-    ```
+
+   ```
+   sea-orm-cli migrate generate create_post_table
+   ```
 
 4. Regenerate entity files
 
-    ```bash
-    sea-orm-cli generate entity -o entity/src --lib --with-serde both --serde-skip-deserializing-primary-key
-    ```
+   ```bash
+   sea-orm-cli generate entity -o entity/src --lib --with-serde both --serde-skip-deserializing-primary-key
+   ```
+
 ## Contributing
 
 #### TODO
@@ -95,6 +97,7 @@ To get started with this project, follow these steps:
 #### TODO
 
 ## Usage
+
 To use Turnier-TT, follow these steps:
 
 **Download the Installer**:
@@ -119,10 +122,6 @@ If you're encountering issues with macOS security settings when running the app,
 xattr -rc /Applications/TurnierTT.app && codesign --force --deep --sign - /Applications/TurnierTT.app
 ```
 
-
 ## License
 
 #### TODO
-
-
-

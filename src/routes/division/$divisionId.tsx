@@ -25,7 +25,7 @@ function DivisionPage() {
   const division = divisionQuery.data;
 
   return (
-    <main className="base-font min-w-screen flex min-h-[calc(100vh-102px)] flex-col items-center">
+    <main className="base-font flex min-h-[calc(100vh-102px)] min-w-screen flex-col items-center">
       <h1 className="header-font text-2xl">Spielklasse {division?.name}</h1>
       <p>Typ: {division?.division_type}</p>
       <p>Geschlecht: {division?.gender}</p>
@@ -48,7 +48,8 @@ function DivisionPage() {
       <p>mit KO trostrunde: {String(division?.ko_troust_round)}</p>
       <div className="mt-5 flex flex-row gap-4">
         <Link
-          to={`/division/update/${divisionId}`}
+          to="/division/update/$divisionId"
+          params={{ divisionId }}
           className="rounded bg-green-600 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-green-700"
         >
           Bearbeiten

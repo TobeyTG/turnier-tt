@@ -14,7 +14,6 @@ impl GroupPlayerService {
         let new_entry = group_player::ActiveModel {
             group_id: Set(group_id),
             player_id: Set(player_id),
-            ..Default::default()
         };
         group_player::Entity::insert(new_entry).exec(db).await?;
 

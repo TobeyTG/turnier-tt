@@ -1,7 +1,8 @@
+use crate::pdf::MatchData;
 use ::entity::division;
 use ::entity::group;
-use ::entity::player;
 use ::entity::r#match;
+use ::entity::player;
 use ::entity::set;
 use sea_orm::*;
 use std::collections::HashMap;
@@ -65,17 +66,7 @@ impl MatchService {
     async fn get_match_data(
         db: &DatabaseConnection,
         match_filter: Option<Condition>,
-    ) -> Result<
-        Vec<(
-            r#match::Model,
-            Option<player::Model>,
-            Option<player::Model>,
-            Option<group::Model>,
-            Option<division::Model>,
-            Vec<set::Model>,
-        )>,
-        DbErr,
-    > {
+    ) -> Result<Vec<MatchData>, DbErr> {
         let mut query = r#match::Entity::find();
         if let Some(filter) = match_filter {
             query = query.filter(filter);
@@ -84,7 +75,7 @@ impl MatchService {
 
         let player_ids: Vec<i32> = matches
             .iter()
-            .flat_map(|m| vec![m.player1, m.player2].into_iter().filter_map(|id| id))
+            .flat_map(|m| vec![m.player1, m.player2].into_iter().flatten())
             .collect();
         let group_ids: Vec<i32> = matches.iter().filter_map(|m| m.group_id).collect();
         let division_ids: Vec<i32> = matches.iter().filter_map(|m| m.division_id).collect();
@@ -141,70 +132,23 @@ impl MatchService {
         .await
     }
 
-    pub async fn get_all_matches(
-        db: &DatabaseConnection,
-    ) -> Result<
-        Vec<(
-            r#match::Model,
-            Option<player::Model>,
-            Option<player::Model>,
-            Option<group::Model>,
-            Option<division::Model>,
-            Vec<set::Model>,
-        )>,
-        DbErr,
-    > {
+    pub async fn get_all_matches(db: &DatabaseConnection) -> Result<Vec<MatchData>, DbErr> {
         Self::get_match_data(db, None).await
     }
 
     pub async fn get_all_matches_not_done(
         db: &DatabaseConnection,
-    ) -> Result<
-        Vec<(
-            r#match::Model,
-            Option<player::Model>,
-            Option<player::Model>,
-            Option<group::Model>,
-            Option<division::Model>,
-            Vec<set::Model>,
-        )>,
-        DbErr,
-    > {
+    ) -> Result<Vec<MatchData>, DbErr> {
         let filter = Condition::all().add(r#match::Column::Done.eq(false));
         Self::get_match_data(db, Some(filter)).await
     }
 
-    pub async fn get_all_matches_done(
-        db: &DatabaseConnection,
-    ) -> Result<
-        Vec<(
-            r#match::Model,
-            Option<player::Model>,
-            Option<player::Model>,
-            Option<group::Model>,
-            Option<division::Model>,
-            Vec<set::Model>,
-        )>,
-        DbErr,
-    > {
+    pub async fn get_all_matches_done(db: &DatabaseConnection) -> Result<Vec<MatchData>, DbErr> {
         let filter = Condition::all().add(r#match::Column::Done.eq(true));
         Self::get_match_data(db, Some(filter)).await
     }
 
-    pub async fn get_match_by_id(
-        db: &DatabaseConnection,
-        id: i32,
-    ) -> Result<
-        (
-            r#match::Model,
-            Option<player::Model>,
-            Option<player::Model>,
-            Option<group::Model>,
-            Option<division::Model>,
-            Vec<set::Model>,
-        ),
-        DbErr,
-    > {
+    pub async fn get_match_by_id(db: &DatabaseConnection, id: i32) -> Result<MatchData, DbErr> {
         let filter = Condition::all().add(r#match::Column::Id.eq(id));
         let matches = Self::get_match_data(db, Some(filter)).await?;
         if matches.is_empty() {
@@ -222,17 +166,7 @@ impl MatchService {
     pub async fn get_matches_by_division_id(
         db: &DatabaseConnection,
         division_id: i32,
-    ) -> Result<
-        Vec<(
-            r#match::Model,
-            Option<player::Model>,
-            Option<player::Model>,
-            Option<group::Model>,
-            Option<division::Model>,
-            Vec<set::Model>,
-        )>,
-        DbErr,
-    > {
+    ) -> Result<Vec<MatchData>, DbErr> {
         let filter = Condition::all().add(r#match::Column::DivisionId.eq(division_id));
         Self::get_match_data(db, Some(filter)).await
     }
@@ -240,17 +174,7 @@ impl MatchService {
     pub async fn get_matches_by_group_id(
         db: &DatabaseConnection,
         group_id: i32,
-    ) -> Result<
-        Vec<(
-            r#match::Model,
-            Option<player::Model>,
-            Option<player::Model>,
-            Option<group::Model>,
-            Option<division::Model>,
-            Vec<set::Model>,
-        )>,
-        DbErr,
-    > {
+    ) -> Result<Vec<MatchData>, DbErr> {
         let filter = Condition::all().add(r#match::Column::GroupId.eq(group_id));
         Self::get_match_data(db, Some(filter)).await
     }
@@ -258,17 +182,7 @@ impl MatchService {
     pub async fn get_ko_matches_by_division_id(
         db: &DatabaseConnection,
         division_id: i32,
-    ) -> Result<
-        Vec<(
-            r#match::Model,
-            Option<player::Model>,
-            Option<player::Model>,
-            Option<group::Model>,
-            Option<division::Model>,
-            Vec<set::Model>,
-        )>,
-        DbErr,
-    > {
+    ) -> Result<Vec<MatchData>, DbErr> {
         let filter = Condition::all()
             .add(r#match::Column::MatchType.eq("ko"))
             .add(r#match::Column::DivisionId.eq(division_id));
@@ -292,17 +206,7 @@ impl MatchService {
     pub async fn get_matches_by_division_id_not_done(
         db: &DatabaseConnection,
         division_id: i32,
-    ) -> Result<
-        Vec<(
-            r#match::Model,
-            Option<player::Model>,
-            Option<player::Model>,
-            Option<group::Model>,
-            Option<division::Model>,
-            Vec<set::Model>,
-        )>,
-        DbErr,
-    > {
+    ) -> Result<Vec<MatchData>, DbErr> {
         let filter = Condition::all()
             .add(r#match::Column::DivisionId.eq(division_id))
             .add(r#match::Column::Done.eq(false));
@@ -312,17 +216,7 @@ impl MatchService {
     pub async fn get_matches_by_division_id_done(
         db: &DatabaseConnection,
         division_id: i32,
-    ) -> Result<
-        Vec<(
-            r#match::Model,
-            Option<player::Model>,
-            Option<player::Model>,
-            Option<group::Model>,
-            Option<division::Model>,
-            Vec<set::Model>,
-        )>,
-        DbErr,
-    > {
+    ) -> Result<Vec<MatchData>, DbErr> {
         let filter = Condition::all()
             .add(r#match::Column::DivisionId.eq(division_id))
             .add(r#match::Column::Done.eq(true));

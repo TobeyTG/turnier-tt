@@ -1,12 +1,11 @@
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { IconSettings } from "@tabler/icons-react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { Checkbox } from "../ui/checkbox";
 import deleteAllData from "@/backend/general";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { createOrUpdateTournament, getTournament } from "@/backend/tournament";
-import { CheckedState } from "@radix-ui/react-checkbox";
 import LoadingIndicator from "../LoadingIndicator";
 import { debounce } from "@/utils/debounce";
 import { createWindow } from "@/backend/window";
@@ -35,12 +34,15 @@ export default function SettingsSheet() {
     queryFn: getTournament,
   });
 
-  const [name, setName] = useState("");
-  const [place, setPlace] = useState("");
-  const [printOnShout, setPrintOnShout] = useState(false);
-  const [selectedPrinter, setSelectedPrinter] = useState<string>("");
-  const [liveResults, setLiveResults] = useState(false);
-  const [tableNumber, setTableNumber] = useState(tournamentData?.table_number || 0);
+  const [edited, setEdited] = useState<tournamentData | null>(null);
+  const settings: tournamentData = edited ?? {
+    name: tournamentData?.name || "",
+    place: tournamentData?.place || "",
+    printOnShout: tournamentData?.print_on_shout || false,
+    printer: tournamentData?.printer || "",
+    liveResults: tournamentData?.sync_data || false,
+    tableNumber: tournamentData?.table_number || 0,
+  };
 
   const printersQuery = useQuery({
     queryKey: ["printers"],
@@ -63,104 +65,16 @@ export default function SettingsSheet() {
     }, 500),
   ).current;
 
-  useEffect(() => {
-    if (tournamentData) {
-      setName(tournamentData.name || "");
-      setPlace(tournamentData.place || "");
-      setPrintOnShout(tournamentData.print_on_shout || false);
-      setSelectedPrinter(tournamentData.printer || "");
-      setLiveResults(tournamentData.sync_data || false);
-      setTableNumber(tournamentData.table_number || 0);
-    }
-  }, [tournamentData]);
-
-  const updateTournament = useCallback(
-    (updatedData: tournamentData) => {
-      debouncedUpdateTournament(updatedData);
-    },
-    [debouncedUpdateTournament],
-  );
-
-  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newName = e.target.value;
-    setName(newName);
-    updateTournament({
-      name: newName,
-      place,
-      printOnShout,
-      printer: selectedPrinter,
-      liveResults,
-      tableNumber,
-    });
-  };
-
-  const handlePlaceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newPlace = e.target.value;
-    setPlace(newPlace);
-    updateTournament({
-      name,
-      place: newPlace,
-      printOnShout,
-      printer: selectedPrinter,
-      liveResults,
-      tableNumber,
-    });
-  };
-
-  const handlePrintOnShoutChange = (checked: CheckedState) => {
-    const newPrintOnShout = Boolean(checked);
-    setPrintOnShout(newPrintOnShout);
-    updateTournament({
-      name,
-      place,
-      printOnShout: newPrintOnShout,
-      printer: selectedPrinter,
-      liveResults,
-      tableNumber,
-    });
-  };
-
-  const handlePrinterChange = (printer: string) => {
-    setSelectedPrinter(printer);
-    updateTournament({
-      name,
-      place,
-      printOnShout,
-      printer,
-      liveResults,
-      tableNumber,
-    });
-  };
-
-  const handleTableNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newTableNumber = Number(e.target.value);
-    setTableNumber(newTableNumber);
-    updateTournament({
-      name,
-      place,
-      printOnShout,
-      printer: selectedPrinter,
-      liveResults,
-      tableNumber: newTableNumber,
-    });
-  };
-
-  const handleLiveResultsChange = (checked: CheckedState) => {
-    const newLiveResults = Boolean(checked);
-    setLiveResults(newLiveResults);
-    updateTournament({
-      name,
-      place,
-      printOnShout,
-      printer: selectedPrinter,
-      liveResults: newLiveResults,
-      tableNumber,
-    });
+  const update = (patch: Partial<tournamentData>) => {
+    const next = { ...settings, ...patch };
+    setEdited(next);
+    debouncedUpdateTournament(next);
   };
 
   const handleDelete = async () => {
     try {
       await deleteAllData();
+      setEdited(null);
       queryClient.invalidateQueries();
     } catch (error) {
       console.error("Error deleting data", error);
@@ -170,7 +84,7 @@ export default function SettingsSheet() {
   const handleTestPrint = async () => {
     const path = await generateTestSheet();
     await printfile({
-      id: selectedPrinter || "",
+      id: settings.printer,
       name: "Testdruck",
       path: path,
       remove_temp: true,
@@ -185,10 +99,6 @@ export default function SettingsSheet() {
         },
       },
     });
-  };
-
-  const showOnSecondaryScreen = async () => {
-    await createWindow("/show-results", "results", "Ergebnisse Turnier-TT");
   };
 
   if (isLoading) {
@@ -220,8 +130,8 @@ export default function SettingsSheet() {
             <input
               id="tournamentName"
               className="w-full rounded-md border-2 border-solid border-gray-200 p-2"
-              onChange={handleNameChange}
-              value={name}
+              onChange={(e) => update({ name: e.target.value })}
+              value={settings.name}
             />
             <label className="font-semibold text-gray-800" htmlFor="tournamentPlace">
               Ort
@@ -229,20 +139,20 @@ export default function SettingsSheet() {
             <input
               id="tournamentPlace"
               className="w-full rounded-md border-2 border-solid border-gray-200 p-2"
-              onChange={handlePlaceChange}
-              value={place}
+              onChange={(e) => update({ place: e.target.value })}
+              value={settings.place}
             />
           </div>
 
           <h2 className="font-bold text-green-600">Schirizettel</h2>
           <div className="flex items-center gap-3 p-2">
             <label className="font-semibold text-gray-800">Ausdruck bei Aufruf</label>
-            <Checkbox checked={printOnShout} onCheckedChange={handlePrintOnShoutChange} />
+            <Checkbox checked={settings.printOnShout} onCheckedChange={(printOnShout) => update({ printOnShout })} />
           </div>
 
           <h2 className="font-bold text-green-600">Drucker</h2>
           <div className="p-2">
-            <Select value={selectedPrinter || ""} onValueChange={handlePrinterChange}>
+            <Select value={settings.printer} onValueChange={(printer) => update({ printer })}>
               <SelectTrigger className="w-44 border-4 border-solid border-gray-200 p-4">
                 <SelectValue placeholder="Drucker wählen" />
               </SelectTrigger>
@@ -273,13 +183,13 @@ export default function SettingsSheet() {
           <h2 className="mt-5 font-bold text-green-600">Ergebnisanzeige bei Turnier-TT Live</h2>
           <div className="flex items-center gap-3 p-2">
             <label className="font-semibold text-gray-800">Ergebnisse bei Turnier-TT Live anzeigen</label>
-            <Checkbox checked={liveResults} onCheckedChange={handleLiveResultsChange} />
+            <Checkbox checked={settings.liveResults} onCheckedChange={(liveResults) => update({ liveResults })} />
           </div>
           <h2 className="mt-5 font-bold text-green-600">Ergebnisanzeige auf zweiten Bildschirm</h2>
           <div className="p-2">
             <button
               className="rounded bg-green-500 p-4 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-green-700"
-              onClick={showOnSecondaryScreen}
+              onClick={() => createWindow("/show-results", "results", "Ergebnisse Turnier-TT")}
             >
               Ergebnisse anzeigen
             </button>
@@ -288,8 +198,8 @@ export default function SettingsSheet() {
           <div className="p-2">
             <input
               type="number"
-              value={tableNumber}
-              onChange={handleTableNumberChange}
+              value={settings.tableNumber}
+              onChange={(e) => update({ tableNumber: Number(e.target.value) })}
               className="w-full rounded-md border-2 border-solid border-gray-200 p-2"
               placeholder="Anzahl Tische"
             />

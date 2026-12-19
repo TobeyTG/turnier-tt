@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Group, Player } from "@/types/db";
-import { calculateAverageTTR, calculateGroupSizes, shufflePlayersToGroups } from "@/utils/tournament";
+import { calculateAverageTTR, calculateGroupSizes, shuffle, shufflePlayersToGroups } from "@/utils/tournament";
 import { parseScoreInput } from "@/utils/matchUtils";
 
 describe("Test Tournament Utility Functions", () => {
@@ -145,6 +145,16 @@ describe("Test Tournament Utility Functions", () => {
       expect(result.length).toBe(groups.length);
       expect(result.filter((group) => group.players.length > 0).length).toBeLessThanOrEqual(players.length);
       expect(result.filter((group) => group.players.length === 0).length).toBeGreaterThan(0);
+    });
+  });
+
+  describe("shuffle", () => {
+    it("returns a permutation without mutating the input (KO draw relies on this)", () => {
+      const input = Array.from({ length: 16 }, (_, i) => i);
+      const copy = [...input];
+      const result = shuffle(input);
+      expect(input).toEqual(copy);
+      expect(result.toSorted((a, b) => a - b)).toEqual(copy);
     });
   });
 

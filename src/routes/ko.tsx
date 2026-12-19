@@ -4,7 +4,7 @@ import LoadingIndicator from "@/components/LoadingIndicator";
 import { Division } from "@/types/db";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { drawToKo, generateKoTree } from "@/utils/ko";
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/ko")({
 
 function Ko() {
   const division = useDivisionStore((state) => state.division);
-  const [selectedDivision, setSelectedDivision] = useState<Division | undefined>(division);
+  const [chosenDivision, setSelectedDivision] = useState<Division | undefined>(division);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -30,12 +30,7 @@ function Ko() {
     queryFn: getDivisions,
   });
 
-  useEffect(() => {
-    if (divisionQuery.data && divisionQuery.data.length > 0 && !selectedDivision) {
-      const firstDivision = divisionQuery.data[0];
-      setSelectedDivision(firstDivision);
-    }
-  }, [divisionQuery.data, selectedDivision]);
+  const selectedDivision = chosenDivision ?? divisionQuery.data?.[0];
 
   const playersQuery = useQuery({
     queryKey: ["players-list-ko", selectedDivision?.id],
@@ -111,11 +106,15 @@ function Ko() {
   };
 
   return (
-    <div className="min-w-screen flex min-h-[calc(100vh-102px)] justify-between bg-gray-50">
+    <div className="flex min-h-[calc(100vh-102px)] min-w-screen justify-between bg-gray-50">
       <div className="flex w-full flex-col gap-2 p-4">
         <div className="flex items-center gap-2">
           <span>Spielklasse</span>
-          <Select value={String(selectedDivision?.id || "null")} onValueChange={selectDivision}>
+          <Select
+            items={Object.fromEntries((divisionQuery.data ?? []).map((d) => [String(d.id), d.name]))}
+            value={String(selectedDivision?.id || "null")}
+            onValueChange={selectDivision}
+          >
             <SelectTrigger className="w-44 border-4 border-solid border-gray-200 p-4">
               <SelectValue />
             </SelectTrigger>
@@ -134,7 +133,7 @@ function Ko() {
             </SelectContent>
           </Select>
         </div>
-        <div className="mb-5 mt-2 flex gap-2">
+        <div className="mt-2 mb-5 flex gap-2">
           <Button
             className="w-max rounded border-2 border-solid border-green-600 bg-white px-4 py-2 text-center font-semibold text-green-600 transition-colors duration-200 hover:bg-white hover:text-green-700"
             onClick={() => {

@@ -8,8 +8,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { open } from "@tauri-apps/plugin-dialog";
 import { importPlayersCSV } from "@/utils/csv";
 import PlayerDivisionViewer from "@/components/Player/PlayerDivisionViewer";
-import { Select, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
-import { SelectTrigger } from "@radix-ui/react-select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { setBestPlayers } from "@/backend/player-division";
 
 export const Route = createFileRoute("/players")({
@@ -59,7 +58,7 @@ function Players() {
   };
 
   return (
-    <div className="min-w-screen flex max-h-[calc(100vh-102px)] min-h-[calc(100vh-102px)] flex-row gap-20 bg-gray-50 p-10">
+    <div className="flex max-h-[calc(100vh-102px)] min-h-[calc(100vh-102px)] min-w-screen flex-row gap-20 bg-gray-50 p-10">
       <PlayerForm
         selectedPlayer={selectedPlayer}
         resetSelectedPlayer={resetSelectedPlayer}
@@ -83,7 +82,12 @@ function Players() {
         </button>
         {selectedDivision && (
           <div className="flex flex-row gap-2">
-            <Select defaultValue="all" value={setPlayersCount} onValueChange={(value) => setSetPlayersCount(value)}>
+            <Select
+              items={{ all: "Alle" }}
+              defaultValue="all"
+              value={setPlayersCount}
+              onValueChange={setSetPlayersCount}
+            >
               <SelectTrigger className="max-h-full rounded-md border-4 border-solid border-gray-200 p-2 font-semibold">
                 <SelectValue />
               </SelectTrigger>

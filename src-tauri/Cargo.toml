@@ -6,8 +6,7 @@ authors = ["Tobias Blättermann"]
 license = ""
 repository = ""
 default-run = "Turnier-TT"
-edition = "2021"
-rust-version = "1.60"
+edition = "2024"
 
 [workspace]
 members = [".", "migration", "entity", "service"]
@@ -15,27 +14,27 @@ members = [".", "migration", "entity", "service"]
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [build-dependencies]
-tauri-build = { version = "2.0.0-rc", features = [] }
+tauri-build = { version = "2.8.1", features = [] }
 
 [dependencies]
-serde_json = "1.0"
-serde = { version = "1.0", features = ["derive"] }
-tauri = { version = "2.0.6", features = [] }
-tokio = { version = "1.41.0", features = ["time", "rt", "macros"] }
-sea-orm = { version = "1.1.0", features = [ "sqlx-sqlite", "runtime-tokio-rustls", "macros" ] }
-futures = "0.3"
+serde_json = "1.0.157"
+serde = { version = "1.0.230", features = ["derive"] }
+tauri = { version = "2.13.1", features = [] }
+tokio = { version = "1.54.2", features = ["time", "rt", "macros"] }
+sea-orm = { version = "2.0.4", features = [ "sqlx-sqlite", "runtime-tokio-rustls", "macros" ] }
+futures = "0.3.34"
 
 migration = { path = "migration" } 
 entity = { path = "entity" }
 service = { path = "service" }
-tauri-plugin-fs = "2.0.3"
-tauri-plugin-dialog = "2.0.3"
-tauri-plugin-shell = "2.0.2"
-reqwest = "0.12.8"
+tauri-plugin-fs = "2.8.0"
+tauri-plugin-dialog = "2.9.0"
+tauri-plugin-shell = "2.6.0"
+reqwest = "0.13.5"
 dotenvy = "0.15.7"
 
 [dependencies.uuid]
-version = "1.11.0"
+version = "1.29.3"
 features = [
     "v4",              
     "fast-rng",         

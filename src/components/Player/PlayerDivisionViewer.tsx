@@ -70,7 +70,12 @@ export default function PlayerDivisionViewer({
 
   return (
     <div className="flex h-fit max-h-[calc(100vh-182px)] flex-col gap-2 bg-white p-8 shadow-md">
-      <Select defaultValue="null" value={String(selectedDivision?.id || "null")} onValueChange={selectDivision}>
+      <Select
+        items={{ null: "Alle", ...Object.fromEntries((divisions ?? []).map((d) => [String(d.id), d.name])) }}
+        defaultValue="null"
+        value={String(selectedDivision?.id || "null")}
+        onValueChange={selectDivision}
+      >
         <SelectTrigger className="border-4 border-solid border-gray-200 p-4 font-semibold">
           <SelectValue />
         </SelectTrigger>
@@ -117,7 +122,7 @@ export default function PlayerDivisionViewer({
                 {selectedDivision && playerDivisionQuery.data && playerDivisionQuery.data.length > 0 && (
                   <td className="flex items-center justify-center p-2">
                     <Checkbox
-                    className="checkbox"
+                      className="checkbox"
                       checked={playerDivisionQuery.data?.find((tp) => tp.player_id === player.id)?.is_present || false}
                       onCheckedChange={async () => {
                         const playerDivision = playerDivisionQuery.data?.find((tp) => tp.player_id === player.id);

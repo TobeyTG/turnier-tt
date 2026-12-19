@@ -1,5 +1,5 @@
 use sea_orm::DatabaseConnection;
-use std::sync::{atomic::AtomicBool, Arc};
+use std::sync::{Arc, atomic::AtomicBool};
 
 #[derive(Clone)]
 pub struct AppState {

@@ -1,5 +1,6 @@
 import { createMatch, getKoMatchesByDivisionId, getMatchById, updateMatchById } from "@/backend/match";
 import { Match, Player } from "@/types/db";
+import { shuffle } from "@/utils/tournament";
 
 export async function generateKoTree(count: number, division_id: number): Promise<void> {
   const rounds = Math.ceil(Math.log2(count));
@@ -27,9 +28,9 @@ export async function drawToKo(players: Player[], division_id: number): Promise<
   const matches = await getKoMatchesByDivisionId(division_id);
 
   const lowestRound = Math.min(...matches.map((match) => match[0].round!));
-  const initialMatches = matches.filter((match) => match[0].round! === lowestRound);
+  const initialMatches = matches.filter((match) => match[0].round === lowestRound);
 
-  const shuffledPlayers = players.sort(() => Math.random() - 0.5);
+  const shuffledPlayers = shuffle(players);
 
   const promises = [];
 

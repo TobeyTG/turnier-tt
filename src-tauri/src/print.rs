@@ -1,6 +1,6 @@
 use std::env;
-use std::fs::remove_file as rmf;
 use std::fs::File;
+use std::fs::remove_file as rmf;
 use std::io::Write;
 
 fn create_file(path: String, bin: &[u8]) -> std::io::Result<()> {

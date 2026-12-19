@@ -33,7 +33,7 @@ function DivisionList() {
   }
 
   return (
-    <main className="base-font min-w-screen flex min-h-[calc(100vh-102px)] flex-col items-center bg-gray-50 p-10">
+    <main className="base-font flex min-h-[calc(100vh-102px)] min-w-screen flex-col items-center bg-gray-50 p-10">
       <h1 className="header-font mb-4 text-2xl font-bold">Spielklasse öffnen</h1>
       <ul className="flex flex-col gap-2">
         {divisionQuery.data.map((division: Division) => (

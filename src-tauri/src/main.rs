@@ -13,8 +13,8 @@ use migration::{Migrator, MigratorTrait};
 use sea_orm::{Database, DatabaseConnection};
 use service::TournamentService;
 use std::fs::OpenOptions;
-use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
 use tauri::{App, Manager as _};
 use triggers::create_triggers;
 use uuid::Uuid;
@@ -98,7 +98,7 @@ async fn main() {
     };
 
     if sync_running {
-        sync::start_sync_thread(Arc::new(&app_state.clone())).await;
+        sync::start_sync_thread(&app_state).await;
     }
 
     app.manage(app_state);

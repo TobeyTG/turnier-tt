@@ -1,6 +1,6 @@
 import { Division, Group, Match, MatchSet, Player } from "@/types/db";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { cn } from "@/utils/cn";
 import { saveMatchStats } from "@/backend/set";
 import {
@@ -21,36 +21,27 @@ interface MatchDialogProps {
   setSelectedMatch?: (value: [Match, Player, Player, Group, Division, MatchSet[]] | undefined) => void;
 }
 
+type MatchTuple = NonNullable<MatchDialogProps["match"]>;
+
+function statsFor(match: MatchTuple | undefined): MatchStats {
+  return match && match[5].length > 0 ? generateMatchStats(match[5]) : initialMatchStats;
+}
+
+function inputFor(match: MatchTuple | undefined): string {
+  return match && match[5].length > 0 ? generateInputStringFromMatchStats(statsFor(match)) : "";
+}
+
 export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: MatchDialogProps) {
-  const [matchStats, setMatchStats] = useState<MatchStats>(initialMatchStats);
-  const [scoreInput, setScoreInput] = useState<string>("");
+  const [matchStats, setMatchStats] = useState<MatchStats>(() => statsFor(match));
+  const [scoreInput, setScoreInput] = useState<string>(() => inputFor(match));
+  const [loadedMatch, setLoadedMatch] = useState(match);
+  if (match && match !== loadedMatch) {
+    setLoadedMatch(match);
+    setMatchStats(statsFor(match));
+    setScoreInput(inputFor(match));
+  }
   const debounceRef = useRef<boolean>(false);
   const queryClient = useQueryClient();
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Enter") {
-        handleSave();
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [matchStats]);
-
-  useEffect(() => {
-    if (match) {
-      const existingStats = generateMatchStats(match[5]);
-      if (match[5].length > 0) {
-        setMatchStats(existingStats);
-        setScoreInput(generateInputStringFromMatchStats(existingStats));
-      } else {
-        setMatchStats(initialMatchStats);
-      }
-    }
-  }, [match]);
 
   if (!match) return null;
 
@@ -103,8 +94,8 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleDialogChange} modal={true}>
-      <DialogContent onInteractOutside={(event) => event.preventDefault()} className="w-screen">
+    <Dialog open={open} onOpenChange={handleDialogChange} modal={true} disablePointerDismissal>
+      <DialogContent className="w-screen" onKeyDown={(event) => event.key === "Enter" && handleSave()}>
         <DialogHeader className="mt-4 flex flex-row items-center justify-between">
           <DialogTitle className="header-font text-xl font-bold text-green-600">Spieleingabe</DialogTitle>
           <span className="header-font flex items-center justify-center text-sm font-bold text-gray-500">

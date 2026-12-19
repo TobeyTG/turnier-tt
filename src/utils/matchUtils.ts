@@ -20,7 +20,7 @@ export const initialMatchStats: MatchStats = {
 };
 
 export const parseIndividualScore = (score: number | string): [number, number] | [undefined, undefined] => {
-  if (score === "+0") return [11, 0]; 
+  if (score === "+0") return [11, 0];
   if (score === "-0") return [0, 11];
   const numericScore = typeof score === "string" ? parseInt(score, 10) : score;
 
@@ -35,7 +35,7 @@ export const parseIndividualScore = (score: number | string): [number, number] |
 };
 
 export const parseScoreInput = (scoreInput: string): MatchStats => {
-  const scores = scoreInput.split(",").map((score) => score.trim()); 
+  const scores = scoreInput.split(",").map((score) => score.trim());
   let player1Wins = 0;
   let player2Wins = 0;
   const player1_scores: number[] = [];
@@ -248,7 +248,7 @@ export const sortPlayers = (
   players: Player[],
   matches: [Match, Player, Player, Group, Division, MatchSet[]][],
 ): Player[] => {
-  return players.sort((a, b) => {
+  return players.toSorted((a, b) => {
     const aWinLoss = calcuateWinLossRatioGame(matches, a.id);
     const bWinLoss = calcuateWinLossRatioGame(matches, b.id);
 
@@ -277,7 +277,7 @@ export const sortPlayers = (
     if (aPointsScore !== bPointsScore) {
       return bPointsScore - aPointsScore;
     }
-    
+
     return b.ttr - a.ttr;
   });
 };

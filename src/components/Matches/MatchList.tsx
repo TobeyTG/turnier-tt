@@ -23,14 +23,18 @@ export default function MatchList() {
     setSelectedDivision(division);
   };
   const sortedMatches = useMemo(() => {
-    return (matchesQuery.data ?? []).sort((a, b) => (a[0]?.round ?? 0) - (b[0]?.round ?? 0));
+    return (matchesQuery.data ?? []).toSorted((a, b) => (a[0]?.round ?? 0) - (b[0]?.round ?? 0));
   }, [matchesQuery.data]);
 
   return (
     <div className="flex w-1/3 flex-col">
       <div className="mb-4 flex flex-row items-center gap-4">
         <h2 className="font-bold">Spielklasse</h2>
-        <Select value={String(selectedDivision?.id || "null")} onValueChange={selectDivision}>
+        <Select
+          items={{ null: "Alle", ...Object.fromEntries((divisionQuery.data ?? []).map((d) => [String(d.id), d.name])) }}
+          value={String(selectedDivision?.id || "null")}
+          onValueChange={selectDivision}
+        >
           <SelectTrigger className="w-44 border-4 border-solid border-gray-200 p-4">
             <SelectValue />
           </SelectTrigger>

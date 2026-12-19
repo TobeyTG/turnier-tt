@@ -7,7 +7,6 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { removeMatchFromTable } from "@/backend/match";
 import { QueryClient, useQueryClient } from "@tanstack/react-query";
@@ -21,7 +20,7 @@ interface TablesProps {
 }
 
 export default function Tables({ matches, setDialogOpen, setDialogMatch, tournament }: TablesProps) {
-  const [currentTime, setCurrentTime] = useState<Date>(new Date());
+  const [currentTime, setCurrentTime] = useState(() => new Date());
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -163,7 +162,7 @@ function Table({ number, match, currentTime, queryClient, setDialogOpen, setDial
         <rect x="1" y="1" width="245" height="135" stroke="black" strokeWidth="2" />
       </svg>
 
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transform">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transform">
         <span className="text-4xl font-bold text-white">{number}</span>
       </div>
       {match && (
@@ -171,25 +170,19 @@ function Table({ number, match, currentTime, queryClient, setDialogOpen, setDial
           <div className="absolute bottom-0 left-1/2 mb-2 -translate-x-1/2 transform">
             <span className="font-bold text-white">{match[2].last_name}</span>
           </div>
-          <div className="absolute left-1/2 top-0 mt-2 -translate-x-1/2 transform">
+          <div className="absolute top-0 left-1/2 mt-2 -translate-x-1/2 transform">
             <span className="font-bold text-white">{match[1].last_name}</span>
           </div>
-          <div className="absolute left-1/4 top-0 -mt-6 -translate-x-1/2 transform">
+          <div className="absolute top-0 left-1/4 -mt-6 -translate-x-1/2 transform">
             <span className="font-bold text-green-600">{duration}</span>
           </div>
         </>
       )}
       <DropdownMenu open={dropdownOpen} onOpenChange={handleDropdownChange}>
-        <DropdownMenuTrigger asChild>
-          <button className="hidden">Open</button>
-        </DropdownMenuTrigger>
         <DropdownMenuContent
           className="w-48"
-          style={{
-            position: "absolute",
-            top: position.y,
-            left: position.x,
-            zIndex: 1000,
+          anchor={{
+            getBoundingClientRect: () => DOMRect.fromRect({ x: position.x, y: position.y, width: 0, height: 0 }),
           }}
         >
           <DropdownMenuLabel>Tisch {number}</DropdownMenuLabel>

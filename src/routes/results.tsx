@@ -69,9 +69,13 @@ function Results() {
   });
 
   return (
-    <div className="min-w-screen flex min-h-[calc(100vh-102px)] flex-col bg-gray-50 p-6">
+    <div className="flex min-h-[calc(100vh-102px)] min-w-screen flex-col bg-gray-50 p-6">
       <div className="flex gap-4">
-        <Select value={selectedDivision ? String(selectedDivision.id) : "null"} onValueChange={selectDivision}>
+        <Select
+          items={{ null: "Alle", ...Object.fromEntries((divisionQuery.data ?? []).map((d) => [String(d.id), d.name])) }}
+          value={selectedDivision ? String(selectedDivision.id) : "null"}
+          onValueChange={selectDivision}
+        >
           <SelectTrigger className="w-44 border-4 border-solid border-gray-200 p-4">
             <SelectValue placeholder="Select Division" />
           </SelectTrigger>
@@ -97,7 +101,14 @@ function Results() {
 
         {selectedDivision && (
           <>
-            <Select value={selectedGroup ? String(selectedGroup.id) : "null"} onValueChange={selectGroup}>
+            <Select
+              items={{
+                null: "Alle",
+                ...Object.fromEntries((groupsQuery.data ?? []).map((d) => [String(d.id), d.name])),
+              }}
+              value={selectedGroup ? String(selectedGroup.id) : "null"}
+              onValueChange={selectGroup}
+            >
               <SelectTrigger className="w-44 border-4 border-solid border-gray-200 p-4">
                 <SelectValue placeholder="Select Group" />
               </SelectTrigger>
@@ -121,7 +132,16 @@ function Results() {
               </SelectContent>
             </Select>
 
-            <Select value={selectedPlayer ? String(selectedPlayer.id) : "null"} onValueChange={selectPlayer}>
+            <Select
+              items={{
+                null: "Alle",
+                ...Object.fromEntries(
+                  (playersQuery.data ?? []).map((p: Player) => [String(p.id), `${p.first_name} ${p.last_name}`]),
+                ),
+              }}
+              value={selectedPlayer ? String(selectedPlayer.id) : "null"}
+              onValueChange={selectPlayer}
+            >
               <SelectTrigger className="w-44 border-4 border-solid border-gray-200 p-4">
                 <SelectValue placeholder="Select Player" />
               </SelectTrigger>

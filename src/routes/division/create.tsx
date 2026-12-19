@@ -1,14 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { cn } from "@/utils/cn";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { SubmitHandler, useForm } from "react-hook-form";
+import { SubmitHandler, useForm, useWatch } from "react-hook-form";
+import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Popover, PopoverContent } from "@/components/ui/popover";
-import { PopoverTrigger } from "@radix-ui/react-popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { IconCalendar } from "@tabler/icons-react";
@@ -28,7 +28,7 @@ const schema = z.object({
   birth_year_till: z.number().nonnegative({ message: "Bitte geben Sie ein gültiges Geburtsjahr ein" }),
   ttr_from: z.number().nonnegative({ message: "Bitte geben Sie ein gültiges TTR ein" }),
   ttr_until: z.number().nonnegative({ message: "Bitte geben Sie ein gültiges TTR ein" }),
-  date: z.date({ required_error: "Bitte wählen Sie ein Datum aus" }),
+  date: z.date({ error: "Bitte wählen Sie ein Datum aus" }),
   time: z.string(),
   start_money: z.number({
     message: "Bitte geben Sie ein gültiges Startgeld ein",
@@ -50,13 +50,14 @@ const schema = z.object({
 
 export type DivisionFormData = z.infer<typeof schema>;
 function CreateDivision() {
+  const [today] = useState(() => new Date());
   const {
     register,
     handleSubmit,
     setError,
     reset,
     formState: { errors },
-    watch,
+    control,
     setValue,
   } = useForm<DivisionFormData>({
     resolver: zodResolver(schema),
@@ -65,10 +66,10 @@ function CreateDivision() {
       division_type: "single",
       gender: "men",
       birth_year_from: 1934,
-      birth_year_till: 2025,
+      birth_year_till: today.getFullYear(),
       ttr_from: 0,
       ttr_until: 9999,
-      date: new Date(Date.now()),
+      date: today,
       time: "00:00",
       start_money: 0,
       late_registration_fee: 0,
@@ -81,10 +82,18 @@ function CreateDivision() {
     },
   });
 
-  const divisionType = watch("division_type");
-  const gender = watch("gender");
-  const date = watch("date");
-  const win_sets = watch("win_sets");
+  const [divisionType, gender, date, win_sets, playOutThirdPlace, playOutAllKoPlaces, koTroustRound] = useWatch({
+    control,
+    name: [
+      "division_type",
+      "gender",
+      "date",
+      "win_sets",
+      "play_out_third_place",
+      "play_out_all_ko_places",
+      "ko_troust_round",
+    ],
+  });
 
   const onSubmit: SubmitHandler<DivisionFormData> = async (data) => {
     try {
@@ -97,7 +106,7 @@ function CreateDivision() {
   };
 
   return (
-    <main className="base-font min-w-screen mt-3 flex min-h-[1000px] flex-col items-center">
+    <main className="base-font mt-3 flex min-h-[1000px] min-w-screen flex-col items-center">
       <h1 className="header-font text-3xl font-bold">Spielklasse erstellen</h1>
       <form
         className="page-padding mt-8 flex flex-col items-center gap-12 text-center"
@@ -114,6 +123,7 @@ function CreateDivision() {
               placeholder="Name"
             />
             <Select
+              items={{ single: "Einzel", double: "Doppel", mixed: "Mixed", team: "Mannschaft" }}
               onValueChange={(value) => setValue("division_type", value as "single" | "double" | "mixed" | "team")}
               value={divisionType}
               defaultValue="single"
@@ -203,17 +213,15 @@ function CreateDivision() {
         <div className="flex flex-col self-start">
           <div className="flex flex-row gap-4">
             <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant={"outline"}
-                  className={cn(
-                    "h-[66px] w-[280px] justify-start border-4 border-solid border-gray-200 p-4 text-left",
-                    !date && "text-muted-foreground",
-                  )}
-                >
-                  <IconCalendar className="mr-2 h-4 w-4" />
-                  {date ? format(date, "PPP") : <span>Pick a date</span>}
-                </Button>
+              <PopoverTrigger
+                render={<Button variant={"outline"} />}
+                className={cn(
+                  "h-[66px] w-[280px] justify-start border-4 border-solid border-gray-200 p-4 text-left",
+                  !date && "text-muted-foreground",
+                )}
+              >
+                <IconCalendar className="mr-2 h-4 w-4" />
+                {date ? format(date, "PPP") : <span>Pick a date</span>}
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0">
                 <Calendar mode="single" selected={date} onSelect={(selectedDate) => setValue("date", selectedDate!)} />
@@ -256,6 +264,7 @@ function CreateDivision() {
           </div>
           <div className="flex flex-col gap-3">
             <Select
+              items={{ "3": "3 Gewinnsätze", "4": "4 Gewinnsätze", "34": "3 und 4 Gewinnsätze", "2": "2 Gewinnsätze" }}
               onValueChange={(value) => setValue("win_sets", Number(value) as 1 | 3 | 5)}
               value={String(win_sets)}
               defaultValue="3"
@@ -303,7 +312,7 @@ function CreateDivision() {
             <span className="w-full text-left">Dritten Platz ausspielen</span>
             <Checkbox
               id="play_out_third_place"
-              checked={watch("play_out_third_place")}
+              checked={playOutThirdPlace}
               onCheckedChange={(value) => setValue("play_out_third_place", Boolean(value))}
               {...register("play_out_third_place")}
             />
@@ -312,7 +321,7 @@ function CreateDivision() {
             <span className="w-full text-left">im KO alle Plätze ausspielen</span>
             <Checkbox
               id="play_out_all_ko_places"
-              checked={watch("play_out_all_ko_places")}
+              checked={playOutAllKoPlaces}
               onCheckedChange={(value) => setValue("play_out_all_ko_places", Boolean(value))}
               {...register("play_out_all_ko_places")}
             />
@@ -321,7 +330,7 @@ function CreateDivision() {
             <span className="w-full text-left">mit KO Trostrunde</span>
             <Checkbox
               id="ko_troust_round"
-              checked={watch("ko_troust_round")}
+              checked={koTroustRound}
               onCheckedChange={(value) => setValue("ko_troust_round", Boolean(value))}
               {...register("ko_troust_round")}
             />

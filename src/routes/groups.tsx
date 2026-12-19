@@ -10,7 +10,7 @@ import { Division } from "@/types/db";
 import { calculateGroupSizes, generateShuffledGroups } from "@/utils/tournament";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { DndContext, DragEndEvent } from "@dnd-kit/core";
 import { createGroupPlayerWithMatches } from "@/backend/group-player";
 import { useDivisionStore } from "@/hooks/useDivisionStore";
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/groups")({
 
 function Groups() {
   const division = useDivisionStore((state) => state.division);
-  const [selectedDivision, setSelectedDivision] = useState<Division | undefined>(division);
+  const [chosenDivision, setSelectedDivision] = useState<Division | undefined>(division);
   const [groupsCount, setGroupsCount] = useState<number>(2);
   const [qualifyingPlaces, setQualifyingPlaces] = useState<number>(2);
   const [system, setSystem] = useState<string>("gruppe-ko");
@@ -34,12 +34,7 @@ function Groups() {
     queryFn: getDivisions,
   });
 
-  useEffect(() => {
-    if (divisionQuery.data && divisionQuery.data.length > 0 && !selectedDivision) {
-      const firstDivision = divisionQuery.data[0];
-      setSelectedDivision(firstDivision);
-    }
-  }, [divisionQuery.data, selectedDivision]);
+  const selectedDivision = chosenDivision ?? divisionQuery.data?.[0];
 
   const playersQuery = useQuery({
     queryKey: ["players-list", selectedDivision?.id],
@@ -146,11 +141,15 @@ function Groups() {
 
   return (
     <DndContext onDragEnd={handleDragEnd}>
-      <div className="min-w-screen flex min-h-[calc(100vh-102px)] justify-between bg-gray-50">
+      <div className="flex min-h-[calc(100vh-102px)] min-w-screen justify-between bg-gray-50">
         <div className="flex w-full flex-col gap-2 p-4">
           <div className="flex items-center gap-2">
             <span>Spielklasse</span>
-            <Select value={String(selectedDivision?.id || "null")} onValueChange={selectDivision}>
+            <Select
+              items={Object.fromEntries((divisionQuery.data ?? []).map((d) => [String(d.id), d.name]))}
+              value={String(selectedDivision?.id || "null")}
+              onValueChange={selectDivision}
+            >
               <SelectTrigger className="w-44 border-4 border-solid border-gray-200 p-4">
                 <SelectValue />
               </SelectTrigger>
@@ -175,7 +174,7 @@ function Groups() {
               <span className="font-semibold text-green-600">{playersQuery.data?.length}</span>
             )}
           </div>
-          <div className="mb-5 mt-2 flex gap-2">
+          <div className="mt-2 mb-5 flex gap-2">
             <Button className="w-max rounded bg-green-600 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-green-700">
               Vorrunde Gruppe
             </Button>
@@ -206,7 +205,11 @@ function Groups() {
                 onChange={(e) => setQualifyingPlaces(Number(e.target.value))}
               />
             </div>
-            <Select value={system} onValueChange={(value: string) => setSystem(value)}>
+            <Select
+              items={{ "gruppe-ko": "VR Gruppe, ER KO System", "gruppe-gruppe": "VR Gruppe, ER Gruppe" }}
+              value={system}
+              onValueChange={setSystem}
+            >
               <SelectTrigger className="w-max border-4 border-solid border-gray-200 p-4">
                 <SelectValue />
               </SelectTrigger>

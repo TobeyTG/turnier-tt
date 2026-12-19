@@ -21,7 +21,7 @@ export default function KoTree({ selectedDivision }: KoTreeProps) {
   }
 
   const matches = matchesQuery.data || [];
-  const matchesSorted = (matches ?? []).sort((a, b) => (a?.[0]?.round ?? 0) - (b?.[0]?.round ?? 0));
+  const matchesSorted = (matches ?? []).toSorted((a, b) => (a?.[0]?.round ?? 0) - (b?.[0]?.round ?? 0));
 
   const rounds = Math.max(...matchesSorted.map((match) => match[0].round ?? 0));
 

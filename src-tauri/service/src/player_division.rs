@@ -176,7 +176,7 @@ impl PlayerDivisionService {
         }
 
         let mut players_sorted = entries;
-        players_sorted.sort_by(|a, b| b.ttr.cmp(&a.ttr));
+        players_sorted.sort_by_key(|p| std::cmp::Reverse(p.ttr));
 
         let players_to_update = if count == -1 {
             players_sorted

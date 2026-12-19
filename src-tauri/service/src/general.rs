@@ -1,7 +1,7 @@
+use crate::TournamentService;
+use ::entity::tournament;
 use sea_orm::*;
 use uuid::Uuid;
-use ::entity::tournament;
-use crate::TournamentService;
 
 pub struct GeneralService;
 
@@ -24,14 +24,14 @@ impl GeneralService {
 
         for query in queries {
             let stmt = Statement::from_string(db.get_database_backend(), query.to_owned());
-            match db.execute(stmt).await {
+            match db.execute_raw(stmt).await {
                 Ok(_) => continue,
                 Err(err) => return Err(format!("Failed to execute query '{}': {}", query, err)),
             }
         }
 
         TournamentService::create_or_update_tournament(
-            &db,
+            db,
             tournament::Model {
                 id: 1,
                 uuid: Some(Uuid::new_v4()),

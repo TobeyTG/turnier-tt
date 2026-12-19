@@ -1,5 +1,6 @@
 use crate::app_state::AppState;
 use entity::r#match;
+use service::MatchData;
 use service::r#match::MatchService;
 use tauri::State;
 
@@ -20,19 +21,7 @@ pub async fn create_match(
 }
 
 #[tauri::command]
-pub async fn get_all_matches(
-    state: State<'_, AppState>,
-) -> Result<
-    Vec<(
-        entity::r#match::Model,
-        Option<entity::player::Model>,
-        Option<entity::player::Model>,
-        Option<entity::group::Model>,
-        Option<entity::division::Model>,
-        Vec<entity::set::Model>,
-    )>,
-    String,
-> {
+pub async fn get_all_matches(state: State<'_, AppState>) -> Result<Vec<MatchData>, String> {
     let db = &state.db;
     let result = MatchService::get_all_matches(db).await;
     match result {
@@ -44,17 +33,7 @@ pub async fn get_all_matches(
 #[tauri::command]
 pub async fn get_all_matches_not_done(
     state: State<'_, AppState>,
-) -> Result<
-    Vec<(
-        entity::r#match::Model,
-        Option<entity::player::Model>,
-        Option<entity::player::Model>,
-        Option<entity::group::Model>,
-        Option<entity::division::Model>,
-        Vec<entity::set::Model>,
-    )>,
-    String,
-> {
+) -> Result<Vec<MatchData>, String> {
     let db = &state.db;
     let result = MatchService::get_all_matches_not_done(db).await;
     match result {
@@ -64,19 +43,7 @@ pub async fn get_all_matches_not_done(
 }
 
 #[tauri::command]
-pub async fn get_all_matches_done(
-    state: State<'_, AppState>,
-) -> Result<
-    Vec<(
-        entity::r#match::Model,
-        Option<entity::player::Model>,
-        Option<entity::player::Model>,
-        Option<entity::group::Model>,
-        Option<entity::division::Model>,
-        Vec<entity::set::Model>,
-    )>,
-    String,
-> {
+pub async fn get_all_matches_done(state: State<'_, AppState>) -> Result<Vec<MatchData>, String> {
     let db = &state.db;
     let result = MatchService::get_all_matches_done(db).await;
     match result {
@@ -89,17 +56,7 @@ pub async fn get_all_matches_done(
 pub async fn get_matches_by_division_id(
     state: State<'_, AppState>,
     division_id: i32,
-) -> Result<
-    Vec<(
-        entity::r#match::Model,
-        Option<entity::player::Model>,
-        Option<entity::player::Model>,
-        Option<entity::group::Model>,
-        Option<entity::division::Model>,
-        Vec<entity::set::Model>,
-    )>,
-    String,
-> {
+) -> Result<Vec<MatchData>, String> {
     let db = &state.db;
     let result = MatchService::get_matches_by_division_id(db, division_id).await;
     match result {
@@ -112,17 +69,7 @@ pub async fn get_matches_by_division_id(
 pub async fn get_matches_by_division_id_not_done(
     state: State<'_, AppState>,
     division_id: i32,
-) -> Result<
-    Vec<(
-        entity::r#match::Model,
-        Option<entity::player::Model>,
-        Option<entity::player::Model>,
-        Option<entity::group::Model>,
-        Option<entity::division::Model>,
-        Vec<entity::set::Model>,
-    )>,
-    String,
-> {
+) -> Result<Vec<MatchData>, String> {
     let db = &state.db;
     let result = MatchService::get_matches_by_division_id_not_done(db, division_id).await;
     match result {
@@ -135,17 +82,7 @@ pub async fn get_matches_by_division_id_not_done(
 pub async fn get_matches_by_division_id_done(
     state: State<'_, AppState>,
     division_id: i32,
-) -> Result<
-    Vec<(
-        entity::r#match::Model,
-        Option<entity::player::Model>,
-        Option<entity::player::Model>,
-        Option<entity::group::Model>,
-        Option<entity::division::Model>,
-        Vec<entity::set::Model>,
-    )>,
-    String,
-> {
+) -> Result<Vec<MatchData>, String> {
     let db = &state.db;
     let result = MatchService::get_matches_by_division_id_done(db, division_id).await;
     match result {
@@ -217,17 +154,7 @@ pub async fn update_match_by_id(
 pub async fn get_matches_by_group_id(
     state: State<'_, AppState>,
     group_id: i32,
-) -> Result<
-    Vec<(
-        entity::r#match::Model,
-        Option<entity::player::Model>,
-        Option<entity::player::Model>,
-        Option<entity::group::Model>,
-        Option<entity::division::Model>,
-        Vec<entity::set::Model>,
-    )>,
-    String,
-> {
+) -> Result<Vec<MatchData>, String> {
     let db = &state.db;
     let result = MatchService::get_matches_by_group_id(db, group_id).await;
     match result {
@@ -240,17 +167,7 @@ pub async fn get_matches_by_group_id(
 pub async fn get_ko_matches_by_division_id(
     state: State<'_, AppState>,
     division_id: i32,
-) -> Result<
-    Vec<(
-        entity::r#match::Model,
-        Option<entity::player::Model>,
-        Option<entity::player::Model>,
-        Option<entity::group::Model>,
-        Option<entity::division::Model>,
-        Vec<entity::set::Model>,
-    )>,
-    String,
-> {
+) -> Result<Vec<MatchData>, String> {
     let db = &state.db;
     let result = MatchService::get_ko_matches_by_division_id(db, division_id).await;
     match result {
@@ -290,20 +207,7 @@ pub async fn remove_all_players_from_ko_by_division_id(
 }
 
 #[tauri::command]
-pub async fn get_match_by_id(
-    state: State<'_, AppState>,
-    id: i32,
-) -> Result<
-    (
-        entity::r#match::Model,
-        Option<entity::player::Model>,
-        Option<entity::player::Model>,
-        Option<entity::group::Model>,
-        Option<entity::division::Model>,
-        Vec<entity::set::Model>,
-    ),
-    String,
-> {
+pub async fn get_match_by_id(state: State<'_, AppState>, id: i32) -> Result<MatchData, String> {
     let db = &state.db;
     let result = MatchService::get_match_by_id(db, id).await;
 

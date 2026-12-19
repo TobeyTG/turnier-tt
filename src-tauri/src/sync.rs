@@ -8,7 +8,7 @@ use service::EventConsumerService;
 use service::EventService;
 use service::TournamentService;
 use std::env;
-use std::sync::{atomic::Ordering, Arc};
+use std::sync::{Arc, atomic::Ordering};
 use tokio::task;
 use tokio::time::{self, Duration};
 
@@ -32,7 +32,7 @@ impl From<DbErr> for SyncError {
     }
 }
 
-pub async fn start_sync_thread(state: Arc<&AppState>) {
+pub async fn start_sync_thread(state: &AppState) {
     let db = Arc::clone(&state.db);
     let running = Arc::clone(&state.sync_running);
 
@@ -61,7 +61,7 @@ pub async fn start_sync_thread(state: Arc<&AppState>) {
             }
 
             for event in &events {
-                if let Err(err) = send_event_data(&db, &client, &event).await {
+                if let Err(err) = send_event_data(&db, &client, event).await {
                     eprintln!("Error sending event: {:?}", err);
                 }
             }

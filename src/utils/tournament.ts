@@ -46,7 +46,7 @@ export function shufflePlayersToGroups(
       set_number: pd.set_position,
       division_id: pd.division_id,
     }))
-    .sort((a, b) => a.set_number! - b.set_number!);
+    .toSorted((a, b) => a.set_number! - b.set_number!);
 
   const result: Groups[] = groups.map((group) => ({
     id: group.id,
@@ -80,7 +80,7 @@ export async function generateShuffledGroups(players: Player[], groups: Group[],
   await generateMatchesForGroups(shuffledGroups);
 }
 
-function shuffle<T>(array: T[]): T[] {
+export function shuffle<T>(array: T[]): T[] {
   const result = [...array];
 
   for (let i = result.length - 1; i > 0; i--) {

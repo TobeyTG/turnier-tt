@@ -1,5 +1,5 @@
-use crate::print::remove_file;
 use crate::AppState;
+use crate::print::remove_file;
 use serde::{Deserialize, Serialize};
 use service::generate_match_pdf;
 use service::generate_test_pdf;
@@ -7,8 +7,8 @@ use service::r#match::MatchService;
 use std::env;
 use std::sync::mpsc;
 use std::thread;
-use tauri::async_runtime::block_on;
 use tauri::State;
+use tauri::async_runtime::block_on;
 use tauri_plugin_shell::ShellExt;
 
 #[tauri::command]
@@ -41,8 +41,7 @@ pub async fn get_printers(app_handle: tauri::AppHandle) -> String {
         }
     });
 
-    let result = receiver.recv().expect("Failed to receive result");
-    return result;
+    receiver.recv().expect("Failed to receive result")
 }
 
 #[derive(Serialize, Deserialize)]

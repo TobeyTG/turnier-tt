@@ -6,7 +6,6 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { removePlayerFromGroup } from "@/backend/group-player";
 import { useQueryClient } from "@tanstack/react-query";
@@ -66,12 +65,11 @@ export default function PlayerComponent({ player, group, index, matches }: Playe
       </div>
 
       <DropdownMenu open={dropdownOpen} onOpenChange={handleDropdownChange}>
-        <DropdownMenuTrigger asChild>
-          <button className="hidden">Open</button>
-        </DropdownMenuTrigger>
         <DropdownMenuContent
           className="w-48"
-          style={{ top: position.y, left: position.x, zIndex: 1000, position: "absolute" }}
+          anchor={{
+            getBoundingClientRect: () => DOMRect.fromRect({ x: position.x, y: position.y, width: 0, height: 0 }),
+          }}
         >
           <DropdownMenuLabel>
             {player.first_name} {player.last_name}

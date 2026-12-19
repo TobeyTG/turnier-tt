@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useForm, UseFormRegister } from "react-hook-form";
+import { useForm, useWatch, UseFormRegister } from "react-hook-form";
 import { z } from "zod";
 import { toast } from "sonner";
 import { useEffect } from "react";
@@ -8,9 +8,8 @@ import { createPlayer, updatePlayer } from "@/backend/player";
 import { Player, Division } from "@/types/db";
 import { cn } from "@/utils/cn";
 import { useQueryClient } from "@tanstack/react-query";
-import { RadioGroup } from "@radix-ui/react-radio-group";
 import { Label } from "../ui/label";
-import { RadioGroupItem } from "../ui/radio-group";
+import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import PlayerDeleteDialog from "./PlayerDeleteDialog";
 import { getPlayerDivisionByPlayerId } from "@/backend/player-division";
 
@@ -20,7 +19,7 @@ const schema = z.object({
   club: z.string().min(2, { message: "Der Verein muss mindestens 2 Zeichen lang sein" }),
   birth_year: z.number({ message: "Das Geburtsjahr muss eine Zahl sein" }),
   ttr: z.number({ message: "Der TTR-Wert muss eine Zahl sein" }),
-  divisions: z.record(z.boolean()),
+  divisions: z.record(z.string(), z.boolean()),
   gender: z.enum(["men", "woman"]),
 });
 
@@ -47,7 +46,7 @@ export default function PlayerForm({
     reset,
     setError,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<PlayerFormData>({
     resolver: zodResolver(schema),
@@ -115,7 +114,7 @@ export default function PlayerForm({
     }
   };
 
-  const gender = watch("gender");
+  const gender = useWatch({ control, name: "gender" });
 
   return (
     <form className="flex h-max flex-col gap-2 bg-white p-8 shadow-md" onSubmit={handleSubmit(onSubmit)}>
