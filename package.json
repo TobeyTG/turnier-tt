@@ -13,7 +13,8 @@
     "fmt:check": "oxfmt --check",
     "preview": "vite preview",
     "test": "vitest",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "seed:players": "bun scripts/seed-players.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -48,6 +49,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/router-plugin": "^1.170.1",
     "@tauri-apps/cli": "^2.13.1",
+    "@types/bun": "^1.5.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
