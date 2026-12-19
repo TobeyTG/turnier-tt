@@ -94,6 +94,8 @@ To get started with this project, follow these steps:
 
 ## Development
 
+Architecture, roadmap and design decisions live in [docs/](docs/README.md).
+
 #### TODO
 
 ## Usage

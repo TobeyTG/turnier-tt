@@ -1,0 +1,143 @@
+# MKTT feature inventory
+
+Everything MKTT can do, and where Turnier-TT stands. Goal ([ADR 0006](decisions/0006-mktt-compatibility.md)): every MKTT function is possible in Turnier-TT, often done better. MKTT's database and multi-program setup are not copied.
+
+Status: ✅ done · 🟡 partial · ❌ missing · ➖ deliberately different
+
+Sources:
+
+- MKTT Turniermodul Handbuch, version 0.4, 2011 (Martin Koreis, TTVR)
+- HTTV "Handlungsanleitung MKTT für die Turnierserie", 16.08.2022
+- TTVN "Handlungsanleitung MKTT für die Turnierserie TTVN-Race", 6th edition, 19.01.2022
+- HTTV "MKTT Cup-System", Turnierserien 2019
+- TTTV "MKTT – Von der Vorbereitung bis zum Ergebnis in clickTT", training slides, 2016
+
+More detail on MKTT functions will be added as it comes in.
+
+## click-TT / nuLiga
+
+| MKTT                                                                                                                  | Turnier-TT | Notes                                                                       |
+| --------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------- |
+| Import participants from `Turnierteilnehmer.xml` (nuTurnier), including tournament data and all Spielklassen          | ❌         | Core workflow of every federation guide                                     |
+| Re-import participant XML to reconcile late entries ("Spielerabgleich"), also directly online                         | ❌         |                                                                             |
+| Export results as XML for the click-TT Ergebnis-Importer, repeatable for multi-day tournaments, option "only singles" | ❌         |                                                                             |
+| Players imported from click-TT are locked so the export stays valid                                                   | ❌         |                                                                             |
+| Flag "no click-TT licence" so other players/matches can still be exported                                             | ❌         |                                                                             |
+| Import nuLiga CSV downloads: Vereine, Spielberechtigungen, Rangliste (Q-TTR) as a searchable player database          | ❌         |                                                                             |
+| —                                                                                                                     | 🟡         | Turnier-TT has its own CSV import (`last;first;club;class;year;ttr;gender`) |
+
+## Spielklassen and players
+
+| MKTT                                                                                         | Turnier-TT | Notes                                                     |
+| -------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------- |
+| Spielklassen with age and TTR limits, start fee                                              | 🟡         | Limits and fees stored; limits not enforced on assignment |
+| Einzel, Doppel, Mixed, Mannschaft                                                            | 🟡         | Type stored; only singles work                            |
+| "Active" Spielklassen (only started classes show up)                                         | ❌         |                                                           |
+| Create/edit/delete players manually, late entries                                            | ✅         |                                                           |
+| Players listed once per Spielklasse, filter by class, "without class", singles/doubles/mixed | 🟡         | Filter by class only                                      |
+| Present / paid per Spielklasse, "all paid" button                                            | ✅         | `is_present`                                              |
+| Seeding position ("Spieler setzen")                                                          | ✅         |                                                           |
+| Start numbers                                                                                | ❌         |                                                           |
+| Pair doubles/mixed (gender-aware), find players without partner                              | ❌         |                                                           |
+| Assign players to teams                                                                      | ❌         |                                                           |
+| Hide club column (e.g. while seeding)                                                        | ❌         |                                                           |
+| Participant count per class (registered / present)                                           | 🟡         |                                                           |
+
+## Registration desk
+
+| MKTT                                                                                      | Turnier-TT | Notes                           |
+| ----------------------------------------------------------------------------------------- | ---------- | ------------------------------- |
+| Search player in the imported nuLiga database by name part or club, add with one click    | ❌         |                                 |
+| Register for singles/doubles/mixed, respecting age/TTR limits                             | ❌         |                                 |
+| Cash desk: cash receipt, "club pays" collective invoice, cash book, reprint, cancellation | ❌         | Paying marks the player present |
+
+## Draw and systems
+
+| MKTT                                                                                                                        | Turnier-TT | Notes                                                       |
+| --------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------- |
+| Systems: Gruppe; Vorrunde Gruppe → Endrunde Gruppe; Vorrunde Gruppe → Endrunde KO; KO                                       | 🟡         | Gruppe → KO works; Gruppe → Gruppe selectable, not verified |
+| Number of groups, qualifying places                                                                                         | ✅         |                                                             |
+| Group draw: seeded players first, rest random, **players of the same club in different groups** (also district/association) | 🟡         | No club separation                                          |
+| Same-club players in one group meet in round 1                                                                              | ❌         |                                                             |
+| Manual draw by drag & drop, remove from group, delete empty group                                                           | ✅         |                                                             |
+| Group names A–Z, numbers above 26                                                                                           | ❓         | To check                                                    |
+| Add/remove players after matches were generated; unplayed matches regenerate                                                | ❓         | To check                                                    |
+| Endrunde: take over placed players from Vorrunde, carry over Vorrunde results, extra Trostrunde groups                      | ❌         |                                                             |
+| KO size from player count; enlarge manually for directly qualified players                                                  | 🟡         | Size automatic                                              |
+| KO draw by seeding with byes placed by seeding                                                                              | ❌         | Random only                                                 |
+| KO random draw                                                                                                              | ✅         |                                                             |
+| KO draw from group placings                                                                                                 | ✅         |                                                             |
+| "Score byes" so following matches become available                                                                          | ❌         |                                                             |
+| Play out 3rd place, play out all places                                                                                     | ❌         | Stored, not implemented                                     |
+| **Cup-System** (Swiss style, 6 rounds, 9–16 players): pairing rules, byes, withdrawals, Buchholz ranking                    | ❌         | Rules in ADR 0006                                           |
+| 5–8 players: automatic round robin instead of Cup-System                                                                    | ❌         |                                                             |
+| Checks before draw: 5–16 players, ≥ 2 clubs, < 50 % of players from one club                                                | ❌         |                                                             |
+| Deactivate a player (injury), irreversible, remaining matches lost by walkover                                              | ❌         |                                                             |
+| Team tournaments                                                                                                            | ❌         |                                                             |
+
+## Group ranking
+
+| MKTT                                                                     | Turnier-TT | Notes                                                                       |
+| ------------------------------------------------------------------------ | ---------- | --------------------------------------------------------------------------- |
+| Groups: match ratio, set ratio, direct comparison, balls (handbook 2011) | 🟡         | We use differences and TTR. WO uses direct comparison earlier; see ADR 0005 |
+| Cup-System: wins, Buchholz, Feinbuchholz, set difference, sets won       | ❌         |                                                                             |
+
+## Running the tournament
+
+| MKTT                                                                                           | Turnier-TT | Notes                                       |
+| ---------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------- |
+| Table plan matching the hall layout                                                            | ✅         |                                             |
+| Call match by drag & drop onto a table, take it back                                           | ✅         |                                             |
+| "Fill free tables" automatically (by list order or schedule)                                   | ❌         | MKTT can skip a delayed match; do it better |
+| Match list colours: free, running, player busy, same club, same district                       | 🟡         |                                             |
+| Timer since call on each table                                                                 | ✅         |                                             |
+| Hover info: group, clubs, TTR                                                                  | ❓         |                                             |
+| Show player rest times                                                                         | ❌         |                                             |
+| Planned time/table columns when a schedule exists                                              | ❌         |                                             |
+| Result entry in click-TT short notation (`4`, `-5`, `-13`); separators space, comma, semicolon | 🟡         | Comma only                                  |
+| Different number of winning sets per class (3 or 4)                                            | 🟡         | Parser assumes best of 5                    |
+| Walkover flag; double-click winner for 3:0                                                     | ❌         |                                             |
+| Saving recalculates group / advances KO immediately                                            | ✅         | Not atomic yet (roadmap phase 3)            |
+| Prompt "round finished, create next round?"                                                    | ❌         |                                             |
+| Results list, filter by class/group/player, correct a result                                   | ✅         |                                             |
+
+## Printing
+
+| MKTT                                                                          | Turnier-TT | Notes                    |
+| ----------------------------------------------------------------------------- | ---------- | ------------------------ |
+| Score sheet on call, several formats                                          | 🟡         | One format, Windows only |
+| Print score sheets in advance: per group, per round, all unprinted (KO)       | ❌         |                          |
+| Mark printed sheets, reprint from context menu                                | ❌         |                          |
+| Group table printout (portrait ≤ 9 players, landscape ≥ 10), group match plan | ❌         |                          |
+| KO bracket printout                                                           | ❌         |                          |
+| Participant list, placement list                                              | ❌         |                          |
+| Certificates for decided places, 2 per doubles pair, custom layout            | ❌         |                          |
+| Print everything as PDF                                                       | 🟡         | Score sheets are PDF     |
+| Blank score sheets                                                            | ❌         |                          |
+
+## Display and multiple devices
+
+| MKTT                                                                                       | Turnier-TT | Notes                                                                       |
+| ------------------------------------------------------------------------------------------ | ---------- | --------------------------------------------------------------------------- |
+| Display mode on extra monitors, any number, rotating, configurable interval (default 20 s) | 🟡         | One window, 30 s fixed                                                      |
+| Choose classes per display, Vorrunde/Endrunde, "next matches" under groups                 | ❌         |                                                                             |
+| Display table occupancy, registered players                                                | ❌         |                                                                             |
+| Smartphone view in the local network                                                       | ➖         | Turnier-TT Live website instead                                             |
+| Several organiser PCs on one MySQL database, manual "reload"                               | ➖         | Not copied; if needed, done without a database server and with live updates |
+
+## Schedule, statistics, data
+
+| MKTT                                                                                                                                      | Turnier-TT | Notes                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ---------------------------------------- |
+| Schedule per day: time slots per table (different grids possible), fill group/round to the right, print                                   | ❌         |                                          |
+| Statistics: registered/present, progress per class (played/running/open), markers for "Vorrunde done", "certificates missing", "finished" | ❌         |                                          |
+| Backup and restore                                                                                                                        | ❌         | Plain SQLite file copy makes this simple |
+| Clean up / delete data                                                                                                                    | ✅         | "Alle Daten löschen"                     |
+| Show association instead of club                                                                                                          | ❌         |                                          |
+
+## Already better than MKTT
+
+- No MySQL server, ODBC driver or licence activation; a single installer.
+- Runs on Windows, macOS and Linux (printing still Windows-only).
+- Live results on the internet (Turnier-TT Live) instead of only in the local network.
+- Offline-first: works without internet and syncs later.
