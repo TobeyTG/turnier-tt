@@ -1,25 +1,25 @@
+import { commands, Division_Deserialize } from "@/bindings";
 import { DivisionFormData } from "@/routes/division/create";
 import { Division } from "@/types/db";
-import { invokeWithErrorHandling } from "./invoke";
 
 export async function createDivision(division: DivisionFormData): Promise<void> {
-  await invokeWithErrorHandling<void>("create_division", { division: { ...division } });
+  await commands.createDivision({ ...division, date: division.date.toISOString() });
 }
 
 export async function getDivisions(): Promise<Division[]> {
-  return invokeWithErrorHandling<Division[]>("get_divisions");
+  return commands.getDivisions();
 }
 
-export async function getDivisionByID(id: number): Promise<Division> {
-  return invokeWithErrorHandling<Division>("get_division_by_id", { id });
+export async function getDivisionByID(id: number): Promise<Division | null> {
+  return commands.getDivisionById(id);
 }
 
 export async function deleteDivisionById(id: number): Promise<void> {
-  await invokeWithErrorHandling<void>("delete_division_by_id", { id });
+  await commands.deleteDivisionById(id);
 }
 
-export async function updateDivision(division: Division): Promise<void> {
-  await invokeWithErrorHandling<void>("update_division_by_id", { id: division.id, division });
+export async function updateDivision(id: number, division: Division_Deserialize): Promise<void> {
+  await commands.updateDivisionById(id, division);
 }
 
 export async function setQualifyingPlacesAndPhaseForDivision(
@@ -27,11 +27,5 @@ export async function setQualifyingPlacesAndPhaseForDivision(
   places: number,
   phase: string,
 ): Promise<void> {
-  await Promise.all([
-    invokeWithErrorHandling<void>("set_qualifying_places", {
-      divisionId,
-      qualifyingPlaces: places,
-    }),
-    invokeWithErrorHandling<void>("set_phase", { divisionId, phase }),
-  ]);
+  await Promise.all([commands.setQualifyingPlaces(divisionId, places), commands.setPhase(divisionId, phase)]);
 }

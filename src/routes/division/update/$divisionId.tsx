@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { errorMessage } from "@/utils/errorMessage";
 import { cn } from "@/utils/cn";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SubmitHandler, useForm, useWatch } from "react-hook-form";
@@ -112,12 +113,12 @@ function CreateDivision() {
 
   const onSubmit: SubmitHandler<DivisionFormData> = async (data) => {
     try {
-      await updateDivision({ ...data, id: Number(divisionId), date: data.date.toISOString() });
+      await updateDivision(Number(divisionId), { ...data, date: data.date.toISOString() });
       toast.success("Spielklasse wurde bearbeitet");
       reset();
       navigate({ to: "/division/list" });
     } catch (error: unknown) {
-      setError("name", { message: error as string });
+      setError("name", { message: errorMessage(error) });
     }
   };
 

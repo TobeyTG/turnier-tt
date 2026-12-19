@@ -37,12 +37,7 @@ export default function PlayerDivisionViewer({
     return players.filter((player) => playerDivisionQuery.data.some((tp) => tp.player_id === player.id));
   }, [players, selectedDivision, playerDivisionQuery.data]);
 
-  const setPresent = async (
-    playerId: number,
-    divisionId: number,
-    isPresent: boolean | undefined,
-    setPosition: number | undefined,
-  ) => {
+  const setPresent = async (playerId: number, divisionId: number, isPresent: boolean, setPosition: number | null) => {
     await updatePlayerDivision(playerId, divisionId, isPresent, setPosition);
     queryClient.invalidateQueries({ queryKey: ["player-division", divisionId] });
   };
@@ -130,7 +125,7 @@ export default function PlayerDivisionViewer({
                           player.id,
                           selectedDivision.id,
                           !playerDivision?.is_present,
-                          playerDivision?.set_position,
+                          playerDivision?.set_position ?? null,
                         );
                       }}
                     />

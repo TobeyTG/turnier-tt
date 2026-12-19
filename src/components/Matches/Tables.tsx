@@ -1,4 +1,4 @@
-import { Division, Group, Match, MatchSet, Player, Tournament } from "@/types/db";
+import { Tournament, MatchDetails } from "@/types/db";
 import { useDroppable } from "@dnd-kit/core";
 import { useEffect, useState } from "react";
 import {
@@ -13,9 +13,9 @@ import { QueryClient, useQueryClient } from "@tanstack/react-query";
 import { generateMatchSheet, printfile } from "@/backend/print";
 
 interface TablesProps {
-  matches: [Match, Player, Player, Group, Division, MatchSet[]][];
+  matches: MatchDetails[];
   setDialogOpen: (open: boolean) => void;
-  setDialogMatch: (match: [Match, Player, Player, Group, Division, MatchSet[]]) => void;
+  setDialogMatch: (match: MatchDetails) => void;
   tournament: Tournament | undefined;
 }
 
@@ -37,7 +37,7 @@ export default function Tables({ matches, setDialogOpen, setDialogMatch, tournam
         <Table
           key={i}
           number={i + 1}
-          match={matches && matches.find((match) => match[0].table_name === (i + 1).toString())}
+          match={matches && matches.find((match) => match.match.table_name === (i + 1).toString())}
           currentTime={currentTime}
           queryClient={queryClient}
           setDialogOpen={setDialogOpen}
@@ -51,11 +51,11 @@ export default function Tables({ matches, setDialogOpen, setDialogMatch, tournam
 
 interface TableProps {
   number: number;
-  match?: [Match, Player, Player, Group, Division, MatchSet[]];
+  match?: MatchDetails;
   currentTime: Date;
   queryClient: QueryClient;
   setDialogOpen: (open: boolean) => void;
-  setDialogMatch: (match: [Match, Player, Player, Group, Division, MatchSet[]]) => void;
+  setDialogMatch: (match: MatchDetails) => void;
   tournament: Tournament | undefined;
 }
 
@@ -87,8 +87,8 @@ function Table({ number, match, currentTime, queryClient, setDialogOpen, setDial
   });
 
   const calculateDuration = () => {
-    if (match && match[0].match_date) {
-      const startTime = new Date(match[0].match_date);
+    if (match && match.match.match_date) {
+      const startTime = new Date(match.match.match_date);
       const diff = Math.floor((currentTime.getTime() - startTime.getTime()) / 1000);
 
       const minutes = String(Math.floor(diff / 60)).padStart(2, "0");
@@ -107,13 +107,13 @@ function Table({ number, match, currentTime, queryClient, setDialogOpen, setDial
 
   const handleDelete = async () => {
     if (!match) return;
-    await removeMatchFromTable(match[0]);
+    await removeMatchFromTable(match.match);
     queryClient.invalidateQueries({ queryKey: ["matches-not-done"] });
   };
 
   const handlePrint = async () => {
-    if (match && match[0].id !== undefined) {
-      const path = await generateMatchSheet(match[0].id);
+    if (match && match.match.id !== undefined) {
+      const path = await generateMatchSheet(match.match.id);
 
       await printfile({
         id: tournament?.printer || "",
@@ -168,10 +168,10 @@ function Table({ number, match, currentTime, queryClient, setDialogOpen, setDial
       {match && (
         <>
           <div className="absolute bottom-0 left-1/2 mb-2 -translate-x-1/2 transform">
-            <span className="font-bold text-white">{match[2].last_name}</span>
+            <span className="font-bold text-white">{match.player2?.last_name}</span>
           </div>
           <div className="absolute top-0 left-1/2 mt-2 -translate-x-1/2 transform">
-            <span className="font-bold text-white">{match[1].last_name}</span>
+            <span className="font-bold text-white">{match.player1?.last_name}</span>
           </div>
           <div className="absolute top-0 left-1/4 -mt-6 -translate-x-1/2 transform">
             <span className="font-bold text-green-600">{duration}</span>

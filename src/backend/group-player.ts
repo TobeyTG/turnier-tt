@@ -1,50 +1,35 @@
+import { commands } from "@/bindings";
 import { GroupPlayer, Player } from "@/types/db";
-import { invokeWithErrorHandling } from "./invoke";
-import { deleteMatchesByGroupId, deleteMatchesByPlayerIdAndDivisionId } from "./match";
-import { getGroupById } from "./group";
 import { generateMatchesForGroups } from "@/utils/tournament";
+import { deleteMatchesByGroupId, deleteMatchesByPlayerIdAndDivisionId } from "./match";
 
 export async function getGroupPlayersByGroupId(groupId: number): Promise<GroupPlayer[]> {
-  return invokeWithErrorHandling<GroupPlayer[]>("get_group_player_by_group_id", { groupId });
+  return commands.getGroupPlayerByGroupId(groupId);
 }
 
 export async function createGroupPlayer(groupPlayer: GroupPlayer): Promise<void> {
-  await invokeWithErrorHandling<void>("create_group_player", {
-    groupId: groupPlayer.group_id,
-    playerId: groupPlayer.player_id,
-  });
+  await commands.createGroupPlayer(groupPlayer.group_id, groupPlayer.player_id);
 }
 
 export async function createGroupPlayerWithMatches(groupPlayer: GroupPlayer): Promise<void> {
-  await invokeWithErrorHandling<void>("create_group_player", {
-    groupId: groupPlayer.group_id,
-    playerId: groupPlayer.player_id,
-  });
+  await createGroupPlayer(groupPlayer);
   await deleteMatchesByGroupId(groupPlayer.group_id);
-  const playerIds = await getGroupPlayersByGroupId(groupPlayer.group_id).then((groupPlayers) =>
-    groupPlayers.map((groupPlayer) => groupPlayer.player_id),
-  );
-  const players = await Promise.all(
-    playerIds.map((playerId) => invokeWithErrorHandling<Player>("get_player_by_id", { id: playerId })),
-  );
-  const group = await getGroupById(groupPlayer.group_id);
+  const [players, group] = await Promise.all([
+    commands.getPlayersByGroupId(groupPlayer.group_id),
+    commands.getGroupById(groupPlayer.group_id),
+  ]);
+  if (!group) return;
 
-  const groupData = {
-    id: groupPlayer.group_id,
-    division_id: group.division_id,
-    players,
-  };
-
-  await generateMatchesForGroups([groupData]);
+  await generateMatchesForGroups([{ id: group.id, division_id: group.division_id, players }]);
 }
 
 export async function getPlayersByGroupID(groupId: number): Promise<Player[]> {
-  return invokeWithErrorHandling<Player[]>("get_players_by_group_id", { groupId });
+  return commands.getPlayersByGroupId(groupId);
 }
 
 export async function removePlayerFromGroup(groupId: number, playerId: number, divisionId: number): Promise<void> {
   await Promise.all([
-    invokeWithErrorHandling<void>("delete_group_player_by_ids", { groupId, playerId }),
+    commands.deleteGroupPlayerByIds(groupId, playerId),
     deleteMatchesByPlayerIdAndDivisionId(playerId, divisionId),
   ]);
 }

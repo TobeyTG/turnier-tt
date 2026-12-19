@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { errorMessage } from "@/utils/errorMessage";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useForm, useWatch, UseFormRegister } from "react-hook-form";
 import { z } from "zod";
@@ -71,7 +72,7 @@ export default function PlayerForm({
         setValue("club", selectedPlayer.club ?? "");
         setValue("birth_year", selectedPlayer.birth_year);
         setValue("ttr", selectedPlayer.ttr);
-        setValue("gender", selectedPlayer.gender ?? "men");
+        setValue("gender", selectedPlayer.gender === "woman" ? "woman" : "men");
 
         const divisions = await getPlayerDivisionByPlayerId(selectedPlayer.id);
         const divisionValues = divisions.reduce(
@@ -92,7 +93,6 @@ export default function PlayerForm({
   }, [selectedPlayer, reset, setValue, setDivisionValues]);
 
   const onSubmit = async (data: PlayerFormData) => {
-    const player = data as Player;
     try {
       let message = "";
       if (selectedPlayer) {
@@ -101,7 +101,7 @@ export default function PlayerForm({
         message = "Spieler wurde aktualisiert";
         resetSelectedPlayer();
       } else {
-        await createPlayer(player);
+        await createPlayer(data);
         message = "Spieler wurde erstellt";
       }
       toast.success(message);
@@ -110,7 +110,7 @@ export default function PlayerForm({
       queryClient.invalidateQueries({ queryKey: ["players-list-no-group"] });
       reset();
     } catch (error: unknown) {
-      setError("first_name", { message: error as string });
+      setError("first_name", { message: errorMessage(error) });
     }
   };
 

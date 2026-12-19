@@ -1,4 +1,4 @@
-import { Division, Group, Match, MatchSet, Player } from "@/types/db";
+import { Group, Player, MatchDetails } from "@/types/db";
 import { useState, useMemo } from "react";
 import {
   DropdownMenu,
@@ -15,7 +15,7 @@ interface PlayerProps {
   player: Player;
   group: Group;
   index: number;
-  matches: [Match, Player, Player, Group, Division, MatchSet[]][];
+  matches: MatchDetails[];
 }
 
 export default function PlayerComponent({ player, group, index, matches }: PlayerProps) {

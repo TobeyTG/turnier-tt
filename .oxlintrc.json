@@ -18,7 +18,7 @@
     "eslint/no-shadow": "off",
     "import/no-unassigned-import": "off"
   },
-  "ignorePatterns": ["out", "src-tauri", "src/routeTree.gen.ts"],
+  "ignorePatterns": ["out", "src-tauri", "src/routeTree.gen.ts", "src/bindings.ts"],
   "overrides": [
     {
       "files": ["src/routes/**"],

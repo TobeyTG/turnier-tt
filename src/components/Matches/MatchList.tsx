@@ -1,5 +1,5 @@
 import { getDivisions } from "@/backend/division";
-import { Division, Group, Match, MatchSet, Player } from "@/types/db";
+import { Division, MatchDetails } from "@/types/db";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
@@ -23,7 +23,7 @@ export default function MatchList() {
     setSelectedDivision(division);
   };
   const sortedMatches = useMemo(() => {
-    return (matchesQuery.data ?? []).toSorted((a, b) => (a[0]?.round ?? 0) - (b[0]?.round ?? 0));
+    return (matchesQuery.data ?? []).toSorted((a, b) => (a.match?.round ?? 0) - (b.match?.round ?? 0));
   }, [matchesQuery.data]);
 
   return (
@@ -69,8 +69,8 @@ export default function MatchList() {
 
         <div className="col-span-9 mb-2 border-b-4 border-blue-500"></div>
         <div className="col-span-9 flex flex-col">
-          {sortedMatches.map((match: [Match, Player, Player, Group, Division, MatchSet[]]) => (
-            <MatchEntry match={match} key={match[0].id} />
+          {sortedMatches.map((match: MatchDetails) => (
+            <MatchEntry match={match} key={match.match.id} />
           ))}
         </div>
       </div>
@@ -78,28 +78,28 @@ export default function MatchList() {
   );
 }
 
-function MatchEntry({ match }: { match: [Match, Player, Player, Group, Division, MatchSet[]] }) {
+function MatchEntry({ match }: { match: MatchDetails }) {
   const { attributes, listeners, setNodeRef } = useDraggable({
-    id: "match-" + match[0].id,
+    id: "match-" + match.match.id,
   });
 
-  if (match[1] == null || match[2] == null) {
+  if (match.player1 == null || match.player2 == null) {
     return;
   }
 
   return (
     <div ref={setNodeRef} {...listeners} {...attributes} className="grid w-full cursor-grab grid-cols-9 items-center">
-      <span className="truncate">{match[0].id}</span>
-      <span className="truncate">{match[3] ? match[3].name : "ko"}</span>
+      <span className="truncate">{match.match.id}</span>
+      <span className="truncate">{match.group ? match.group.name : "ko"}</span>
       <span className="truncate">{"Einzel"}</span>
       <span className="col-span-2 truncate">
-        {match[1].last_name}, {match[1].first_name.charAt(0)}.
+        {match.player1.last_name}, {match.player1.first_name.charAt(0)}.
       </span>
       <span className="col-span-2 truncate">
-        {match[2].last_name}, {match[2].first_name.charAt(0)}.
+        {match.player2.last_name}, {match.player2.first_name.charAt(0)}.
       </span>
-      <span className="truncate">{match[0].table_name}</span>
-      <span className="truncate">{match[0].round}</span>
+      <span className="truncate">{match.match.table_name}</span>
+      <span className="truncate">{match.match.round}</span>
       <div className="col-span-9 mb-2 border-b-2 border-gray-200"></div>
     </div>
   );

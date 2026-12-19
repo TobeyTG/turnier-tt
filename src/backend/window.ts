@@ -1,5 +1,5 @@
-import { invokeWithErrorHandling } from "./invoke";
+import { commands } from "@/bindings";
 
 export async function createWindow(url: string, label: string, title: string) {
-  await invokeWithErrorHandling("create_window", { url, label, title });
+  await commands.createWindow(url, label, title);
 }

@@ -1,8 +1,8 @@
-import { invokeWithErrorHandling } from "./invoke";
+import { commands } from "@/bindings";
 import { Printer, PrintFileOptions, PrintSettings } from "@/types/print";
 
 export async function getPrinters(): Promise<Printer[]> {
-  return await JSON.parse(await invokeWithErrorHandling<string>("get_printers"));
+  return JSON.parse(await commands.getPrinters());
 }
 
 export async function printfile(options: PrintFileOptions): Promise<void> {
@@ -45,19 +45,18 @@ export async function printfile(options: PrintFileOptions): Promise<void> {
 
   const printerSettingStr = `-print-settings ${rangeStr},${printerSettings.paper},${printerSettings.method},${printerSettings.scale},${printerSettings.orientation},${printerSettings.repeat}x`;
 
-  const optionsParams: unknown = {
+  await commands.printPdf({
     id: `"${id}"`,
-    path: options.path,
+    path: options.path ?? "",
     print_setting: printerSettingStr,
-    remove_after_print: options.remove_temp,
-  };
-  return await invokeWithErrorHandling<void>("print_pdf", { options: optionsParams });
+    remove_after_print: options.remove_temp ?? false,
+  });
 }
 
 export async function generateMatchSheet(id: number) {
-  return await invokeWithErrorHandling<string>("generate_match_sheet", { id: id });
+  return commands.generateMatchSheet(id);
 }
 
 export async function generateTestSheet() {
-  return await invokeWithErrorHandling<string>("generate_test_sheet");
+  return commands.generateTestSheet();
 }

@@ -1,6 +1,6 @@
 import { addMatchToTable, getAllMatchesNotDone } from "@/backend/match";
 import MatchList from "@/components/Matches/MatchList";
-import { Division, Group, Match, MatchSet, Player } from "@/types/db";
+import { MatchDetails } from "@/types/db";
 import { DndContext, DragEndEvent, DragOverlay, DragStartEvent } from "@dnd-kit/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -17,9 +17,9 @@ export const Route = createFileRoute("/matches")({
 });
 
 function Matches() {
-  const [activeMatch, setActiveMatch] = useState<[Match, Player, Player, Group, Division, MatchSet[]]>();
+  const [activeMatch, setActiveMatch] = useState<MatchDetails>();
   const [matchDialogOpen, setMatchDialogOpen] = useState(false);
-  const [dialogMatch, setDialogMatch] = useState<[Match, Player, Player, Group, Division, MatchSet[]]>();
+  const [dialogMatch, setDialogMatch] = useState<MatchDetails>();
   const queryTournament = useQuery({
     queryKey: ["tournament"],
     queryFn: getTournament,
@@ -35,9 +35,9 @@ function Matches() {
 
     if (!activeMatch) return;
     if (locked === "locked") return toast.error("Tisch gesperrt");
-    if (matches.some((match) => match[0].table_name === tableId)) return toast.error("Tisch bereits belegt");
+    if (matches.some((match) => match.match.table_name === tableId)) return toast.error("Tisch bereits belegt");
 
-    await addMatchToTable(activeMatch[0], Number(tableId), queryTournament.data, queryClient);
+    await addMatchToTable(activeMatch.match, Number(tableId), queryTournament.data, queryClient);
   };
 
   const matchesQuery = useQuery({
@@ -49,7 +49,7 @@ function Matches() {
 
   const handleDragStart = (event: DragStartEvent) => {
     const { active } = event;
-    const draggedMatch = matches.find((match) => "match-" + match[0].id === active.id);
+    const draggedMatch = matches.find((match) => "match-" + match.match.id === active.id);
     setActiveMatch(draggedMatch);
   };
 
@@ -68,7 +68,7 @@ function Matches() {
         {activeMatch ? (
           <div className="pointer-events-none flex max-w-fit justify-center rounded bg-gray-200 p-2 shadow-lg">
             <span>
-              {activeMatch[1].last_name} vs {activeMatch[2].last_name}
+              {activeMatch.player1?.last_name} vs {activeMatch.player2?.last_name}
             </span>
           </div>
         ) : null}

@@ -1,5 +1,6 @@
 import { createGroupPlayer } from "@/backend/group-player";
 import { createMatch } from "@/backend/match";
+import { Match_Deserialize } from "@/bindings";
 import { Group, Match, Player, PlayerDivision } from "@/types/db";
 
 export function calculateGroupSizes(players: number, groups: number): string {
@@ -103,7 +104,15 @@ export async function generateMatchesForGroups(groups: Groups[]) {
 
 async function generateMatchesForGroup(group: Groups) {
   const players: Player[] = [...group.players];
-  const BYE_PLAYER: Player = { id: -1, first_name: "Bye", last_name: "", ttr: 0, birth_year: 0 };
+  const BYE_PLAYER: Player = {
+    id: -1,
+    first_name: "Bye",
+    last_name: "",
+    ttr: 0,
+    birth_year: 0,
+    club: null,
+    gender: "men",
+  };
 
   players.sort((a, b) => b.ttr - a.ttr);
   if (players.length % 2 !== 0) players.push(BYE_PLAYER);
@@ -116,7 +125,7 @@ async function generateMatchesForGroup(group: Groups) {
 
   const createMatchIfValid = (player1: Player, player2: Player, round: number) => {
     if (!isBye(player1) && !isBye(player2)) {
-      const match: Match = {
+      const match: Match_Deserialize = {
         player1: player1.id,
         player2: player2.id,
         division_id: group.division_id,

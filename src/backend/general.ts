@@ -1,5 +1,5 @@
-import { invokeWithErrorHandling } from "./invoke";
+import { commands } from "@/bindings";
 
 export default async function deleteAllData(): Promise<void> {
-  return await invokeWithErrorHandling<void>("truncate_all_tables");
+  await commands.truncateAllTables();
 }

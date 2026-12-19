@@ -1,5 +1,4 @@
-import { createPlayer } from "@/backend/player";
-import { Player } from "@/types/db";
+import { createPlayer, PlayerInput } from "@/backend/player";
 import { readTextFile } from "@tauri-apps/plugin-fs";
 
 export async function importPlayersCSV(file: string | string[] | null): Promise<void> {
@@ -8,7 +7,7 @@ export async function importPlayersCSV(file: string | string[] | null): Promise<
       const data = await readTextFile(file);
       const lines = data.split("\n");
       lines.pop();
-      const players = lines.map((line) => {
+      const players = lines.map((line): PlayerInput => {
         const [last_name, first_name, club, division, birth_year, ttr, gender] = line.split(";");
         return {
           first_name,
@@ -18,7 +17,7 @@ export async function importPlayersCSV(file: string | string[] | null): Promise<
           ttr: Number(ttr),
           gender: gender.trim() == "M" ? "men" : "woman",
           divisionName: division.trim(),
-        } as Player;
+        };
       });
       await Promise.all(players.map((player) => createPlayer(player)));
     } catch (error) {

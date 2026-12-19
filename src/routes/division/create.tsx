@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { errorMessage } from "@/utils/errorMessage";
 import { cn } from "@/utils/cn";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SubmitHandler, useForm, useWatch } from "react-hook-form";
@@ -101,7 +102,7 @@ function CreateDivision() {
       toast.success("Spielklasse wurde erstellt");
       reset();
     } catch (error: unknown) {
-      setError("name", { message: error as string });
+      setError("name", { message: errorMessage(error) });
     }
   };
 

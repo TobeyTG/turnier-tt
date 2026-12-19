@@ -1,4 +1,5 @@
-import { Division, Group, Match, MatchSet, Player } from "@/types/db";
+import { MatchDetails } from "@/types/db";
+import { errorMessage } from "@/utils/errorMessage";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
 import { useRef, useState } from "react";
 import { cn } from "@/utils/cn";
@@ -17,18 +18,18 @@ import { toast } from "sonner";
 interface MatchDialogProps {
   open: boolean;
   setOpen: (value: boolean) => void;
-  match: [Match, Player, Player, Group, Division, MatchSet[]] | undefined;
-  setSelectedMatch?: (value: [Match, Player, Player, Group, Division, MatchSet[]] | undefined) => void;
+  match: MatchDetails | undefined;
+  setSelectedMatch?: (value: MatchDetails | undefined) => void;
 }
 
 type MatchTuple = NonNullable<MatchDialogProps["match"]>;
 
 function statsFor(match: MatchTuple | undefined): MatchStats {
-  return match && match[5].length > 0 ? generateMatchStats(match[5]) : initialMatchStats;
+  return match && match.sets.length > 0 ? generateMatchStats(match.sets) : initialMatchStats;
 }
 
 function inputFor(match: MatchTuple | undefined): string {
-  return match && match[5].length > 0 ? generateInputStringFromMatchStats(statsFor(match)) : "";
+  return match && match.sets.length > 0 ? generateInputStringFromMatchStats(statsFor(match)) : "";
 }
 
 export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: MatchDialogProps) {
@@ -50,10 +51,10 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
     debounceRef.current = true;
     try {
       await Promise.all([
-        saveMatchStats(match[0], matchStats, match[0].done),
-        setMatchDone(match[0], matchStats.winner!),
+        saveMatchStats(match.match, matchStats, match.match.done),
+        setMatchDone(match.match, matchStats.winner!),
       ]);
-      queryClient.invalidateQueries({ queryKey: ["matches-in-group", match[0].group_id] });
+      queryClient.invalidateQueries({ queryKey: ["matches-in-group", match.match.group_id] });
       queryClient.invalidateQueries({ queryKey: ["matches-not-done"] });
       queryClient.invalidateQueries({ queryKey: ["matches-done"] });
       handleDialogChange(false);
@@ -63,7 +64,7 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
         setScoreInput("");
         setMatchStats(initialMatchStats);
       } else {
-        toast.error("Fehler beim Speichern");
+        toast.error("Fehler beim Speichern: " + errorMessage(error));
       }
     } finally {
       setTimeout(() => {
@@ -99,7 +100,7 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
         <DialogHeader className="mt-4 flex flex-row items-center justify-between">
           <DialogTitle className="header-font text-xl font-bold text-green-600">Spieleingabe</DialogTitle>
           <span className="header-font flex items-center justify-center text-sm font-bold text-gray-500">
-            {match[3]?.name}
+            {match.group?.name}
           </span>
         </DialogHeader>
         <span className="mb-5 w-full border-b-2 border-solid border-blue-500"></span>
@@ -108,7 +109,7 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
             <DialogDescription
               className={cn("font-bold", matchStats.winner === "player1" ? "text-lg text-green-500" : "text-black")}
             >
-              {match[1].first_name} {match[1].last_name}
+              {match.player1?.first_name} {match.player1?.last_name}
             </DialogDescription>
             <div className="flex gap-2">
               {matchStats.player1_scores.map((score, index) => (
@@ -125,7 +126,7 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
             <DialogDescription
               className={cn("font-bold", matchStats.winner === "player2" ? "text-lg text-green-500" : "text-black")}
             >
-              {match[2].first_name} {match[2].last_name}
+              {match.player2?.first_name} {match.player2?.last_name}
             </DialogDescription>
             <div className="flex gap-2">
               {matchStats.player2_scores.map((score, index) => (
@@ -151,7 +152,7 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
               className="max-h-fit rounded-md bg-green-500 p-2 font-bold text-white transition-colors duration-200 hover:bg-green-700"
               onClick={handleSave}
             >
-              {match[0].done ? "Ändern" : "Speichern"}
+              {match.match.done ? "Ändern" : "Speichern"}
             </button>
           </div>
         </div>

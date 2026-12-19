@@ -3,7 +3,7 @@ import { getGroupsByDivisionId } from "@/backend/group";
 import { getGroupPlayersByGroupId } from "@/backend/group-player";
 import { getMatchesByDivisionIdDone } from "@/backend/match";
 import { getPlayerByDivisionIdNotInKo, getPlayersByDivisionId } from "@/backend/player";
-import { Division, Group, Match, MatchSet, Player } from "@/types/db";
+import { MatchSet, Player, MatchDetails } from "@/types/db";
 
 export interface MatchStats {
   player1_scores: number[];
@@ -107,22 +107,19 @@ export const generateInputStringFromMatchStats = ({ player1_scores, player2_scor
     .join(",");
 };
 
-export const calcuateWinLossRatioGame = (
-  matchSets: [Match, Player, Player, Group, Division, MatchSet[]][],
-  playerId: number,
-): [number, number] => {
+export const calcuateWinLossRatioGame = (matchSets: MatchDetails[], playerId: number): [number, number] => {
   let wins = 0;
   let losses = 0;
 
-  matchSets.forEach(([, player1, player2, , , matchSets]) => {
+  matchSets.forEach(({ player1, player2, sets: matchSets }) => {
     const matchStats = generateMatchStats(matchSets);
-    if (player1.id == playerId) {
+    if (player1?.id == playerId) {
       if (matchStats.winner === "player1") {
         wins++;
       } else if (matchStats.winner === "player2") {
         losses++;
       }
-    } else if (player2.id === playerId) {
+    } else if (player2?.id === playerId) {
       if (matchStats.winner === "player2") {
         wins++;
       } else if (matchStats.winner === "player1") {
@@ -168,7 +165,7 @@ export const getPlayersQualifiedForKo = async (division_id: number) => {
 
   let qualifiedPlayers: Player[] = [];
   groups.forEach((group) => {
-    const qualifyingPlaces = division.qualifying_places || 0;
+    const qualifyingPlaces = division?.qualifying_places ?? 0;
     const groupPlayers = playersByGroup[group.id] || [];
     qualifiedPlayers = qualifiedPlayers.concat(groupPlayers.slice(0, qualifyingPlaces));
   });
@@ -188,16 +185,13 @@ export const getPlayersQualifiedForKo = async (division_id: number) => {
   return playersNotInKoButQualified;
 };
 
-export const calcuateWinLossRatioSet = (
-  matchSets: [Match, Player, Player, Group, Division, MatchSet[]][],
-  playerId: number,
-): [number, number] => {
+export const calcuateWinLossRatioSet = (matchSets: MatchDetails[], playerId: number): [number, number] => {
   let setsWon = 0;
   let setsLost = 0;
 
-  matchSets.forEach(([, player1, player2, , , matchSets]) => {
+  matchSets.forEach(({ player1, player2, sets: matchSets }) => {
     const matchStats = generateMatchStats(matchSets);
-    if (player1.id === playerId) {
+    if (player1?.id === playerId) {
       for (let i = 0; i < 5; i++) {
         if (matchStats.player1_scores[i] > matchStats.player2_scores[i]) {
           setsWon++;
@@ -205,7 +199,7 @@ export const calcuateWinLossRatioSet = (
           setsLost++;
         }
       }
-    } else if (player2.id === playerId) {
+    } else if (player2?.id === playerId) {
       for (let i = 0; i < 5; i++) {
         if (matchStats.player2_scores[i] > matchStats.player1_scores[i]) {
           setsWon++;
@@ -219,21 +213,18 @@ export const calcuateWinLossRatioSet = (
   return [setsWon, setsLost];
 };
 
-export const calcuateWinLossRatioScore = (
-  matchSets: [Match, Player, Player, Group, Division, MatchSet[]][],
-  playerId: number,
-): [number, number] => {
+export const calcuateWinLossRatioScore = (matchSets: MatchDetails[], playerId: number): [number, number] => {
   let pointsWon = 0;
   let pointsLost = 0;
 
-  matchSets.forEach(([, player1, player2, , , matchSets]) => {
+  matchSets.forEach(({ player1, player2, sets: matchSets }) => {
     const matchStats = generateMatchStats(matchSets);
-    if (player1.id === playerId) {
+    if (player1?.id === playerId) {
       for (let i = 0; i < 5; i++) {
         pointsWon += matchStats.player1_scores[i];
         pointsLost += matchStats.player2_scores[i];
       }
-    } else if (player2.id === playerId) {
+    } else if (player2?.id === playerId) {
       for (let i = 0; i < 5; i++) {
         pointsWon += matchStats.player2_scores[i];
         pointsLost += matchStats.player1_scores[i];
@@ -244,10 +235,7 @@ export const calcuateWinLossRatioScore = (
   return [pointsWon, pointsLost];
 };
 
-export const sortPlayers = (
-  players: Player[],
-  matches: [Match, Player, Player, Group, Division, MatchSet[]][],
-): Player[] => {
+export const sortPlayers = (players: Player[], matches: MatchDetails[]): Player[] => {
   return players.toSorted((a, b) => {
     const aWinLoss = calcuateWinLossRatioGame(matches, a.id);
     const bWinLoss = calcuateWinLossRatioGame(matches, b.id);

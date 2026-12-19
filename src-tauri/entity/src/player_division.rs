@@ -3,7 +3,8 @@
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Debug, PartialEq, DeriveEntityModel, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, DeriveEntityModel, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(rename = "PlayerDivision")]
 #[sea_orm(table_name = "player_division")]
 pub struct Model {
     #[sea_orm(primary_key, auto_increment = false)]

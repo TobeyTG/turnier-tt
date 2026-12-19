@@ -70,7 +70,7 @@ export default function GroupComponent({ groupID }: GroupProps) {
               player={player}
               index={index}
               group={group}
-              matches={matches.filter((match) => match[1].id === player.id || match[2].id === player.id)}
+              matches={matches.filter((match) => match.player1?.id === player.id || match.player2?.id === player.id)}
             />
           ))
         ) : (

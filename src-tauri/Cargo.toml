@@ -32,6 +32,10 @@ tauri-plugin-dialog = "2.9.0"
 tauri-plugin-shell = "2.6.0"
 reqwest = "0.13.5"
 dotenvy = "0.15.7"
+tauri-specta = { version = "=2.0.0-rc.30", features = ["derive", "typescript"] }
+specta-typescript = "0.0.16"
+thiserror = "2.0.21"
+specta = { version = "=2.0.0-rc.29", features = ["derive", "uuid1", "serde_json1"] }
 
 [dependencies.uuid]
 version = "1.29.3"

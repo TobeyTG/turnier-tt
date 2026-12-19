@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "printWidth": 120,
-  "ignorePatterns": ["out", "src-tauri", "src/routeTree.gen.ts"],
+  "ignorePatterns": ["out", "src-tauri", "src/routeTree.gen.ts", "src/bindings.ts"],
   "sortTailwindcss": {
     "stylesheet": "./src/styles/index.css"
   }

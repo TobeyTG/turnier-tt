@@ -6,7 +6,7 @@ use uuid::Uuid;
 pub struct GeneralService;
 
 impl GeneralService {
-    pub async fn truncate_all_tables(db: &DatabaseConnection) -> Result<String, String> {
+    pub async fn truncate_all_tables(db: &DatabaseConnection) -> Result<(), DbErr> {
         let queries = vec![
             "DELETE FROM \"event_consumer\"",
             "DELETE FROM \"event\"",
@@ -24,10 +24,7 @@ impl GeneralService {
 
         for query in queries {
             let stmt = Statement::from_string(db.get_database_backend(), query.to_owned());
-            match db.execute_raw(stmt).await {
-                Ok(_) => continue,
-                Err(err) => return Err(format!("Failed to execute query '{}': {}", query, err)),
-            }
+            db.execute_raw(stmt).await?;
         }
 
         TournamentService::create_or_update_tournament(
@@ -43,9 +40,8 @@ impl GeneralService {
                 table_number: 10,
             },
         )
-        .await
-        .expect("Failed to create default tournament");
+        .await?;
 
-        Ok("All tables truncated successfully".to_string())
+        Ok(())
     }
 }

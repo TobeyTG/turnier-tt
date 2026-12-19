@@ -79,11 +79,11 @@ describe("Test Tournament Utility Functions", () => {
   describe("shufflePlayersToGroups", () => {
     it("should shuffle players into groups correctly", () => {
       const players: Player[] = [
-        { id: 1, ttr: 1500, first_name: "", last_name: "", birth_year: 0 },
-        { id: 2, ttr: 1600, first_name: "", last_name: "", birth_year: 0 },
-        { id: 3, ttr: 1400, first_name: "", last_name: "", birth_year: 0 },
-        { id: 4, ttr: 1550, first_name: "", last_name: "", birth_year: 0 },
-        { id: 5, ttr: 1650, first_name: "", last_name: "", birth_year: 0 },
+        { id: 1, ttr: 1500, first_name: "", last_name: "", birth_year: 0, club: null, gender: "men" },
+        { id: 2, ttr: 1600, first_name: "", last_name: "", birth_year: 0, club: null, gender: "men" },
+        { id: 3, ttr: 1400, first_name: "", last_name: "", birth_year: 0, club: null, gender: "men" },
+        { id: 4, ttr: 1550, first_name: "", last_name: "", birth_year: 0, club: null, gender: "men" },
+        { id: 5, ttr: 1650, first_name: "", last_name: "", birth_year: 0, club: null, gender: "men" },
       ];
 
       const groups: Group[] = [
@@ -108,8 +108,8 @@ describe("Test Tournament Utility Functions", () => {
 
     it("should handle edge case with more groups than players", () => {
       const players: Player[] = [
-        { id: 1, ttr: 1500, first_name: "", last_name: "", birth_year: 0 },
-        { id: 2, ttr: 1600, first_name: "", last_name: "", birth_year: 0 },
+        { id: 1, ttr: 1500, first_name: "", last_name: "", birth_year: 0, club: null, gender: "men" },
+        { id: 2, ttr: 1600, first_name: "", last_name: "", birth_year: 0, club: null, gender: "men" },
       ];
 
       const groups: Group[] = [
@@ -167,6 +167,8 @@ describe("Test Tournament Utility Functions", () => {
           first_name: "",
           last_name: "",
           birth_year: 0,
+          club: null,
+          gender: "men",
         },
         {
           id: 2,
@@ -174,6 +176,8 @@ describe("Test Tournament Utility Functions", () => {
           first_name: "",
           last_name: "",
           birth_year: 0,
+          club: null,
+          gender: "men",
         },
         {
           id: 3,
@@ -181,6 +185,8 @@ describe("Test Tournament Utility Functions", () => {
           first_name: "",
           last_name: "",
           birth_year: 0,
+          club: null,
+          gender: "men",
         },
       ];
       const averageTTR = calculateAverageTTR(players);

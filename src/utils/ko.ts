@@ -1,4 +1,5 @@
 import { createMatch, getKoMatchesByDivisionId, getMatchById, updateMatchById } from "@/backend/match";
+import { Match_Deserialize } from "@/bindings";
 import { Match, Player } from "@/types/db";
 import { shuffle } from "@/utils/tournament";
 
@@ -12,11 +13,11 @@ const createKoTree = async (round: number, division_id: number, parent: Match | 
     return;
   }
 
-  const data: Match = {
+  const data: Match_Deserialize = {
     division_id: division_id,
     done: false,
     match_type: "ko",
-    parent_match_id: parent?.id,
+    parent_match_id: parent?.id ?? null,
     round: round,
   };
   const match = await createMatch(data);
@@ -27,8 +28,8 @@ const createKoTree = async (round: number, division_id: number, parent: Match | 
 export async function drawToKo(players: Player[], division_id: number): Promise<void> {
   const matches = await getKoMatchesByDivisionId(division_id);
 
-  const lowestRound = Math.min(...matches.map((match) => match[0].round!));
-  const initialMatches = matches.filter((match) => match[0].round === lowestRound);
+  const lowestRound = Math.min(...matches.map((match) => match.match.round!));
+  const initialMatches = matches.filter((match) => match.match.round === lowestRound);
 
   const shuffledPlayers = shuffle(players);
 
@@ -40,7 +41,7 @@ export async function drawToKo(players: Player[], division_id: number): Promise<
     const player2 = shuffledPlayers[i * 2 + 1];
 
     const matchData = {
-      ...match[0],
+      ...match.match,
       player1: player1 ? player1.id : null,
       player2: player2 ? player2.id : null,
     } as Match;
@@ -63,7 +64,7 @@ export async function advancePlayerInKo(Match: Match): Promise<void> {
   }
 
   const matchData = {
-    ...parentMatch[0],
+    ...parentMatch.match,
   } as Match;
 
   if (!matchData.player1) {

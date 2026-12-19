@@ -1,19 +1,6 @@
-use entity::division;
-use entity::group;
-use entity::r#match;
-use entity::player;
-use entity::set;
+use crate::MatchDetails;
 use printpdf::*;
 use std::env;
-
-pub type MatchData = (
-    r#match::Model,
-    Option<player::Model>,
-    Option<player::Model>,
-    Option<group::Model>,
-    Option<division::Model>,
-    Vec<set::Model>,
-);
 
 struct Sheet {
     ops: Vec<Op>,
@@ -62,8 +49,15 @@ impl Sheet {
     }
 }
 
-pub fn generate_match_pdf(match_data: MatchData) -> Result<String, Box<dyn std::error::Error>> {
-    let (r#match, player1, player2, group, division, _sets) = match_data;
+pub fn generate_match_pdf(details: MatchDetails) -> Result<String, Box<dyn std::error::Error>> {
+    let MatchDetails {
+        r#match,
+        player1,
+        player2,
+        group,
+        division,
+        ..
+    } = details;
     let bold = BuiltinFont::HelveticaBold;
     let normal = BuiltinFont::Helvetica;
     let mut sheet = Sheet::new();

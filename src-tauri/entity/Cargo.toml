@@ -10,6 +10,7 @@ path = "src/lib.rs"
 
 [dependencies]
 serde = { version = "1.0.230", features = ["derive"] }
+specta = { version = "=2.0.0-rc.29", features = ["derive", "uuid1", "serde_json1"] }
 
 [dependencies.sea-orm]
 version = "2.0.4"

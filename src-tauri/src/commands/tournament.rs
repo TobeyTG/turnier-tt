@@ -1,4 +1,5 @@
 use crate::app_state::AppState;
+use crate::error::{AppError, AppResult};
 use ::entity::tournament;
 use service::TournamentService;
 use std::sync::atomic::Ordering;
@@ -8,31 +9,18 @@ use tauri::State;
 pub async fn create_or_update_tournament(
     state: State<'_, AppState>,
     tournament: tournament::Model,
-) -> Result<tournament::Model, String> {
-    let db = &state.db;
-    let result = TournamentService::create_or_update_tournament(db, tournament).await;
-    match result {
-        Ok(active_model) => match TryInto::<tournament::Model>::try_into(active_model) {
-            Ok(created_tournament) => {
-                state
-                    .sync_running
-                    .store(created_tournament.sync_data, Ordering::Relaxed);
-
-                Ok(created_tournament)
-            }
-            Err(e) => Err(format!("Error converting ActiveModel to Model: {}", e)),
-        },
-        Err(err) => Err(format!("Error creating tournament: {}", err)),
-    }
+) -> AppResult<tournament::Model> {
+    let saved: tournament::Model =
+        TournamentService::create_or_update_tournament(&state.db, tournament)
+            .await?
+            .try_into()?;
+    state.sync_running.store(saved.sync_data, Ordering::Relaxed);
+    Ok(saved)
 }
 
 #[tauri::command]
-pub async fn get_tournament(state: State<'_, AppState>) -> Result<tournament::Model, String> {
-    let db = &state.db;
-    let result = TournamentService::get_tournament(db).await;
-    match result {
-        Ok(Some(tournament)) => Ok(tournament),
-        Ok(None) => Err("Tournament not found".to_string()),
-        Err(err) => Err(format!("Error getting tournament: {}", err)),
-    }
+pub async fn get_tournament(state: State<'_, AppState>) -> AppResult<tournament::Model> {
+    TournamentService::get_tournament(&state.db)
+        .await?
+        .ok_or_else(|| AppError::NotFound("Tournament not found".into()))
 }

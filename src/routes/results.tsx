@@ -5,7 +5,7 @@ import { getPlayersByDivisionId } from "@/backend/player";
 import MatchDialog from "@/components/Matches/MatchDialog";
 import ResultsList from "@/components/Results/ResultsList";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Division, Group, Match, MatchSet, Player } from "@/types/db";
+import { Division, Group, Player, MatchDetails } from "@/types/db";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -18,7 +18,7 @@ function Results() {
   const [selectedDivision, setSelectedDivision] = useState<Division>();
   const [selectedGroup, setSelectedGroup] = useState<Group>();
   const [selectedPlayer, setSelectedPlayer] = useState<Player>();
-  const [selectedMatch, setSelectedMatch] = useState<[Match, Player, Player, Group, Division, MatchSet[]]>();
+  const [selectedMatch, setSelectedMatch] = useState<MatchDetails>();
   const [open, setOpen] = useState(false);
 
   const divisionQuery = useQuery({
@@ -63,8 +63,9 @@ function Results() {
 
   const matches = matchesQuery.data || [];
   const filteredMatches = matches.filter((match) => {
-    if (selectedGroup && match[3].id !== selectedGroup.id) return false;
-    if (selectedPlayer && match[1].id !== selectedPlayer.id && match[2].id !== selectedPlayer.id) return false;
+    if (selectedGroup && match.group?.id !== selectedGroup.id) return false;
+    if (selectedPlayer && match.player1?.id !== selectedPlayer.id && match.player2?.id !== selectedPlayer.id)
+      return false;
     return true;
   });
 

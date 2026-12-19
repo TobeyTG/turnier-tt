@@ -1,5 +1,5 @@
 import { getKoMatchesByDivisionId } from "@/backend/match";
-import { Division, Group, Match, MatchSet, Player } from "@/types/db";
+import { Division, MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
 import { calcuateWinLossRatioSet } from "@/utils/matchUtils";
 import { useQuery } from "@tanstack/react-query";
@@ -21,9 +21,9 @@ export default function KoTree({ selectedDivision }: KoTreeProps) {
   }
 
   const matches = matchesQuery.data || [];
-  const matchesSorted = (matches ?? []).toSorted((a, b) => (a?.[0]?.round ?? 0) - (b?.[0]?.round ?? 0));
+  const matchesSorted = (matches ?? []).toSorted((a, b) => (a?.match?.round ?? 0) - (b?.match?.round ?? 0));
 
-  const rounds = Math.max(...matchesSorted.map((match) => match[0].round ?? 0));
+  const rounds = Math.max(...matchesSorted.map((match) => match.match.round ?? 0));
 
   return (
     <div className="overflow-x-auto p-4">
@@ -36,9 +36,9 @@ export default function KoTree({ selectedDivision }: KoTreeProps) {
             </h3>
             <div className="flex h-full flex-col justify-around">
               {matchesSorted
-                .filter((match) => match[0].round === round)
+                .filter((match) => match.match.round === round)
                 .map((match) => (
-                  <MatchCard key={match[0].id} match={match} />
+                  <MatchCard key={match.match.id} match={match} />
                 ))}
             </div>
           </div>
@@ -49,18 +49,16 @@ export default function KoTree({ selectedDivision }: KoTreeProps) {
 }
 
 interface MatchCardProps {
-  match: [Match, Player | undefined, Player | undefined, Group, Division, MatchSet[]];
+  match: MatchDetails;
 }
 
 function MatchCard({ match }: MatchCardProps) {
-  const [matchData, player1, player2, group, division, matchSets] = match;
+  const { match: matchData, player1, player2 } = match;
 
-  const winLossSet = useMemo(() => {
-    if (player1 && player2) {
-      return calcuateWinLossRatioSet([[matchData, player1, player2, group, division, matchSets]], player1.id);
-    }
-    return [0, 0];
-  }, [matchData, player1, player2, group, division, matchSets]);
+  const winLossSet = useMemo(
+    () => (player1 && player2 ? calcuateWinLossRatioSet([match], player1.id) : [0, 0]),
+    [match, player1, player2],
+  );
 
   return (
     <div className="relative mb-4 last:mb-0">
@@ -71,7 +69,7 @@ function MatchCard({ match }: MatchCardProps) {
             matchData.winner === player1?.id ? "bg-green-100" : matchData.winner === player2?.id ? "bg-red-100" : "",
           )}
         >
-          <div className="max-w-fit">{player1 ? `${player1?.first_name} ${player1?.last_name}` : "TBD"}</div>
+          <div className="max-w-fit">{player1 ? `${player1.first_name} ${player1.last_name}` : "TBD"}</div>
           <div className="text-sm text-gray-500">{winLossSet[0]}</div>
         </div>
         <div className="border-t"></div>
@@ -85,7 +83,7 @@ function MatchCard({ match }: MatchCardProps) {
                 : "",
           )}
         >
-          <div className="max-w-fit">{player2 ? `${player2?.first_name} ${player2?.last_name}` : "TBD"}</div>
+          <div className="max-w-fit">{player2 ? `${player2.first_name} ${player2.last_name}` : "TBD"}</div>
           <div className="text-sm text-gray-500">{winLossSet[1]}</div>
         </div>
       </div>

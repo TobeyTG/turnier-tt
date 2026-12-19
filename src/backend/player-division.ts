@@ -1,27 +1,27 @@
+import { commands } from "@/bindings";
 import { PlayerDivision } from "@/types/db";
-import { invokeWithErrorHandling } from "./invoke";
 
 export async function getPlayerDivisionByPlayerId(playerId: number): Promise<PlayerDivision[]> {
-  return invokeWithErrorHandling<PlayerDivision[]>("get_player_division_by_player_id", { playerId });
+  return commands.getPlayerDivisionByPlayerId(playerId);
 }
 
 export async function getPlayerDivisionByDivisionId(divisionId: number): Promise<PlayerDivision[]> {
-  return invokeWithErrorHandling<PlayerDivision[]>("get_player_division_by_division_id", { divisionId });
+  return commands.getPlayerDivisionByDivisionId(divisionId);
 }
 
 export async function addPlayerToDivisionByName(playerId: number, divisionName: string): Promise<void> {
-  await invokeWithErrorHandling<void>("add_player_to_division_by_name", { playerId, divisionName });
+  await commands.addPlayerToDivisionByName(divisionName, playerId);
 }
 
 export async function updatePlayerDivision(
   playerId: number,
   divisionId: number,
-  isPresent: boolean | undefined,
-  setPosition: number | undefined,
+  isPresent: boolean,
+  setPosition: number | null,
 ): Promise<void> {
-  await invokeWithErrorHandling<void>("update_player_division", { playerId, divisionId, isPresent, setPosition });
+  await commands.updatePlayerDivision(playerId, divisionId, isPresent, setPosition);
 }
 
 export async function setBestPlayers(divisionId: number, count: number): Promise<void> {
-  await invokeWithErrorHandling<void>("set_best_players", { divisionId, count });
+  await commands.setBestPlayers(divisionId, count);
 }
