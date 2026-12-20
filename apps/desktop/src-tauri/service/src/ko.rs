@@ -29,6 +29,8 @@ pub enum KoError {
     GroupStageOpen,
     #[error("Für ein KO-System werden mindestens zwei Spieler gebraucht")]
     TooFewPlayers,
+    #[error(transparent)]
+    Result(#[from] crate::ResultError),
 }
 
 pub struct KoService;
@@ -156,48 +158,20 @@ impl KoService {
         };
 
         delete_bracket(&txn, division_id).await?;
-        let first_round = create_bracket(&txn, division_id, slots.len()).await?;
         let division = division::Entity::find_by_id(division_id).one(&txn).await?;
-        // With fewer than four, a semifinal is a bye and has no loser to play for 3rd.
-        if entrants.len() >= 4
-            && division.as_ref().and_then(|d| d.play_out_third_place) == Some(true)
-        {
-            r#match::ActiveModel {
-                division_id: Set(Some(division_id)),
-                match_type: Set("ko".into()),
-                round: Set(Some(slots.len().trailing_zeros() as i32)),
-                third_place: Set(true),
-                done: Set(false),
-                ..Default::default()
-            }
-            .insert(&txn)
-            .await?;
+        let levels = create_tree(&txn, division_id, slots.len(), 1).await?;
+        let all_places = division.as_ref().and_then(|d| d.play_out_all_ko_places) == Some(true);
+        let third_place = division.as_ref().and_then(|d| d.play_out_third_place) == Some(true);
+        if all_places || third_place {
+            create_placements(&txn, division_id, &levels, 1, all_places).await?;
         }
-        for (index, m) in first_round.into_iter().enumerate() {
-            let (player1, player2) = (slots[index * 2], slots[index * 2 + 1]);
-            let bye_winner = player1.xor(player2);
+        for (index, m) in levels[0].iter().enumerate() {
             let mut active: r#match::ActiveModel = m.clone().into();
-            active.player1 = Set(player1);
-            active.player2 = Set(player2);
-            if bye_winner.is_some() {
-                active.done = Set(true);
-                active.winner = Set(bye_winner);
-            }
+            active.player1 = Set(slots[index * 2]);
+            active.player2 = Set(slots[index * 2 + 1]);
             active.update(&txn).await?;
-            if let (Some(winner), Some(parent_id)) = (bye_winner, m.parent_match_id) {
-                let parent = r#match::Entity::find_by_id(parent_id)
-                    .one(&txn)
-                    .await?
-                    .expect("parent was just created");
-                let mut parent: r#match::ActiveModel = parent.into();
-                if index % 2 == 0 {
-                    parent.player1 = Set(Some(winner));
-                } else {
-                    parent.player2 = Set(Some(winner));
-                }
-                parent.update(&txn).await?;
-            }
         }
+        crate::result::settle_byes(&txn, division_id).await?;
 
         if let Some(division) = division {
             let mut active: division::ActiveModel = division.into();
@@ -224,31 +198,70 @@ async fn delete_bracket(txn: &DatabaseTransaction, division_id: i32) -> Result<(
     Ok(())
 }
 
-/// Creates the empty bracket level by level, final first, so ids follow bracket order:
-/// the lower-id child of a match feeds its first slot. Returns the first round in bracket order.
-async fn create_bracket(
+/// Creates an empty bracket of `size` slots for the places from `place` on, final first, so ids
+/// follow bracket order: the lower-id child of a match feeds its first slot. Returns its rounds,
+/// the first round first, each in bracket order.
+async fn create_tree(
     txn: &DatabaseTransaction,
     division_id: i32,
     size: usize,
-) -> Result<Vec<r#match::Model>, DbErr> {
+    place: i32,
+) -> Result<Vec<Vec<r#match::Model>>, DbErr> {
     let rounds = size.trailing_zeros() as i32;
     let new_match = |round: i32, parent: Option<i32>| r#match::ActiveModel {
         division_id: Set(Some(division_id)),
         match_type: Set("ko".into()),
         round: Set(Some(round)),
         parent_match_id: Set(parent),
+        place: Set(Some(place)),
+        third_place: Set(parent.is_none() && place == 3),
         done: Set(false),
         ..Default::default()
     };
-    let mut level = vec![new_match(rounds, None).insert(txn).await?];
+    let mut levels = vec![vec![new_match(rounds, None).insert(txn).await?]];
     for round in (1..rounds).rev() {
-        let mut next = Vec::with_capacity(level.len() * 2);
-        for parent in &level {
+        let mut next = Vec::with_capacity(levels[0].len() * 2);
+        for parent in &levels[0] {
             for _ in 0..2 {
                 next.push(new_match(round, Some(parent.id)).insert(txn).await?);
             }
         }
-        level = next;
+        levels.insert(0, next);
     }
-    Ok(level)
+    Ok(levels)
+}
+
+/// The losers of every round but the final play on in a bracket of their own for the places
+/// below: with k matches in a round, its losers play for places `place + k` onwards. Without
+/// `all`, only the semifinal losers do (the match for 3rd place).
+async fn create_placements(
+    txn: &DatabaseTransaction,
+    division_id: i32,
+    levels: &[Vec<r#match::Model>],
+    place: i32,
+    all: bool,
+) -> Result<(), DbErr> {
+    for level in &levels[..levels.len() - 1] {
+        let k = level.len();
+        if !all && k != 2 {
+            continue;
+        }
+        let sub = create_tree(txn, division_id, k, place + k as i32).await?;
+        for (index, m) in level.iter().enumerate() {
+            let mut active: r#match::ActiveModel = m.clone().into();
+            active.loser_match_id = Set(Some(sub[0][index / 2].id));
+            active.update(txn).await?;
+        }
+        if all {
+            Box::pin(create_placements(
+                txn,
+                division_id,
+                &sub,
+                place + k as i32,
+                true,
+            ))
+            .await?;
+        }
+    }
+    Ok(())
 }

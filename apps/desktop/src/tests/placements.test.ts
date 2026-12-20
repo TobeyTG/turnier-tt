@@ -33,6 +33,22 @@ describe("placements", () => {
     ]);
   });
 
+  it("reads every placement bracket's final, a bye included", () => {
+    const fifth = {
+      ...m(5, null, 5, 0, 5),
+      player2: null,
+      match: { id: 5, parent_match_id: null, done: true, winner: 5, place: 5 },
+    };
+    const ko = [m(1, null, 1, 3, 1), m(2, 1, 1, 2, 1), m(3, 1, 3, 4, 3), m(4, null, 2, 4, 4, true), fifth as never];
+    expect(places(ko)).toEqual([
+      [1, 1],
+      [2, 3],
+      [3, 4],
+      [4, 2],
+      [5, 5],
+    ]);
+  });
+
   it("is empty until the final is played", () => {
     expect(
       placements([{ ...m(1, null, 1, 2, 1), match: { id: 1, parent_match_id: null, done: false } } as never]),

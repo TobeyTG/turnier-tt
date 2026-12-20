@@ -32,11 +32,13 @@ export function roundLabel(round: number, rounds: number): string {
   return ["Finale", "Halbfinale", "Viertelfinale", "Achtelfinale"][fromEnd] ?? `Runde ${round}`;
 }
 
-/** Group name, `KO · R2` or the match for 3rd place. */
+/** Group name, `KO · R2`, `Spiel um Platz 3` or a placement round like `Platz 5+ · R1`. */
 export function stageLabel(m: MatchDetails): string {
   if (m.group) return groupLabel(m.group.name);
   if (m.match.match_type === "cup") return `Cup · R${m.match.round ?? "?"}`;
-  return m.match.third_place ? "Spiel um Platz 3" : `KO · R${m.match.round ?? "?"}`;
+  const place = m.match.place ?? (m.match.third_place ? 3 : 1);
+  if (place === 1) return `KO · R${m.match.round ?? "?"}`;
+  return m.match.parent_match_id === null ? `Spiel um Platz ${place}` : `Platz ${place}+ · R${m.match.round ?? "?"}`;
 }
 
 /** What a match is found by in a search: both players with clubs, class, group and number. */

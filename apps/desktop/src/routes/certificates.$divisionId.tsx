@@ -31,7 +31,9 @@ function Certificates() {
           players: row.partner ? [row.player, row.partner] : [row.player],
         }))
       : []
-    : placements(ko).map((p) => ({ place: p.place, players: p.partner ? [p.player, p.partner] : [p.player] }));
+    : placements(ko)
+        .filter((p) => p.place <= 4)
+        .map((p) => ({ place: p.place, players: p.partner ? [p.player, p.partner] : [p.player] }));
   const sheets = ranked.flatMap(({ place, players }) => players.map((player) => ({ place, player })));
 
   return (

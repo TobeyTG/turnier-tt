@@ -29,6 +29,10 @@ pub struct Model {
     #[specta(type = Option<f64>)]
     pub finished_at: Option<i64>,
     pub sheet_printed: bool,
+    /// Where the loser plays on for the places below.
+    pub loser_match_id: Option<i32>,
+    /// Best place of the (placement) bracket the match is in: its final's winner gets it.
+    pub place: Option<i32>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

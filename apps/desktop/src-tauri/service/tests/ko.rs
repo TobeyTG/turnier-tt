@@ -304,3 +304,73 @@ async fn direct_qualifiers_skip_the_groups_and_get_the_top_seeds() {
     assert_eq!(entrants[0].group, None);
     assert!(entrants[1..].iter().all(|e| e.player.id != star));
 }
+
+#[tokio::test]
+async fn all_places_are_played_out_even_with_byes() {
+    let db = db().await;
+    let division = add_division(&db, None).await;
+    let mut d: division::ActiveModel = division::Entity::find_by_id(division)
+        .one(&db)
+        .await
+        .unwrap()
+        .unwrap()
+        .into();
+    d.play_out_all_ko_places = Set(Some(true));
+    d.update(&db).await.unwrap();
+    for i in 0..6 {
+        let p = add_player_with_club(&db, &format!("P{i}"), "C", 1000 + i * 100).await;
+        enroll(&db, p, division).await;
+    }
+    KoService::draw(
+        &db,
+        division,
+        KoDrawMode::Seeded,
+        &mut StdRng::seed_from_u64(1),
+    )
+    .await
+    .unwrap();
+    // 8-bracket: main (7) + 3rd (1) + 5–8 (2 + 5th + 7th).
+    assert_eq!(ko_matches(&db, division).await.len(), 12);
+
+    loop {
+        let playable: Vec<_> = ko_matches(&db, division)
+            .await
+            .into_iter()
+            .filter(|m| !m.done && m.player1.is_some() && m.player2.is_some())
+            .collect();
+        if playable.is_empty() {
+            break;
+        }
+        for m in playable {
+            ResultService::enter_result(&db, m.id, "1 2 3")
+                .await
+                .unwrap();
+        }
+    }
+
+    let matches = ko_matches(&db, division).await;
+    assert!(matches.iter().all(|m| m.done));
+    let mut places = Vec::new();
+    for root in matches.iter().filter(|m| m.parent_match_id.is_none()) {
+        let place = root.place.unwrap();
+        if let Some(winner) = root.winner {
+            places.push((place, winner));
+        }
+        let loser = [root.player1, root.player2]
+            .into_iter()
+            .flatten()
+            .find(|p| Some(*p) != root.winner);
+        if let Some(loser) = loser {
+            places.push((place + 1, loser));
+        }
+    }
+    places.sort();
+    assert_eq!(
+        places.iter().map(|(p, _)| *p).collect::<Vec<_>>(),
+        vec![1, 2, 3, 4, 5, 6]
+    );
+    let mut players: Vec<_> = places.iter().map(|(_, id)| *id).collect();
+    players.sort();
+    players.dedup();
+    assert_eq!(players.len(), 6);
+}

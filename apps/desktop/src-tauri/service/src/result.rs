@@ -208,12 +208,17 @@ async fn finish(
 
     if let Some(parent_id) = m.parent_match_id {
         advance_winner(txn, parent_id, match_id, winner_id).await?;
-        let loser_id = if winner_id == player1 {
-            player2
-        } else {
-            player1
-        };
-        advance_semifinal_loser(txn, &m, parent_id, loser_id).await?;
+    }
+    let loser_id = if winner_id == player1 {
+        player2
+    } else {
+        player1
+    };
+    advance_loser(txn, &m, loser_id).await?;
+    if m.match_type == "ko"
+        && let Some(division_id) = m.division_id
+    {
+        settle_byes(txn, division_id).await?;
     }
     if m.match_type == "group"
         && let Some(division_id) = m.division_id
@@ -268,38 +273,69 @@ async fn advance_winner(
     walkover_if_withdrawn(txn, next).await
 }
 
-/// The losers of the semifinals meet in the match for 3rd place, if the division plays one.
-async fn advance_semifinal_loser(
+/// The loser plays on for the places below, if the bracket has a match for them. The loser of
+/// the lower-id feeding match takes the first slot.
+async fn advance_loser(
     txn: &DatabaseTransaction,
     m: &r#match::Model,
-    parent_id: i32,
     loser_id: i32,
 ) -> Result<(), ResultError> {
-    let is_semifinal = find_match(txn, parent_id).await?.parent_match_id.is_none();
-    let third_place = r#match::Entity::find()
-        .filter(r#match::Column::DivisionId.eq(m.division_id))
-        .filter(r#match::Column::ThirdPlace.eq(true))
-        .one(txn)
-        .await?;
-    let (true, Some(third_place)) = (is_semifinal, third_place) else {
+    let Some(target_id) = m.loser_match_id else {
         return Ok(());
     };
-    if third_place.done {
+    let target = find_match(txn, target_id).await?;
+    if target.done {
         return Err(ResultError::NextMatchPlayed);
     }
-    let first_semifinal = r#match::Entity::find()
-        .filter(r#match::Column::ParentMatchId.eq(parent_id))
+    let first_feeder = r#match::Entity::find()
+        .filter(r#match::Column::LoserMatchId.eq(target_id))
         .order_by_asc(r#match::Column::Id)
         .one(txn)
         .await?;
-    let mut next: r#match::ActiveModel = third_place.into();
-    if first_semifinal.is_some_and(|semi| semi.id == m.id) {
+    let mut next: r#match::ActiveModel = target.into();
+    if first_feeder.is_some_and(|feeder| feeder.id == m.id) {
         next.player1 = Set(Some(loser_id));
     } else {
         next.player2 = Set(Some(loser_id));
     }
     let next = next.update(txn).await?;
     walkover_if_withdrawn(txn, next).await
+}
+
+/// Settles KO matches that can no longer get two players: once every match feeding one is done
+/// (first-round matches have none), its one player moves on without playing, or it ends with
+/// nobody. That covers the byes of the draw and the holes they leave in placement brackets.
+pub(crate) async fn settle_byes(
+    txn: &DatabaseTransaction,
+    division_id: i32,
+) -> Result<(), ResultError> {
+    // ponytail: rescans the bracket after every settled match; fine for the sizes tournaments use.
+    loop {
+        let ko = r#match::Entity::find()
+            .filter(r#match::Column::DivisionId.eq(division_id))
+            .filter(r#match::Column::MatchType.eq("ko"))
+            .all(txn)
+            .await?;
+        let stuck = ko.iter().find(|m| {
+            !m.done
+                && (m.player1.is_none() || m.player2.is_none())
+                && ko
+                    .iter()
+                    .filter(|f| f.parent_match_id == Some(m.id) || f.loser_match_id == Some(m.id))
+                    .all(|f| f.done)
+        });
+        let Some(m) = stuck.cloned() else {
+            return Ok(());
+        };
+        let winner = m.player1.or(m.player2);
+        let mut active: r#match::ActiveModel = m.clone().into();
+        active.done = Set(true);
+        active.winner = Set(winner);
+        active.update(txn).await?;
+        if let (Some(winner), Some(parent_id)) = (winner, m.parent_match_id) {
+            Box::pin(advance_winner(txn, parent_id, m.id, winner)).await?;
+        }
+    }
 }
 
 async fn end_group_phase_if_done(txn: &DatabaseTransaction, division_id: i32) -> Result<(), DbErr> {

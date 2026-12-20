@@ -12,7 +12,7 @@ interface BracketProps {
   onMatchClick?: (matchId: number) => void;
 }
 
-/** The KO tree, one column per round; matches are ordered so each pair feeds the match beside it. */
+/** The KO tree and, below it, the brackets in which the losers play out the places below. */
 export function Bracket({ divisionId, onMatchClick }: BracketProps) {
   const { data: matches } = useSuspenseQuery(koMatchesQuery(divisionId));
   if (matches.length === 0) {
@@ -29,51 +29,82 @@ export function Bracket({ divisionId, onMatchClick }: BracketProps) {
     );
   }
 
-  const rounds = Math.max(...matches.map((m) => m.match.round ?? 0));
-  const thirdPlace = matches.find((m) => m.match.third_place);
-  const columns = bracketColumns(
-    matches.filter((m) => !m.match.third_place),
-    rounds,
-  );
+  // Every bracket's final has no parent: the main one (place 1), then one per placement bracket.
+  const roots = matches.filter((m) => m.match.parent_match_id === null).toSorted((a, b) => placeOf(a) - placeOf(b));
+  const [main, ...rest] = roots;
+  // Byes can leave a placement bracket with nobody to play for it.
+  const placementFinals = rest.filter((m) => !m.match.done || m.player1 || m.player2);
 
   return (
-    <div className="overflow-x-auto pb-2">
-      <div className="flex min-w-max gap-8">
-        {columns.map((column, index) => (
-          <div key={index} className="flex w-60 flex-col">
-            <h3 className="mb-3 text-sm font-medium text-muted-foreground">{roundLabel(index + 1, rounds)}</h3>
-            <div className="flex flex-1 flex-col justify-around gap-3">
-              {column.map((match) => (
-                <BracketMatch key={match.match.id} match={match} onClick={onMatchClick} />
-              ))}
-            </div>
-            {thirdPlace && index === columns.length - 1 && (
-              <div className="mt-8">
-                <h3 className="mb-3 text-sm font-medium text-muted-foreground">Spiel um Platz 3</h3>
-                <BracketMatch match={thirdPlace} onClick={onMatchClick} />
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+    <div className="flex flex-col gap-10 overflow-x-auto pb-2">
+      <Tree
+        root={main}
+        matches={matches}
+        label={(index, rounds) => roundLabel(index + 1, rounds)}
+        onMatchClick={onMatchClick}
+      />
+      {placementFinals.length > 0 && (
+        <div className="flex flex-wrap items-start gap-x-12 gap-y-8">
+          {placementFinals.map((root) => (
+            <Tree
+              key={root.match.id}
+              root={root}
+              matches={matches}
+              label={(index, rounds) =>
+                index === rounds - 1
+                  ? `Spiel um Platz ${placeOf(root)}`
+                  : `Platz ${placeOf(root)}+ · Runde ${index + 1}`
+              }
+              onMatchClick={onMatchClick}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
-/** Orders each round by walking the tree from the final, children sorted by id (the lower id feeds slot 1). */
-function bracketColumns(matches: MatchDetails[], rounds: number): MatchDetails[][] {
+const placeOf = (m: MatchDetails) => m.match.place ?? (m.match.third_place ? 3 : 1);
+
+type TreeProps = {
+  root: MatchDetails;
+  matches: MatchDetails[];
+  label: (index: number, rounds: number) => string;
+  onMatchClick?: (matchId: number) => void;
+};
+
+/** One bracket, one column per round, its final on the right. */
+function Tree({ root, matches, label, onMatchClick }: TreeProps) {
+  const columns = bracketColumns(matches, root);
+  return (
+    <div className="flex min-w-max gap-8">
+      {columns.map((column, index) => (
+        <div key={index} className="flex w-60 flex-col">
+          <h3 className="mb-3 text-sm font-medium text-muted-foreground">{label(index, columns.length)}</h3>
+          <div className="flex flex-1 flex-col justify-around gap-3">
+            {column.map((match) => (
+              <BracketMatch key={match.match.id} match={match} onClick={onMatchClick} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The rounds below `root`, first round first; each pair of matches feeds the one beside it. */
+function bracketColumns(matches: MatchDetails[], root: MatchDetails): MatchDetails[][] {
   const children = new Map<number, MatchDetails[]>();
   for (const match of matches) {
     const parent = match.match.parent_match_id;
     if (parent !== null) children.set(parent, [...(children.get(parent) ?? []), match]);
   }
-  let level = matches.filter((m) => m.match.parent_match_id === null);
-  const levels = [level];
-  for (let round = 1; round < rounds; round++) {
-    level = level.flatMap((m) => (children.get(m.match.id) ?? []).toSorted((a, b) => a.match.id - b.match.id));
-    levels.unshift(level);
+  const levels = [[root]];
+  for (;;) {
+    const next = levels[0].flatMap((m) => (children.get(m.match.id) ?? []).toSorted((a, b) => a.match.id - b.match.id));
+    if (next.length === 0) return levels;
+    levels.unshift(next);
   }
-  return levels;
 }
 
 function BracketMatch({ match, onClick }: { match: MatchDetails; onClick?: (matchId: number) => void }) {

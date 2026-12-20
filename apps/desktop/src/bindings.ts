@@ -326,6 +326,10 @@ export type Match_Deserialize = {
 	/**  Unix seconds; `None` for byes and matches finished before this was recorded. */
 	finished_at?: number | null,
 	sheet_printed: boolean,
+	/**  Where the loser plays on for the places below. */
+	loser_match_id?: number | null,
+	/**  Best place of the (placement) bracket the match is in: its final's winner gets it. */
+	place?: number | null,
 };
 
 export type Match_Serialize = {
@@ -348,6 +352,10 @@ export type Match_Serialize = {
 	/**  Unix seconds; `None` for byes and matches finished before this was recorded. */
 	finished_at: number | null,
 	sheet_printed: boolean,
+	/**  Where the loser plays on for the places below. */
+	loser_match_id: number | null,
+	/**  Best place of the (placement) bracket the match is in: its final's winner gets it. */
+	place: number | null,
 };
 
 export type Participant = Participant_Serialize | Participant_Deserialize;
