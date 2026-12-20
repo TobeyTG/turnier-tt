@@ -48,6 +48,8 @@ export const commands = {
 	enterResult: (matchId: number, input: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("enter_result", { matchId, input }, options),
 	/** The opponent did not play (w.o.). */
 	enterWalkover: (matchId: number, winner: Side, options?: InvokeOptions) => __TAURI_INVOKE<null>("enter_walkover", { matchId, winner }, options),
+	/** The player withdrew (injury) and loses all remaining matches by walkover. Cannot be undone. */
+	withdrawPlayer: (divisionId: number, playerId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("withdraw_player", { divisionId, playerId }, options),
 	truncateAllTables: (options?: InvokeOptions) => __TAURI_INVOKE<null>("truncate_all_tables", undefined, options),
 	backupDatabase: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("backup_database", { path }, options),
 	/** Replaces the whole tournament with the backup at `path`. */
@@ -293,6 +295,8 @@ export type Participant_Deserialize = {
 	partner?: Player_Deserialize | null,
 	is_present: boolean,
 	set_position?: number | null,
+	/**  Withdrew (injury); remaining matches are lost by walkover. */
+	withdrawn: boolean,
 };
 
 export type Participant_Serialize = {
@@ -301,6 +305,8 @@ export type Participant_Serialize = {
 	partner: Player_Serialize | null,
 	is_present: boolean,
 	set_position: number | null,
+	/**  Withdrew (injury); remaining matches are lost by walkover. */
+	withdrawn: boolean,
 };
 
 export type Player = Player_Serialize | Player_Deserialize;
@@ -312,6 +318,7 @@ export type PlayerDivision_Deserialize = {
 	set_position?: number | null,
 	/**  The partner in a doubles or mixed division; the pair is this one registration. */
 	partner_id?: number | null,
+	withdrawn: boolean,
 };
 
 export type PlayerDivision_Serialize = {
@@ -321,6 +328,7 @@ export type PlayerDivision_Serialize = {
 	set_position: number | null,
 	/**  The partner in a doubles or mixed division; the pair is this one registration. */
 	partner_id: number | null,
+	withdrawn: boolean,
 };
 
 export type PlayerImport = PlayerImport_Serialize | PlayerImport_Deserialize;

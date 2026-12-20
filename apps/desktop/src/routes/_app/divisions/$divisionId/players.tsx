@@ -5,6 +5,7 @@ import { z } from "zod";
 import { commands, type Participant_Serialize as Participant } from "@/bindings";
 import { columnHelper } from "@/components/data-table/columns";
 import { DataTable } from "@/components/data-table/DataTable";
+import { ConfirmButton } from "@/components/ConfirmButton";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -40,6 +41,32 @@ function PresentSwitch({ participant }: { participant: Participant }) {
   });
   return <Switch checked={participant.is_present} onCheckedChange={() => toggle.mutate()} aria-label="Anwesend" />;
 }
+
+function WithdrawCell({ divisionId, participant }: { divisionId: number; participant: Participant }) {
+  const withdraw = useMutation({ mutationFn: () => commands.withdrawPlayer(divisionId, participant.player.id) });
+  if (participant.withdrawn) return <Badge variant="outline">zurückgezogen</Badge>;
+  const name = playerName(participant.player, participant.partner);
+  return (
+    <ConfirmButton
+      variant="ghost"
+      title={`${name} zurückziehen?`}
+      description="Alle offenen und noch folgenden Spiele gehen kampflos an die Gegner. Das lässt sich nicht rückgängig machen."
+      confirmLabel="Zurückziehen"
+      disabled={withdraw.isPending}
+      onConfirm={() => withdraw.mutate()}
+    >
+      Zurückziehen
+    </ConfirmButton>
+  );
+}
+
+const withdrawColumn = (divisionId: number) =>
+  column.display({
+    id: "withdraw",
+    header: "",
+    meta: { className: "w-32 text-right" },
+    cell: (info) => <WithdrawCell divisionId={divisionId} participant={info.row.original} />,
+  });
 
 const column = columnHelper<Participant>();
 const baseColumns = [
@@ -83,9 +110,11 @@ function Participants() {
   const { data: division } = useSuspenseQuery(divisionQuery(divisionId));
   const doubles = division.division_type === "double" || division.division_type === "mixed";
   const unpaired = doubles ? participants.filter((p) => !p.partner) : [];
-  const columns = doubles
-    ? [...baseColumns, partnerColumn(divisionId, unpaired, division.division_type === "mixed")]
-    : baseColumns;
+  const columns = [
+    ...baseColumns,
+    ...(doubles ? [partnerColumn(divisionId, unpaired, division.division_type === "mixed")] : []),
+    withdrawColumn(divisionId),
+  ];
   const [seedCount, setSeedCount] = useState<keyof typeof seedCounts>("4");
   const seed = useMutation({ mutationFn: () => commands.setBestPlayers(divisionId, Number(seedCount)) });
 

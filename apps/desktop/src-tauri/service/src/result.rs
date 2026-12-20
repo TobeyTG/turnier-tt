@@ -1,4 +1,4 @@
-use ::entity::{division, r#match, set};
+use ::entity::{division, r#match, player_division, set};
 use domain::score::{self, ScoreError, SetScore, Side};
 use sea_orm::*;
 use serde::Serialize;
@@ -11,6 +11,8 @@ pub enum ResultError {
     Score(#[from] ScoreError),
     #[error("Das Spiel hat noch keine zwei Spieler")]
     MissingPlayers,
+    #[error("Der Spieler ist in dieser Spielklasse nicht gemeldet")]
+    NotRegistered,
     #[error("Das Folgespiel ist bereits gespielt, das Ergebnis kann nicht mehr geändert werden")]
     NextMatchPlayed,
 }
@@ -72,21 +74,93 @@ impl ResultService {
     ) -> Result<(), ResultError> {
         let txn = db.begin().await?;
         let m = find_match(&txn, match_id).await?;
-        let won = match winner {
-            Side::Player1 => SetScore {
-                player1: 11,
-                player2: 0,
-            },
-            Side::Player2 => SetScore {
-                player1: 0,
-                player2: 11,
-            },
-        };
-        let sets = vec![won; usize::from(win_sets_for(&txn, &m).await?)];
+        let sets = walkover_sets(&txn, &m, winner).await?;
         finish(&txn, m, &sets, winner, true).await?;
         txn.commit().await?;
         Ok(())
     }
+
+    /// The player withdrew (injury): every open match of theirs in the division is lost by
+    /// walkover now, and every match they would still reach later. Cannot be undone.
+    pub async fn withdraw(
+        db: &DatabaseConnection,
+        division_id: i32,
+        player_id: i32,
+    ) -> Result<(), ResultError> {
+        let txn = db.begin().await?;
+        let entry = player_division::Entity::find()
+            .filter(player_division::Column::DivisionId.eq(division_id))
+            .filter(player_division::Column::PlayerId.eq(player_id))
+            .one(&txn)
+            .await?
+            .ok_or(ResultError::NotRegistered)?;
+        let mut active: player_division::ActiveModel = entry.into();
+        active.withdrawn = Set(true);
+        active.update(&txn).await?;
+
+        let open = r#match::Entity::find()
+            .filter(r#match::Column::DivisionId.eq(division_id))
+            .filter(r#match::Column::Done.eq(false))
+            .filter(
+                Condition::any()
+                    .add(r#match::Column::Player1.eq(player_id))
+                    .add(r#match::Column::Player2.eq(player_id)),
+            )
+            .order_by_asc(r#match::Column::Id)
+            .all(&txn)
+            .await?;
+        for m in open {
+            // Reload: an earlier walkover may have moved someone into this match.
+            let m = find_match(&txn, m.id).await?;
+            walkover_if_withdrawn(&txn, m).await?;
+        }
+        txn.commit().await?;
+        Ok(())
+    }
+}
+
+async fn walkover_sets(
+    db: &impl ConnectionTrait,
+    m: &r#match::Model,
+    winner: Side,
+) -> Result<Vec<SetScore>, DbErr> {
+    let won = match winner {
+        Side::Player1 => SetScore {
+            player1: 11,
+            player2: 0,
+        },
+        Side::Player2 => SetScore {
+            player1: 0,
+            player2: 11,
+        },
+    };
+    Ok(vec![won; usize::from(win_sets_for(db, m).await?)])
+}
+
+/// Scores an open match as a walkover if exactly one of its two players has withdrawn.
+async fn walkover_if_withdrawn(
+    txn: &DatabaseTransaction,
+    m: r#match::Model,
+) -> Result<(), ResultError> {
+    let (false, Some(player1), Some(player2)) = (m.done, m.player1, m.player2) else {
+        return Ok(());
+    };
+    let withdrawn: Vec<i32> = player_division::Entity::find()
+        .filter(player_division::Column::DivisionId.eq(m.division_id))
+        .filter(player_division::Column::Withdrawn.eq(true))
+        .filter(player_division::Column::PlayerId.is_in([player1, player2]))
+        .all(txn)
+        .await?
+        .into_iter()
+        .map(|entry| entry.player_id)
+        .collect();
+    let winner = match (withdrawn.contains(&player1), withdrawn.contains(&player2)) {
+        (true, false) => Side::Player2,
+        (false, true) => Side::Player1,
+        _ => return Ok(()),
+    };
+    let sets = walkover_sets(txn, &m, winner).await?;
+    Box::pin(finish(txn, m, &sets, winner, true)).await
 }
 
 /// Saves the sets, finishes the match, moves the KO winner on and ends the group phase.
@@ -184,8 +258,8 @@ async fn advance_winner(
     } else {
         next.player2 = Set(Some(winner_id));
     }
-    next.update(txn).await?;
-    Ok(())
+    let next = next.update(txn).await?;
+    walkover_if_withdrawn(txn, next).await
 }
 
 /// The losers of the semifinals meet in the match for 3rd place, if the division plays one.
@@ -218,8 +292,8 @@ async fn advance_semifinal_loser(
     } else {
         next.player2 = Set(Some(loser_id));
     }
-    next.update(txn).await?;
-    Ok(())
+    let next = next.update(txn).await?;
+    walkover_if_withdrawn(txn, next).await
 }
 
 async fn end_group_phase_if_done(txn: &DatabaseTransaction, division_id: i32) -> Result<(), DbErr> {

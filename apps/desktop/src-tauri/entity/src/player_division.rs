@@ -17,6 +17,7 @@ pub struct Model {
     pub set_position: Option<i32>,
     /// The partner in a doubles or mixed division; the pair is this one registration.
     pub partner_id: Option<i32>,
+    pub withdrawn: bool,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

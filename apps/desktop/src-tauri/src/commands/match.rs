@@ -81,6 +81,18 @@ pub async fn enter_walkover(
     Ok(())
 }
 
+/// The player withdrew (injury) and loses all remaining matches by walkover. Cannot be undone.
+#[tauri::command]
+pub async fn withdraw_player(
+    state: State<'_, AppState>,
+    division_id: i32,
+    player_id: i32,
+) -> AppResult<()> {
+    ResultService::withdraw(&state.db, division_id, player_id).await?;
+    state.changed();
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn get_match(state: State<'_, AppState>, id: i32) -> AppResult<MatchDetails> {
     Ok(MatchService::get_match_by_id(&state.db, id).await?)

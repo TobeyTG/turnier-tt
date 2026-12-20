@@ -220,3 +220,35 @@ async fn walkover_wins_with_the_minimum_sets_and_moves_the_winner_on() {
         .unwrap();
     assert!(!get_match(&db, group).await.walkover);
 }
+
+#[tokio::test]
+async fn a_withdrawn_player_loses_open_matches_and_later_ones_by_walkover() {
+    let db = db().await;
+    let division = add_division(&db, None).await;
+    let (a, b, c, d) = (
+        add_player(&db, "A").await,
+        add_player(&db, "B").await,
+        add_player(&db, "C").await,
+        add_player(&db, "D").await,
+    );
+    for p in [a, b, c, d] {
+        enroll(&db, p, division).await;
+    }
+    let played = add_match(&db, division, "group", (Some(a), Some(b)), None).await;
+    ResultService::enter_result(&db, played, "1 2 3").await.unwrap();
+    let open = add_match(&db, division, "group", (Some(c), Some(a)), None).await;
+    let final_ = add_match(&db, division, "ko", (None, Some(a)), None).await;
+    let semi = add_match(&db, division, "ko", (Some(c), Some(d)), Some(final_)).await;
+
+    ResultService::withdraw(&db, division, a).await.unwrap();
+    assert_eq!(get_match(&db, played).await.winner, Some(a), "played results stay");
+    let open = get_match(&db, open).await;
+    assert!(open.walkover);
+    assert_eq!(open.winner, Some(c));
+    assert!(!get_match(&db, final_).await.done, "no opponent yet");
+
+    ResultService::enter_result(&db, semi, "1 2 3").await.unwrap();
+    let final_ = get_match(&db, final_).await;
+    assert!(final_.done && final_.walkover);
+    assert_eq!(final_.winner, Some(c));
+}

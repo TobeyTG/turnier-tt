@@ -16,6 +16,7 @@ mod m20261220_000001_add_sync_token;
 mod m20261220_000002_add_doubles_partner;
 mod m20261220_000003_add_walkover;
 mod m20261220_000004_add_third_place;
+mod m20261220_000005_add_withdrawn;
 
 pub struct Migrator;
 
@@ -37,6 +38,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261220_000002_add_doubles_partner::Migration),
             Box::new(m20261220_000003_add_walkover::Migration),
             Box::new(m20261220_000004_add_third_place::Migration),
+            Box::new(m20261220_000005_add_withdrawn::Migration),
         ]
     }
 }

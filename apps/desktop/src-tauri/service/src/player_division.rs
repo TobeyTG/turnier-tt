@@ -10,6 +10,8 @@ pub struct Participant {
     pub partner: Option<player::Model>,
     pub is_present: bool,
     pub set_position: Option<i32>,
+    /// Withdrew (injury); remaining matches are lost by walkover.
+    pub withdrawn: bool,
 }
 
 /// Doubles and mixed pairs are seeded by the sum of both TTRs.
@@ -39,6 +41,7 @@ impl PlayerDivisionService {
                     player,
                     is_present: entry.is_present.unwrap_or(false),
                     set_position: entry.set_position,
+                    withdrawn: entry.withdrawn,
                 })
             })
             .collect();
@@ -180,6 +183,7 @@ impl PlayerDivisionService {
             is_present: Set(entry.is_present),
             set_position: Set(None),
             partner_id: Set(None),
+            withdrawn: Set(false),
         }
         .insert(&txn)
         .await?;

@@ -117,6 +117,7 @@ pub async fn enroll(db: &DatabaseConnection, player_id: i32, division_id: i32) {
         is_present: Set(Some(true)),
         set_position: Set(None),
         partner_id: Set(None),
+        withdrawn: Set(false),
     }
     .insert(db)
     .await
