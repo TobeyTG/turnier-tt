@@ -1,7 +1,7 @@
 {
   "identifier": "results-permissions",
-  "description": "The results display window listens for data changes so it refreshes on its own.",
+  "description": "Secondary windows (displays, printouts, score sheets, certificates) listen for data changes so they refresh on their own.",
   "local": true,
-  "windows": ["results"],
+  "windows": ["results", "display-*", "print-*", "certificates-*", "sheets-*", "sheet-*"],
   "permissions": ["core:event:default"]
 }
