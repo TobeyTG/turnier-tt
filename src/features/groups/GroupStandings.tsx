@@ -12,21 +12,23 @@ import {
 import { standingsQuery } from "@/queries";
 import type { Group } from "@/types/db";
 import { cn } from "@/utils/cn";
-import { groupLetter } from "@/utils/format";
+import { groupLabel } from "@/utils/format";
 import { DraggablePlayer } from "./DraggablePlayer";
+import { type GroupSize, groupSizes } from "./sizes";
 
 interface GroupStandingsProps {
   group: Group;
   qualifying?: number;
   editable?: boolean;
+  size?: GroupSize;
 }
 
 /** A group with its live standings; when editable it takes dropped players and can remove them. */
-export function GroupStandings({ group, qualifying = 0, editable = false }: GroupStandingsProps) {
+export function GroupStandings({ group, qualifying = 0, editable = false, size = "m" }: GroupStandingsProps) {
   const { data: standings } = useSuspenseQuery(standingsQuery(group.id));
   const { setNodeRef, isOver } = useDroppable({ id: `group-${group.id}`, disabled: !editable });
   const remove = useMutation({ mutationFn: (playerId: number) => commands.removePlayerFromGroup(group.id, playerId) });
-  const letter = groupLetter(group.name);
+  const s = groupSizes[size];
   const averageTtr = standings.length
     ? Math.round(standings.reduce((sum, { player }) => sum + player.ttr, 0) / standings.length)
     : 0;
@@ -36,79 +38,78 @@ export function GroupStandings({ group, qualifying = 0, editable = false }: Grou
     <section
       ref={setNodeRef}
       data-testid={`group-${group.name}`}
-      className={cn("-m-3 rounded-2xl p-3 transition-colors", isOver && "bg-primary/5 ring-2 ring-primary/40")}
+      className={cn("-m-2 rounded-lg p-2 transition-colors", isOver && "bg-muted ring-1 ring-foreground/20")}
     >
-      <header className="flex items-end gap-4 border-b-2 border-foreground pb-3">
-        <span className="font-heading text-5xl leading-none font-bold text-primary">{letter}</span>
-        <div className="min-w-0">
-          <h3 className="font-heading text-xl font-semibold">Gruppe {letter}</h3>
-          <p className="text-sm text-muted-foreground">
-            {standings.length} Spieler · Ø TTR {averageTtr}
-            {advancing > 0 && ` · ${advancing === 1 ? "Platz 1 kommt" : `Plätze 1–${advancing} kommen`} weiter`}
-          </p>
-        </div>
+      <header className="flex items-baseline justify-between gap-3 border-b pb-1.5">
+        <h3 className={cn("font-heading font-semibold", s.title)}>{groupLabel(group.name)}</h3>
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {standings.length} Spieler · Ø {averageTtr}
+        </span>
       </header>
       {standings.length === 0 ? (
-        <p className="py-10 text-center text-muted-foreground">Spieler hierher ziehen</p>
+        <p className="py-6 text-center text-sm text-muted-foreground">Spieler hierher ziehen</p>
       ) : (
-        <table className="w-full table-fixed">
+        <table className={cn("w-full table-fixed tabular-nums", s.numbers)}>
           <colgroup>
-            <col className="w-12" />
+            <col className="w-7" />
             <col />
-            <col className="w-20" />
-            <col className="w-20" />
-            <col className="w-24" />
-            {editable && <col className="w-10" />}
+            <col className="w-12" />
+            <col className="w-12" />
+            <col className="w-16" />
+            {editable && <col className="w-8" />}
           </colgroup>
-          <thead>
-            <tr className="text-xs tracking-wide text-muted-foreground uppercase">
-              <th className="py-2 text-left font-medium">Pl.</th>
-              <th className="py-2 text-left font-medium">Spieler</th>
-              <th className="py-2 text-right font-medium">Spiele</th>
-              <th className="py-2 text-right font-medium">Sätze</th>
-              <th className="py-2 text-right font-medium">Bälle</th>
+          <thead className="text-xs text-muted-foreground">
+            <tr>
+              <th className="py-1 text-left font-normal">#</th>
+              <th className="py-1 text-left font-normal">Spieler</th>
+              <th className="py-1 text-right font-normal">Sp.</th>
+              <th className="py-1 text-right font-normal">Sätze</th>
+              <th className="py-1 text-right font-normal">Bälle</th>
               {editable && <th />}
             </tr>
           </thead>
           <tbody>
             {standings.map(({ position, player, record }) => {
-              const qualifies = position <= qualifying;
               const name = `${player.last_name}, ${player.first_name}`;
-              const cell = <PlayerCell name={name} club={player.club} ttr={player.ttr} />;
+              const cell = (
+                <div className="min-w-0">
+                  <div className={cn("truncate font-medium", s.name)}>{name}</div>
+                  <div className={cn("truncate text-muted-foreground", s.meta)}>
+                    {player.club ?? "ohne Verein"} · {player.ttr}
+                  </div>
+                </div>
+              );
               return (
                 <tr
                   key={player.id}
                   className={cn(
-                    "group/row border-b tabular-nums last:border-b-0",
-                    position === advancing &&
-                      position < standings.length &&
-                      "border-b-2 border-dashed border-primary/60",
+                    "group/row border-t first:border-t-0",
+                    advancing > 0 && position === advancing + 1 && "border-t border-dashed border-t-foreground/40",
                   )}
                 >
-                  <td className="py-3">
-                    <span
-                      className={cn(
-                        "grid size-7 place-items-center rounded-full text-sm font-semibold",
-                        qualifies ? "bg-primary text-primary-foreground" : "text-muted-foreground",
-                      )}
-                    >
-                      {position}
-                    </span>
+                  <td className={cn(s.row, position <= qualifying ? "font-semibold" : "text-muted-foreground")}>
+                    {position}
                   </td>
-                  <td className="py-3">
-                    {editable ? <DraggablePlayer playerId={player.id}>{cell}</DraggablePlayer> : cell}
+                  <td className={s.row}>
+                    {editable ? (
+                      <DraggablePlayer playerId={player.id} label={name}>
+                        {cell}
+                      </DraggablePlayer>
+                    ) : (
+                      cell
+                    )}
                   </td>
-                  <td className="py-3 text-right font-medium">
+                  <td className={cn(s.row, "text-right font-medium")}>
                     {record.matches_won}:{record.matches_lost}
                   </td>
-                  <td className="py-3 text-right">
+                  <td className={cn(s.row, "text-right")}>
                     {record.sets_won}:{record.sets_lost}
                   </td>
-                  <td className="py-3 text-right text-muted-foreground">
+                  <td className={cn(s.row, "text-right text-muted-foreground")}>
                     {record.balls_won}:{record.balls_lost}
                   </td>
                   {editable && (
-                    <td className="py-3 text-right">
+                    <td className={cn(s.row, "text-right")}>
                       <DropdownMenu>
                         <DropdownMenuTrigger
                           render={
@@ -137,16 +138,5 @@ export function GroupStandings({ group, qualifying = 0, editable = false }: Grou
         </table>
       )}
     </section>
-  );
-}
-
-function PlayerCell({ name, club, ttr }: { name: string; club: string | null; ttr: number }) {
-  return (
-    <div className="min-w-0">
-      <div className="truncate text-base font-medium">{name}</div>
-      <div className="truncate text-sm text-muted-foreground">
-        {club ?? "ohne Verein"} · {ttr}
-      </div>
-    </div>
   );
 }

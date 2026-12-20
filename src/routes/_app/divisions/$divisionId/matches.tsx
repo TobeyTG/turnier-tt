@@ -3,6 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { DataTable } from "@/components/data-table/DataTable";
 import { matchColumns } from "@/features/matches/columns";
+import { matchSearchText } from "@/features/matches/status";
 import { ResultDialog } from "@/features/matches/ResultDialog";
 import { finishedMatchesQuery, openMatchesQuery } from "@/queries";
 
@@ -37,6 +38,8 @@ function DivisionMatches() {
       <DataTable
         columns={columns}
         data={matches}
+        searchText={matchSearchText}
+        searchPlaceholder="Spieler, Klasse oder Nr. – z. B. Boll Ma"
         getRowId={(m) => String(m.match.id)}
         search={q}
         onSearchChange={(value) => navigate({ search: (s) => ({ ...s, q: value || undefined }), replace: true })}

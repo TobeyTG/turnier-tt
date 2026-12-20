@@ -5,6 +5,7 @@ import { DataTable } from "@/components/data-table/DataTable";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { OptionSelect } from "@/components/OptionSelect";
 import { matchColumns } from "@/features/matches/columns";
+import { matchSearchText } from "@/features/matches/status";
 import { ResultDialog } from "@/features/matches/ResultDialog";
 import { divisionsQuery, finishedMatchesQuery } from "@/queries";
 
@@ -41,6 +42,8 @@ function ResultsPage() {
       <DataTable
         columns={columns}
         data={results}
+        searchText={matchSearchText}
+        searchPlaceholder="Spieler, Klasse oder Nr. – z. B. Boll Ma"
         getRowId={(m) => String(m.match.id)}
         search={q}
         onSearchChange={(value) => navigate({ search: (s) => ({ ...s, q: value || undefined }), replace: true })}

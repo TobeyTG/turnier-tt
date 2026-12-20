@@ -50,6 +50,7 @@ function DivisionsPage() {
       <DataTable
         columns={columns}
         data={divisions}
+        searchText={(d) => d.name}
         search={q}
         onSearchChange={(value) => navigate({ search: { q: value || undefined }, replace: true })}
         emptyText="Noch keine Spielklassen"

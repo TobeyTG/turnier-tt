@@ -1,15 +1,18 @@
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { Shuffle } from "lucide-react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Shuffle, ZoomIn, ZoomOut } from "lucide-react";
+import { z } from "zod";
 import { commands } from "@/bindings";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Button } from "@/components/ui/button";
 import { GroupSetup } from "@/features/groups/GroupSetup";
 import { GroupsBoard } from "@/features/groups/GroupsBoard";
+import { groupSizeOrder } from "@/features/groups/sizes";
 import { divisionQuery, groupsQuery, participantsQuery, playersWithoutGroupQuery } from "@/queries";
 
 export const Route = createFileRoute("/_app/divisions/$divisionId/groups")({
   staticData: { title: "Gruppen" },
+  validateSearch: z.object({ size: z.enum(["s", "m", "l"]).optional() }),
   loader: ({ context: { queryClient }, params: { divisionId } }) =>
     Promise.all([
       queryClient.ensureQueryData(groupsQuery(divisionId)),
@@ -20,6 +23,12 @@ export const Route = createFileRoute("/_app/divisions/$divisionId/groups")({
 
 function GroupsPage() {
   const { divisionId } = Route.useParams();
+  const { size = "m" } = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const zoom = (step: number) => {
+    const next = groupSizeOrder[groupSizeOrder.indexOf(size) + step];
+    if (next) void navigate({ search: { size: next === "m" ? undefined : next }, replace: true });
+  };
   const { data: division } = useSuspenseQuery(divisionQuery(divisionId));
   const { data: groups } = useSuspenseQuery(groupsQuery(divisionId));
   const { data: participants } = useSuspenseQuery(participantsQuery(divisionId));
@@ -53,8 +62,16 @@ function GroupsPage() {
         >
           Gruppen löschen
         </ConfirmButton>
+        <div className="ml-auto flex items-center">
+          <Button variant="ghost" size="icon-sm" aria-label="Kleiner" onClick={() => zoom(-1)} disabled={size === "s"}>
+            <ZoomOut />
+          </Button>
+          <Button variant="ghost" size="icon-sm" aria-label="Größer" onClick={() => zoom(1)} disabled={size === "l"}>
+            <ZoomIn />
+          </Button>
+        </div>
       </div>
-      <GroupsBoard divisionId={divisionId} groups={groups} qualifying={division.qualifying_places ?? 0} />
+      <GroupsBoard divisionId={divisionId} groups={groups} qualifying={division.qualifying_places ?? 0} size={size} />
     </div>
   );
 }

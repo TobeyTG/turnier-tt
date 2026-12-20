@@ -66,6 +66,7 @@ function Participants() {
     <DataTable
       columns={columns}
       data={participants}
+      searchText={(p) => `${p.player.first_name} ${p.player.last_name} ${p.player.club ?? ""} ${p.player.ttr}`}
       getRowId={(p) => String(p.player.id)}
       search={q}
       onSearchChange={(value) => navigate({ search: { q: value || undefined }, replace: true })}

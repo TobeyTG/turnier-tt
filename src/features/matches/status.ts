@@ -1,3 +1,4 @@
+import { groupLabel } from "@/utils/format";
 import type { Tone } from "@/components/StatusBadge";
 import type { MatchDetails } from "@/types/db";
 
@@ -28,3 +29,10 @@ export function roundLabel(round: number, rounds: number): string {
   const fromEnd = rounds - round;
   return ["Finale", "Halbfinale", "Viertelfinale", "Achtelfinale"][fromEnd] ?? `Runde ${round}`;
 }
+
+/** What a match is found by in a search: both players with clubs, class, group and number. */
+export const matchSearchText = (m: MatchDetails) =>
+  [m.player1, m.player2]
+    .map((p) => (p ? `${p.first_name} ${p.last_name} ${p.club ?? ""}` : ""))
+    .concat(m.division?.name ?? "", m.group ? groupLabel(m.group.name) : "KO", String(m.match.id))
+    .join(" ");

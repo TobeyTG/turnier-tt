@@ -45,7 +45,7 @@ function Display() {
         {groups ? (
           <div className="grid grid-cols-2 gap-x-14 gap-y-12">
             {groups.map((group) => (
-              <GroupStandings key={group.id} group={group} qualifying={division.qualifying_places ?? 0} />
+              <GroupStandings key={group.id} group={group} qualifying={division.qualifying_places ?? 0} size="l" />
             ))}
           </div>
         ) : (

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { flexRender, type RowData, useTable } from "@tanstack/react-table";
+import { matchesSearch } from "@/utils/search";
 import { type DataColumn, type Features, features } from "./columns";
 import { ArrowDown, ArrowUp, ArrowUpDown, Search } from "lucide-react";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -10,8 +11,11 @@ import { cn } from "@/utils/cn";
 interface DataTableProps<T extends RowData> {
   columns: DataColumn<T>[];
   data: T[];
-  /** Global search text; pass it from a search param so it survives navigation. */
+  /** Search text; pass it from a search param so it survives navigation. */
   search?: string;
+  /** What a row is found by: every word of the search must appear in it. */
+  searchText?: (row: T) => string;
+  searchPlaceholder?: string;
   onSearchChange?: (search: string) => void;
   toolbar?: ReactNode;
   emptyText?: string;
@@ -24,6 +28,8 @@ export function DataTable<T extends RowData>({
   columns,
   data,
   search,
+  searchText,
+  searchPlaceholder = "Suchen…",
   onSearchChange,
   toolbar,
   emptyText = "Keine Einträge",
@@ -31,12 +37,11 @@ export function DataTable<T extends RowData>({
   isRowSelected,
   getRowId,
 }: DataTableProps<T>) {
+  const query = search?.trim();
   const table = useTable<Features, T>({
     features,
-    data,
+    data: query && searchText ? data.filter((row) => matchesSearch(searchText(row), query)) : data,
     columns,
-    state: { globalFilter: search ?? "" },
-    globalFilterFn: "includesString",
     getRowId: getRowId && ((row) => getRowId(row)),
   });
   const rows = table.getRowModel().rows;
@@ -51,7 +56,7 @@ export function DataTable<T extends RowData>({
                 <Search />
               </InputGroupAddon>
               <InputGroupInput
-                placeholder="Suchen…"
+                placeholder={searchPlaceholder}
                 value={search ?? ""}
                 onChange={(event) => onSearchChange(event.target.value)}
               />

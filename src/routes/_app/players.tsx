@@ -70,6 +70,7 @@ function PlayersPage() {
       <DataTable
         columns={columns}
         data={visible}
+        searchText={(p) => `${p.first_name} ${p.last_name} ${p.club ?? ""} ${p.birth_year} ${p.ttr}`}
         getRowId={(p) => String(p.id)}
         search={q}
         onSearchChange={(value) => navigate({ search: (s) => ({ ...s, q: value || undefined }), replace: true })}

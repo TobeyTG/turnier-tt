@@ -52,6 +52,17 @@ describe("a tournament from group draw to KO final", () => {
     expect(await openMatches(divisionId)).toHaveLength(0);
   });
 
+  it("finds a result by both players", async () => {
+    type Finished = { match: { id: number }; player1: { last_name: string }; player2: { last_name: string } };
+    const [first] = await invoke<Finished[]>("get_all_matches_done", {});
+    await goTo("/results");
+    await $('input[placeholder^="Spieler"]').setValue(
+      `${first.player2.last_name.toLowerCase()} ${first.player1.last_name}`,
+    );
+    await expect($$("tbody tr")).toBeElementsArrayOfSize(1);
+    await expect($("tbody tr")).toHaveText(expect.stringContaining(first.player1.last_name));
+  });
+
   it("draws the KO bracket from the group results", async () => {
     await goTo(`/divisions/${divisionId}/ko`);
     await expect($("span=A1")).toBeDisplayed();
