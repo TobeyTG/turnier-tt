@@ -145,6 +145,20 @@ impl KoService {
 
         delete_bracket(&txn, division_id).await?;
         let first_round = create_bracket(&txn, division_id, slots.len()).await?;
+        let division = division::Entity::find_by_id(division_id).one(&txn).await?;
+        // With fewer than four, a semifinal is a bye and has no loser to play for 3rd.
+        if entrants.len() >= 4 && division.as_ref().and_then(|d| d.play_out_third_place) == Some(true) {
+            r#match::ActiveModel {
+                division_id: Set(Some(division_id)),
+                match_type: Set("ko".into()),
+                round: Set(Some(slots.len().trailing_zeros() as i32)),
+                third_place: Set(true),
+                done: Set(false),
+                ..Default::default()
+            }
+            .insert(&txn)
+            .await?;
+        }
         for (index, m) in first_round.into_iter().enumerate() {
             let (player1, player2) = (slots[index * 2], slots[index * 2 + 1]);
             let bye_winner = player1.xor(player2);
@@ -171,7 +185,6 @@ impl KoService {
             }
         }
 
-        let division = division::Entity::find_by_id(division_id).one(&txn).await?;
         if let Some(division) = division {
             let mut active: division::ActiveModel = division.into();
             active.phase = Set(Some("ko".into()));

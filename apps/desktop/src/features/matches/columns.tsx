@@ -1,15 +1,15 @@
 import { columnHelper } from "@/components/data-table/columns";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { MatchDetails } from "@/types/db";
-import { groupLabel, playerName } from "@/utils/format";
-import { matchStatus, setDetails, setScore } from "./status";
+import { playerName } from "@/utils/format";
+import { matchStatus, setDetails, setScore, stageLabel } from "./status";
 
 const column = columnHelper<MatchDetails>();
 
 export const matchColumns = {
   id: column.accessor((m) => m.match.id, { id: "id", header: "Nr.", meta: { className: "w-16" } }),
   division: column.accessor((m) => m.division?.name ?? "", { id: "division", header: "Klasse" }),
-  stage: column.accessor((m) => (m.group ? groupLabel(m.group.name) : `KO · R${m.match.round ?? "?"}`), {
+  stage: column.accessor(stageLabel, {
     id: "stage",
     header: "Runde",
   }),

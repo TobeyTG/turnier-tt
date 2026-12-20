@@ -259,6 +259,8 @@ export type Match_Deserialize = {
 	done: boolean,
 	/**  Won without playing; the sets are stored as 11:0. */
 	walkover: boolean,
+	/**  The KO match for 3rd place; has no parent, like the final. */
+	third_place: boolean,
 };
 
 export type Match_Serialize = {
@@ -276,6 +278,8 @@ export type Match_Serialize = {
 	done: boolean,
 	/**  Won without playing; the sets are stored as 11:0. */
 	walkover: boolean,
+	/**  The KO match for 3rd place; has no parent, like the final. */
+	third_place: boolean,
 };
 
 export type Participant = Participant_Serialize | Participant_Deserialize;

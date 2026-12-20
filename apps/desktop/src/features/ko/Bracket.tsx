@@ -30,7 +30,11 @@ export function Bracket({ divisionId, onMatchClick }: BracketProps) {
   }
 
   const rounds = Math.max(...matches.map((m) => m.match.round ?? 0));
-  const columns = bracketColumns(matches, rounds);
+  const thirdPlace = matches.find((m) => m.match.third_place);
+  const columns = bracketColumns(
+    matches.filter((m) => !m.match.third_place),
+    rounds,
+  );
 
   return (
     <div className="overflow-x-auto pb-2">
@@ -43,6 +47,12 @@ export function Bracket({ divisionId, onMatchClick }: BracketProps) {
                 <BracketMatch key={match.match.id} match={match} onClick={onMatchClick} />
               ))}
             </div>
+            {thirdPlace && index === columns.length - 1 && (
+              <div className="mt-8">
+                <h3 className="mb-3 text-sm font-medium text-muted-foreground">Spiel um Platz 3</h3>
+                <BracketMatch match={thirdPlace} onClick={onMatchClick} />
+              </div>
+            )}
           </div>
         ))}
       </div>

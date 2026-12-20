@@ -186,3 +186,56 @@ async fn one_player_is_not_enough() {
     .unwrap_err();
     assert!(matches!(err, KoError::TooFewPlayers));
 }
+
+async fn play_third_place(db: &DatabaseConnection, division_id: i32, on: bool) {
+    let mut active: division::ActiveModel = division::Entity::find_by_id(division_id)
+        .one(db)
+        .await
+        .unwrap()
+        .unwrap()
+        .into();
+    active.play_out_third_place = Set(Some(on));
+    active.update(db).await.unwrap();
+}
+
+#[tokio::test]
+async fn the_semifinal_losers_play_for_third_place() {
+    let db = db().await;
+    let division = add_division(&db, None).await;
+    play_third_place(&db, division, true).await;
+    for i in 0..4 {
+        let p = add_player_with_club(&db, &format!("P{i}"), &format!("C{i}"), 1000 + i * 100).await;
+        enroll(&db, p, division).await;
+    }
+    let mut rng = StdRng::seed_from_u64(7);
+    KoService::draw(&db, division, KoDrawMode::Seeded, &mut rng).await.unwrap();
+
+    let matches = ko_matches(&db, division).await;
+    let third = matches.iter().find(|m| m.third_place).expect("a match for 3rd place");
+    assert_eq!(third.parent_match_id, None);
+    let semis: Vec<_> = matches.iter().filter(|m| m.parent_match_id.is_some()).collect();
+    assert_eq!(semis.len(), 2);
+
+    ResultService::enter_result(&db, semis[0].id, "1 2 3").await.unwrap();
+    ResultService::enter_result(&db, semis[1].id, "-1 -2 -3").await.unwrap();
+    let third = get_match(&db, third.id).await;
+    assert_eq!(third.player1, semis[0].player2, "loser of the first semifinal");
+    assert_eq!(third.player2, semis[1].player1, "loser of the second semifinal");
+
+    ResultService::enter_result(&db, third.id, "1 2 3").await.unwrap();
+    let err = ResultService::enter_result(&db, semis[0].id, "-1 -2 -3").await.unwrap_err();
+    assert!(matches!(err, service::ResultError::NextMatchPlayed));
+}
+
+#[tokio::test]
+async fn no_match_for_third_place_unless_the_division_plays_one() {
+    let db = db().await;
+    let division = add_division(&db, None).await;
+    for i in 0..4 {
+        let p = add_player_with_club(&db, &format!("P{i}"), "C", 1000 + i).await;
+        enroll(&db, p, division).await;
+    }
+    let mut rng = StdRng::seed_from_u64(7);
+    KoService::draw(&db, division, KoDrawMode::Seeded, &mut rng).await.unwrap();
+    assert!(ko_matches(&db, division).await.iter().all(|m| !m.third_place));
+}

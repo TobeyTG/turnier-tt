@@ -43,10 +43,14 @@ export async function dragTo(source: ChainablePromiseElement, target: ChainableP
 export async function seedDivisionWithPlayers(
   name: string,
   players: number,
-  { type = "single", gender = () => "men" }: { type?: string; gender?: (i: number) => string } = {},
+  {
+    type = "single",
+    gender = () => "men",
+    settings = {},
+  }: { type?: string; gender?: (i: number) => string; settings?: Record<string, unknown> } = {},
 ) {
   await invoke("create_division", {
-    division: { name, division_type: type, win_sets: 3, date: new Date().toISOString() },
+    division: { name, division_type: type, win_sets: 3, date: new Date().toISOString(), ...settings },
   });
   const divisions = await invoke<{ id: number; name: string }[]>("get_divisions");
   const division = divisions.find((d) => d.name === name)!;

@@ -32,9 +32,15 @@ export function roundLabel(round: number, rounds: number): string {
   return ["Finale", "Halbfinale", "Viertelfinale", "Achtelfinale"][fromEnd] ?? `Runde ${round}`;
 }
 
+/** Group name, `KO · R2` or the match for 3rd place. */
+export function stageLabel(m: MatchDetails): string {
+  if (m.group) return groupLabel(m.group.name);
+  return m.match.third_place ? "Spiel um Platz 3" : `KO · R${m.match.round ?? "?"}`;
+}
+
 /** What a match is found by in a search: both players with clubs, class, group and number. */
 export const matchSearchText = (m: MatchDetails) =>
   [m.player1, m.partner1, m.player2, m.partner2]
     .map((p) => (p ? `${p.first_name} ${p.last_name} ${p.club ?? ""}` : ""))
-    .concat(m.division?.name ?? "", m.group ? groupLabel(m.group.name) : "KO", String(m.match.id))
+    .concat(m.division?.name ?? "", stageLabel(m), String(m.match.id))
     .join(" ");

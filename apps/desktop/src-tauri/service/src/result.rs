@@ -128,6 +128,8 @@ async fn finish(
 
     if let Some(parent_id) = m.parent_match_id {
         advance_winner(txn, parent_id, match_id, winner_id).await?;
+        let loser_id = if winner_id == player1 { player2 } else { player1 };
+        advance_semifinal_loser(txn, &m, parent_id, loser_id).await?;
     }
     if m.match_type == "group"
         && let Some(division_id) = m.division_id
@@ -177,6 +179,40 @@ async fn advance_winner(
         next.player1 = Set(Some(winner_id));
     } else {
         next.player2 = Set(Some(winner_id));
+    }
+    next.update(txn).await?;
+    Ok(())
+}
+
+/// The losers of the semifinals meet in the match for 3rd place, if the division plays one.
+async fn advance_semifinal_loser(
+    txn: &DatabaseTransaction,
+    m: &r#match::Model,
+    parent_id: i32,
+    loser_id: i32,
+) -> Result<(), ResultError> {
+    let is_semifinal = find_match(txn, parent_id).await?.parent_match_id.is_none();
+    let third_place = r#match::Entity::find()
+        .filter(r#match::Column::DivisionId.eq(m.division_id))
+        .filter(r#match::Column::ThirdPlace.eq(true))
+        .one(txn)
+        .await?;
+    let (true, Some(third_place)) = (is_semifinal, third_place) else {
+        return Ok(());
+    };
+    if third_place.done {
+        return Err(ResultError::NextMatchPlayed);
+    }
+    let first_semifinal = r#match::Entity::find()
+        .filter(r#match::Column::ParentMatchId.eq(parent_id))
+        .order_by_asc(r#match::Column::Id)
+        .one(txn)
+        .await?;
+    let mut next: r#match::ActiveModel = third_place.into();
+    if first_semifinal.is_some_and(|semi| semi.id == m.id) {
+        next.player1 = Set(Some(loser_id));
+    } else {
+        next.player2 = Set(Some(loser_id));
     }
     next.update(txn).await?;
     Ok(())

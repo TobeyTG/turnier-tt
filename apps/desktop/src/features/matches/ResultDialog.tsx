@@ -22,8 +22,8 @@ import { useLastDefined } from "@/hooks/useLastDefined";
 import { matchQuery, resultPreviewQuery } from "@/queries";
 import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
-import { groupLabel, playerName } from "@/utils/format";
-import { notationOf } from "./status";
+import { playerName } from "@/utils/format";
+import { notationOf, stageLabel } from "./status";
 
 interface ResultDialogProps {
   matchId: number | undefined;
@@ -103,7 +103,7 @@ function ResultForm({ match, onSaved }: { match: MatchDetails; onSaved: () => vo
       <DialogHeader>
         <DialogTitle>Ergebnis eingeben</DialogTitle>
         <DialogDescription>
-          {match.division?.name} · {match.group ? groupLabel(match.group.name) : "KO"} · Spiel {match.match.id}
+          {match.division?.name} · {stageLabel(match)} · Spiel {match.match.id}
         </DialogDescription>
       </DialogHeader>
       <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2">

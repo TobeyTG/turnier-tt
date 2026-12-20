@@ -23,6 +23,8 @@ pub struct Model {
     pub done: bool,
     /// Won without playing; the sets are stored as 11:0.
     pub walkover: bool,
+    /// The KO match for 3rd place; has no parent, like the final.
+    pub third_place: bool,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
