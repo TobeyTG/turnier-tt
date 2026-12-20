@@ -41,7 +41,7 @@ export function Bracket({ divisionId, onMatchClick }: BracketProps) {
       <div className="flex min-w-max gap-8">
         {columns.map((column, index) => (
           <div key={index} className="flex w-60 flex-col">
-            <h3 className="mb-3 text-sm font-medium text-muted-foreground">{roundLabel(rounds - index, rounds)}</h3>
+            <h3 className="mb-3 text-sm font-medium text-muted-foreground">{roundLabel(index + 1, rounds)}</h3>
             <div className="flex flex-1 flex-col justify-around gap-3">
               {column.map((match) => (
                 <BracketMatch key={match.match.id} match={match} onClick={onMatchClick} />
