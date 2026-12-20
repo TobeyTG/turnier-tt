@@ -14,6 +14,7 @@ import { Route as DisplayRouteImport } from './routes/display'
 import { Route as SheetsRouteImport } from './routes/sheets'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppCashRouteImport } from './routes/_app/cash'
+import { Route as AppChangelogRouteImport } from './routes/_app/changelog'
 import { Route as AppDivisionsRouteImport } from './routes/_app/divisions'
 import { Route as AppHallRouteImport } from './routes/_app/hall'
 import { Route as AppPlayersRouteImport } from './routes/_app/players'
@@ -54,6 +55,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppCashRoute = AppCashRouteImport.update({
   id: '/cash',
   path: '/cash',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppChangelogRoute = AppChangelogRouteImport.update({
+  id: '/changelog',
+  path: '/changelog',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDivisionsRoute = AppDivisionsRouteImport.update({
@@ -154,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/display': typeof DisplayRoute
   '/sheets': typeof SheetsRoute
   '/cash': typeof AppCashRoute
+  '/changelog': typeof AppChangelogRoute
   '/divisions': typeof AppDivisionsRouteWithChildren
   '/hall': typeof AppHallRoute
   '/players': typeof AppPlayersRoute
@@ -176,6 +183,7 @@ export interface FileRoutesByTo {
   '/display': typeof DisplayRoute
   '/sheets': typeof SheetsRoute
   '/cash': typeof AppCashRoute
+  '/changelog': typeof AppChangelogRoute
   '/hall': typeof AppHallRoute
   '/players': typeof AppPlayersRoute
   '/results': typeof AppResultsRoute
@@ -199,6 +207,7 @@ export interface FileRoutesById {
   '/display': typeof DisplayRoute
   '/sheets': typeof SheetsRoute
   '/_app/cash': typeof AppCashRoute
+  '/_app/changelog': typeof AppChangelogRoute
   '/_app/divisions': typeof AppDivisionsRouteWithChildren
   '/_app/hall': typeof AppHallRoute
   '/_app/players': typeof AppPlayersRoute
@@ -225,6 +234,7 @@ export interface FileRouteTypes {
     | '/display'
     | '/sheets'
     | '/cash'
+    | '/changelog'
     | '/divisions'
     | '/hall'
     | '/players'
@@ -247,6 +257,7 @@ export interface FileRouteTypes {
     | '/display'
     | '/sheets'
     | '/cash'
+    | '/changelog'
     | '/hall'
     | '/players'
     | '/results'
@@ -269,6 +280,7 @@ export interface FileRouteTypes {
     | '/display'
     | '/sheets'
     | '/_app/cash'
+    | '/_app/changelog'
     | '/_app/divisions'
     | '/_app/hall'
     | '/_app/players'
@@ -332,6 +344,13 @@ declare module '@tanstack/react-router' {
       path: '/cash'
       fullPath: '/cash'
       preLoaderRoute: typeof AppCashRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/changelog': {
+      id: '/_app/changelog'
+      path: '/changelog'
+      fullPath: '/changelog'
+      preLoaderRoute: typeof AppChangelogRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/divisions': {
@@ -500,6 +519,7 @@ const AppDivisionsRouteWithChildren = AppDivisionsRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppCashRoute: typeof AppCashRoute
+  AppChangelogRoute: typeof AppChangelogRoute
   AppDivisionsRoute: typeof AppDivisionsRouteWithChildren
   AppHallRoute: typeof AppHallRoute
   AppPlayersRoute: typeof AppPlayersRoute
@@ -510,6 +530,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppCashRoute: AppCashRoute,
+  AppChangelogRoute: AppChangelogRoute,
   AppDivisionsRoute: AppDivisionsRouteWithChildren,
   AppHallRoute: AppHallRoute,
   AppPlayersRoute: AppPlayersRoute,

@@ -1,8 +1,11 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { toast } from "sonner";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { CommandMenu } from "@/components/layout/CommandMenu";
 import { Separator } from "@/components/ui/separator";
+import { version } from "@/features/changelog/version";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { divisionsQuery, openMatchesQuery, tournamentQuery } from "@/queries";
@@ -17,7 +20,22 @@ export const Route = createFileRoute("/_app")({
   component: AppLayout,
 });
 
+/** After an update, point once to what is new. A fresh install only remembers the version. */
+function useUpdateNotice() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const seen = localStorage.getItem("seen-version");
+    localStorage.setItem("seen-version", version);
+    if (seen && seen !== version)
+      toast.info(`Turnier-TT ${version} ist installiert`, {
+        action: { label: "Was ist neu?", onClick: () => navigate({ to: "/changelog" }) },
+        duration: 15_000,
+      });
+  }, [navigate]);
+}
+
 function AppLayout() {
+  useUpdateNotice();
   return (
     <TooltipProvider>
       <SidebarProvider>

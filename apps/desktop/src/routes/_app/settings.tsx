@@ -1,5 +1,5 @@
 import { useMutation, useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { Download, Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -8,6 +8,7 @@ import { ConfirmButton } from "@/components/ConfirmButton";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { version } from "@/features/changelog/version";
 import { DisplayCard } from "@/features/settings/DisplayCard";
 import { TournamentForm } from "@/features/settings/TournamentForm";
 import { impactOf } from "@/features/matches/impact";
@@ -95,6 +96,12 @@ function SettingsPage() {
           </ConfirmButton>
         </CardContent>
       </Card>
+      <p className="text-center text-xs text-muted-foreground">
+        Turnier-TT {version} ·{" "}
+        <Link to="/changelog" className="underline underline-offset-2 hover:text-foreground">
+          Neuigkeiten
+        </Link>
+      </p>
     </div>
   );
 }
