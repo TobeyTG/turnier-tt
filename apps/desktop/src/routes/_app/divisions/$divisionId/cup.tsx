@@ -8,7 +8,7 @@ import { ResultDialog } from "@/features/matches/ResultDialog";
 import { setScore } from "@/features/matches/status";
 import { CupTable } from "@/features/cup/CupTable";
 import { cupWarnings } from "@/features/cup/warnings";
-import { cupQuery, divisionMatchesQuery, participantsQuery } from "@/queries";
+import { cupQuery, divisionMatchesQuery, divisionQuery, participantsQuery } from "@/queries";
 import type { MatchDetails } from "@/types/db";
 import { playerName } from "@/utils/format";
 
@@ -25,12 +25,27 @@ function CupPage() {
   const { divisionId } = Route.useParams();
   const { match } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  const [{ data: cup }, { data: matches }, { data: participants }] = useSuspenseQueries({
-    queries: [cupQuery(divisionId), divisionMatchesQuery(divisionId), participantsQuery(divisionId)],
+  const [{ data: cup }, { data: matches }, { data: participants }, { data: division }] = useSuspenseQueries({
+    queries: [
+      cupQuery(divisionId),
+      divisionMatchesQuery(divisionId),
+      participantsQuery(divisionId),
+      divisionQuery(divisionId),
+    ],
   });
   const warnings = cup.round === 0 ? cupWarnings(participants) : [];
   const draw = useMutation({ mutationFn: () => commands.drawCupRound(divisionId) });
   const undo = useMutation({ mutationFn: () => commands.deleteCupRound(divisionId) });
+  // 5–8 players play everyone against everyone: one group instead of the Cup.
+  const roundRobin = useMutation({
+    mutationFn: async () => {
+      await commands.updateDivisionById(divisionId, { ...division, cup_system: false });
+      await commands.setupGroups(divisionId, 1, participants.length);
+      await commands.drawGroups(divisionId);
+    },
+    onSuccess: () => navigate({ to: "/divisions/$divisionId/groups", params: { divisionId } }),
+  });
+  const smallField = cup.round === 0 && participants.length >= 5 && participants.length <= 8;
   const rounds = Array.from({ length: cup.round }, (_, index) => cup.round - index).map((round) => ({
     round,
     matches: matches
@@ -68,6 +83,17 @@ function CupPage() {
           {warning}
         </p>
       ))}
+
+      {smallField && (
+        <Button
+          variant="outline"
+          className="self-start"
+          disabled={roundRobin.isPending}
+          onClick={() => roundRobin.mutate()}
+        >
+          Als Gruppe spielen (jeder gegen jeden)
+        </Button>
+      )}
 
       <CupTable rows={cup.standings} />
 

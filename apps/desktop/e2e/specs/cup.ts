@@ -42,4 +42,13 @@ describe("Cup-System", () => {
     await goTo(`/certificates/${divisionId}`);
     await expect($$('[aria-label="Urkunde"]')).toBeElementsArrayOfSize(4);
   });
+
+  it("plays 5-8 players as one group instead", async () => {
+    const divisionId = await seedDivisionWithPlayers("Cup klein", 6, { settings: { cup_system: true } });
+    await goTo(`/divisions/${divisionId}/cup`);
+    await $("button*=Als Gruppe spielen").click();
+    await expect(browser).toHaveUrl(expect.stringContaining(`/divisions/${divisionId}/groups`));
+    await expect($('[data-testid="group-A"]')).toHaveText(expect.stringContaining("6 Spieler"));
+    expect(await openMatches(divisionId)).toHaveLength(15);
+  });
 });
