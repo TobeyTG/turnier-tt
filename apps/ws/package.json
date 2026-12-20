@@ -1,14 +1,16 @@
 {
-  "name": "turnier-tt-live-websocket",
+  "name": "@turnier-tt/ws",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
   "scripts": {
     "dev": "bun run --hot src/index.ts",
-    "build": "bun build src/index.ts",
-    "start": "bun run src/index.ts"
-  },
-  "dependencies": {
-    "hono": "^4.6.7"
+    "build": "bun build src/index.ts --target bun --outdir dist",
+    "start": "bun run src/index.ts",
+    "typecheck": "tsrs --noEmit -p ."
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "^1.5.0",
+    "tsrs": "^7.1.0"
   }
 }
