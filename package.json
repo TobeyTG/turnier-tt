@@ -1,0 +1,35 @@
+{
+  "name": "turnier-tt",
+  "version": "0.0.6",
+  "private": true,
+  "description": "Turnier-TT: table tennis tournament software (desktop app) and its live results site, in one monorepo.",
+  "author": "Tobias Blättermann",
+  "workspaces": [
+    "apps/*",
+    "apps/desktop/e2e"
+  ],
+  "scripts": {
+    "dev": "turbo run dev --filter=@turnier-tt/web --filter=@turnier-tt/ws",
+    "desktop": "bun run --cwd apps/desktop tauri dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "oxlint --deny-warnings",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "e2e": "apps/desktop/e2e/run.sh",
+    "clean": "turbo run clean"
+  },
+  "devDependencies": {
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "turbo": "^2.11.17",
+    "typescript": "^7.1.2"
+  },
+  "engines": {
+    "bun": ">=1.5.0",
+    "node": ">=24"
+  },
+  "packageManager": "bun@1.5.0"
+}

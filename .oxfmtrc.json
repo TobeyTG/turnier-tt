@@ -1,8 +1,26 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "printWidth": 120,
-  "ignorePatterns": ["out", "src-tauri", "src/routeTree.gen.ts", "src/bindings.ts"],
-  "sortTailwindcss": {
-    "stylesheet": "./src/styles/index.css"
-  }
+  "ignorePatterns": [
+    "**/.next",
+    "**/out",
+    "**/dist",
+    "**/src-tauri",
+    "**/next-env.d.ts",
+    "apps/desktop/e2e/results",
+    "apps/desktop/src/routeTree.gen.ts",
+    "apps/desktop/src/bindings.ts",
+    "bun.lock",
+    "CHANGELOG.md"
+  ],
+  "overrides": [
+    {
+      "files": ["apps/desktop/**"],
+      "options": { "sortTailwindcss": { "stylesheet": "./apps/desktop/src/styles/index.css" } }
+    },
+    {
+      "files": ["apps/web/**"],
+      "options": { "sortTailwindcss": { "stylesheet": "./apps/web/src/app/globals.css" } }
+    }
+  ]
 }

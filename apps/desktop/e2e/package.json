@@ -1,9 +1,9 @@
 {
-  "name": "turnier-tt-e2e",
+  "name": "@turnier-tt/e2e",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "./run.sh"
+    "e2e": "./run.sh"
   },
   "devDependencies": {
     "@wdio/cli": "10.2.0",

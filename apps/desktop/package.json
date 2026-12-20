@@ -1,5 +1,5 @@
 {
-  "name": "turnier-tt",
+  "name": "@turnier-tt/desktop",
   "version": "0.0.6",
   "private": true,
   "description": "Tournament software for table tennis. Bachelor's thesis for the Media Informatics program at the Berliner Hochschule für Technik.",
@@ -8,11 +8,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsrs -b && vite build",
-    "lint": "oxlint --deny-warnings",
-    "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check",
+    "typecheck": "tsrs -b",
+    "test": "vitest run",
     "preview": "vite preview",
-    "test": "vitest",
     "tauri": "tauri",
     "seed:players": "bun scripts/seed-players.ts"
   },
@@ -53,12 +51,9 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "oxfmt": "^0.83.0",
-    "oxlint": "^1.98.0",
     "tailwindcss": "^4.3.5",
     "tsrs": "^7.1.0",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
-  },
-  "packageManager": "bun@1.5.0"
+  }
 }
