@@ -10,13 +10,15 @@ import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
+import { Toggle } from "@/components/ui/toggle";
+import { EyeOff } from "lucide-react";
 import { PartnerCell } from "@/features/doubles/PartnerCell";
 import { divisionQuery, participantsQuery } from "@/queries";
 import { playerName } from "@/utils/format";
 
 export const Route = createFileRoute("/_app/divisions/$divisionId/players")({
   staticData: { title: "Teilnehmer" },
-  validateSearch: z.object({ q: z.string().optional() }),
+  validateSearch: z.object({ q: z.string().optional(), hideClubs: z.boolean().optional() }),
   component: Participants,
 });
 
@@ -104,14 +106,14 @@ const partnerColumn = (divisionId: number, candidates: Participant[], mixed: boo
 
 function Participants() {
   const { divisionId } = Route.useParams();
-  const { q } = Route.useSearch();
+  const { q, hideClubs } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const { data: participants } = useSuspenseQuery(participantsQuery(divisionId));
   const { data: division } = useSuspenseQuery(divisionQuery(divisionId));
   const doubles = division.division_type === "double" || division.division_type === "mixed";
   const unpaired = doubles ? participants.filter((p) => !p.partner) : [];
   const columns = [
-    ...baseColumns,
+    ...baseColumns.filter((c) => !(hideClubs && c.id === "club")),
     ...(doubles ? [partnerColumn(divisionId, unpaired, division.division_type === "mixed")] : []),
     withdrawColumn(divisionId),
   ];
@@ -127,11 +129,21 @@ function Participants() {
       }
       getRowId={(p) => String(p.player.id)}
       search={q}
-      onSearchChange={(value) => navigate({ search: { q: value || undefined }, replace: true })}
+      onSearchChange={(value) => navigate({ search: (s) => ({ ...s, q: value || undefined }), replace: true })}
       emptyText="Noch keine Teilnehmer – Spieler unter „Spieler“ dieser Klasse zuordnen"
       toolbar={
         <div className="ml-auto flex items-center gap-2">
           {unpaired.length > 0 && <Badge variant="outline">{unpaired.length} ohne Partner</Badge>}
+          <Toggle
+            variant="outline"
+            pressed={!!hideClubs}
+            onPressedChange={(pressed) =>
+              navigate({ search: (s) => ({ ...s, hideClubs: pressed || undefined }), replace: true })
+            }
+          >
+            <EyeOff />
+            Vereine ausblenden
+          </Toggle>
           <OptionSelect
             options={seedCounts}
             value={seedCount}

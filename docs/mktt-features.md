@@ -40,7 +40,7 @@ More detail on MKTT functions will be added as it comes in.
 | Start numbers                                                                                | ❌         |                                                              |
 | Pair doubles/mixed (gender-aware), find players without partner                              | ✅         | Pairs seeded by summed TTR; the draw waits for every partner |
 | Assign players to teams                                                                      | ❌         |                                                              |
-| Hide club column (e.g. while seeding)                                                        | ❌         |                                                              |
+| Hide club column (e.g. while seeding)                                                        | ✅         | Participants page                                            |
 | Participant count per class (registered / present)                                           | 🟡         |                                                              |
 
 ## Registration desk
