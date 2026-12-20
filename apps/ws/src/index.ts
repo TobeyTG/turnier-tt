@@ -26,3 +26,9 @@ const server = Bun.serve({
 });
 
 console.log(`ws listening on :${server.port}`);
+
+// As PID 1 in a container, Bun has no default signal handlers.
+process.on("SIGTERM", () => {
+  server.stop();
+  process.exit(0);
+});
