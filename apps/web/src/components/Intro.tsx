@@ -1,5 +1,5 @@
 "use client";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import Tournaments from "@/components/Tournaments";
 
 export default function Intro() {
@@ -36,7 +36,7 @@ export default function Intro() {
             transition={{ delay: 0.8, duration: 0.5 }}
           ></motion.div>
         </div>
-        <h1 className="text-1xl font-bold text-center mb-4">Laufende Turniere:</h1>
+        <h1 className="text-1xl mb-4 text-center font-bold">Laufende Turniere:</h1>
         <Tournaments />
       </motion.div>
     </motion.main>

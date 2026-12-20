@@ -27,11 +27,11 @@ export default function Players({ division_id }: PlayersProps) {
 
   if (!playersQuery.data) {
     return (
-      <div className="grid place-items-center min-h-screen p-8">
+      <div className="grid min-h-screen place-items-center p-8">
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center space-x-4">
-              <div className="w-12 h-12 rounded-full border-4 border-primary border-t-transparent animate-spin"></div>
+              <div className="border-primary h-12 w-12 animate-spin rounded-full border-4 border-t-transparent"></div>
               <h2 className="text-2xl font-semibold">Loading...</h2>
             </div>
           </CardContent>
@@ -40,12 +40,12 @@ export default function Players({ division_id }: PlayersProps) {
     );
   }
 
-  const sortedPlayers = playersQuery.data.sort((a, b) => b.player.ttr - a.player.ttr);
+  const sortedPlayers = playersQuery.data.toSorted((a, b) => b.player.ttr - a.player.ttr);
 
   return (
-    <Card className="w-full max-w-4xl mx-auto mt-8">
+    <Card className="mx-auto mt-8 w-full max-w-4xl">
       <CardHeader>
-        <CardTitle className="text-2xl font-bold text-center">Teilnehmende Spieler</CardTitle>
+        <CardTitle className="text-center text-2xl font-bold">Teilnehmende Spieler</CardTitle>
       </CardHeader>
       <CardContent>
         <Table>
@@ -64,7 +64,7 @@ export default function Players({ division_id }: PlayersProps) {
                 <TableCell className="font-medium">{index + 1}</TableCell>
                 <TableCell>{player.player.first_name}</TableCell>
                 <TableCell>{player.player.last_name}</TableCell>
-                <TableCell className="hidden md:table-cell max-w-[200px] truncate">{player.player.club}</TableCell>
+                <TableCell className="hidden max-w-[200px] truncate md:table-cell">{player.player.club}</TableCell>
                 <TableCell className="text-right">{player.player.ttr}</TableCell>
               </TableRow>
             ))}

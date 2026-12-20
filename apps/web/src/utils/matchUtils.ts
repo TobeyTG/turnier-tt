@@ -43,7 +43,7 @@ export const calcuateWinLossRatioGame = (
     group: GroupType;
     sets: MatchSet[];
   }[],
-  playerId: string
+  playerId: string,
 ): [number, number] => {
   let wins = 0;
   let losses = 0;
@@ -64,7 +64,7 @@ export const calcuateWinLossRatioGame = (
           losses++;
         }
       }
-    }
+    },
   );
 
   return [wins, losses];
@@ -78,7 +78,7 @@ export const calcuateWinLossRatioSet = (
     group: GroupType | null;
     sets: MatchSet[];
   }[],
-  playerId: string
+  playerId: string,
 ): [number, number] => {
   let setsWon = 0;
   let setsLost = 0;
@@ -103,7 +103,7 @@ export const calcuateWinLossRatioSet = (
           }
         }
       }
-    }
+    },
   );
 
   return [setsWon, setsLost];
@@ -117,7 +117,7 @@ export const calcuateWinLossRatioScore = (
     group: GroupType;
     sets: MatchSet[];
   }[],
-  playerId: string
+  playerId: string,
 ): [number, number] => {
   let pointsWon = 0;
   let pointsLost = 0;
@@ -136,7 +136,7 @@ export const calcuateWinLossRatioScore = (
           pointsLost += matchStats.player1_scores[i];
         }
       }
-    }
+    },
   );
 
   return [pointsWon, pointsLost];
@@ -150,9 +150,9 @@ export const sortPlayers = (
     player2: Player;
     group: GroupType;
     sets: MatchSet[];
-  }[]
+  }[],
 ): Player[] => {
-  return players.sort((a, b) => {
+  return players.toSorted((a, b) => {
     const aWinLoss = calcuateWinLossRatioGame(matches, a.id);
     const bWinLoss = calcuateWinLossRatioGame(matches, b.id);
 

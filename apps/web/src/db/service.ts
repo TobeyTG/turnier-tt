@@ -133,8 +133,8 @@ export async function saveToDb(data: SyncType) {
               .where(
                 and(
                   eq(divisionTable.id, division.id + data.tournament.uuid),
-                  eq(divisionTable.tournament_id, data.tournament.uuid)
-                )
+                  eq(divisionTable.tournament_id, data.tournament.uuid),
+                ),
               );
             break;
           case DestinationTable.TOURNAMENT:
@@ -169,8 +169,8 @@ export async function saveToDb(data: SyncType) {
                 and(
                   eq(playerDivisionTable.player_id, player_division.player_id + data.tournament.uuid),
                   eq(playerDivisionTable.division_id, player_division.division_id + data.tournament.uuid),
-                  eq(playerDivisionTable.tournament_id, data.tournament.uuid)
-                )
+                  eq(playerDivisionTable.tournament_id, data.tournament.uuid),
+                ),
               );
             break;
           case DestinationTable.GROUP:
@@ -185,8 +185,8 @@ export async function saveToDb(data: SyncType) {
               .where(
                 and(
                   eq(groupTable.id, group.id + data.tournament.uuid),
-                  eq(groupTable.division_id, group.division_id + data.tournament.uuid)
-                )
+                  eq(groupTable.division_id, group.division_id + data.tournament.uuid),
+                ),
               );
             break;
 
@@ -202,14 +202,13 @@ export async function saveToDb(data: SyncType) {
               .where(
                 and(
                   eq(groupPlayerTable.player_id, group_player.player_id + data.tournament.uuid),
-                  eq(groupPlayerTable.group_id, group_player.group_id + data.tournament.uuid)
-                )
+                  eq(groupPlayerTable.group_id, group_player.group_id + data.tournament.uuid),
+                ),
               );
             break;
 
           case DestinationTable.MATCH:
             const match = data.event.data as Match;
-            console.log(match.player1 ? "player1" : "no player1");
             await db
 
               .update(matchTable)
@@ -228,8 +227,8 @@ export async function saveToDb(data: SyncType) {
                   eq(matchTable.division_id, match.division_id + data.tournament.uuid),
                   match.group_id
                     ? eq(matchTable.group_id, match.group_id + data.tournament.uuid)
-                    : isNull(matchTable.group_id)
-                )
+                    : isNull(matchTable.group_id),
+                ),
               );
             break;
           case DestinationTable.SET:
@@ -244,8 +243,8 @@ export async function saveToDb(data: SyncType) {
               .where(
                 and(
                   eq(matchSetTable.id, set.id + data.tournament.uuid),
-                  eq(matchSetTable.match_id, set.match_id + data.tournament.uuid)
-                )
+                  eq(matchSetTable.match_id, set.match_id + data.tournament.uuid),
+                ),
               );
             break;
         }
@@ -259,8 +258,8 @@ export async function saveToDb(data: SyncType) {
               .where(
                 and(
                   eq(divisionTable.id, String(division.id + data.tournament.uuid)),
-                  eq(divisionTable.tournament_id, data.tournament.uuid)
-                )
+                  eq(divisionTable.tournament_id, data.tournament.uuid),
+                ),
               );
             break;
           case DestinationTable.TOURNAMENT:
@@ -274,8 +273,8 @@ export async function saveToDb(data: SyncType) {
               .where(
                 and(
                   eq(playerTable.id, String(player.id + data.tournament.uuid)),
-                  eq(playerTable.tournament_id, data.tournament.uuid)
-                )
+                  eq(playerTable.tournament_id, data.tournament.uuid),
+                ),
               );
             break;
           case DestinationTable.PLAYER_DIVISION:
@@ -286,8 +285,8 @@ export async function saveToDb(data: SyncType) {
                 and(
                   eq(playerDivisionTable.player_id, String(player_division.player_id + data.tournament.uuid)),
                   eq(playerDivisionTable.division_id, String(player_division.division_id + data.tournament.uuid)),
-                  eq(playerDivisionTable.tournament_id, data.tournament.uuid)
-                )
+                  eq(playerDivisionTable.tournament_id, data.tournament.uuid),
+                ),
               );
             break;
           case DestinationTable.GROUP:
@@ -297,20 +296,19 @@ export async function saveToDb(data: SyncType) {
               .where(
                 and(
                   eq(groupTable.id, String(group.id + data.tournament.uuid)),
-                  eq(groupTable.division_id, String(group.division_id + data.tournament.uuid))
-                )
+                  eq(groupTable.division_id, String(group.division_id + data.tournament.uuid)),
+                ),
               );
             break;
           case DestinationTable.GROUP_PLAYER:
             const group_player = data.event.data as GroupPlayer;
-            console.log(group_player);
             await db
               .delete(groupPlayerTable)
               .where(
                 and(
                   eq(groupPlayerTable.player_id, String(group_player.player_id + data.tournament.uuid)),
-                  eq(groupPlayerTable.group_id, String(group_player.group_id + data.tournament.uuid))
-                )
+                  eq(groupPlayerTable.group_id, String(group_player.group_id + data.tournament.uuid)),
+                ),
               );
             break;
           case DestinationTable.MATCH:
@@ -321,8 +319,8 @@ export async function saveToDb(data: SyncType) {
                 and(
                   eq(matchTable.id, String(match.id + data.tournament.uuid)),
                   eq(matchTable.division_id, String(match.division_id + data.tournament.uuid)),
-                  eq(matchTable.group_id, String(match.group_id + data.tournament.uuid))
-                )
+                  eq(matchTable.group_id, String(match.group_id + data.tournament.uuid)),
+                ),
               );
             break;
           case DestinationTable.SET:
@@ -332,22 +330,26 @@ export async function saveToDb(data: SyncType) {
               .where(
                 and(
                   eq(matchSetTable.id, String(set.id + data.tournament.uuid)),
-                  eq(matchSetTable.match_id, String(set.match_id + data.tournament.uuid))
-                )
+                  eq(matchSetTable.match_id, String(set.match_id + data.tournament.uuid)),
+                ),
               );
             break;
         }
         break;
       default:
         throw new Error("Invalid sync type");
-        break;
     }
   } catch (error) {
     console.error("Error saving to database:", error);
-    throw new Error("Failed to save to database");
+    throw new Error("Failed to save to database", { cause: error });
   } finally {
-    await fetch(`${process.env.WEBSOCKET_REST_URL}/refetch` || "", {
-      method: "GET",
-    });
+    await notifyClients();
   }
+}
+
+/** Tells open browsers to refetch. Best effort: a down ws service must not fail the sync. */
+export async function notifyClients() {
+  await fetch(`${process.env.WEBSOCKET_REST_URL}/refetch`).catch((error) =>
+    console.error("Could not notify the ws service:", error),
+  );
 }

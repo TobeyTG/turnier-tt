@@ -18,7 +18,8 @@ const geistMono = localFont({
 
 export const metadata: Metadata = {
   title: "TurnierTT-Live",
-  description: "TurnierTT-Live ist eine Plattform zur Anzeige von laufenden Tischtennis-Turnieren. Für den Einsatz wird die Turnier-TT-Software benötigt.",
+  description:
+    "TurnierTT-Live ist eine Plattform zur Anzeige von laufenden Tischtennis-Turnieren. Für den Einsatz wird die Turnier-TT-Software benötigt.",
   icons: [
     {
       url: "/favicon.ico",
@@ -33,11 +34,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="de">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-50 text-black`}>
-        <Header />{" "}
+    <html lang="de" className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body className="bg-gray-50 text-black antialiased">
+        <Header />
         <ReactQueryProvider>
-          {" "}
           <Websocket />
           {children}
         </ReactQueryProvider>

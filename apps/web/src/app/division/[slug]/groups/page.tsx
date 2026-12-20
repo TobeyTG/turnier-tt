@@ -7,7 +7,7 @@ export default function Page() {
   const params = useParams<{ slug: string }>();
 
   return (
-    <div className="flex flex-col justify-center items-center">
+    <div className="flex flex-col items-center justify-center">
       <Groups division_id={params.slug} />
     </div>
   );

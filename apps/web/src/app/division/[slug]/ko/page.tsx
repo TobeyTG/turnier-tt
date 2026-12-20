@@ -17,11 +17,11 @@ export default function Page() {
 
   if (matchesQuery.isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen p-8 font-[family-name:var(--font-geist-sans)]">
-        <div className="h-8 w-3/4 mb-8 bg-gray-200 animate-pulse rounded" />
-        <div className="flex flex-row flex-wrap md:w-1/2 justify-center gap-8 w-full">
+      <div className="flex min-h-screen flex-col items-center justify-center p-8 font-[family-name:var(--font-geist-sans)]">
+        <div className="mb-8 h-8 w-3/4 animate-pulse rounded-sm bg-gray-200" />
+        <div className="flex w-full flex-row flex-wrap justify-center gap-8 md:w-1/2">
           {[...Array(3)].map((_, index) => (
-            <div key={index} className="h-10 w-24 bg-gray-200 animate-pulse rounded" />
+            <div key={index} className="h-10 w-24 animate-pulse rounded-sm bg-gray-200" />
           ))}
         </div>
       </div>
@@ -30,11 +30,11 @@ export default function Page() {
 
   if (!matchesQuery.data || matchesQuery.data.length === 0) {
     return (
-      <div className="grid place-items-center min-h-screen p-8 font-[family-name:var(--font-geist-sans)]">
-        <div className="text-center space-y-4">
+      <div className="grid min-h-screen place-items-center p-8 font-[family-name:var(--font-geist-sans)]">
+        <div className="space-y-4 text-center">
           <h1 className="text-4xl font-bold text-red-600">404</h1>
           <p className="text-xl">Keine Daten gefunden</p>
-          <button className="font-bold bg-green-600 text-white p-2 rounded-md transition-colors duration-200 hover:bg-green-700">
+          <button className="rounded-md bg-green-600 p-2 font-bold text-white transition-colors duration-200 hover:bg-green-700">
             <Link href="/">Geh zur Startseite</Link>
           </button>
         </div>
@@ -42,7 +42,7 @@ export default function Page() {
     );
   }
 
-  const matchesSorted = matchesQuery.data.sort((a, b) => {
+  const matchesSorted = matchesQuery.data.toSorted((a, b) => {
     const roundDiff = (a?.match.round ?? 0) - (b?.match.round ?? 0);
     if (roundDiff !== 0) return roundDiff;
 
@@ -51,7 +51,6 @@ export default function Page() {
 
     return tidNumA - tidNumB;
   });
-  console.log(matchesSorted);
 
   const rounds = Math.max(...matchesSorted.map((match) => match.match.round ?? 0));
 
@@ -104,7 +103,7 @@ function MatchCard({ match, player1, player2, sets }: MatchCardProps) {
             group: null,
           },
         ],
-        player1.id
+        player1.id,
       );
     }
     return [0, 0];
@@ -112,11 +111,11 @@ function MatchCard({ match, player1, player2, sets }: MatchCardProps) {
 
   return (
     <div className="relative mb-4 last:mb-0">
-      <div className="flex w-48 flex-col justify-center rounded border bg-white p-2 shadow-md">
+      <div className="flex w-48 flex-col justify-center rounded-sm border bg-white p-2 shadow-md">
         <div
           className={cn(
             "mt-1 flex items-center justify-between",
-            match.winner === player1?.id ? "bg-green-100" : match.winner === player2?.id ? "bg-red-100" : ""
+            match.winner === player1?.id ? "bg-green-100" : match.winner === player2?.id ? "bg-red-100" : "",
           )}
         >
           <div className="max-w-fit">{player1 ? `${player1?.first_name} ${player1?.last_name}` : "TBD"}</div>
@@ -126,7 +125,7 @@ function MatchCard({ match, player1, player2, sets }: MatchCardProps) {
         <div
           className={cn(
             "mt-1 flex items-center justify-between",
-            match.winner === player2?.id ? "bg-green-100 font-bold" : match.winner === player1?.id ? "bg-red-100" : ""
+            match.winner === player2?.id ? "bg-green-100 font-bold" : match.winner === player1?.id ? "bg-red-100" : "",
           )}
         >
           <div className="max-w-fit">{player2 ? `${player2?.first_name} ${player2?.last_name}` : "TBD"}</div>

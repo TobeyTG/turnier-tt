@@ -80,10 +80,8 @@ export const groupPlayerTable = pgTable("group_player", {
 
 export const matchTable = pgTable("match", {
   id: varchar("id").primaryKey(),
-  player1: varchar("player1")
-    .references(() => playerTable.id, { onDelete: "cascade" }),
-  player2: varchar("player2")
-    .references(() => playerTable.id, { onDelete: "cascade" }),
+  player1: varchar("player1").references(() => playerTable.id, { onDelete: "cascade" }),
+  player2: varchar("player2").references(() => playerTable.id, { onDelete: "cascade" }),
   division_id: varchar("division_id")
     .notNull()
     .references(() => divisionTable.id, { onDelete: "cascade" }),

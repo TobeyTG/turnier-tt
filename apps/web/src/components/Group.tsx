@@ -29,7 +29,7 @@ export const TournamentGroup = ({ players, group, matches }: GroupProps) => {
   const sortedPlayers = sortPlayers(players, matches);
 
   return (
-    <Card className="w-full max-w-4xl mx-auto">
+    <Card className="mx-auto w-full max-w-4xl">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-2xl font-bold">{group.name}</CardTitle>
         <Badge variant="secondary" className="text-sm">
@@ -38,7 +38,7 @@ export const TournamentGroup = ({ players, group, matches }: GroupProps) => {
       </CardHeader>
       <CardContent>
         <Table>
-          <TableHeader className="border-sky-500 border-b-2 border-solid">
+          <TableHeader className="border-b-2 border-solid border-sky-500">
             <TableRow>
               <TableHead className="w-[50px]">POS</TableHead>
               <TableHead>NAME</TableHead>

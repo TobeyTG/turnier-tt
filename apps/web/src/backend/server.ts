@@ -1,5 +1,4 @@
 "use server";
-import "dotenv/config";
 import { drizzle } from "drizzle-orm/node-postgres";
 import {
   divisionTable,
@@ -87,7 +86,7 @@ export async function getGroupsWithDataByDivisionId(division_id: string) {
       const players = await getPlayersByGroup(group.id);
       const matches = await getMatchesByGroup(group.id);
       return { group: group, players, matches };
-    })
+    }),
   );
 
   return groupsWithPlayers;
@@ -109,7 +108,7 @@ export async function getGroupsAndPlayers(division_id: string) {
     groups.map(async (group) => {
       const players = await getPlayersByGroup(group.id);
       return { ...group, players };
-    })
+    }),
   );
 
   return groupsWithPlayers;
@@ -135,7 +134,7 @@ export async function getMatchesByGroup(group_id: string) {
         group: group[0],
         sets,
       };
-    })
+    }),
   );
 
   return matchData;
@@ -160,7 +159,7 @@ export async function getKoMatchesByDivisionID(division_id: string) {
         player2: player2[0],
         sets,
       };
-    })
+    }),
   );
 
   return matchData;

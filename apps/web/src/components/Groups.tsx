@@ -30,11 +30,11 @@ export default function Groups({ division_id }: GroupsProps) {
 
   if (!groupsDataQuery.data || !divisionQuery.data) {
     return (
-      <div className="grid place-items-center min-h-screen p-8 font-[family-name:var(--font-geist-sans)]">
-        <div className="text-center space-y-4">
+      <div className="grid min-h-screen place-items-center p-8 font-[family-name:var(--font-geist-sans)]">
+        <div className="space-y-4 text-center">
           <h1 className="text-4xl font-bold text-red-600">404</h1>
           <p className="text-xl">Keine Daten gefunden</p>
-          <button className="font-bold bg-green-600 text-white p-2 rounded-md transition-colors duration-200 hover:bg-green-700">
+          <button className="rounded-md bg-green-600 p-2 font-bold text-white transition-colors duration-200 hover:bg-green-700">
             <Link href="/">Geh zur Startseite</Link>
           </button>
         </div>
@@ -44,10 +44,10 @@ export default function Groups({ division_id }: GroupsProps) {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h2 className="flex items-center text-center justify-center mb-4 w-full text-2xl font-bold">
+      <h2 className="mb-4 flex w-full items-center justify-center text-center text-2xl font-bold">
         Gruppen von {divisionQuery.data?.name}
       </h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
         {groupsDataQuery.data?.map((group) => (
           <Group
             key={group.group.id}
@@ -65,10 +65,10 @@ const LoadingSkeleton = () => (
   <div className="container mx-auto px-4 py-8">
     <Card className="mb-8">
       <CardHeader>
-        <Skeleton className="h-9 w-[300px] mx-auto" />
+        <Skeleton className="mx-auto h-9 w-[300px]" />
       </CardHeader>
     </Card>
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
       {[...Array(4)].map((_, index) => (
         <Card key={index}>
           <CardHeader>
