@@ -44,6 +44,27 @@ function PresentSwitch({ participant }: { participant: Participant }) {
   return <Switch checked={participant.is_present} onCheckedChange={() => toggle.mutate()} aria-label="Anwesend" />;
 }
 
+function DirectKoSwitch({ divisionId, participant }: { divisionId: number; participant: Participant }) {
+  const toggle = useMutation({
+    mutationFn: () => commands.setDirectKo(divisionId, participant.player.id, !participant.direct_ko),
+  });
+  return (
+    <Switch
+      checked={participant.direct_ko}
+      onCheckedChange={() => toggle.mutate()}
+      aria-label={`${playerName(participant.player, participant.partner)} direkt ins KO`}
+    />
+  );
+}
+
+/** Directly qualified players skip the group draw and enter the KO as top seeds. */
+const directKoColumn = (divisionId: number) =>
+  column.display({
+    id: "directKo",
+    header: "Direkt ins KO",
+    cell: (info) => <DirectKoSwitch divisionId={divisionId} participant={info.row.original} />,
+  });
+
 function WithdrawCell({ divisionId, participant }: { divisionId: number; participant: Participant }) {
   const withdraw = useMutation({ mutationFn: () => commands.withdrawPlayer(divisionId, participant.player.id) });
   if (participant.withdrawn) return <Badge variant="outline">zurückgezogen</Badge>;
@@ -115,6 +136,7 @@ function Participants() {
   const columns = [
     ...baseColumns.filter((c) => !(hideClubs && c.id === "club")),
     ...(doubles ? [partnerColumn(divisionId, unpaired, division.division_type === "mixed")] : []),
+    ...(division.cup_system ? [] : [directKoColumn(divisionId)]),
     withdrawColumn(divisionId),
   ];
   const [seedCount, setSeedCount] = useState<keyof typeof seedCounts>("4");

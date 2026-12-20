@@ -57,6 +57,8 @@ export const commands = {
 	withdrawPlayer: (divisionId: number, playerId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("withdraw_player", { divisionId, playerId }, options),
 	/** Remembers that these score sheets went to the printer. */
 	markSheetsPrinted: (matchIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<null>("mark_sheets_printed", { matchIds }, options),
+	/** Marks a player as directly qualified for the KO stage, or takes it back. */
+	setDirectKo: (divisionId: number, playerId: number, directKo: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_direct_ko", { divisionId, playerId, directKo }, options),
 	truncateAllTables: (options?: InvokeOptions) => __TAURI_INVOKE<null>("truncate_all_tables", undefined, options),
 	backupDatabase: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("backup_database", { path }, options),
 	/** Replaces the whole tournament with the backup at `path`. */
@@ -354,6 +356,8 @@ export type Participant_Deserialize = {
 	set_position?: number | null,
 	/**  Withdrew (injury); remaining matches are lost by walkover. */
 	withdrawn: boolean,
+	/**  Directly qualified for the KO stage: not drawn into a group. */
+	direct_ko: boolean,
 };
 
 export type Participant_Serialize = {
@@ -364,6 +368,8 @@ export type Participant_Serialize = {
 	set_position: number | null,
 	/**  Withdrew (injury); remaining matches are lost by walkover. */
 	withdrawn: boolean,
+	/**  Directly qualified for the KO stage: not drawn into a group. */
+	direct_ko: boolean,
 };
 
 export type Player = Player_Serialize | Player_Deserialize;
@@ -376,6 +382,7 @@ export type PlayerDivision_Deserialize = {
 	/**  The partner in a doubles or mixed division; the pair is this one registration. */
 	partner_id?: number | null,
 	withdrawn: boolean,
+	direct_ko: boolean,
 };
 
 export type PlayerDivision_Serialize = {
@@ -386,6 +393,7 @@ export type PlayerDivision_Serialize = {
 	/**  The partner in a doubles or mixed division; the pair is this one registration. */
 	partner_id: number | null,
 	withdrawn: boolean,
+	direct_ko: boolean,
 };
 
 export type PlayerImport = PlayerImport_Serialize | PlayerImport_Deserialize;

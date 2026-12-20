@@ -93,6 +93,20 @@ pub async fn withdraw_player(
     Ok(())
 }
 
+/// Marks a player as directly qualified for the KO stage, or takes it back.
+#[tauri::command]
+pub async fn set_direct_ko(
+    state: State<'_, AppState>,
+    division_id: i32,
+    player_id: i32,
+    direct_ko: bool,
+) -> AppResult<()> {
+    service::PlayerDivisionService::set_direct_ko(&state.db, division_id, player_id, direct_ko)
+        .await?;
+    state.changed();
+    Ok(())
+}
+
 /// Remembers that these score sheets went to the printer.
 #[tauri::command]
 pub async fn mark_sheets_printed(state: State<'_, AppState>, match_ids: Vec<i32>) -> AppResult<()> {

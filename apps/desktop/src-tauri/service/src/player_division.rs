@@ -12,6 +12,8 @@ pub struct Participant {
     pub set_position: Option<i32>,
     /// Withdrew (injury); remaining matches are lost by walkover.
     pub withdrawn: bool,
+    /// Directly qualified for the KO stage: not drawn into a group.
+    pub direct_ko: bool,
 }
 
 /// Doubles and mixed pairs are seeded by the sum of both TTRs.
@@ -42,6 +44,7 @@ impl PlayerDivisionService {
                     is_present: entry.is_present.unwrap_or(false),
                     set_position: entry.set_position,
                     withdrawn: entry.withdrawn,
+                    direct_ko: entry.direct_ko,
                 })
             })
             .collect();
@@ -93,6 +96,22 @@ impl PlayerDivisionService {
                 ))
             })
             .collect())
+    }
+
+    /// Marks a player (or pair) as directly qualified for the KO stage, or takes it back.
+    pub async fn set_direct_ko(
+        db: &DatabaseConnection,
+        division_id: i32,
+        player_id: i32,
+        direct_ko: bool,
+    ) -> Result<(), DbErr> {
+        player_division::Entity::update_many()
+            .col_expr(player_division::Column::DirectKo, direct_ko.into())
+            .filter(player_division::Column::DivisionId.eq(division_id))
+            .filter(player_division::Column::PlayerId.eq(player_id))
+            .exec(db)
+            .await?;
+        Ok(())
     }
 
     /// Refuses to draw a doubles or mixed division while players are still without a partner.
@@ -184,6 +203,7 @@ impl PlayerDivisionService {
             set_position: Set(None),
             partner_id: Set(None),
             withdrawn: Set(false),
+            direct_ko: Set(false),
         }
         .insert(&txn)
         .await?;

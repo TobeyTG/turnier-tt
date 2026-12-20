@@ -82,7 +82,19 @@ impl KoService {
         }
 
         let places = Ord::max(division.qualifying_places.unwrap_or(2), 1) as u32;
-        let mut entrants = Vec::new();
+        // Direct qualifiers come first, without a group, so the draw seeds them ahead of the
+        // group winners.
+        let mut entrants: Vec<KoEntrant> = PlayerDivisionService::participants(db, division_id)
+            .await?
+            .into_iter()
+            .filter(|p| p.direct_ko && !p.withdrawn)
+            .map(|p| KoEntrant {
+                player: p.player,
+                partner: p.partner,
+                group: None,
+                place: 1,
+            })
+            .collect();
         for g in groups {
             for standing in StandingsService::group(db, g.id).await? {
                 if standing.position <= places {

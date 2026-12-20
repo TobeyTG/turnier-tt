@@ -5,7 +5,9 @@ use common::*;
 use rand::SeedableRng;
 use rand::rngs::StdRng;
 use sea_orm::*;
-use service::{GroupStageService, KoDrawMode, KoError, KoService, ResultService};
+use service::{
+    GroupStageService, KoDrawMode, KoError, KoService, PlayerDivisionService, ResultService,
+};
 
 async fn ko_matches(db: &DatabaseConnection, division_id: i32) -> Vec<r#match::Model> {
     r#match::Entity::find()
@@ -267,4 +269,38 @@ async fn no_match_for_third_place_unless_the_division_plays_one() {
             .iter()
             .all(|m| !m.third_place)
     );
+}
+
+#[tokio::test]
+async fn direct_qualifiers_skip_the_groups_and_get_the_top_seeds() {
+    let db = db().await;
+    let division = add_division(&db, None).await;
+    let mut ids = Vec::new();
+    for i in 0..6 {
+        let p = add_player_with_club(&db, &format!("P{i}"), &format!("C{i}"), 1000 + i * 10).await;
+        enroll(&db, p, division).await;
+        ids.push(p);
+    }
+    let star = ids[0];
+    PlayerDivisionService::set_direct_ko(&db, division, star, true)
+        .await
+        .unwrap();
+    assert!(
+        GroupStageService::players_without_group(&db, division)
+            .await
+            .unwrap()
+            .iter()
+            .all(|p| p.player.id != star)
+    );
+    GroupStageService::setup(&db, division, 1, 3).await.unwrap();
+    GroupStageService::draw(&db, division, &mut StdRng::seed_from_u64(2))
+        .await
+        .unwrap();
+    play_group_stage(&db, division).await;
+
+    let entrants = KoService::entrants(&db, division).await.unwrap();
+    assert_eq!(entrants.len(), 4);
+    assert_eq!(entrants[0].player.id, star);
+    assert_eq!(entrants[0].group, None);
+    assert!(entrants[1..].iter().all(|e| e.player.id != star));
 }

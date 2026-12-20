@@ -54,6 +54,7 @@ impl GroupStageService {
         let partners = PlayerDivisionService::partners(&txn, division_id).await?;
         let entrants: Vec<Entrant> = player_division::Entity::find()
             .filter(player_division::Column::DivisionId.eq(division_id))
+            .filter(player_division::Column::DirectKo.eq(false))
             .find_also_related(player::Entity)
             .all(&txn)
             .await?
@@ -160,7 +161,7 @@ impl GroupStageService {
         Ok(PlayerDivisionService::participants(db, division_id)
             .await?
             .into_iter()
-            .filter(|p| !grouped.contains(&p.player.id))
+            .filter(|p| !p.direct_ko && !grouped.contains(&p.player.id))
             .collect())
     }
 
