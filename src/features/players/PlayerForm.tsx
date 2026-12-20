@@ -1,11 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
-import { InputField, SelectField } from "@/components/form/fields";
+import { CreatableComboboxField, InputField, SelectField } from "@/components/form/fields";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
-import { divisionsQuery } from "@/queries";
+import { divisionsQuery, playersQuery } from "@/queries";
 import { playerSchema, type PlayerFormValues } from "./schema";
 
 const genders = { men: "männlich", woman: "weiblich" } as const;
@@ -18,6 +18,13 @@ interface PlayerFormProps {
 
 export function PlayerForm({ defaultValues, submitLabel, onSubmit }: PlayerFormProps) {
   const { data: divisions } = useSuspenseQuery(divisionsQuery);
+  const { data: clubs } = useSuspenseQuery({
+    ...playersQuery,
+    select: (players) =>
+      [...new Set(players.flatMap((player) => (player.club ? [player.club] : [])))].toSorted((a, b) =>
+        a.localeCompare(b, "de"),
+      ),
+  });
   const {
     register,
     control,
@@ -31,7 +38,17 @@ export function PlayerForm({ defaultValues, submitLabel, onSubmit }: PlayerFormP
       <FieldGroup className="grid grid-cols-2 gap-4">
         <InputField label="Vorname" error={errors.first_name} {...register("first_name")} />
         <InputField label="Nachname" error={errors.last_name} {...register("last_name")} />
-        <InputField label="Verein" error={errors.club} {...register("club")} />
+        <div className="col-span-2">
+          <CreatableComboboxField
+            control={control}
+            name="club"
+            label="Verein"
+            options={clubs}
+            placeholder="Verein wählen oder eingeben"
+            createLabel={(club) => `„${club}“ neu anlegen`}
+          />
+        </div>
+
         <SelectField control={control} name="gender" label="Geschlecht" options={genders} />
         <InputField label="Jahrgang" type="number" error={errors.birth_year} {...register("birth_year", number)} />
         <InputField label="TTR" type="number" error={errors.ttr} {...register("ttr", number)} />

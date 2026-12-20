@@ -39,6 +39,20 @@ describe("forms", () => {
     await expect($("td=Boll")).toBeDisplayed();
   });
 
+  it("offers clubs that are already in the database, or creates a new one", async () => {
+    await $("button*=Neuer Spieler").click();
+    await (await byLabel("Vorname")).setValue("Dimitrij");
+    await (await byLabel("Nachname")).setValue("Ovtcharov");
+    await (await byLabel("Verein")).setValue("nord");
+    await $('[role="option"]=TTC Nord').click();
+    await expect(await byLabel("Verein")).toHaveValue("TTC Nord");
+    await (await byLabel("Verein")).setValue("TTF Ochsenhausen");
+    await $('[role="option"]*=„TTF Ochsenhausen“ neu anlegen').click();
+    await expect(await byLabel("Verein")).toHaveValue("TTF Ochsenhausen");
+    await $("button=Spieler anlegen").click();
+    await expect($("td=TTF Ochsenhausen")).toBeDisplayed();
+  });
+
   it("lists the player as a participant of the division", async () => {
     await $('[data-sidebar="menu-sub-button"]*=Herren A').click();
     await $("a=Teilnehmer").click();
