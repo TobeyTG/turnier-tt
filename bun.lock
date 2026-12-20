@@ -68,7 +68,6 @@
     },
     "apps/web": {
       "name": "@turnier-tt/web",
-      "version": "0.2.0",
       "dependencies": {
         "@tanstack/react-query": "^5.108.9",
         "class-variance-authority": "^0.7.1",
@@ -83,6 +82,7 @@
       },
       "devDependencies": {
         "@tailwindcss/postcss": "^4.3.5",
+        "@types/bun": "^1.5.0",
         "@types/node": "^26.6.12",
         "@types/pg": "^8.23.1",
         "@types/react": "^19.3.4",
@@ -96,7 +96,6 @@
     },
     "apps/ws": {
       "name": "@turnier-tt/ws",
-      "version": "0.2.0",
       "devDependencies": {
         "@types/bun": "^1.5.0",
         "tsrs": "^7.1.0",

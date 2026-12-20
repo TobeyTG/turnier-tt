@@ -13,14 +13,20 @@ import { printersQuery } from "@/queries";
 import type { Tournament } from "@/types/db";
 import { intIn, text } from "@/utils/validation";
 
-const schema = z.object({
-  name: text(80),
-  place: text(80),
-  table_number: intIn(1, 200, "die Anzahl Tische"),
-  print_on_shout: z.boolean(),
-  printer: z.string(),
-  sync_data: z.boolean(),
-});
+const schema = z
+  .object({
+    name: text(80),
+    place: text(80),
+    table_number: intIn(1, 200, "die Anzahl Tische"),
+    print_on_shout: z.boolean(),
+    printer: z.string(),
+    sync_data: z.boolean(),
+    sync_token: z.string().trim().max(200, "Höchstens 200 Zeichen"),
+  })
+  .refine((values) => !values.sync_data || values.sync_token !== "", {
+    path: ["sync_token"],
+    message: "Ohne Zugangsschlüssel lehnt Turnier-TT Live die Übertragung ab",
+  });
 type Values = z.infer<typeof schema>;
 
 export function TournamentForm({ tournament }: { tournament: Tournament }) {
@@ -42,6 +48,7 @@ export function TournamentForm({ tournament }: { tournament: Tournament }) {
       print_on_shout: tournament.print_on_shout,
       printer: tournament.printer,
       sync_data: tournament.sync_data,
+      sync_token: tournament.sync_token,
     },
   });
   const testPrint = useMutation({ mutationFn: () => printTestPage(getValues("printer")) });
@@ -95,7 +102,17 @@ export function TournamentForm({ tournament }: { tournament: Tournament }) {
           <CardDescription>Ergebnisse online veröffentlichen.</CardDescription>
         </CardHeader>
         <CardContent>
-          <SwitchField control={control} name="sync_data" label="Ergebnisse live übertragen" />
+          <FieldGroup className="gap-4">
+            <SwitchField control={control} name="sync_data" label="Ergebnisse live übertragen" />
+            <InputField
+              label="Zugangsschlüssel"
+              type="password"
+              autoComplete="off"
+              description="Steht in der Server-Konfiguration als LIVE_SYNC_TOKEN."
+              error={errors.sync_token}
+              {...register("sync_token")}
+            />
+          </FieldGroup>
         </CardContent>
       </Card>
       <div>

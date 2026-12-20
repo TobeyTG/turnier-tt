@@ -74,8 +74,9 @@ bun run --cwd apps/web db:push       # create the tables
 bun run dev                          # web on :3001, ws on :8080
 ```
 
-To sync from a local desktop app, start it with `LIVE_SYNC_URL=http://localhost:3001/api/sync` and
-`LIVE_DELETE_URL=http://localhost:3001/api/delete`, and switch on live sync in its settings.
+To sync from a local desktop app, set `LIVE_SYNC_TOKEN` in `apps/web/.env`, start the app with
+`LIVE_SYNC_URL=http://localhost:3001/api/sync` and `LIVE_DELETE_URL=http://localhost:3001/api/delete`, and enter the
+same token as Zugangsschlüssel when switching on live sync in its settings.
 
 ## Scripts
 

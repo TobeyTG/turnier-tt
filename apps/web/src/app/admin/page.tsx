@@ -1,5 +1,5 @@
 "use client";
-import { deleteAllData } from "@/backend/server";
+import { deleteAllData } from "./actions";
 
 export default function Admin() {
   return (

@@ -50,6 +50,10 @@ The app posts outbox events to `LIVE_SYNC_URL` and asks `LIVE_DELETE_URL` to rem
 have both compiled in from the build environment (GitHub variables of the same name). In development, set them in
 the environment or in `src-tauri/.env`; a runtime value always wins.
 
+Every request carries the access key from Settings → Turnier-TT Live as a Bearer token; it must match the
+server's `LIVE_SYNC_TOKEN`. The key is never part of the synced data and is not compiled into the app, since
+anyone can read strings out of a public installer.
+
 ### Database migrations
 
 ```sh

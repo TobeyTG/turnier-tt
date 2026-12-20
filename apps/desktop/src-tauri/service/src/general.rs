@@ -38,6 +38,7 @@ impl GeneralService {
                 print_on_shout: false,
                 printer: "".to_string(),
                 table_number: 10,
+                sync_token: String::new(),
             },
         )
         .await?;

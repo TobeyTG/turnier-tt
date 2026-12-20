@@ -7,6 +7,10 @@ if (!process.env.E2E_CONTAINER) {
   throw new Error("Run the e2e tests with e2e/run.sh: each test wipes the app's database.");
 }
 
+// specs/sync.ts receives what the app syncs on this port.
+process.env.LIVE_SYNC_URL = "http://127.0.0.1:4555/api/sync";
+process.env.LIVE_DELETE_URL = "http://127.0.0.1:4555/api/delete";
+
 const dataDir = join(homedir(), ".local/share/turnier-tt");
 let driver: ChildProcess | undefined;
 

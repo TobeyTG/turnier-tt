@@ -37,6 +37,7 @@ services:
     environment:
       DATABASE_URL: postgres://turnier:turnier@postgres:5432/turnier_live
       WEBSOCKET_REST_URL: http://ws:8080
+      LIVE_SYNC_TOKEN: ${LIVE_SYNC_TOKEN:-}
       INTERN_AUTH_USER: ${INTERN_AUTH_USER:-}
       INTERN_AUTH_PASS: ${INTERN_AUTH_PASS:-}
     ports:

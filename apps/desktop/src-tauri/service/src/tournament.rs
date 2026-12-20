@@ -24,6 +24,7 @@ impl TournamentService {
             tournament.printer = Set(form_data.printer);
             tournament.sync_data = Set(form_data.sync_data);
             tournament.table_number = Set(form_data.table_number);
+            tournament.sync_token = Set(form_data.sync_token);
 
             tournament.save(db).await
         } else {
@@ -36,6 +37,7 @@ impl TournamentService {
                 sync_data: Set(form_data.sync_data),
                 uuid: Set(Some(id)),
                 table_number: Set(form_data.table_number),
+                sync_token: Set(form_data.sync_token),
                 ..Default::default()
             }
             .save(db)

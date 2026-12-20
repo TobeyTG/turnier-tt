@@ -370,6 +370,8 @@ export type Tournament_Deserialize = {
 	sync_data: boolean,
 	printer: string,
 	table_number: number,
+	/**  Bearer token for Turnier-TT Live. Never part of the synced data. */
+	sync_token: string,
 };
 
 export type Tournament_Serialize = {
@@ -381,6 +383,8 @@ export type Tournament_Serialize = {
 	sync_data: boolean,
 	printer: string,
 	table_number: number,
+	/**  Bearer token for Turnier-TT Live. Never part of the synced data. */
+	sync_token: string,
 };
 
 /* Tauri Specta runtime */

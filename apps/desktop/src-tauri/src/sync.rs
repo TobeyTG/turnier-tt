@@ -1,5 +1,5 @@
 use crate::app_state::AppState;
-use entity::event;
+use entity::{event, tournament};
 use reqwest::Client;
 use sea_orm::DatabaseConnection;
 use sea_orm::DbErr;
@@ -32,12 +32,20 @@ impl From<DbErr> for SyncError {
     }
 }
 
-/// The runtime environment (or .env in development) wins over the URL baked in at build time.
+/// The runtime environment (or .env in development) wins over the value baked in at build time.
 fn endpoint(name: &str, built_in: Option<&str>) -> Result<String, SyncError> {
     env::var(name)
         .ok()
         .or(built_in.map(String::from))
         .ok_or(SyncError::MissingSyncUrl)
+}
+
+/// The token entered in the settings; LIVE_SYNC_TOKEN from the environment only as a development fallback.
+fn sync_token(tournament: Option<&tournament::Model>) -> Result<String, SyncError> {
+    match tournament.map(|t| t.sync_token.trim()) {
+        Some(token) if !token.is_empty() => Ok(token.to_string()),
+        _ => env::var("LIVE_SYNC_TOKEN").map_err(|_| SyncError::MissingSyncUrl),
+    }
 }
 
 pub fn spawn_sync_worker(state: &AppState) {
@@ -92,12 +100,22 @@ pub async fn send_event_data(
     event: &event::Model,
 ) -> Result<(), SyncError> {
     let tournament = TournamentService::get_tournament(db).await?;
+    let token = sync_token(tournament.as_ref())?;
+    let mut tournament_json = json!(tournament);
+    if let Some(fields) = tournament_json.as_object_mut() {
+        fields.remove("sync_token");
+    }
     let event_json = json!({
         "event": event,
-        "tournament": tournament,
+        "tournament": tournament_json,
     });
     let sync_url = endpoint("LIVE_SYNC_URL", option_env!("LIVE_SYNC_URL"))?;
-    let res = client.post(&sync_url).json(&event_json).send().await?;
+    let res = client
+        .post(&sync_url)
+        .bearer_auth(token)
+        .json(&event_json)
+        .send()
+        .await?;
 
     if res.status().is_success() {
         EventConsumerService::create_or_update_event_consumer(db, Some(event.id)).await?;
@@ -111,9 +129,12 @@ pub async fn send_event_data(
 pub async fn delete_all_data(db: &DatabaseConnection) -> Result<String, SyncError> {
     let client = Client::new();
     let sync_url = endpoint("LIVE_DELETE_URL", option_env!("LIVE_DELETE_URL"))?;
-    let tournament_id = TournamentService::get_tournament(db).await?.unwrap().uuid;
+    let tournament = TournamentService::get_tournament(db).await?;
+    let token = sync_token(tournament.as_ref())?;
+    let tournament_id = tournament.and_then(|t| t.uuid);
     let res = client
         .post(&sync_url)
+        .bearer_auth(token)
         .json(&json!({ "id": tournament_id }))
         .send()
         .await?;

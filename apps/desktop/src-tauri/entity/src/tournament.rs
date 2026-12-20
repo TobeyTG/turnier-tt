@@ -18,6 +18,8 @@ pub struct Model {
     pub sync_data: bool,
     pub printer: String,
     pub table_number: i32,
+    /// Bearer token for Turnier-TT Live. Never part of the synced data.
+    pub sync_token: String,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

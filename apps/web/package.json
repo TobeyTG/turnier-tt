@@ -8,7 +8,8 @@
     "start": "next start -p 3001",
     "typecheck": "next typegen && tsrs --noEmit -p .",
     "db:push": "bun --bun drizzle-kit push",
-    "db:studio": "bun --bun drizzle-kit studio"
+    "db:studio": "bun --bun drizzle-kit studio",
+    "test": "bun test"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.9",
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
+    "@types/bun": "^1.5.0",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",

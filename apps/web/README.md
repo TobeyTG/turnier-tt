@@ -23,12 +23,13 @@ bun run --cwd apps/web db:push       # apply src/db/schema.ts to the database
 bun run dev                          # web on http://localhost:3001 and ws on :8080
 ```
 
-| Variable                     | Used for                                                                 |
-| ---------------------------- | ------------------------------------------------------------------------ |
-| `DATABASE_URL`               | PostgreSQL connection string                                             |
-| `WEBSOCKET_REST_URL`         | Base URL of [apps/ws](../ws); pinged after every sync                    |
-| `NEXT_PUBLIC_WEBSOCKET_URL`  | Socket browsers connect to, e.g. `wss://…/ws`. Inlined at **build** time |
-| `INTERN_AUTH_USER` / `_PASS` | Basic auth for `/admin`. Unset means `/admin` stays locked               |
+| Variable                     | Used for                                                                   |
+| ---------------------------- | -------------------------------------------------------------------------- |
+| `DATABASE_URL`               | PostgreSQL connection string                                               |
+| `WEBSOCKET_REST_URL`         | Base URL of [apps/ws](../ws); pinged after every sync                      |
+| `NEXT_PUBLIC_WEBSOCKET_URL`  | Socket browsers connect to, e.g. `wss://…/ws`. Inlined at **build** time   |
+| `LIVE_SYNC_TOKEN`            | Secret the desktop app must send as Bearer token. Unset refuses every sync |
+| `INTERN_AUTH_USER` / `_PASS` | Basic auth for `/admin`. Unset means `/admin` stays locked                 |
 
 `bun run --cwd apps/web db:studio` opens Drizzle Studio on the same database.
 
@@ -41,6 +42,10 @@ POST /api/delete   { id }                                                       
 
 `src/db/service.ts` applies each event to PostgreSQL, ids are namespaced by tournament, then pings the ws service
 so open pages refetch. A failed ping never fails the sync.
+
+Both endpoints answer 401 unless the request carries `Authorization: Bearer $LIVE_SYNC_TOKEN`. The admin page's
+"delete all data" server function checks the `/admin` login itself, because Next.js makes server functions
+callable from any page.
 
 ```
 src/

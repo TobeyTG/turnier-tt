@@ -58,17 +58,6 @@ export async function getPlayersByGroup(group_id: string) {
   return players;
 }
 
-export async function deleteAllData() {
-  await db.delete(matchSetTable);
-  await db.delete(groupPlayerTable);
-  await db.delete(matchTable);
-  await db.delete(groupTable);
-  await db.delete(playerDivisionTable);
-  await db.delete(playerTable);
-  await db.delete(divisionTable);
-  await db.delete(tournamentTable);
-}
-
 export async function getGroup(group_id: string) {
   const group = await db.select().from(groupTable).where(eq(groupTable.id, group_id));
   return group[0];
