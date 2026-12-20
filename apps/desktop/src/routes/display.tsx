@@ -4,7 +4,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { GroupStandings } from "@/features/groups/GroupStandings";
 import { Bracket } from "@/features/ko/Bracket";
-import { divisionsQuery, groupsQuery, koMatchesQuery, standingsQuery } from "@/queries";
+import { CupTable } from "@/features/cup/CupTable";
+import { cupQuery, divisionsQuery, groupsQuery, koMatchesQuery, standingsQuery } from "@/queries";
 import type { Division, Group } from "@/types/db";
 
 export const Route = createFileRoute("/display")({
@@ -45,7 +46,7 @@ function Display() {
 
   const slides: Slide[] = divisions.flatMap((division, index) => {
     const groups = groupsPerDivision[index].data;
-    if (division.phase === "ko") return [{ division }];
+    if (division.cup_system || division.phase === "ko") return [{ division }];
     return Array.from({ length: Math.ceil(groups.length / GROUPS_PER_SLIDE) }, (_, page) => ({
       division,
       groups: groups.slice(page * GROUPS_PER_SLIDE, (page + 1) * GROUPS_PER_SLIDE),
@@ -66,6 +67,8 @@ function Display() {
                 <GroupStandings key={group.id} group={group} qualifying={division.qualifying_places ?? 0} size="l" />
               ))}
             </div>
+          ) : division.cup_system ? (
+            <CupSlide divisionId={division.id} />
           ) : (
             <Bracket divisionId={division.id} />
           )}
@@ -78,6 +81,18 @@ function Display() {
           style={{ animationDuration: `${interval}s` }}
         />
       </div>
+    </div>
+  );
+}
+
+function CupSlide({ divisionId }: { divisionId: number }) {
+  const { data: cup } = useSuspenseQuery(cupQuery(divisionId));
+  return (
+    <div className="mx-auto max-w-5xl text-lg">
+      <p className="mb-4 text-center text-muted-foreground">
+        Runde {cup.round} von {cup.rounds}
+      </p>
+      <CupTable rows={cup.standings} />
     </div>
   );
 }

@@ -32,5 +32,12 @@ describe("Cup-System", () => {
     const cup = await invoke<CupState>("get_cup_state", { divisionId });
     expect(cup.round).toBe(6);
     expect(cup.standings.reduce((sum, row) => sum + row.standing.wins, 0)).toBe(6 * 5);
+
+    await goTo(`/display?divisions=${divisionId}`);
+    await expect($$('[aria-label="Cup-Tabelle"] tbody tr')).toBeElementsArrayOfSize(9);
+    await expect($("p=Runde 6 von 6")).toBeDisplayed();
+    await goTo(`/print/${divisionId}`);
+    await expect($("h2=Cup nach Runde 6 von 6")).toBeDisplayed();
+    await expect($$('[aria-label="Cup-Tabelle"] tbody tr')).toBeElementsArrayOfSize(9);
   });
 });

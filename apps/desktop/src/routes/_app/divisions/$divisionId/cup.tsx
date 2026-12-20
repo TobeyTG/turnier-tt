@@ -4,13 +4,13 @@ import { z } from "zod";
 import { commands } from "@/bindings";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ResultDialog } from "@/features/matches/ResultDialog";
 import { setScore } from "@/features/matches/status";
+import { CupTable } from "@/features/cup/CupTable";
 import { cupWarnings } from "@/features/cup/warnings";
 import { cupQuery, divisionMatchesQuery, participantsQuery } from "@/queries";
 import type { MatchDetails } from "@/types/db";
-import { entryMeta, playerName } from "@/utils/format";
+import { playerName } from "@/utils/format";
 
 export const Route = createFileRoute("/_app/divisions/$divisionId/cup")({
   staticData: { title: "Cup" },
@@ -69,35 +69,7 @@ function CupPage() {
         </p>
       ))}
 
-      <Table aria-label="Cup-Tabelle">
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-12">Platz</TableHead>
-            <TableHead>Spieler</TableHead>
-            <TableHead className="text-right">Siege</TableHead>
-            <TableHead className="text-right">Buchholz</TableHead>
-            <TableHead className="text-right">Feinbuchholz</TableHead>
-            <TableHead className="text-right">Sätze</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {cup.standings.map(({ standing, player, partner }) => (
-            <TableRow key={player.id}>
-              <TableCell className="font-medium tabular-nums">{standing.position}</TableCell>
-              <TableCell>
-                <div className="font-medium">{playerName(player, partner)}</div>
-                <div className="text-xs text-muted-foreground">{entryMeta(player, partner)}</div>
-              </TableCell>
-              <TableCell className="text-right font-medium tabular-nums">{standing.wins}</TableCell>
-              <TableCell className="text-right tabular-nums">{standing.buchholz}</TableCell>
-              <TableCell className="text-right tabular-nums">{standing.feinbuchholz}</TableCell>
-              <TableCell className="text-right tabular-nums">
-                {standing.sets_won}:{standing.sets_lost}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <CupTable rows={cup.standings} />
 
       {rounds.map(({ round, matches }) => (
         <section key={round} aria-label={`Runde ${round}`}>

@@ -5,9 +5,11 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { GroupStandings } from "@/features/groups/GroupStandings";
 import { Bracket } from "@/features/ko/Bracket";
+import { CupTable } from "@/features/cup/CupTable";
 import { Placements } from "@/features/ko/Placements";
 import { setScore } from "@/features/matches/status";
 import {
+  cupQuery,
   divisionMatchesQuery,
   divisionQuery,
   groupsQuery,
@@ -30,6 +32,7 @@ export const Route = createFileRoute("/print/$divisionId")({
       queryClient.query(participantsQuery(divisionId)),
       queryClient.query(koMatchesQuery(divisionId)),
       queryClient.query(divisionMatchesQuery(divisionId)),
+      queryClient.query(cupQuery(divisionId)),
       ...groups.map((group) => queryClient.query(standingsQuery(group.id))),
     ]);
   },
@@ -39,7 +42,7 @@ export const Route = createFileRoute("/print/$divisionId")({
 /** Everything of one Spielklasse for paper: participants, group tables with match plan, KO bracket. */
 function PrintDivision() {
   const { divisionId } = Route.useParams();
-  const [{ data: division }, { data: participants }, { data: groups }, { data: ko }, { data: matches }] =
+  const [{ data: division }, { data: participants }, { data: groups }, { data: ko }, { data: matches }, { data: cup }] =
     useSuspenseQueries({
       queries: [
         divisionQuery(divisionId),
@@ -47,6 +50,7 @@ function PrintDivision() {
         groupsQuery(divisionId),
         koMatchesQuery(divisionId),
         divisionMatchesQuery(divisionId),
+        cupQuery(divisionId),
       ],
     });
 
@@ -90,6 +94,15 @@ function PrintDivision() {
           </tbody>
         </table>
       </section>
+
+      {division.cup_system && cup.round > 0 && (
+        <section className="mt-8 print:break-before-page">
+          <h2 className="mb-2 font-heading text-lg font-semibold">
+            Cup nach Runde {cup.round} von {cup.rounds}
+          </h2>
+          <CupTable rows={cup.standings} />
+        </section>
+      )}
 
       {groups.map((group) => (
         <section key={group.id} className="mt-8 break-inside-avoid print:break-before-page">
