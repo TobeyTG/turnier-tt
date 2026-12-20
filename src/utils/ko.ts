@@ -1,4 +1,4 @@
-import { createMatch, getKoMatchesByDivisionId, getMatchById, updateMatchById } from "@/backend/match";
+import { createMatch, getKoMatchesByDivisionId, updateMatchById } from "@/backend/match";
 import { Match_Deserialize } from "@/bindings";
 import { Match, Player } from "@/types/db";
 import { shuffle } from "@/utils/tournament";
@@ -50,28 +50,4 @@ export async function drawToKo(players: Player[], division_id: number): Promise<
   }
 
   await Promise.all(promises);
-}
-
-export async function advancePlayerInKo(Match: Match): Promise<void> {
-  if (!Match.parent_match_id) {
-    return;
-  }
-
-  const parentMatch = await getMatchById(Match.parent_match_id);
-
-  if (!parentMatch) {
-    return;
-  }
-
-  const matchData = {
-    ...parentMatch.match,
-  } as Match;
-
-  if (!matchData.player1) {
-    matchData.player1 = Match.winner;
-  } else if (!matchData.player2) {
-    matchData.player2 = Match.winner;
-  }
-
-  await updateMatchById(matchData);
 }

@@ -42,7 +42,7 @@ The full list with status is [mktt-features.md](mktt-features.md). Order of work
 
 One use case at a time, each a single transactional command with tests on in-memory SQLite:
 
-- [ ] `enter_result`: validate score, save sets, finish match, advance KO winner
+- [x] `enter_result`: validate score, save sets, finish match, advance KO winner (`domain::score`, `service::result`)
 - [ ] `draw_groups`: seeding + random draw (seeded RNG passed in)
 - [ ] `create_ko` / `draw_ko`: bracket with byes, qualified players from group ranking
 - [ ] `assign_table` / print score sheet

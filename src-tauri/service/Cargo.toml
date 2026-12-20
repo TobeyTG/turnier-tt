@@ -12,6 +12,8 @@ reqwest = { version = "0.13.5", features = ["json"] }
 tauri = { version = "2.13.1", features = [] }
 specta = { version = "=2.0.0-rc.29", features = ["derive"] }
 serde = { version = "1.0.230", features = ["derive"] }
+domain = { path = "../domain" }
+thiserror = "2.0.21"
  
 
 [dependencies.sea-orm]
@@ -32,3 +34,4 @@ features = [
 
 [dev-dependencies]
 tokio = { version = "1.54.2", features = ["macros", "rt"] }
+migration = { path = "../migration" }

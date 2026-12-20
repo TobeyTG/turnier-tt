@@ -1,17 +1,10 @@
+import { commands } from "@/bindings";
 import { MatchDetails } from "@/types/db";
 import { errorMessage } from "@/utils/errorMessage";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
 import { useRef, useState } from "react";
 import { cn } from "@/utils/cn";
-import { saveMatchStats } from "@/backend/set";
-import {
-  generateMatchStats,
-  generateInputStringFromMatchStats,
-  initialMatchStats,
-  MatchStats,
-  parseScoreInput,
-} from "@/utils/matchUtils";
-import { setMatchDone } from "@/backend/match";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 interface MatchDialogProps {
@@ -21,51 +14,44 @@ interface MatchDialogProps {
   setSelectedMatch?: (value: MatchDetails | undefined) => void;
 }
 
-type MatchTuple = NonNullable<MatchDialogProps["match"]>;
-
-function statsFor(match: MatchTuple | undefined): MatchStats {
-  return match && match.sets.length > 0 ? generateMatchStats(match.sets) : initialMatchStats;
-}
-
-function inputFor(match: MatchTuple | undefined): string {
-  return match && match.sets.length > 0 ? generateInputStringFromMatchStats(statsFor(match)) : "";
+function notationOf(match: MatchDetails | undefined): string {
+  return (match?.sets ?? [])
+    .map((set) => (set.player1_score > set.player2_score ? `${set.player2_score}` : `-${set.player1_score}`))
+    .join(" ");
 }
 
 export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: MatchDialogProps) {
-  const [matchStats, setMatchStats] = useState<MatchStats>(() => statsFor(match));
-  const [scoreInput, setScoreInput] = useState<string>(() => inputFor(match));
-  const [loadedMatch, setLoadedMatch] = useState(match);
-  if (match && match !== loadedMatch) {
-    setLoadedMatch(match);
-    setMatchStats(statsFor(match));
-    setScoreInput(inputFor(match));
+  const [scoreInput, setScoreInput] = useState(() => notationOf(match));
+  const [loadedMatchId, setLoadedMatchId] = useState(match?.match.id);
+  if (match && match.match.id !== loadedMatchId) {
+    setLoadedMatchId(match.match.id);
+    setScoreInput(notationOf(match));
   }
-  const debounceRef = useRef<boolean>(false);
+  const savingRef = useRef(false);
+
+  const previewQuery = useQuery({
+    queryKey: ["result-preview", match?.match.id, scoreInput],
+    queryFn: () => commands.previewResult(match!.match.id, scoreInput),
+    enabled: match !== undefined,
+    placeholderData: keepPreviousData,
+  });
 
   if (!match) return null;
 
+  const preview = previewQuery.data;
+  const scoresOf = (side: "player1" | "player2") =>
+    Array.from({ length: preview?.max_sets ?? 5 }, (_, index) => preview?.sets[index]?.[side] ?? 0);
+
   const handleSave = async () => {
-    if (debounceRef.current) return;
-    debounceRef.current = true;
+    if (savingRef.current) return;
+    savingRef.current = true;
     try {
-      await Promise.all([
-        saveMatchStats(match.match, matchStats, match.match.done),
-        setMatchDone(match.match, matchStats.winner!),
-      ]);
+      await commands.enterResult(match.match.id, scoreInput);
       handleDialogChange(false);
     } catch (error) {
-      if (error instanceof Error) {
-        toast.error("Fehler beim Speichern: " + error.message);
-        setScoreInput("");
-        setMatchStats(initialMatchStats);
-      } else {
-        toast.error("Fehler beim Speichern: " + errorMessage(error));
-      }
+      toast.error("Fehler beim Speichern: " + errorMessage(error));
     } finally {
-      setTimeout(() => {
-        debounceRef.current = false;
-        setScoreInput("");
-      }, 300);
+      savingRef.current = false;
     }
   };
 
@@ -73,20 +59,11 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
     setOpen(isOpen);
     if (!isOpen) {
       setTimeout(() => {
-        if (setSelectedMatch) {
-          setSelectedMatch(undefined);
-        }
-        setMatchStats(initialMatchStats);
+        setSelectedMatch?.(undefined);
+        setLoadedMatchId(undefined);
         setScoreInput("");
       }, 200);
     }
-  };
-
-  const handleScoreInput = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const scoreInput = event.target.value;
-    setScoreInput(scoreInput);
-    const updatedMatchStats = parseScoreInput(scoreInput);
-    setMatchStats(updatedMatchStats);
   };
 
   return (
@@ -102,12 +79,12 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <DialogDescription
-              className={cn("font-bold", matchStats.winner === "player1" ? "text-lg text-green-500" : "text-black")}
+              className={cn("font-bold", preview?.winner === "player1" ? "text-lg text-green-500" : "text-black")}
             >
               {match.player1?.first_name} {match.player1?.last_name}
             </DialogDescription>
             <div className="flex gap-2">
-              {matchStats.player1_scores.map((score, index) => (
+              {scoresOf("player1").map((score, index) => (
                 <div
                   key={index}
                   className="w-10 truncate border-2 border-solid border-black p-2 text-center font-semibold text-black"
@@ -119,12 +96,12 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
           </div>
           <div className="flex items-center justify-between">
             <DialogDescription
-              className={cn("font-bold", matchStats.winner === "player2" ? "text-lg text-green-500" : "text-black")}
+              className={cn("font-bold", preview?.winner === "player2" ? "text-lg text-green-500" : "text-black")}
             >
               {match.player2?.first_name} {match.player2?.last_name}
             </DialogDescription>
             <div className="flex gap-2">
-              {matchStats.player2_scores.map((score, index) => (
+              {scoresOf("player2").map((score, index) => (
                 <div
                   key={index}
                   className="w-10 truncate border-2 border-solid border-black p-2 text-center font-semibold text-black"
@@ -139,9 +116,10 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
               <span>Ergebnis (Detail):</span>
               <input
                 className="rounded-md border-4 border-solid border-gray-200"
-                onChange={handleScoreInput}
+                onChange={(event) => setScoreInput(event.target.value)}
                 value={scoreInput}
               />
+              {preview?.error && <span className="text-sm text-red-600">{preview.error}</span>}
             </div>
             <button
               className="max-h-fit rounded-md bg-green-500 p-2 font-bold text-white transition-colors duration-200 hover:bg-green-700"

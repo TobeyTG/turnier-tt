@@ -1376,6 +1376,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "domain"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "specta",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "dotenvy"
 version = "0.15.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4609,7 +4618,9 @@ dependencies = [
 name = "service"
 version = "0.1.0"
 dependencies = [
+ "domain",
  "entity",
+ "migration",
  "printpdf",
  "reqwest",
  "sea-orm",
@@ -4617,6 +4628,7 @@ dependencies = [
  "serde_json",
  "specta",
  "tauri",
+ "thiserror 2.0.21",
  "tokio",
  "uuid",
 ]

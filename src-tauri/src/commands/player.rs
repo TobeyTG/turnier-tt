@@ -22,14 +22,6 @@ pub async fn get_players(state: State<'_, AppState>) -> AppResult<Vec<player::Mo
 }
 
 #[tauri::command]
-pub async fn get_player_by_id(
-    state: State<'_, AppState>,
-    id: i32,
-) -> AppResult<Option<player::Model>> {
-    Ok(PlayerService::get_player_by_id(&state.db, id).await?)
-}
-
-#[tauri::command]
 pub async fn delete_player_by_id(state: State<'_, AppState>, id: i32) -> AppResult<()> {
     PlayerService::delete_player_by_id(&state.db, id).await?;
     state.changed();

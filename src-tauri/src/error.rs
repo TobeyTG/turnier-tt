@@ -10,6 +10,8 @@ pub enum AppError {
     Database(String),
     #[error("{0}")]
     Print(String),
+    #[error("{0}")]
+    Invalid(String),
 }
 
 impl From<DbErr> for AppError {
@@ -17,6 +19,15 @@ impl From<DbErr> for AppError {
         match err {
             DbErr::RecordNotFound(message) => Self::NotFound(message),
             other => Self::Database(other.to_string()),
+        }
+    }
+}
+
+impl From<service::ResultError> for AppError {
+    fn from(err: service::ResultError) -> Self {
+        match err {
+            service::ResultError::Db(err) => err.into(),
+            other => Self::Invalid(other.to_string()),
         }
     }
 }

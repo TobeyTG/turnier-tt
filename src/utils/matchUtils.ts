@@ -12,53 +12,6 @@ export interface MatchStats {
   winner: "player1" | "player2" | null;
 }
 
-export const initialMatchStats: MatchStats = {
-  player1_scores: Array(5).fill(0),
-  player2_scores: Array(5).fill(0),
-  won: false,
-  winner: null,
-};
-
-export const parseIndividualScore = (score: number | string): [number, number] | [undefined, undefined] => {
-  if (score === "+0") return [11, 0];
-  if (score === "-0") return [0, 11];
-  const numericScore = typeof score === "string" ? parseInt(score, 10) : score;
-
-  if (numericScore === 0) return [0, 0];
-  if (numericScore > 0 && numericScore < 10) return [11, numericScore];
-  if (numericScore < 0 && numericScore > -10) return [Math.abs(numericScore), 11];
-  if (numericScore === 10) return [12, 10];
-  if (numericScore === -10) return [10, 12];
-  if (numericScore > 10) return [numericScore + 2, numericScore];
-  if (numericScore < -10) return [Math.abs(numericScore), Math.abs(numericScore) + 2];
-  return [undefined, undefined];
-};
-
-export const parseScoreInput = (scoreInput: string): MatchStats => {
-  const scores = scoreInput.split(",").map((score) => score.trim());
-  let player1Wins = 0;
-  let player2Wins = 0;
-  const player1_scores: number[] = [];
-  const player2_scores: number[] = [];
-
-  scores.forEach((score) => {
-    if (player1Wins >= 3 || player2Wins >= 3) return;
-    const [p1, p2] = parseIndividualScore(score);
-    if (p1 === undefined || p2 === undefined) return;
-    player1_scores.push(p1);
-    player2_scores.push(p2);
-    if (p1 > p2) player1Wins++;
-    else if (p1 < p2) player2Wins++;
-  });
-
-  padScores(player1_scores, player2_scores);
-
-  const won = player1Wins >= 3 || player2Wins >= 3;
-  const winner = player1Wins >= 3 ? "player1" : player2Wins >= 3 ? "player2" : null;
-
-  return { player1_scores, player2_scores, won, winner };
-};
-
 const padScores = (p1Scores: number[], p2Scores: number[]) => {
   while (p1Scores.length < 5) {
     p1Scores.push(0);
@@ -95,16 +48,6 @@ export const generateMatchStats = (matchSets: MatchSet[]): MatchStats => {
   const winner = player1Wins >= 3 ? "player1" : player2Wins >= 3 ? "player2" : null;
 
   return { player1_scores, player2_scores, won, winner };
-};
-
-export const generateInputStringFromMatchStats = ({ player1_scores, player2_scores }: MatchStats): string => {
-  return player1_scores
-    .map((p1Score, index) => {
-      const p2Score = player2_scores[index];
-      return p1Score === 0 && p2Score === 0 ? null : p1Score < p2Score ? `-${p1Score}` : `${p2Score}`;
-    })
-    .filter(Boolean)
-    .join(",");
 };
 
 export const calcuateWinLossRatioGame = (matchSets: MatchDetails[], playerId: number): [number, number] => {

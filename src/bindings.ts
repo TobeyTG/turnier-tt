@@ -8,7 +8,6 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 export const commands = {
 	createPlayer: (player: Player_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize>("create_player", { player }, options),
 	deletePlayerById: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_player_by_id", { id }, options),
-	getPlayerById: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize | null>("get_player_by_id", { id }, options),
 	getPlayers: (options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize[]>("get_players", undefined, options),
 	updatePlayerById: (id: number, player: Player_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize>("update_player_by_id", { id, player }, options),
 	getPlayersByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize[]>("get_players_by_division_id", { divisionId }, options),
@@ -52,10 +51,8 @@ export const commands = {
 	getKoMatchesByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_ko_matches_by_division_id", { divisionId }, options),
 	deleteKoMatchesByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_ko_matches_by_division_id", { divisionId }, options),
 	removeAllPlayersFromKoByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_all_players_from_ko_by_division_id", { divisionId }, options),
-	getMatchById: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize>("get_match_by_id", { id }, options),
-	countAllGroupMatchesByDivisionIdNotDone: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<number>("count_all_group_matches_by_division_id_not_done", { divisionId }, options),
-	createSet: (set: MatchSet_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<MatchSet_Serialize>("create_set", { set }, options),
-	deleteAllSetsByMatchId: (matchId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_all_sets_by_match_id", { matchId }, options),
+	previewResult: (matchId: number, input: string, options?: InvokeOptions) => __TAURI_INVOKE<ResultPreview_Serialize>("preview_result", { matchId, input }, options),
+	enterResult: (matchId: number, input: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("enter_result", { matchId, input }, options),
 	truncateAllTables: (options?: InvokeOptions) => __TAURI_INVOKE<null>("truncate_all_tables", undefined, options),
 	createOrUpdateTournament: (tournament: Tournament_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("create_or_update_tournament", { tournament }, options),
 	getTournament: (options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("get_tournament", undefined, options),
@@ -108,7 +105,7 @@ export const tauriEvents = {
 };
 
 /* Types */
-export type AppError = { kind: "NotFound"; message: string } | { kind: "Database"; message: string } | { kind: "Print"; message: string };
+export type AppError = { kind: "NotFound"; message: string } | { kind: "Database"; message: string } | { kind: "Print"; message: string } | { kind: "Invalid"; message: string };
 
 export type Changed = null;
 
@@ -290,6 +287,29 @@ export type PrintOptions = {
 	print_setting: string,
 	remove_after_print: boolean,
 };
+
+export type ResultPreview = ResultPreview_Serialize | ResultPreview_Deserialize;
+
+export type ResultPreview_Deserialize = {
+	sets: SetScore[],
+	winner?: Side | null,
+	max_sets: number,
+	error?: string | null,
+};
+
+export type ResultPreview_Serialize = {
+	sets: SetScore[],
+	winner: Side | null,
+	max_sets: number,
+	error: string | null,
+};
+
+export type SetScore = {
+	player1: number,
+	player2: number,
+};
+
+export type Side = "player1" | "player2";
 
 export type Tournament = Tournament_Serialize | Tournament_Deserialize;
 

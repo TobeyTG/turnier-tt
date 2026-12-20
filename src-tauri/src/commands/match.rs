@@ -1,8 +1,8 @@
 use crate::app_state::AppState;
 use crate::error::AppResult;
 use entity::r#match;
-use service::MatchDetails;
 use service::r#match::MatchService;
+use service::{MatchDetails, ResultPreview, ResultService};
 use tauri::State;
 
 #[tauri::command]
@@ -138,17 +138,21 @@ pub async fn remove_all_players_from_ko_by_division_id(
 }
 
 #[tauri::command]
-pub async fn get_match_by_id(state: State<'_, AppState>, id: i32) -> AppResult<MatchDetails> {
-    Ok(MatchService::get_match_by_id(&state.db, id).await?)
+pub async fn preview_result(
+    state: State<'_, AppState>,
+    match_id: i32,
+    input: String,
+) -> AppResult<ResultPreview> {
+    Ok(ResultService::preview(&state.db, match_id, &input).await?)
 }
 
 #[tauri::command]
-pub async fn count_all_group_matches_by_division_id_not_done(
+pub async fn enter_result(
     state: State<'_, AppState>,
-    division_id: i32,
-) -> AppResult<u32> {
-    let count =
-        MatchService::count_all_group_matches_by_division_id_not_done(&state.db, division_id)
-            .await?;
-    Ok(count as u32)
+    match_id: i32,
+    input: String,
+) -> AppResult<()> {
+    ResultService::enter_result(&state.db, match_id, &input).await?;
+    state.changed();
+    Ok(())
 }

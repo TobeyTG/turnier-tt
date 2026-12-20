@@ -9,7 +9,7 @@ default-run = "Turnier-TT"
 edition = "2024"
 
 [workspace]
-members = [".", "migration", "entity", "service"]
+members = [".", "migration", "entity", "service", "domain"]
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 

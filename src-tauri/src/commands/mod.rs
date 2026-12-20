@@ -6,7 +6,6 @@ pub mod r#match;
 pub mod player;
 pub mod player_division;
 pub mod print;
-pub mod set;
 pub mod splashscreen;
 pub mod tournament;
 pub mod window;
@@ -17,7 +16,6 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
         .commands(tauri_specta::collect_commands![
             player::create_player,
             player::delete_player_by_id,
-            player::get_player_by_id,
             player::get_players,
             player::update_player_by_id,
             player::get_players_by_division_id,
@@ -61,10 +59,8 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             r#match::get_ko_matches_by_division_id,
             r#match::delete_ko_matches_by_division_id,
             r#match::remove_all_players_from_ko_by_division_id,
-            r#match::get_match_by_id,
-            r#match::count_all_group_matches_by_division_id_not_done,
-            set::create_set,
-            set::delete_all_sets_by_match_id,
+            r#match::preview_result,
+            r#match::enter_result,
             general::truncate_all_tables,
             tournament::create_or_update_tournament,
             tournament::get_tournament,

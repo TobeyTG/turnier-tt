@@ -8,7 +8,7 @@ pub mod r#match;
 pub mod pdf;
 mod player;
 mod player_division;
-mod set;
+pub mod result;
 mod tournament;
 
 pub use division::*;
@@ -21,5 +21,5 @@ pub use r#match::*;
 pub use pdf::*;
 pub use player::*;
 pub use player_division::*;
-pub use r#set::*;
+pub use result::*;
 pub use tournament::*;

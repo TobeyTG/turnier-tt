@@ -42,7 +42,7 @@ const schema = z.object({
   late_registration_fee: z.number({
     message: "Bitte geben Sie ein gültiges Nachmeldegebühr ein",
   }),
-  win_sets: z.union([z.literal(1), z.literal(3), z.literal(5), z.literal(34)]),
+  win_sets: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(34)]),
   play_out_third_place: z.boolean(),
   play_out_all_ko_places: z.boolean(),
   ko_troust_round: z.boolean(),
@@ -89,7 +89,7 @@ function CreateDivision() {
       time: division?.time || "00:00",
       start_money: division?.start_money || 0,
       late_registration_fee: division?.late_registration_fee || 0,
-      win_sets: (division?.win_sets as 1 | 3 | 5 | 34) || 3,
+      win_sets: (division?.win_sets as 2 | 3 | 4 | 34) || 3,
       play_out_third_place: division?.play_out_third_place || false,
       play_out_all_ko_places: division?.play_out_all_ko_places || false,
       ko_troust_round: division?.ko_troust_round || false,
@@ -282,7 +282,7 @@ function CreateDivision() {
           <div className="flex flex-col gap-3">
             <Select
               items={{ "3": "3 Gewinnsätze", "4": "4 Gewinnsätze", "34": "3 und 4 Gewinnsätze", "2": "2 Gewinnsätze" }}
-              onValueChange={(value) => setValue("win_sets", Number(value) as 1 | 3 | 5)}
+              onValueChange={(value) => setValue("win_sets", Number(value) as 2 | 3 | 4 | 34)}
               value={String(win_sets)}
               defaultValue="3"
             >

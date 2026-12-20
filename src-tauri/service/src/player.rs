@@ -25,16 +25,6 @@ impl PlayerService {
         player::Entity::find().all(db).await
     }
 
-    pub async fn get_player_by_id(
-        db: &DatabaseConnection,
-        id: i32,
-    ) -> Result<Option<player::Model>, DbErr> {
-        player::Entity::find()
-            .filter(player::Column::Id.eq(id))
-            .one(db)
-            .await
-    }
-
     pub async fn delete_player_by_id(db: &DatabaseConnection, id: i32) -> Result<(), DbErr> {
         if let Some(player) = player::Entity::find()
             .filter(player::Column::Id.eq(id))

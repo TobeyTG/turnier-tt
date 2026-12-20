@@ -1,6 +1,5 @@
 import { commands, Match_Deserialize } from "@/bindings";
 import { Match, MatchDetails, Tournament } from "@/types/db";
-import { advancePlayerInKo } from "@/utils/ko";
 import { generateMatchSheet, printfile } from "./print";
 
 export async function createMatch(match: Match_Deserialize): Promise<Match> {
@@ -76,21 +75,6 @@ export async function removeMatchFromTable(match: Match): Promise<void> {
   await commands.updateMatchById(match.id, { ...match, table_name: null, match_date: null });
 }
 
-export async function setMatchDone(match: Match, winner: "player1" | "player2"): Promise<void> {
-  const doneMatch = { ...match, done: true, winner: winner === "player1" ? match.player1 : match.player2 };
-  if (match.match_type === "ko") {
-    await advancePlayerInKo(doneMatch);
-  }
-
-  await commands.updateMatchById(match.id, doneMatch);
-
-  if (match.division_id === null) return;
-  const openGroupMatches = await commands.countAllGroupMatchesByDivisionIdNotDone(match.division_id);
-  if (openGroupMatches === 0) {
-    await commands.setPhase(match.division_id, "ko");
-  }
-}
-
 export async function updateMatchById(match: Match): Promise<void> {
   await commands.updateMatchById(match.id, match);
 }
@@ -105,8 +89,4 @@ export async function deleteKoMatchesByDivisionId(divisionId: number): Promise<v
 
 export async function removeAllPlayersFromKoByDivisionID(divisionId: number): Promise<void> {
   await commands.removeAllPlayersFromKoByDivisionId(divisionId);
-}
-
-export async function getMatchById(id: number): Promise<MatchDetails> {
-  return commands.getMatchById(id);
 }
