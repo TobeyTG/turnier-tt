@@ -36,6 +36,9 @@ export const commands = {
 	clearGroups: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("clear_groups", { divisionId }, options),
 	deleteGroups: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_groups", { divisionId }, options),
 	getPlayersWithoutGroup: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Participant_Serialize[]>("get_players_without_group", { divisionId }, options),
+	getCupState: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<CupState_Serialize>("get_cup_state", { divisionId }, options),
+	drawCupRound: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("draw_cup_round", { divisionId }, options),
+	deleteCupRound: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_cup_round", { divisionId }, options),
 	getKoEntrants: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<KoEntrant_Serialize[]>("get_ko_entrants", { divisionId }, options),
 	drawKo: (divisionId: number, mode: KoDrawMode, options?: InvokeOptions) => __TAURI_INVOKE<null>("draw_ko", { divisionId, mode }, options),
 	deleteKo: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_ko", { divisionId }, options),
@@ -111,6 +114,48 @@ export type AppError = { kind: "NotFound"; message: string } | { kind: "Database
 
 export type Changed = null;
 
+export type CupRow = CupRow_Serialize | CupRow_Deserialize;
+
+export type CupRow_Deserialize = {
+	standing: CupStanding,
+	player: Player_Deserialize,
+	partner?: Player_Deserialize | null,
+};
+
+export type CupRow_Serialize = {
+	standing: CupStanding,
+	player: Player_Serialize,
+	partner: Player_Serialize | null,
+};
+
+export type CupStanding = {
+	player_id: number,
+	position: number,
+	wins: number,
+	buchholz: number,
+	feinbuchholz: number,
+	sets_won: number,
+	sets_lost: number,
+};
+
+export type CupState = CupState_Serialize | CupState_Deserialize;
+
+export type CupState_Deserialize = {
+	/**  The last round drawn; 0 before the first. */
+	round: number,
+	rounds: number,
+	round_open: boolean,
+	standings: CupRow_Deserialize[],
+};
+
+export type CupState_Serialize = {
+	/**  The last round drawn; 0 before the first. */
+	round: number,
+	rounds: number,
+	round_open: boolean,
+	standings: CupRow_Serialize[],
+};
+
 export type Division = Division_Serialize | Division_Deserialize;
 
 export type Division_Deserialize = {
@@ -133,6 +178,7 @@ export type Division_Deserialize = {
 	ko_troust_round?: boolean | null,
 	qualifying_places?: number | null,
 	phase?: string | null,
+	cup_system?: boolean,
 };
 
 export type Division_Serialize = {
@@ -156,6 +202,7 @@ export type Division_Serialize = {
 	ko_troust_round: boolean | null,
 	qualifying_places: number | null,
 	phase: string | null,
+	cup_system: boolean,
 };
 
 export type Group = Group_Serialize | Group_Deserialize;

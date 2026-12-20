@@ -42,4 +42,14 @@ impl From<service::KoError> for AppError {
     }
 }
 
+impl From<service::CupError> for AppError {
+    fn from(err: service::CupError) -> Self {
+        match err {
+            service::CupError::Db(err) => err.into(),
+            service::CupError::Result(err) => err.into(),
+            other => Self::Invalid(other.to_string()),
+        }
+    }
+}
+
 pub type AppResult<T> = Result<T, AppError>;

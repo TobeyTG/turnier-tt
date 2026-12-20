@@ -1,3 +1,4 @@
+mod cup;
 mod division;
 mod event;
 mod event_consumer;
@@ -14,6 +15,7 @@ pub mod result;
 mod standings;
 mod tournament;
 
+pub use cup::*;
 pub use division::*;
 pub use domain::score::Side;
 pub use event::*;

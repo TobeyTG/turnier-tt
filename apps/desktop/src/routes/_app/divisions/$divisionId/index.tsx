@@ -21,8 +21,9 @@ function DivisionOverview() {
   const total = openMatches.length + finishedMatches.length;
   const running = openMatches.filter((m) => m.match.table_name).length;
   const present = participants.filter((p) => p.is_present).length;
-  const next =
-    division.phase === "ko"
+  const next = division.cup_system
+    ? { to: "/divisions/$divisionId/cup", label: "Zum Cup" }
+    : division.phase === "ko"
       ? { to: "/divisions/$divisionId/ko", label: "Zum KO-Baum" }
       : division.phase === "group"
         ? { to: "/divisions/$divisionId/groups", label: "Zu den Gruppen" }

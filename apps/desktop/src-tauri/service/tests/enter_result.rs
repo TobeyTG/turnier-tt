@@ -26,7 +26,10 @@ async fn group_result_saves_sets_and_ends_group_phase_after_last_match() {
         vec![(11, 4), (5, 11), (11, 9), (11, 3)]
     );
     assert_eq!(phase(&db, division).await.as_deref(), Some("group"));
-    assert!(m.finished_at.is_some(), "played matches record when they ended");
+    assert!(
+        m.finished_at.is_some(),
+        "played matches record when they ended"
+    );
 
     ResultService::enter_result(&db, second, "-1 -2 -3")
         .await

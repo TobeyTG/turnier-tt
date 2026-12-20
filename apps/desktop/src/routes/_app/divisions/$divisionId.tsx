@@ -44,7 +44,7 @@ function DivisionLayout() {
           Drucken
         </Button>
       </PageHeader>
-      <DivisionTabs divisionId={divisionId} />
+      <DivisionTabs divisionId={divisionId} cup={division.cup_system} />
       <Outlet />
     </>
   );

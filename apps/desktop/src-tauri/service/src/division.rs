@@ -27,6 +27,7 @@ impl DivisionService {
             play_out_all_ko_places: Set(form_data.play_out_all_ko_places),
             ko_troust_round: Set(form_data.ko_troust_round),
             qualifying_places: Set(form_data.qualifying_places),
+            cup_system: Set(form_data.cup_system),
             phase: Set(Some("group".to_string())),
             ..Default::default()
         }
@@ -78,6 +79,7 @@ impl DivisionService {
             let mut division_active_model: division::ActiveModel = division.into();
             division_active_model.name = Set(form_data.name);
             division_active_model.division_type = Set(form_data.division_type);
+            division_active_model.cup_system = Set(form_data.cup_system);
             division_active_model.gender = Set(form_data.gender);
             division_active_model.birth_year_from = Set(form_data.birth_year_from);
             division_active_model.birth_year_till = Set(form_data.birth_year_till);

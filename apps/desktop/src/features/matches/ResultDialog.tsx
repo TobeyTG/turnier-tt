@@ -61,7 +61,8 @@ function cachedMatch(queryClient: QueryClient, id: number): MatchDetails | undef
 
 /** Sets a match can last, so the score boxes have their final count before the preview arrives. */
 function maxSetsOf(match: MatchDetails) {
-  const winSets = match.division?.win_sets === 34 ? (match.group ? 3 : 4) : (match.division?.win_sets ?? 3);
+  const winSets =
+    match.division?.win_sets === 34 ? (match.match.match_type === "ko" ? 4 : 3) : (match.division?.win_sets ?? 3);
   return winSets * 2 - 1;
 }
 

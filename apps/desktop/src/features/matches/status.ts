@@ -35,6 +35,7 @@ export function roundLabel(round: number, rounds: number): string {
 /** Group name, `KO · R2` or the match for 3rd place. */
 export function stageLabel(m: MatchDetails): string {
   if (m.group) return groupLabel(m.group.name);
+  if (m.match.match_type === "cup") return `Cup · R${m.match.round ?? "?"}`;
   return m.match.third_place ? "Spiel um Platz 3" : `KO · R${m.match.round ?? "?"}`;
 }
 

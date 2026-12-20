@@ -65,6 +65,22 @@ export const koMatchesQuery = (divisionId: number) =>
     queryFn: () => commands.getKoMatchesByDivisionId(divisionId),
   });
 
+/** Every match of a class, played or not. */
+export const divisionMatchesQuery = (divisionId: number) =>
+  queryOptions({
+    queryKey: ["divisions", divisionId, "all-matches"],
+    queryFn: async () => [
+      ...(await commands.getMatchesByDivisionIdDone(divisionId)),
+      ...(await commands.getMatchesByDivisionIdNotDone(divisionId)),
+    ],
+  });
+
+export const cupQuery = (divisionId: number) =>
+  queryOptions({
+    queryKey: ["divisions", divisionId, "cup"],
+    queryFn: () => commands.getCupState(divisionId),
+  });
+
 export const openMatchesQuery = queryOptions({
   queryKey: ["matches", "open"],
   queryFn: () => commands.getAllMatchesNotDone(),

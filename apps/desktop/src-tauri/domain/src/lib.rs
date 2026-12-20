@@ -1,3 +1,4 @@
+pub mod cup;
 pub mod draw;
 pub mod ko;
 pub mod score;

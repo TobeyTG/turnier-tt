@@ -138,7 +138,7 @@ async fn walkover_sets(
 }
 
 /// Scores an open match as a walkover if exactly one of its two players has withdrawn.
-async fn walkover_if_withdrawn(
+pub(crate) async fn walkover_if_withdrawn(
     txn: &DatabaseTransaction,
     m: r#match::Model,
 ) -> Result<(), ResultError> {

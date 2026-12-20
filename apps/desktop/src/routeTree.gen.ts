@@ -22,6 +22,7 @@ import { Route as AppDivisionsIndexRouteImport } from './routes/_app/divisions/i
 import { Route as AppDivisionsDivisionIdRouteImport } from './routes/_app/divisions/$divisionId'
 import { Route as AppDivisionsNewRouteImport } from './routes/_app/divisions/new'
 import { Route as AppDivisionsDivisionIdIndexRouteImport } from './routes/_app/divisions/$divisionId/index'
+import { Route as AppDivisionsDivisionIdCupRouteImport } from './routes/_app/divisions/$divisionId/cup'
 import { Route as AppDivisionsDivisionIdGroupsRouteImport } from './routes/_app/divisions/$divisionId/groups'
 import { Route as AppDivisionsDivisionIdKoRouteImport } from './routes/_app/divisions/$divisionId/ko'
 import { Route as AppDivisionsDivisionIdMatchesRouteImport } from './routes/_app/divisions/$divisionId/matches'
@@ -93,6 +94,12 @@ const AppDivisionsDivisionIdIndexRoute =
     path: '/',
     getParentRoute: () => AppDivisionsDivisionIdRoute,
   } as any)
+const AppDivisionsDivisionIdCupRoute =
+  AppDivisionsDivisionIdCupRouteImport.update({
+    id: '/cup',
+    path: '/cup',
+    getParentRoute: () => AppDivisionsDivisionIdRoute,
+  } as any)
 const AppDivisionsDivisionIdGroupsRoute =
   AppDivisionsDivisionIdGroupsRouteImport.update({
     id: '/groups',
@@ -136,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/divisions/$divisionId': typeof AppDivisionsDivisionIdRouteWithChildren
   '/divisions/new': typeof AppDivisionsNewRoute
   '/divisions/': typeof AppDivisionsIndexRoute
+  '/divisions/$divisionId/cup': typeof AppDivisionsDivisionIdCupRoute
   '/divisions/$divisionId/groups': typeof AppDivisionsDivisionIdGroupsRoute
   '/divisions/$divisionId/ko': typeof AppDivisionsDivisionIdKoRoute
   '/divisions/$divisionId/matches': typeof AppDivisionsDivisionIdMatchesRoute
@@ -153,6 +161,7 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/divisions/new': typeof AppDivisionsNewRoute
   '/divisions': typeof AppDivisionsIndexRoute
+  '/divisions/$divisionId/cup': typeof AppDivisionsDivisionIdCupRoute
   '/divisions/$divisionId/groups': typeof AppDivisionsDivisionIdGroupsRoute
   '/divisions/$divisionId/ko': typeof AppDivisionsDivisionIdKoRoute
   '/divisions/$divisionId/matches': typeof AppDivisionsDivisionIdMatchesRoute
@@ -174,6 +183,7 @@ export interface FileRoutesById {
   '/_app/divisions/$divisionId': typeof AppDivisionsDivisionIdRouteWithChildren
   '/_app/divisions/new': typeof AppDivisionsNewRoute
   '/_app/divisions/': typeof AppDivisionsIndexRoute
+  '/_app/divisions/$divisionId/cup': typeof AppDivisionsDivisionIdCupRoute
   '/_app/divisions/$divisionId/groups': typeof AppDivisionsDivisionIdGroupsRoute
   '/_app/divisions/$divisionId/ko': typeof AppDivisionsDivisionIdKoRoute
   '/_app/divisions/$divisionId/matches': typeof AppDivisionsDivisionIdMatchesRoute
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
     | '/divisions/$divisionId'
     | '/divisions/new'
     | '/divisions/'
+    | '/divisions/$divisionId/cup'
     | '/divisions/$divisionId/groups'
     | '/divisions/$divisionId/ko'
     | '/divisions/$divisionId/matches'
@@ -212,6 +223,7 @@ export interface FileRouteTypes {
     | '/'
     | '/divisions/new'
     | '/divisions'
+    | '/divisions/$divisionId/cup'
     | '/divisions/$divisionId/groups'
     | '/divisions/$divisionId/ko'
     | '/divisions/$divisionId/matches'
@@ -232,6 +244,7 @@ export interface FileRouteTypes {
     | '/_app/divisions/$divisionId'
     | '/_app/divisions/new'
     | '/_app/divisions/'
+    | '/_app/divisions/$divisionId/cup'
     | '/_app/divisions/$divisionId/groups'
     | '/_app/divisions/$divisionId/ko'
     | '/_app/divisions/$divisionId/matches'
@@ -339,6 +352,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDivisionsDivisionIdIndexRouteImport
       parentRoute: typeof AppDivisionsDivisionIdRoute
     }
+    '/_app/divisions/$divisionId/cup': {
+      id: '/_app/divisions/$divisionId/cup'
+      path: '/cup'
+      fullPath: '/divisions/$divisionId/cup'
+      preLoaderRoute: typeof AppDivisionsDivisionIdCupRouteImport
+      parentRoute: typeof AppDivisionsDivisionIdRoute
+    }
     '/_app/divisions/$divisionId/groups': {
       id: '/_app/divisions/$divisionId/groups'
       path: '/groups'
@@ -378,6 +398,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppDivisionsDivisionIdRouteChildren {
+  AppDivisionsDivisionIdCupRoute: typeof AppDivisionsDivisionIdCupRoute
   AppDivisionsDivisionIdGroupsRoute: typeof AppDivisionsDivisionIdGroupsRoute
   AppDivisionsDivisionIdKoRoute: typeof AppDivisionsDivisionIdKoRoute
   AppDivisionsDivisionIdMatchesRoute: typeof AppDivisionsDivisionIdMatchesRoute
@@ -388,6 +409,7 @@ interface AppDivisionsDivisionIdRouteChildren {
 
 const AppDivisionsDivisionIdRouteChildren: AppDivisionsDivisionIdRouteChildren =
   {
+    AppDivisionsDivisionIdCupRoute: AppDivisionsDivisionIdCupRoute,
     AppDivisionsDivisionIdGroupsRoute: AppDivisionsDivisionIdGroupsRoute,
     AppDivisionsDivisionIdKoRoute: AppDivisionsDivisionIdKoRoute,
     AppDivisionsDivisionIdMatchesRoute: AppDivisionsDivisionIdMatchesRoute,

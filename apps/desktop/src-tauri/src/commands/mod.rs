@@ -1,3 +1,4 @@
+pub mod cup;
 pub mod division;
 pub mod general;
 pub mod group;
@@ -43,6 +44,9 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             group::clear_groups,
             group::delete_groups,
             group::get_players_without_group,
+            cup::get_cup_state,
+            cup::draw_cup_round,
+            cup::delete_cup_round,
             ko::get_ko_entrants,
             ko::draw_ko,
             ko::delete_ko,

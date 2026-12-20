@@ -82,6 +82,7 @@ export function DivisionForm({ defaultValues, submitLabel, onSubmit }: DivisionF
           <InputField label="KO-Runden" type="number" error={errors.ko_rounds} {...register("ko_rounds", number)} />
         </FieldGroup>
         <FieldGroup className="gap-3">
+          <SwitchField control={control} name="cup_system" label="Cup-System statt Gruppen und KO (9–16 Spieler)" />
           <SwitchField control={control} name="play_out_third_place" label="Platz 3 ausspielen" />
           <SwitchField control={control} name="play_out_all_ko_places" label="Im KO alle Plätze ausspielen" />
           <SwitchField control={control} name="ko_troust_round" label="KO-Trostrunde" />

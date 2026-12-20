@@ -2,23 +2,21 @@ import { useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Printer } from "lucide-react";
 import { z } from "zod";
-import { commands } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import { GroupStandings } from "@/features/groups/GroupStandings";
 import { Bracket } from "@/features/ko/Bracket";
 import { Placements } from "@/features/ko/Placements";
 import { setScore } from "@/features/matches/status";
-import { divisionQuery, groupsQuery, koMatchesQuery, participantsQuery, standingsQuery } from "@/queries";
+import {
+  divisionMatchesQuery,
+  divisionQuery,
+  groupsQuery,
+  koMatchesQuery,
+  participantsQuery,
+  standingsQuery,
+} from "@/queries";
 import type { Group, MatchDetails } from "@/types/db";
 import { entryMeta, formatDate, groupLabel, playerName } from "@/utils/format";
-
-const divisionMatchesQuery = (divisionId: number) => ({
-  queryKey: ["divisions", divisionId, "all-matches"],
-  queryFn: async () => [
-    ...(await commands.getMatchesByDivisionIdDone(divisionId)),
-    ...(await commands.getMatchesByDivisionIdNotDone(divisionId)),
-  ],
-});
 
 export const Route = createFileRoute("/print/$divisionId")({
   params: {

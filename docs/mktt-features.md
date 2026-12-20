@@ -69,9 +69,9 @@ More detail on MKTT functions will be added as it comes in.
 | KO draw from group placings                                                                                                 | ✅         |                                                                                  |
 | "Score byes" so following matches become available                                                                          | ✅         | Byes are resolved when the bracket is drawn                                      |
 | Play out 3rd place, play out all places                                                                                     | 🟡         | 3rd place works (semifinal losers move on); all places not yet                   |
-| **Cup-System** (Swiss style, 6 rounds, 9–16 players): pairing rules, byes, withdrawals, Buchholz ranking                    | ❌         | Rules in ADR 0006                                                                |
+| **Cup-System** (Swiss style, 6 rounds, 9–16 players): pairing rules, byes, withdrawals, Buchholz ranking                    | ✅         | Cup tab; rules from ADR 0006; withdrawn players lose by walkover                 |
 | 5–8 players: automatic round robin instead of Cup-System                                                                    | ❌         |                                                                                  |
-| Checks before draw: 5–16 players, ≥ 2 clubs, < 50 % of players from one club                                                | ❌         |                                                                                  |
+| Checks before draw: 5–16 players, ≥ 2 clubs, < 50 % of players from one club                                                | 🟡         | 9–16 players checked; club checks not yet                                        |
 | Deactivate a player (injury), irreversible, remaining matches lost by walkover                                              | ✅         | "Zurückziehen" on the participants page; KO matches they would reach resolve too |
 | Team tournaments                                                                                                            | ❌         |                                                                                  |
 
@@ -80,7 +80,7 @@ More detail on MKTT functions will be added as it comes in.
 | MKTT                                                                     | Turnier-TT | Notes                                                                           |
 | ------------------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------- |
 | Groups: match ratio, set ratio, direct comparison, balls (handbook 2011) | ➖         | We follow the DTTB/ITTF rules (direct comparison before overall sets); ADR 0005 |
-| Cup-System: wins, Buchholz, Feinbuchholz, set difference, sets won       | ❌         |                                                                                 |
+| Cup-System: wins, Buchholz, Feinbuchholz, set difference, sets won       | ✅         |                                                                                 |
 
 ## Running the tournament
 

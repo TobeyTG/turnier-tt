@@ -29,6 +29,8 @@ pub struct Model {
     pub ko_troust_round: Option<bool>,
     pub qualifying_places: Option<i32>,
     pub phase: Option<String>,
+    #[serde(default)]
+    pub cup_system: bool,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
