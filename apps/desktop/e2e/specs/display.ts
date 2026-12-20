@@ -1,4 +1,7 @@
-import { goTo, invoke, seedDivisionWithPlayers } from "../helpers.ts";
+import { goTo, invoke, openMatches, seedDivisionWithPlayers } from "../helpers.ts";
+
+// WebKit's getText skips truncated text.
+const text = (label: string) => $(`[aria-label="${label}"]`).getProperty("textContent");
 
 describe("display", () => {
   it("rotates the chosen classes at the chosen pace", async () => {
@@ -17,5 +20,20 @@ describe("display", () => {
     await goTo(`/display?interval=5&divisions=${first},${second}`);
     await expect($("h1")).toHaveText("Klasse Eins");
     await expect($("h1")).toHaveText("Klasse Zwei", { wait: 8000 });
+  });
+
+  it("shows the next matches under the groups and a slide with the tables in use", async () => {
+    const divisionId = await seedDivisionWithPlayers("Klasse Drei", 3);
+    await invoke("setup_groups", { divisionId, groupCount: 1, qualifyingPlaces: 2 });
+    await invoke("draw_groups", { divisionId });
+    const [first] = await openMatches(divisionId);
+    await invoke("assign_table", { matchId: first.match.id, table: "2" });
+
+    await goTo(`/display?interval=5&divisions=${divisionId}&tables=1`);
+    await expect($("h1")).toHaveText("Klasse Drei");
+    await expect($('[aria-label="Nächste Spiele"]').$$("li")).toBeElementsArrayOfSize(2);
+    await expect($("h1")).toHaveText("Tische", { wait: 8000 });
+    expect(await text("Tisch 2")).toContain("Klasse Drei");
+    expect(await text("Tisch 1")).toContain("frei");
   });
 });

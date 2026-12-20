@@ -16,11 +16,17 @@ export function DisplayCard() {
   const { data: divisions } = useSuspenseQuery(divisionsQuery);
   const [interval, setPace] = useState<keyof typeof intervals>("20");
   const [hidden, setHidden] = useState<ReadonlySet<number>>(new Set());
+  const [tables, setTables] = useState(false);
   const shown = divisions.filter((d) => !hidden.has(d.id));
 
   const open = () => {
     const only = hidden.size ? `&divisions=${shown.map((d) => d.id).join(",")}` : "";
-    void commands.createWindow(`/display?interval=${interval}${only}`, `display-${Date.now()}`, "Anzeige Turnier-TT");
+    const withTables = tables ? "&tables=1" : "";
+    void commands.createWindow(
+      `/display?interval=${interval}${only}${withTables}`,
+      `display-${Date.now()}`,
+      "Anzeige Turnier-TT",
+    );
   };
 
   return (
@@ -55,9 +61,15 @@ export function DisplayCard() {
             ))}
           </FieldGroup>
         )}
+        <Field orientation="horizontal">
+          <Checkbox id="display-tables" checked={tables} onCheckedChange={(checked) => setTables(!!checked)} />
+          <FieldLabel htmlFor="display-tables" className="font-normal">
+            Tischbelegung als eigene Seite
+          </FieldLabel>
+        </Field>
         <div className="flex gap-2">
           <OptionSelect options={intervals} value={interval} onValueChange={setPace} aria-label="Wechsel alle" />
-          <Button variant="outline" disabled={shown.length === 0} onClick={open}>
+          <Button variant="outline" disabled={shown.length === 0 && !tables} onClick={open}>
             <MonitorPlay />
             Anzeige öffnen
           </Button>
