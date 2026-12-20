@@ -11,7 +11,7 @@ import {
 } from "@dnd-kit/core";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ListPlus } from "lucide-react";
+import { FileText, ListPlus } from "lucide-react";
 import { z } from "zod";
 import { commands } from "@/bindings";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -85,6 +85,13 @@ function HallPage() {
   return (
     <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragStart={onDragStart} onDragEnd={onDragEnd}>
       <PageHeader title="Turnierhalle" description={`${onTable.length} von ${tables.length} Tischen belegt`}>
+        <Button
+          variant="outline"
+          onClick={() => commands.createWindow("/sheets?blank=8", "sheets-blank", "Leere Schiedsrichterzettel")}
+        >
+          <FileText />
+          Leere Zettel
+        </Button>
         <Button disabled={plan.length === 0 || fill.isPending} onClick={() => fill.mutate()}>
           <ListPlus />
           Freie Tische füllen

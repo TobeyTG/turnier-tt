@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as DisplayRouteImport } from './routes/display'
+import { Route as SheetsRouteImport } from './routes/sheets'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppDivisionsRouteImport } from './routes/_app/divisions'
 import { Route as AppHallRouteImport } from './routes/_app/hall'
@@ -37,6 +38,11 @@ const AppRoute = AppRouteImport.update({
 const DisplayRoute = DisplayRouteImport.update({
   id: '/display',
   path: '/display',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SheetsRoute = SheetsRouteImport.update({
+  id: '/sheets',
+  path: '/sheets',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -140,6 +146,7 @@ const AppDivisionsDivisionIdSettingsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/display': typeof DisplayRoute
+  '/sheets': typeof SheetsRoute
   '/divisions': typeof AppDivisionsRouteWithChildren
   '/hall': typeof AppHallRoute
   '/players': typeof AppPlayersRoute
@@ -160,6 +167,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/display': typeof DisplayRoute
+  '/sheets': typeof SheetsRoute
   '/hall': typeof AppHallRoute
   '/players': typeof AppPlayersRoute
   '/results': typeof AppResultsRoute
@@ -181,6 +189,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/display': typeof DisplayRoute
+  '/sheets': typeof SheetsRoute
   '/_app/divisions': typeof AppDivisionsRouteWithChildren
   '/_app/hall': typeof AppHallRoute
   '/_app/players': typeof AppPlayersRoute
@@ -205,6 +214,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/display'
+    | '/sheets'
     | '/divisions'
     | '/hall'
     | '/players'
@@ -225,6 +235,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/display'
+    | '/sheets'
     | '/hall'
     | '/players'
     | '/results'
@@ -245,6 +256,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/display'
+    | '/sheets'
     | '/_app/divisions'
     | '/_app/hall'
     | '/_app/players'
@@ -268,6 +280,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   DisplayRoute: typeof DisplayRoute
+  SheetsRoute: typeof SheetsRoute
   CertificatesDivisionIdRoute: typeof CertificatesDivisionIdRoute
   PrintDivisionIdRoute: typeof PrintDivisionIdRoute
 }
@@ -286,6 +299,13 @@ declare module '@tanstack/react-router' {
       path: '/display'
       fullPath: '/display'
       preLoaderRoute: typeof DisplayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sheets': {
+      id: '/sheets'
+      path: '/sheets'
+      fullPath: '/sheets'
+      preLoaderRoute: typeof SheetsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -482,6 +502,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   DisplayRoute: DisplayRoute,
+  SheetsRoute: SheetsRoute,
   CertificatesDivisionIdRoute: CertificatesDivisionIdRoute,
   PrintDivisionIdRoute: PrintDivisionIdRoute,
 }

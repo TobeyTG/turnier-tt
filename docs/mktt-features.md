@@ -106,14 +106,14 @@ More detail on MKTT functions will be added as it comes in.
 | MKTT                                                                          | Turnier-TT | Notes                                                                                |
 | ----------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------ |
 | Score sheet on call, several formats                                          | 🟡         | One format, Windows only                                                             |
-| Print score sheets in advance: per group, per round, all unprinted (KO)       | ❌         |                                                                                      |
+| Print score sheets in advance: per group, per round, all unprinted (KO)       | 🟡         | "Zettel" per Spielklasse: every open match with both players; no printed marker      |
 | Mark printed sheets, reprint from context menu                                | ❌         |                                                                                      |
 | Group table printout (portrait ≤ 9 players, landscape ≥ 10), group match plan | 🟡         | "Drucken" per Spielklasse: tables with match plan and results; no orientation switch |
 | KO bracket printout                                                           | 🟡         | On the same print page; very large brackets may not fit one sheet                    |
 | Participant list, placement list                                              | ✅         | Per Spielklasse on the print page; places 1–4 also on the KO tab                     |
 | Certificates for decided places, 2 per doubles pair, custom layout            | 🟡         | "Urkunden" per Spielklasse, places 1–4 (KO or Cup), one per player; fixed layout     |
-| Print everything as PDF                                                       | 🟡         | Score sheets are PDF                                                                 |
-| Blank score sheets                                                            | ❌         |                                                                                      |
+| Print everything as PDF                                                       | ✅         | Print pages go through the system print dialog, which saves PDF too                  |
+| Blank score sheets                                                            | ✅         | "Leere Zettel" in the hall                                                           |
 
 ## Display and multiple devices
 
