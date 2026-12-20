@@ -27,6 +27,19 @@ pub async fn get_division_by_id(
     Ok(DivisionService::get_division_by_id(&state.db, id).await?)
 }
 
+/// Starts the Endrunde (qualified players) or Trostrunde (the others) of a finished group stage
+/// as a class of its own; returns its id.
+#[tauri::command]
+pub async fn create_follow_up_division(
+    state: State<'_, AppState>,
+    division_id: i32,
+    consolation: bool,
+) -> AppResult<i32> {
+    let id = DivisionService::create_follow_up(&state.db, division_id, consolation).await?;
+    state.changed();
+    Ok(id)
+}
+
 #[tauri::command]
 pub async fn delete_division_by_id(state: State<'_, AppState>, id: i32) -> AppResult<()> {
     DivisionService::delete_division_by_id(&state.db, id).await?;

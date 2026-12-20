@@ -20,6 +20,11 @@ export const commands = {
 	getDivisionById: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<Division_Serialize | null>("get_division_by_id", { id }, options),
 	getDivisions: (options?: InvokeOptions) => __TAURI_INVOKE<Division_Serialize[]>("get_divisions", undefined, options),
 	deleteDivisionById: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_division_by_id", { id }, options),
+	/**
+	 * Starts the Endrunde (qualified players) or Trostrunde (the others) of a finished group stage
+	 * as a class of its own; returns its id.
+	 */
+	createFollowUpDivision: (divisionId: number, consolation: boolean, options?: InvokeOptions) => __TAURI_INVOKE<number>("create_follow_up_division", { divisionId, consolation }, options),
 	updateDivisionById: (id: number, division: Division_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("update_division_by_id", { id, division }, options),
 	getPlayerDivisionByPlayerId: (playerId: number, options?: InvokeOptions) => __TAURI_INVOKE<PlayerDivision_Serialize[]>("get_player_division_by_player_id", { playerId }, options),
 	getPlayerDivisionByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<PlayerDivision_Serialize[]>("get_player_division_by_division_id", { divisionId }, options),

@@ -1,4 +1,5 @@
-use ::entity::division;
+use crate::StandingsService;
+use ::entity::{division, group, r#match, player_division};
 use sea_orm::*;
 
 pub struct DivisionService;
@@ -47,6 +48,99 @@ impl DivisionService {
             .filter(division::Column::Id.eq(id))
             .one(db)
             .await
+    }
+
+    /// Starts a follow-up class from a finished group stage, like MKTT's Endrunde (the qualified
+    /// players) or Trostrunde (the others): same settings, the players seeded by their group place,
+    /// then group order, and marked present. Returns the new class's id.
+    pub async fn create_follow_up(
+        db: &DatabaseConnection,
+        division_id: i32,
+        consolation: bool,
+    ) -> Result<i32, DbErr> {
+        let txn = db.begin().await?;
+        let source = division::Entity::find_by_id(division_id)
+            .one(&txn)
+            .await?
+            .ok_or_else(|| {
+                DbErr::RecordNotFound(format!("No division found with id: {division_id}"))
+            })?;
+        let groups = group::Entity::find()
+            .filter(group::Column::DivisionId.eq(division_id))
+            .order_by_asc(group::Column::Id)
+            .all(&txn)
+            .await?;
+        let open = r#match::Entity::find()
+            .filter(r#match::Column::DivisionId.eq(division_id))
+            .filter(r#match::Column::MatchType.eq("group"))
+            .filter(r#match::Column::Done.eq(false))
+            .count(&txn)
+            .await?;
+        if groups.is_empty() || open > 0 {
+            return Err(DbErr::Custom(
+                "Die Gruppenphase ist noch nicht abgeschlossen".into(),
+            ));
+        }
+        let withdrawn: Vec<i32> = player_division::Entity::find()
+            .filter(player_division::Column::DivisionId.eq(division_id))
+            .filter(player_division::Column::Withdrawn.eq(true))
+            .all(&txn)
+            .await?
+            .into_iter()
+            .map(|entry| entry.player_id)
+            .collect();
+        let places = Ord::max(source.qualifying_places.unwrap_or(2), 1) as u32;
+        let mut entries = Vec::new();
+        for (index, g) in groups.iter().enumerate() {
+            for standing in StandingsService::group(&txn, g.id).await? {
+                if (standing.position > places) == consolation
+                    && !withdrawn.contains(&standing.player.id)
+                {
+                    entries.push((
+                        standing.position,
+                        index,
+                        standing.player.id,
+                        standing.partner.map(|p| p.id),
+                    ));
+                }
+            }
+        }
+        if entries.len() < 2 {
+            return Err(DbErr::Custom(
+                "Zu wenige Spieler für eine eigene Spielklasse".into(),
+            ));
+        }
+        entries.sort();
+
+        let mut copy = source.clone().into_active_model().reset_all();
+        copy.id = NotSet;
+        copy.name = Set(format!(
+            "{} – {}",
+            source.name,
+            if consolation {
+                "Trostrunde"
+            } else {
+                "Endrunde"
+            }
+        ));
+        copy.phase = Set(Some("group".into()));
+        copy.certificates_printed = Set(false);
+        let created = copy.insert(&txn).await?;
+        for (seed, (_, _, player_id, partner_id)) in entries.into_iter().enumerate() {
+            player_division::ActiveModel {
+                player_id: Set(player_id),
+                division_id: Set(created.id),
+                is_present: Set(Some(true)),
+                set_position: Set(Some(seed as i32 + 1)),
+                partner_id: Set(partner_id),
+                withdrawn: Set(false),
+                direct_ko: Set(false),
+            }
+            .insert(&txn)
+            .await?;
+        }
+        txn.commit().await?;
+        Ok(created.id)
     }
 
     pub async fn delete_division_by_id(

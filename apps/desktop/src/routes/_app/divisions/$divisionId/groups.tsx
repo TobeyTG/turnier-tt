@@ -1,6 +1,6 @@
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Shuffle, ZoomIn, ZoomOut } from "lucide-react";
+import { ListTree, Shuffle, ZoomIn, ZoomOut } from "lucide-react";
 import { z } from "zod";
 import { commands } from "@/bindings";
 import { ConfirmButton } from "@/components/ConfirmButton";
@@ -37,6 +37,10 @@ function GroupsPage() {
   const draw = useMutation({ mutationFn: () => commands.drawGroups(divisionId) });
   const clear = useMutation({ mutationFn: () => commands.clearGroups(divisionId) });
   const remove = useMutation({ mutationFn: () => commands.deleteGroups(divisionId) });
+  const followUp = useMutation({
+    mutationFn: (consolation: boolean) => commands.createFollowUpDivision(divisionId, consolation),
+    onSuccess: (id) => navigate({ to: "/divisions/$divisionId/players", params: { divisionId: id } }),
+  });
 
   if (groups.length === 0) return <GroupSetup divisionId={divisionId} players={participants.length} />;
 
@@ -64,6 +68,17 @@ function GroupsPage() {
         >
           Gruppen löschen
         </ConfirmButton>
+        {division.phase === "ko" && (
+          <>
+            <Button variant="outline" disabled={followUp.isPending} onClick={() => followUp.mutate(false)}>
+              <ListTree />
+              Endrunde als Spielklasse
+            </Button>
+            <Button variant="outline" disabled={followUp.isPending} onClick={() => followUp.mutate(true)}>
+              Trostrunde als Spielklasse
+            </Button>
+          </>
+        )}
         <div className="ml-auto flex items-center">
           <Button variant="ghost" size="icon-sm" aria-label="Kleiner" onClick={() => zoom(-1)} disabled={size === "s"}>
             <ZoomOut />

@@ -27,6 +27,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             division::get_division_by_id,
             division::get_divisions,
             division::delete_division_by_id,
+            division::create_follow_up_division,
             division::update_division_by_id,
             player_division::get_player_division_by_player_id,
             player_division::get_player_division_by_division_id,
