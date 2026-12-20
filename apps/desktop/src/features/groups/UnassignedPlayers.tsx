@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { playersWithoutGroupQuery } from "@/queries";
+import { entryMeta, playerName } from "@/utils/format";
 import { DraggablePlayer } from "./DraggablePlayer";
 
 export function UnassignedPlayers({ divisionId }: { divisionId: number }) {
@@ -10,19 +11,15 @@ export function UnassignedPlayers({ divisionId }: { divisionId: number }) {
       <h3 className="font-semibold">Ohne Gruppe</h3>
       <p className="mb-3 text-sm text-muted-foreground">In eine Gruppe ziehen</p>
       <div className="flex flex-col">
-        {players.map((player) => (
+        {players.map(({ player, partner }) => (
           <DraggablePlayer
             key={player.id}
             playerId={player.id}
-            label={`${player.last_name}, ${player.first_name}`}
+            label={playerName(player, partner)}
             className="-mx-2 rounded-md px-2 py-1.5 hover:bg-muted"
           >
-            <div className="font-medium">
-              {player.last_name}, {player.first_name}
-            </div>
-            <div className="text-xs text-muted-foreground">
-              {player.club ?? "ohne Verein"} · {player.ttr}
-            </div>
+            <div className="font-medium">{playerName(player, partner)}</div>
+            <div className="text-xs text-muted-foreground">{entryMeta(player, partner)}</div>
           </DraggablePlayer>
         ))}
       </div>

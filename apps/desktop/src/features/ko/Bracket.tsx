@@ -5,6 +5,7 @@ import { roundLabel } from "@/features/matches/status";
 import { koMatchesQuery } from "@/queries";
 import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
+import { playerName } from "@/utils/format";
 
 interface BracketProps {
   divisionId: number;
@@ -93,7 +94,11 @@ function BracketMatch({ match, onClick }: { match: MatchDetails; onClick?: (matc
             )}
           >
             <span className="truncate">
-              {player ? `${player.last_name}, ${player.first_name}` : match.match.done ? "Freilos" : "offen"}
+              {player
+                ? playerName(player, match[side === "player1" ? "partner1" : "partner2"])
+                : match.match.done
+                  ? "Freilos"
+                  : "offen"}
             </span>
             {match.sets.length > 0 && <span className="tabular-nums">{sets(side)}</span>}
           </div>

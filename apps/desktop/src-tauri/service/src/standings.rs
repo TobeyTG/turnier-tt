@@ -1,5 +1,5 @@
 use crate::GroupPlayerService;
-use ::entity::{r#match, player, set};
+use ::entity::{group, r#match, player, set};
 use domain::score::SetScore;
 use domain::standings::{self, PlayedMatch, PlayerRecord};
 use sea_orm::*;
@@ -10,6 +10,7 @@ use std::collections::HashMap;
 pub struct GroupStanding {
     pub position: u32,
     pub player: player::Model,
+    pub partner: Option<player::Model>,
     pub record: PlayerRecord,
 }
 
@@ -22,6 +23,10 @@ impl StandingsService {
         group_id: i32,
     ) -> Result<Vec<GroupStanding>, DbErr> {
         let mut players = GroupPlayerService::players_in_group(db, group_id).await?;
+        let partners = match group::Entity::find_by_id(group_id).one(db).await? {
+            Some(g) => crate::PlayerDivisionService::partners(db, g.division_id).await?,
+            None => HashMap::new(),
+        };
         players.sort_by_key(|p| std::cmp::Reverse(p.ttr));
 
         let matches = r#match::Entity::find()
@@ -59,6 +64,7 @@ impl StandingsService {
             .into_iter()
             .filter_map(|s| {
                 Some(GroupStanding {
+                    partner: partners.get(&s.player_id).cloned(),
                     position: s.position,
                     player: by_id.remove(&s.player_id)?,
                     record: s.record,

@@ -54,6 +54,8 @@ pub fn generate_match_pdf(details: MatchDetails) -> Result<String, Box<dyn std::
         r#match,
         player1,
         player2,
+        partner1,
+        partner2,
         group,
         division,
         ..
@@ -79,10 +81,13 @@ pub fn generate_match_pdf(details: MatchDetails) -> Result<String, Box<dyn std::
     }
     y_pos -= 8.0;
 
-    for player in [player1.as_ref(), player2.as_ref()] {
+    for (player, partner) in [(player1.as_ref(), partner1), (player2.as_ref(), partner2)] {
         match player {
             Some(p) => sheet.text(
-                format!("{} {}", p.first_name, p.last_name),
+                match partner {
+                    Some(q) => format!("{} {} / {} {}", p.first_name, p.last_name, q.first_name, q.last_name),
+                    None => format!("{} {}", p.first_name, p.last_name),
+                },
                 8.0,
                 5.0,
                 y_pos,

@@ -1,4 +1,4 @@
-use crate::GroupPlayerService;
+use crate::{entry_ttr, GroupPlayerService, Participant, PlayerDivisionService};
 use ::entity::{division, group, group_player, r#match, player, player_division};
 use domain::draw::{self, Entrant};
 use rand::Rng;
@@ -48,8 +48,10 @@ impl GroupStageService {
         if groups.is_empty() {
             return Err(DbErr::Custom("Es gibt noch keine Gruppen".into()));
         }
+        PlayerDivisionService::ensure_paired(&txn, division_id).await?;
         clear_groups(&txn, &groups).await?;
 
+        let partners = PlayerDivisionService::partners(&txn, division_id).await?;
         let entrants: Vec<Entrant> = player_division::Entity::find()
             .filter(player_division::Column::DivisionId.eq(division_id))
             .find_also_related(player::Entity)
@@ -58,10 +60,16 @@ impl GroupStageService {
             .into_iter()
             .filter_map(|(entry, player)| {
                 let player = player?;
+                let partner = partners.get(&player.id);
+                // A pair from two clubs is kept apart from neither.
+                let club = match partner {
+                    Some(p) if p.club != player.club => None,
+                    _ => player.club.clone(),
+                };
                 Some(Entrant {
                     id: player.id,
-                    club: player.club,
-                    ttr: player.ttr,
+                    club,
+                    ttr: entry_ttr(&player, partner),
                     seed: entry.set_position,
                 })
             })
@@ -140,7 +148,7 @@ impl GroupStageService {
     pub async fn players_without_group(
         db: &DatabaseConnection,
         division_id: i32,
-    ) -> Result<Vec<player::Model>, DbErr> {
+    ) -> Result<Vec<Participant>, DbErr> {
         let grouped: HashSet<i32> = group_player::Entity::find()
             .inner_join(group::Entity)
             .filter(group::Column::DivisionId.eq(division_id))
@@ -149,14 +157,10 @@ impl GroupStageService {
             .into_iter()
             .map(|gp| gp.player_id)
             .collect();
-        Ok(player_division::Entity::find()
-            .filter(player_division::Column::DivisionId.eq(division_id))
-            .find_also_related(player::Entity)
-            .all(db)
+        Ok(PlayerDivisionService::participants(db, division_id)
             .await?
             .into_iter()
-            .filter_map(|(_, player)| player)
-            .filter(|player| !grouped.contains(&player.id))
+            .filter(|p| !grouped.contains(&p.player.id))
             .collect())
     }
 

@@ -54,8 +54,8 @@ export function TableCard({ number, match, locked, printer, onToggleLock, onOpen
           <span className="absolute inset-y-0 left-1/2 w-1.5 -translate-x-1/2 bg-neutral-300 shadow-[0_0_4px_rgb(0_0_0/0.5)]" />
           {match && (
             <>
-              <TableSide player={match.player1} />
-              <TableSide player={match.player2} />
+              <TableSide player={match.player1} partner={match.partner1} />
+              <TableSide player={match.player2} partner={match.partner2} />
             </>
           )}
         </button>
@@ -65,12 +65,13 @@ export function TableCard({ number, match, locked, printer, onToggleLock, onOpen
   );
 }
 
-function TableSide({ player }: { player: MatchDetails["player1"] }) {
+/** Last and first name; a doubles pair shows both last names. */
+function TableSide({ player, partner }: { player: MatchDetails["player1"]; partner: MatchDetails["partner1"] }) {
   return (
     <span className="relative z-10 grid min-w-0 place-items-center px-2">
       <span className="flex max-w-full flex-col rounded-md bg-black/45 px-2 py-1 leading-tight">
         <span className="truncate font-semibold">{player?.last_name}</span>
-        <span className="truncate text-xs text-white/80">{player?.first_name}</span>
+        <span className="truncate text-xs text-white/80">{partner ? partner.last_name : player?.first_name}</span>
       </span>
     </span>
   );

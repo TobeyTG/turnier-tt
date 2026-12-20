@@ -56,5 +56,28 @@ pub async fn get_participants(
     state: State<'_, AppState>,
     division_id: i32,
 ) -> AppResult<Vec<Participant>> {
-    Ok(PlayerDivisionService::participants(&state.db, division_id).await?)
+    Ok(PlayerDivisionService::participants(state.db.as_ref(), division_id).await?)
+}
+
+#[tauri::command]
+pub async fn pair_players(
+    state: State<'_, AppState>,
+    division_id: i32,
+    player_id: i32,
+    partner_id: i32,
+) -> AppResult<()> {
+    PlayerDivisionService::pair(&state.db, division_id, player_id, partner_id).await?;
+    state.changed();
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn unpair_players(
+    state: State<'_, AppState>,
+    division_id: i32,
+    player_id: i32,
+) -> AppResult<()> {
+    PlayerDivisionService::unpair(&state.db, division_id, player_id).await?;
+    state.changed();
+    Ok(())
 }

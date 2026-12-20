@@ -14,6 +14,9 @@ pub struct MatchDetails {
     pub r#match: r#match::Model,
     pub player1: Option<player::Model>,
     pub player2: Option<player::Model>,
+    /// Doubles and mixed: the partners of player 1 and player 2.
+    pub partner1: Option<player::Model>,
+    pub partner2: Option<player::Model>,
     pub group: Option<group::Model>,
     pub division: Option<division::Model>,
     pub sets: Vec<set::Model>,
@@ -97,6 +100,8 @@ impl MatchService {
         let group_map = Self::fetch_groups(db, group_ids).await?;
         let division_map = Self::fetch_divisions(db, division_ids).await?;
         let set_map = Self::fetch_sets(db, match_ids).await?;
+        let partner_map =
+            crate::PlayerDivisionService::partners_in(db, division_map.keys().copied()).await?;
 
         let results = matches
             .into_iter()
@@ -114,7 +119,12 @@ impl MatchService {
                     .division_id
                     .and_then(|id| division_map.get(&id).cloned());
                 let sets = set_map.get(&match_item.id).cloned().unwrap_or_default();
+                let partner = |player: Option<i32>| {
+                    partner_map.get(&(match_item.division_id?, player?)).cloned()
+                };
                 MatchDetails {
+                    partner1: partner(match_item.player1),
+                    partner2: partner(match_item.player2),
                     r#match: match_item,
                     player1,
                     player2,

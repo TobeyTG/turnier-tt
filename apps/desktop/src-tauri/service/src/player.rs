@@ -16,14 +16,32 @@ impl PlayerService {
         player::Entity::find().all(db).await
     }
 
+    /// Deleting one half of a pair leaves the other half registered on their own.
     pub async fn delete_player_by_id(db: &DatabaseConnection, id: i32) -> Result<(), DbErr> {
-        let result = player::Entity::delete_by_id(id).exec(db).await?;
+        let txn = db.begin().await?;
+        for entry in player_division::Entity::find()
+            .filter(player_division::Column::PlayerId.eq(id))
+            .filter(player_division::Column::PartnerId.is_not_null())
+            .all(&txn)
+            .await?
+        {
+            player_division::ActiveModel {
+                player_id: Set(entry.partner_id.unwrap_or_default()),
+                division_id: Set(entry.division_id),
+                is_present: Set(entry.is_present),
+                ..Default::default()
+            }
+            .insert(&txn)
+            .await?;
+        }
+        unpartner(&txn, id, None).await?;
+        let result = player::Entity::delete_by_id(id).exec(&txn).await?;
         if result.rows_affected == 0 {
             return Err(DbErr::RecordNotFound(format!(
                 "No player found with id: {id}"
             )));
         }
-        Ok(())
+        txn.commit().await
     }
 
     /// Creates (`id` = None) or updates a player and sets the divisions they play in. Entries of
@@ -56,6 +74,7 @@ impl PlayerService {
             .filter(player_division::Column::DivisionId.is_not_in(division_ids.clone()))
             .exec(&txn)
             .await?;
+        unpartner(&txn, player.id, Some(&division_ids)).await?;
         for division_id in division_ids {
             enroll(&txn, player.id, division_id).await?;
         }
@@ -96,10 +115,31 @@ impl PlayerService {
     }
 }
 
+/// Takes a player out of the pairs they are the partner in, except in `keep` divisions.
+async fn unpartner(
+    db: &impl ConnectionTrait,
+    player_id: i32,
+    keep: Option<&[i32]>,
+) -> Result<(), DbErr> {
+    let mut update = player_division::Entity::update_many()
+        .col_expr(player_division::Column::PartnerId, sea_query::Expr::value(Option::<i32>::None))
+        .filter(player_division::Column::PartnerId.eq(player_id));
+    if let Some(keep) = keep {
+        update = update.filter(player_division::Column::DivisionId.is_not_in(keep.to_vec()));
+    }
+    update.exec(db).await?;
+    Ok(())
+}
+
+/// Registers a player, unless they already are: on their own or as someone's partner.
 async fn enroll(db: &impl ConnectionTrait, player_id: i32, division_id: i32) -> Result<(), DbErr> {
     let exists = player_division::Entity::find()
-        .filter(player_division::Column::PlayerId.eq(player_id))
         .filter(player_division::Column::DivisionId.eq(division_id))
+        .filter(
+            Condition::any()
+                .add(player_division::Column::PlayerId.eq(player_id))
+                .add(player_division::Column::PartnerId.eq(player_id)),
+        )
         .one(db)
         .await?
         .is_some();

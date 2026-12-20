@@ -187,7 +187,7 @@ async fn players_without_group_excludes_grouped_players_of_this_division_only() 
         .await
         .unwrap()
         .into_iter()
-        .map(|p| p.id)
+        .map(|p| p.player.id)
         .collect();
     assert_eq!(free, vec![b]);
 }

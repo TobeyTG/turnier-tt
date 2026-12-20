@@ -1,4 +1,4 @@
-use crate::StandingsService;
+use crate::{entry_ttr, PlayerDivisionService, StandingsService};
 use ::entity::{division, group, r#match, player, player_division};
 use domain::ko::{self, Qualifier};
 use rand::Rng;
@@ -16,6 +16,7 @@ pub enum KoDrawMode {
 #[derive(Clone, Debug, Serialize, specta::Type)]
 pub struct KoEntrant {
     pub player: player::Model,
+    pub partner: Option<player::Model>,
     pub group: Option<String>,
     pub place: u32,
 }
@@ -52,6 +53,7 @@ impl KoService {
             .await?;
 
         if groups.is_empty() {
+            let partners = PlayerDivisionService::partners(db, division_id).await?;
             let mut players: Vec<(player_division::Model, player::Model)> =
                 player_division::Entity::find()
                     .filter(player_division::Column::DivisionId.eq(division_id))
@@ -64,13 +66,14 @@ impl KoService {
             players.sort_by_key(|(entry, player)| {
                 (
                     entry.set_position.unwrap_or(i32::MAX),
-                    std::cmp::Reverse(player.ttr),
+                    std::cmp::Reverse(entry_ttr(player, partners.get(&player.id))),
                 )
             });
             return Ok(players
                 .into_iter()
                 .zip(1..)
                 .map(|((_, player), place)| KoEntrant {
+                    partner: partners.get(&player.id).cloned(),
                     player,
                     group: None,
                     place,
@@ -84,6 +87,7 @@ impl KoService {
             for standing in StandingsService::group(db, g.id).await? {
                 if standing.position <= places {
                     entrants.push(KoEntrant {
+                        partner: standing.partner,
                         player: standing.player,
                         group: Some(g.name.clone()),
                         place: standing.position,
@@ -103,6 +107,7 @@ impl KoService {
         rng: &mut impl Rng,
     ) -> Result<(), KoError> {
         let txn = db.begin().await?;
+        PlayerDivisionService::ensure_paired(&txn, division_id).await?;
         let open_group_matches = r#match::Entity::find()
             .filter(r#match::Column::DivisionId.eq(division_id))
             .filter(r#match::Column::MatchType.eq("group"))

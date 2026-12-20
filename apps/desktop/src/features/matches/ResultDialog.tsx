@@ -16,7 +16,7 @@ import { useLastDefined } from "@/hooks/useLastDefined";
 import { matchQuery, resultPreviewQuery } from "@/queries";
 import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
-import { groupLabel } from "@/utils/format";
+import { groupLabel, playerName } from "@/utils/format";
 import { notationOf } from "./status";
 
 interface ResultDialogProps {
@@ -99,7 +99,7 @@ function ResultForm({ match, onSaved }: { match: MatchDetails; onSaved: () => vo
         {(["player1", "player2"] as const).map((side) => (
           <ScoreRow
             key={side}
-            name={`${match[side]?.first_name ?? ""} ${match[side]?.last_name ?? ""}`}
+            name={playerName(match[side], match[side === "player1" ? "partner1" : "partner2"])}
             scores={scores(side)}
             winner={preview?.winner === side}
           />

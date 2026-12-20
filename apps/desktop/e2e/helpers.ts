@@ -40,8 +40,14 @@ export async function dragTo(source: ChainablePromiseElement, target: ChainableP
     .perform();
 }
 
-export async function seedDivisionWithPlayers(name: string, players: number) {
-  await invoke("create_division", { division: { name, win_sets: 3, date: new Date().toISOString() } });
+export async function seedDivisionWithPlayers(
+  name: string,
+  players: number,
+  { type = "single", gender = () => "men" }: { type?: string; gender?: (i: number) => string } = {},
+) {
+  await invoke("create_division", {
+    division: { name, division_type: type, win_sets: 3, date: new Date().toISOString() },
+  });
   const divisions = await invoke<{ id: number; name: string }[]>("get_divisions");
   const division = divisions.find((d) => d.name === name)!;
   for (let i = 1; i <= players; i++) {
@@ -53,10 +59,41 @@ export async function seedDivisionWithPlayers(name: string, players: number) {
         club: `Verein ${i}`,
         birth_year: 1990,
         ttr: 2000 - i * 10,
-        gender: "men",
+        gender: gender(i),
       },
       divisionIds: [division.id],
     });
   }
   return division.id;
+}
+
+export type MatchDetails = {
+  match: { id: number; done: boolean; winner: number | null; parent_match_id: number | null };
+};
+
+export async function openMatches(divisionId: number) {
+  return (await invoke<MatchDetails[]>("get_matches_by_division_id_not_done", { divisionId })).filter(
+    (m) => !m.match.done,
+  );
+}
+
+/** Plays `count` matches in the hall: drag each to table 1, click the table, type the score. */
+export async function play(count: number) {
+  await goTo("/hall");
+  await expect($('[data-testid="table-1"]')).toBeDisplayed();
+  for (let i = 0; i < count; i++) {
+    await browser.waitUntil(async () => (await $$('[data-testid^="match-"]').length) > 0, {
+      timeoutMsg: `match ${i + 1} of ${count} never showed up`,
+    });
+    const row = $$('[data-testid^="match-"]')[0];
+    const id = (await row.getAttribute("data-testid")).replace("match-", "");
+    await dragTo(row, $('[data-testid="table-1"]'));
+    await $('[aria-label="Ergebnis Tisch 1 eintragen"]').click();
+    await $("#result-input").setValue(i % 2 ? "5,7,9" : "5 7 9");
+    await browser.keys("Enter");
+    await expect($('[role="dialog"]')).not.toBeDisplayed();
+    await expect($(`[data-testid="match-${id}"]`)).not.toBeExisting();
+    await expect($('[aria-label="Tisch 1 frei"]')).toBeExisting();
+  }
+  await expect($$('[data-testid^="match-"]')).toBeElementsArrayOfSize(0);
 }

@@ -1,33 +1,4 @@
-import { byLabel, dragTo, goTo, invoke, seedDivisionWithPlayers } from "../helpers.ts";
-
-type MatchDetails = { match: { id: number; done: boolean; winner: number | null; parent_match_id: number | null } };
-
-async function openMatches(divisionId: number) {
-  return (await invoke<MatchDetails[]>("get_matches_by_division_id_not_done", { divisionId })).filter(
-    (m) => !m.match.done,
-  );
-}
-
-/** Plays `count` matches in the hall: drag each to table 1, click the table, type the score. */
-async function play(count: number) {
-  await goTo("/hall");
-  await expect($('[data-testid="table-1"]')).toBeDisplayed();
-  for (let i = 0; i < count; i++) {
-    await browser.waitUntil(async () => (await $$('[data-testid^="match-"]').length) > 0, {
-      timeoutMsg: `match ${i + 1} of ${count} never showed up`,
-    });
-    const row = $$('[data-testid^="match-"]')[0];
-    const id = (await row.getAttribute("data-testid")).replace("match-", "");
-    await dragTo(row, $('[data-testid="table-1"]'));
-    await $('[aria-label="Ergebnis Tisch 1 eintragen"]').click();
-    await $("#result-input").setValue(i % 2 ? "5,7,9" : "5 7 9");
-    await browser.keys("Enter");
-    await expect($('[role="dialog"]')).not.toBeDisplayed();
-    await expect($(`[data-testid="match-${id}"]`)).not.toBeExisting();
-    await expect($('[aria-label="Tisch 1 frei"]')).toBeExisting();
-  }
-  await expect($$('[data-testid^="match-"]')).toBeElementsArrayOfSize(0);
-}
+import { byLabel, goTo, invoke, openMatches, play, seedDivisionWithPlayers, type MatchDetails } from "../helpers.ts";
 
 describe("a tournament from group draw to KO final", () => {
   let divisionId: number;

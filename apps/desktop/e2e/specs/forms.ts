@@ -37,6 +37,7 @@ describe("forms", () => {
     await $("button=Spieler anlegen").click();
     await expect($("div*=Spieler wurde erstellt")).toBeDisplayed();
     await expect($("td=Boll")).toBeDisplayed();
+    await expect($('[role="dialog"]')).not.toBeExisting();
   });
 
   it("offers clubs that are already in the database, or creates a new one", async () => {

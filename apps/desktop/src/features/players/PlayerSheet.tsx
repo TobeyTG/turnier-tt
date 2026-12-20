@@ -59,7 +59,8 @@ function EditPlayer({ playerId, onSaved }: { playerId: number; onSaved: () => vo
   const divisionIds = useSuspenseQueries({
     queries: divisions.map((d) => ({
       ...participantsQuery(d.id),
-      select: (participants: { player: { id: number } }[]) => participants.some((p) => p.player.id === playerId),
+      select: (participants: { player: { id: number }; partner: { id: number } | null }[]) =>
+        participants.some((p) => p.player.id === playerId || p.partner?.id === playerId),
     })),
     combine: (results) => divisions.filter((_, index) => results[index].data).map((d) => d.id),
   });

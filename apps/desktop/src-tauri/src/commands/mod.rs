@@ -30,6 +30,8 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             player_division::update_player_division,
             player_division::set_best_players,
             player_division::get_participants,
+            player_division::pair_players,
+            player_division::unpair_players,
             group::get_groups_by_division_id,
             group::get_group_by_id,
             group::get_group_standings,

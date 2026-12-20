@@ -28,20 +28,20 @@ More detail on MKTT functions will be added as it comes in.
 
 ## Spielklassen and players
 
-| MKTT                                                                                         | Turnier-TT | Notes                                                     |
-| -------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------- |
-| Spielklassen with age and TTR limits, start fee                                              | 🟡         | Limits and fees stored; limits not enforced on assignment |
-| Einzel, Doppel, Mixed, Mannschaft                                                            | 🟡         | Type stored; only singles work                            |
-| "Active" Spielklassen (only started classes show up)                                         | ❌         |                                                           |
-| Create/edit/delete players manually, late entries                                            | ✅         |                                                           |
-| Players listed once per Spielklasse, filter by class, "without class", singles/doubles/mixed | 🟡         | Filter by class only                                      |
-| Present / paid per Spielklasse, "all paid" button                                            | ✅         | `is_present`                                              |
-| Seeding position ("Spieler setzen")                                                          | ✅         |                                                           |
-| Start numbers                                                                                | ❌         |                                                           |
-| Pair doubles/mixed (gender-aware), find players without partner                              | ❌         |                                                           |
-| Assign players to teams                                                                      | ❌         |                                                           |
-| Hide club column (e.g. while seeding)                                                        | ❌         |                                                           |
-| Participant count per class (registered / present)                                           | 🟡         |                                                           |
+| MKTT                                                                                         | Turnier-TT | Notes                                                        |
+| -------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------ |
+| Spielklassen with age and TTR limits, start fee                                              | 🟡         | Limits and fees stored; limits not enforced on assignment    |
+| Einzel, Doppel, Mixed, Mannschaft                                                            | 🟡         | Einzel, Doppel and Mixed work; Mannschaft not yet            |
+| "Active" Spielklassen (only started classes show up)                                         | ❌         |                                                              |
+| Create/edit/delete players manually, late entries                                            | ✅         |                                                              |
+| Players listed once per Spielklasse, filter by class, "without class", singles/doubles/mixed | 🟡         | Filter by class only                                         |
+| Present / paid per Spielklasse, "all paid" button                                            | ✅         | `is_present`                                                 |
+| Seeding position ("Spieler setzen")                                                          | ✅         |                                                              |
+| Start numbers                                                                                | ❌         |                                                              |
+| Pair doubles/mixed (gender-aware), find players without partner                              | ✅         | Pairs seeded by summed TTR; the draw waits for every partner |
+| Assign players to teams                                                                      | ❌         |                                                              |
+| Hide club column (e.g. while seeding)                                                        | ❌         |                                                              |
+| Participant count per class (registered / present)                                           | 🟡         |                                                              |
 
 ## Registration desk
 

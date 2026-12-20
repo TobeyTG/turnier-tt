@@ -5,7 +5,7 @@ import { ContextActions, MoreActions } from "@/components/ActionMenu";
 import { standingsQuery } from "@/queries";
 import type { Group } from "@/types/db";
 import { cn } from "@/utils/cn";
-import { groupLabel } from "@/utils/format";
+import { entryMeta, groupLabel, playerName } from "@/utils/format";
 import { DraggablePlayer } from "./DraggablePlayer";
 import { type GroupSize, groupSizes } from "./sizes";
 
@@ -62,14 +62,12 @@ export function GroupStandings({ group, qualifying = 0, editable = false, size =
             </tr>
           </thead>
           <tbody>
-            {standings.map(({ position, player, record }) => {
-              const name = `${player.last_name}, ${player.first_name}`;
+            {standings.map(({ position, player, partner, record }) => {
+              const name = playerName(player, partner);
               const cell = (
                 <div className="min-w-0">
                   <div className={cn("truncate font-medium", s.name)}>{name}</div>
-                  <div className={cn("truncate text-muted-foreground", s.meta)}>
-                    {player.club ?? "ohne Verein"} · {player.ttr}
-                  </div>
+                  <div className={cn("truncate text-muted-foreground", s.meta)}>{entryMeta(player, partner)}</div>
                 </div>
               );
               const actions = [

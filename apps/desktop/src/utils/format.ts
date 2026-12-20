@@ -9,8 +9,22 @@ export function formatDate(value: string | null | undefined): string {
   return value ? dateFormat.format(new Date(value)) : "–";
 }
 
-export function playerName(player: { first_name: string; last_name: string } | null | undefined): string {
-  return player ? `${player.last_name}, ${player.first_name}` : "offen";
+type Named = { first_name: string; last_name: string } | null | undefined;
+type Rated = { club: string | null; ttr: number };
+
+/** "Boll, Timo"; a doubles pair is "Boll / Ovtcharov". */
+export function playerName(player: Named, partner?: Named): string {
+  if (!player) return "offen";
+  return partner ? `${player.last_name} / ${partner.last_name}` : `${player.last_name}, ${player.first_name}`;
+}
+
+/** Club and TTR line of a player or pair; pairs count both TTRs. */
+export function entryMeta(player: Rated, partner?: Rated | null): string {
+  const club =
+    partner && partner.club !== player.club
+      ? `${player.club ?? "–"} / ${partner.club ?? "–"}`
+      : (player.club ?? "ohne Verein");
+  return `${club} · ${player.ttr + (partner?.ttr ?? 0)}`;
 }
 
 /** "Group A", "Gruppe A" and "A" all mean group A. */

@@ -65,7 +65,7 @@ function QueueItem({ match, busy }: { match: MatchDetails; busy: boolean }) {
         {busy && <StatusBadge tone="warning">Spieler beschäftigt</StatusBadge>}
       </div>
       <div className="mt-0.5 font-medium">
-        {playerName(match.player1)} – {playerName(match.player2)}
+        {playerName(match.player1, match.partner1)} – {playerName(match.player2, match.partner2)}
       </div>
     </div>
   );

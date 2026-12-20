@@ -22,6 +22,8 @@ export const commands = {
 	updatePlayerDivision: (playerId: number, divisionId: number, isPresent: boolean, setPosition: number | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("update_player_division", { playerId, divisionId, isPresent, setPosition }, options),
 	setBestPlayers: (divisionId: number, count: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_best_players", { divisionId, count }, options),
 	getParticipants: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Participant_Serialize[]>("get_participants", { divisionId }, options),
+	pairPlayers: (divisionId: number, playerId: number, partnerId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("pair_players", { divisionId, playerId, partnerId }, options),
+	unpairPlayers: (divisionId: number, playerId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("unpair_players", { divisionId, playerId }, options),
 	getGroupsByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Group_Serialize[]>("get_groups_by_division_id", { divisionId }, options),
 	getGroupById: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<Group_Serialize | null>("get_group_by_id", { id }, options),
 	getGroupStandings: (groupId: number, options?: InvokeOptions) => __TAURI_INVOKE<GroupStanding_Serialize[]>("get_group_standings", { groupId }, options),
@@ -31,7 +33,7 @@ export const commands = {
 	removePlayerFromGroup: (groupId: number, playerId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_player_from_group", { groupId, playerId }, options),
 	clearGroups: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("clear_groups", { divisionId }, options),
 	deleteGroups: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_groups", { divisionId }, options),
-	getPlayersWithoutGroup: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize[]>("get_players_without_group", { divisionId }, options),
+	getPlayersWithoutGroup: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Participant_Serialize[]>("get_players_without_group", { divisionId }, options),
 	getKoEntrants: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<KoEntrant_Serialize[]>("get_ko_entrants", { divisionId }, options),
 	drawKo: (divisionId: number, mode: KoDrawMode, options?: InvokeOptions) => __TAURI_INVOKE<null>("draw_ko", { divisionId, mode }, options),
 	deleteKo: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_ko", { divisionId }, options),
@@ -154,12 +156,14 @@ export type GroupStanding = GroupStanding_Serialize | GroupStanding_Deserialize;
 export type GroupStanding_Deserialize = {
 	position: number,
 	player: Player_Deserialize,
+	partner?: Player_Deserialize | null,
 	record: PlayerRecord,
 };
 
 export type GroupStanding_Serialize = {
 	position: number,
 	player: Player_Serialize,
+	partner: Player_Serialize | null,
 	record: PlayerRecord,
 };
 
@@ -182,12 +186,14 @@ export type KoEntrant = KoEntrant_Serialize | KoEntrant_Deserialize;
 
 export type KoEntrant_Deserialize = {
 	player: Player_Deserialize,
+	partner?: Player_Deserialize | null,
 	group?: string | null,
 	place: number,
 };
 
 export type KoEntrant_Serialize = {
 	player: Player_Serialize,
+	partner: Player_Serialize | null,
 	group: string | null,
 	place: number,
 };
@@ -200,6 +206,9 @@ export type MatchDetails_Deserialize = {
 	match: Match_Deserialize,
 	player1?: Player_Deserialize | null,
 	player2?: Player_Deserialize | null,
+	/**  Doubles and mixed: the partners of player 1 and player 2. */
+	partner1?: Player_Deserialize | null,
+	partner2?: Player_Deserialize | null,
 	group?: Group_Deserialize | null,
 	division?: Division_Deserialize | null,
 	sets: MatchSet_Deserialize[],
@@ -209,6 +218,9 @@ export type MatchDetails_Serialize = {
 	match: Match_Serialize,
 	player1: Player_Serialize | null,
 	player2: Player_Serialize | null,
+	/**  Doubles and mixed: the partners of player 1 and player 2. */
+	partner1: Player_Serialize | null,
+	partner2: Player_Serialize | null,
 	group: Group_Serialize | null,
 	division: Division_Serialize | null,
 	sets: MatchSet_Serialize[],
@@ -264,12 +276,16 @@ export type Participant = Participant_Serialize | Participant_Deserialize;
 
 export type Participant_Deserialize = {
 	player: Player_Deserialize,
+	/**  Doubles and mixed: the partner; the pair is one participant. */
+	partner?: Player_Deserialize | null,
 	is_present: boolean,
 	set_position?: number | null,
 };
 
 export type Participant_Serialize = {
 	player: Player_Serialize,
+	/**  Doubles and mixed: the partner; the pair is one participant. */
+	partner: Player_Serialize | null,
 	is_present: boolean,
 	set_position: number | null,
 };
@@ -281,6 +297,8 @@ export type PlayerDivision = PlayerDivision_Serialize | PlayerDivision_Deseriali
 export type PlayerDivision_Deserialize = {
 	is_present?: boolean | null,
 	set_position?: number | null,
+	/**  The partner in a doubles or mixed division; the pair is this one registration. */
+	partner_id?: number | null,
 };
 
 export type PlayerDivision_Serialize = {
@@ -288,6 +306,8 @@ export type PlayerDivision_Serialize = {
 	division_id: number,
 	is_present: boolean | null,
 	set_position: number | null,
+	/**  The partner in a doubles or mixed division; the pair is this one registration. */
+	partner_id: number | null,
 };
 
 export type PlayerImport = PlayerImport_Serialize | PlayerImport_Deserialize;

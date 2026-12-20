@@ -1,6 +1,6 @@
 use crate::app_state::AppState;
 use crate::error::AppResult;
-use ::entity::{group, player};
+use ::entity::group;
 use rand::SeedableRng;
 use rand::rngs::StdRng;
 use service::{GroupService, GroupStageService, GroupStanding, StandingsService};
@@ -91,6 +91,6 @@ pub async fn delete_groups(state: State<'_, AppState>, division_id: i32) -> AppR
 pub async fn get_players_without_group(
     state: State<'_, AppState>,
     division_id: i32,
-) -> AppResult<Vec<player::Model>> {
+) -> AppResult<Vec<service::Participant>> {
     Ok(GroupStageService::players_without_group(&state.db, division_id).await?)
 }

@@ -8,7 +8,10 @@ import { DataTable } from "@/components/data-table/DataTable";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { participantsQuery } from "@/queries";
+import { Badge } from "@/components/ui/badge";
+import { PartnerCell } from "@/features/doubles/PartnerCell";
+import { divisionQuery, participantsQuery } from "@/queries";
+import { playerName } from "@/utils/format";
 
 export const Route = createFileRoute("/_app/divisions/$divisionId/players")({
   staticData: { title: "Teilnehmer" },
@@ -39,26 +42,50 @@ function PresentSwitch({ participant }: { participant: Participant }) {
 }
 
 const column = columnHelper<Participant>();
-const columns = [
+const baseColumns = [
   column.accessor("set_position", {
     header: "Setzplatz",
     meta: { className: "w-24" },
     cell: (info) => info.getValue() ?? <span className="text-muted-foreground">–</span>,
   }),
-  column.accessor((p) => `${p.player.last_name}, ${p.player.first_name}`, { id: "name", header: "Name" }),
-  column.accessor((p) => p.player.club ?? "", { id: "club", header: "Verein" }),
-  column.accessor((p) => p.player.ttr, { id: "ttr", header: "TTR" }),
+  column.accessor((p) => (p.partner ? `${playerName(p.player)} / ${playerName(p.partner)}` : playerName(p.player)), {
+    id: "name",
+    header: "Name",
+  }),
+  column.accessor(
+    (p) =>
+      p.partner && p.partner.club !== p.player.club
+        ? `${p.player.club ?? "–"} / ${p.partner.club ?? "–"}`
+        : (p.player.club ?? ""),
+    { id: "club", header: "Verein" },
+  ),
+  column.accessor((p) => p.player.ttr + (p.partner?.ttr ?? 0), { id: "ttr", header: "TTR" }),
   column.accessor("is_present", {
     header: "Anwesend",
     cell: (info) => <PresentSwitch participant={info.row.original} />,
   }),
 ];
 
+const partnerColumn = (divisionId: number, candidates: Participant[], mixed: boolean) =>
+  column.display({
+    id: "partner",
+    header: "Doppel",
+    cell: (info) => (
+      <PartnerCell divisionId={divisionId} participant={info.row.original} candidates={candidates} mixed={mixed} />
+    ),
+  });
+
 function Participants() {
   const { divisionId } = Route.useParams();
   const { q } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const { data: participants } = useSuspenseQuery(participantsQuery(divisionId));
+  const { data: division } = useSuspenseQuery(divisionQuery(divisionId));
+  const doubles = division.division_type === "double" || division.division_type === "mixed";
+  const unpaired = doubles ? participants.filter((p) => !p.partner) : [];
+  const columns = doubles
+    ? [...baseColumns, partnerColumn(divisionId, unpaired, division.division_type === "mixed")]
+    : baseColumns;
   const [seedCount, setSeedCount] = useState<keyof typeof seedCounts>("4");
   const seed = useMutation({ mutationFn: () => commands.setBestPlayers(divisionId, Number(seedCount)) });
 
@@ -66,13 +93,16 @@ function Participants() {
     <DataTable
       columns={columns}
       data={participants}
-      searchText={(p) => `${p.player.first_name} ${p.player.last_name} ${p.player.club ?? ""} ${p.player.ttr}`}
+      searchText={(p) =>
+        [p.player, p.partner].map((x) => (x ? `${x.first_name} ${x.last_name} ${x.club ?? ""}` : "")).join(" ")
+      }
       getRowId={(p) => String(p.player.id)}
       search={q}
       onSearchChange={(value) => navigate({ search: { q: value || undefined }, replace: true })}
       emptyText="Noch keine Teilnehmer – Spieler unter „Spieler“ dieser Klasse zuordnen"
       toolbar={
         <div className="ml-auto flex items-center gap-2">
+          {unpaired.length > 0 && <Badge variant="outline">{unpaired.length} ohne Partner</Badge>}
           <OptionSelect
             options={seedCounts}
             value={seedCount}

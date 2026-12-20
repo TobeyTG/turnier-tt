@@ -110,7 +110,8 @@ function HallPage() {
       <DragOverlay>
         {draggedMatch && (
           <div className="rounded-lg border bg-popover px-3 py-2 text-sm font-medium shadow-lg">
-            {playerName(draggedMatch.player1)} – {playerName(draggedMatch.player2)}
+            {playerName(draggedMatch.player1, draggedMatch.partner1)} –{" "}
+            {playerName(draggedMatch.player2, draggedMatch.partner2)}
           </div>
         )}
       </DragOverlay>

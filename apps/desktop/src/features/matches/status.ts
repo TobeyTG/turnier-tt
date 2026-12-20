@@ -32,7 +32,7 @@ export function roundLabel(round: number, rounds: number): string {
 
 /** What a match is found by in a search: both players with clubs, class, group and number. */
 export const matchSearchText = (m: MatchDetails) =>
-  [m.player1, m.player2]
+  [m.player1, m.partner1, m.player2, m.partner2]
     .map((p) => (p ? `${p.first_name} ${p.last_name} ${p.club ?? ""}` : ""))
     .concat(m.division?.name ?? "", m.group ? groupLabel(m.group.name) : "KO", String(m.match.id))
     .join(" ");

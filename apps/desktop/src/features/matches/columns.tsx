@@ -13,8 +13,8 @@ export const matchColumns = {
     id: "stage",
     header: "Runde",
   }),
-  player1: column.accessor((m) => playerName(m.player1), { id: "player1", header: "Spieler 1" }),
-  player2: column.accessor((m) => playerName(m.player2), { id: "player2", header: "Spieler 2" }),
+  player1: column.accessor((m) => playerName(m.player1, m.partner1), { id: "player1", header: "Spieler 1" }),
+  player2: column.accessor((m) => playerName(m.player2, m.partner2), { id: "player2", header: "Spieler 2" }),
   result: column.accessor(setScore, { id: "result", header: "Ergebnis", enableSorting: false }),
   sets: column.accessor(setDetails, {
     id: "sets",
