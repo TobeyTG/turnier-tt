@@ -18,5 +18,10 @@ describe("match for 3rd place", () => {
     await expect(podium.$$("span=4.")).toBeElementsArrayOfSize(1);
     await goTo(`/print/${divisionId}`);
     await expect($('[aria-label="Platzierungen"]').$$("li")).toBeElementsArrayOfSize(4);
+
+    await goTo("/");
+    const overview = await browser.execute(() => document.body.textContent ?? "");
+    expect(overview).toContain("4 gemeldet · 0 anwesend");
+    await expect($("//*[normalize-space()='beendet' and not(*)]")).toBeDisplayed();
   });
 });

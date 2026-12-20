@@ -41,7 +41,7 @@ More detail on MKTT functions will be added as it comes in.
 | Pair doubles/mixed (gender-aware), find players without partner                              | ✅         | Pairs seeded by summed TTR; the draw waits for every partner                              |
 | Assign players to teams                                                                      | ❌         |                                                                                           |
 | Hide club column (e.g. while seeding)                                                        | ✅         | Participants page                                                                         |
-| Participant count per class (registered / present)                                           | 🟡         |                                                                                           |
+| Participant count per class (registered / present)                                           | ✅         | Overview cards                                                                            |
 
 ## Registration desk
 
@@ -127,13 +127,13 @@ More detail on MKTT functions will be added as it comes in.
 
 ## Schedule, statistics, data
 
-| MKTT                                                                                                                                      | Turnier-TT | Notes                                                       |
-| ----------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------- |
-| Schedule per day: time slots per table (different grids possible), fill group/round to the right, print                                   | ❌         |                                                             |
-| Statistics: registered/present, progress per class (played/running/open), markers for "Vorrunde done", "certificates missing", "finished" | ❌         |                                                             |
-| Backup and restore                                                                                                                        | ✅         | Settings → Sicherung; older backups are migrated on restore |
-| Clean up / delete data                                                                                                                    | ✅         | "Alle Daten löschen"                                        |
-| Show association instead of club                                                                                                          | ❌         |                                                             |
+| MKTT                                                                                                                                      | Turnier-TT | Notes                                                                                          |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
+| Schedule per day: time slots per table (different grids possible), fill group/round to the right, print                                   | ❌         |                                                                                                |
+| Statistics: registered/present, progress per class (played/running/open), markers for "Vorrunde done", "certificates missing", "finished" | 🟡         | Overview: registered/present, open/running/played, phase and "beendet"; no certificates marker |
+| Backup and restore                                                                                                                        | ✅         | Settings → Sicherung; older backups are migrated on restore                                    |
+| Clean up / delete data                                                                                                                    | ✅         | "Alle Daten löschen"                                                                           |
+| Show association instead of club                                                                                                          | ❌         |                                                                                                |
 
 ## Already better than MKTT
 

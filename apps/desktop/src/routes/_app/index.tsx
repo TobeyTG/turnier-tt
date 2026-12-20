@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Progress } from "@/components/ui/progress";
 import { labelOf, phases } from "@/features/divisions/labels";
-import { divisionsQuery, finishedMatchesQuery, openMatchesQuery, tournamentQuery } from "@/queries";
+import { divisionsQuery, finishedMatchesQuery, openMatchesQuery, participantsQuery, tournamentQuery } from "@/queries";
 import { cn } from "@/utils/cn";
 
 export const Route = createFileRoute("/_app/")({
@@ -21,6 +21,7 @@ function Dashboard() {
   const [{ data: tournament }, { data: divisions }, { data: open }, { data: finished }] = useSuspenseQueries({
     queries: [tournamentQuery, divisionsQuery, openMatchesQuery, finishedMatchesQuery],
   });
+  const participants = useSuspenseQueries({ queries: divisions.map((d) => participantsQuery(d.id)) });
   const tables = tournament.table_number || 10;
   const busy = open.filter((m) => m.match.table_name).length;
 
@@ -69,24 +70,30 @@ function Dashboard() {
         </CardContent>
       </Card>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {divisions.map((division) => {
+        {divisions.map((division, index) => {
+          const entries = participants[index].data;
+          const present = entries.filter((p) => p.is_present).length;
           const mine = (list: typeof open) =>
             list.filter((m) => m.match.division_id === division.id && m.player1 && m.player2);
           const [waiting, done] = [mine(open), mine(finished)];
           const running = waiting.filter((m) => m.match.table_name).length;
           const total = waiting.length + done.length;
+          const complete = done.some((m) => !m.group) && !open.some((m) => m.match.division_id === division.id);
           return (
             <Link key={division.id} to="/divisions/$divisionId" params={{ divisionId: division.id }}>
               <Card className="h-full transition-shadow hover:ring-2 hover:ring-primary/40">
                 <CardHeader>
                   <CardTitle>{division.name}</CardTitle>
                   <CardDescription>
-                    <StatusBadge tone={running ? "primary" : division.phase ? "neutral" : "muted"}>
-                      {division.phase ? labelOf(phases, division.phase) : "Vorbereitung"}
+                    <StatusBadge tone={running ? "primary" : division.phase && !complete ? "neutral" : "muted"}>
+                      {complete ? "beendet" : division.phase ? labelOf(phases, division.phase) : "Vorbereitung"}
                     </StatusBadge>
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-2 text-sm text-muted-foreground">
+                  <span>
+                    {entries.length} gemeldet · {present} anwesend
+                  </span>
                   <Progress value={total ? (done.length / total) * 100 : 0} />
                   <span>
                     {waiting.length - running} offen · {running} laufen · {done.length} beendet
