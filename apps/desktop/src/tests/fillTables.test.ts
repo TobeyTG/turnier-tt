@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planFill } from "@/features/hall/fillTables";
+import { lastPlayedOf, planFill, restMinutes } from "@/features/hall/fillTables";
 import type { MatchDetails } from "@/types/db";
 
 const match = (id: number, ...players: number[]) =>
@@ -22,5 +22,17 @@ describe("planFill", () => {
 
   it("counts doubles partners as busy", () => {
     expect(planFill([match(1, 1, 2, 3), match(2, 3, 4)], [1, 2], new Set())).toEqual([{ matchId: 1, table: 1 }]);
+  });
+});
+
+const played = (id: number, at: number, ...players: number[]) =>
+  ({ ...match(id, ...players), match: { id, finished_at: at } }) as unknown as MatchDetails;
+
+describe("restMinutes", () => {
+  it("counts from the latest match of either player, up to the limit", () => {
+    const last = lastPlayedOf([played(1, 1000, 1, 2), played(2, 1300, 3, 1), played(3, 400, 4, 5)]);
+    expect(restMinutes(match(9, 1, 4), last, 1300 + 3 * 60 + 10)).toBe(3);
+    expect(restMinutes(match(9, 4, 5), last, 1300 + 3 * 60)).toBeUndefined();
+    expect(restMinutes(match(9, 6, 7), last, 2000)).toBeUndefined();
   });
 });

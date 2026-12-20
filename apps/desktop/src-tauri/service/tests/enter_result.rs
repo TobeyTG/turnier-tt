@@ -26,6 +26,7 @@ async fn group_result_saves_sets_and_ends_group_phase_after_last_match() {
         vec![(11, 4), (5, 11), (11, 9), (11, 3)]
     );
     assert_eq!(phase(&db, division).await.as_deref(), Some("group"));
+    assert!(m.finished_at.is_some(), "played matches record when they ended");
 
     ResultService::enter_result(&db, second, "-1 -2 -3")
         .await
@@ -197,6 +198,7 @@ async fn walkover_wins_with_the_minimum_sets_and_moves_the_winner_on() {
         .unwrap();
     let m = get_match(&db, group).await;
     assert!(m.done && m.walkover);
+    assert_eq!(m.finished_at, None, "a walkover starts no rest");
     assert_eq!(m.winner, Some(b));
     assert_eq!(
         sets_of(&db, group).await,

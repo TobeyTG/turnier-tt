@@ -198,6 +198,12 @@ async fn finish(
     finished.done = Set(true);
     finished.winner = Set(Some(winner_id));
     finished.walkover = Set(walkover);
+    // Nobody played a walkover, so it starts no rest.
+    finished.finished_at = Set((!walkover).then(|| {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs() as i64)
+    }));
     finished.update(txn).await?;
 
     if let Some(parent_id) = m.parent_match_id {

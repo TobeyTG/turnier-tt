@@ -17,12 +17,12 @@ import { commands } from "@/bindings";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
-import { busyPlayersOf, planFill } from "@/features/hall/fillTables";
+import { busyPlayersOf, lastPlayedOf, planFill } from "@/features/hall/fillTables";
 import { MatchQueue } from "@/features/hall/MatchQueue";
 import { printMatchSheet } from "@/features/hall/print";
 import { TableCard } from "@/features/hall/TableCard";
 import { ResultDialog } from "@/features/matches/ResultDialog";
-import { divisionsQuery, openMatchesQuery, tournamentQuery } from "@/queries";
+import { divisionsQuery, finishedMatchesQuery, openMatchesQuery, tournamentQuery } from "@/queries";
 import { playerName } from "@/utils/format";
 
 export const Route = createFileRoute("/_app/hall")({
@@ -37,6 +37,7 @@ function HallPage() {
   const { data: tournament } = useSuspenseQuery(tournamentQuery);
   const { data: divisions } = useSuspenseQuery(divisionsQuery);
   const { data: openMatches } = useSuspenseQuery(openMatchesQuery);
+  const { data: lastPlayed } = useSuspenseQuery({ ...finishedMatchesQuery, select: lastPlayedOf });
   const [locked, setLocked] = useState<ReadonlySet<number>>(new Set());
   const [dragged, setDragged] = useState<number>();
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
@@ -93,6 +94,7 @@ function HallPage() {
         <MatchQueue
           matches={queue}
           busyPlayers={busyPlayers}
+          lastPlayed={lastPlayed}
           toolbar={
             <OptionSelect
               options={divisionOptions}

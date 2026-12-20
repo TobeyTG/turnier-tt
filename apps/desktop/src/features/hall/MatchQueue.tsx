@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useDraggable } from "@dnd-kit/core";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,16 +7,22 @@ import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
 import { playerName } from "@/utils/format";
 import { stageLabel } from "@/features/matches/status";
-import { isBusy } from "./fillTables";
+import { isBusy, restMinutes } from "./fillTables";
 
 interface MatchQueueProps {
   matches: MatchDetails[];
   busyPlayers: Set<number>;
+  lastPlayed: ReadonlyMap<number, number>;
   toolbar: React.ReactNode;
 }
 
 /** Open matches waiting for a table; drag one onto a table to call it. */
-export function MatchQueue({ matches, busyPlayers, toolbar }: MatchQueueProps) {
+export function MatchQueue({ matches, busyPlayers, lastPlayed, toolbar }: MatchQueueProps) {
+  const [now, setNow] = useState(() => Date.now() / 1000);
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now() / 1000), 30_000);
+    return () => clearInterval(id);
+  }, []);
   return (
     <Card className="flex w-96 shrink-0 flex-col self-stretch">
       <CardHeader>
@@ -27,7 +34,12 @@ export function MatchQueue({ matches, busyPlayers, toolbar }: MatchQueueProps) {
         <ScrollArea className="h-full">
           <div className="flex flex-col gap-1.5 pr-3">
             {matches.map((match) => (
-              <QueueItem key={match.match.id} match={match} busy={isBusy(match, busyPlayers)} />
+              <QueueItem
+                key={match.match.id}
+                match={match}
+                busy={isBusy(match, busyPlayers)}
+                rest={restMinutes(match, lastPlayed, now)}
+              />
             ))}
             {matches.length === 0 && (
               <p className="py-6 text-center text-sm text-muted-foreground">Keine Spiele offen</p>
@@ -39,7 +51,7 @@ export function MatchQueue({ matches, busyPlayers, toolbar }: MatchQueueProps) {
   );
 }
 
-function QueueItem({ match, busy }: { match: MatchDetails; busy: boolean }) {
+function QueueItem({ match, busy, rest }: { match: MatchDetails; busy: boolean; rest: number | undefined }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `match-${match.match.id}`,
     disabled: busy,
@@ -60,7 +72,11 @@ function QueueItem({ match, busy }: { match: MatchDetails; busy: boolean }) {
         <span className="truncate">
           {match.division?.name} · {stageLabel(match)}
         </span>
-        {busy && <StatusBadge tone="warning">Spieler beschäftigt</StatusBadge>}
+        {busy ? (
+          <StatusBadge tone="warning">Spieler beschäftigt</StatusBadge>
+        ) : (
+          rest !== undefined && <StatusBadge tone="neutral">Pause {rest} min</StatusBadge>
+        )}
       </div>
       <div className="mt-0.5 font-medium">
         {playerName(match.player1, match.partner1)} – {playerName(match.player2, match.partner2)}

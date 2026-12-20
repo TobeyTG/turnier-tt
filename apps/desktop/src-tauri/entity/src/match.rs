@@ -25,6 +25,9 @@ pub struct Model {
     pub walkover: bool,
     /// The KO match for 3rd place; has no parent, like the final.
     pub third_place: bool,
+    /// Unix seconds; `None` for byes and matches finished before this was recorded.
+    #[specta(type = Option<f64>)]
+    pub finished_at: Option<i64>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

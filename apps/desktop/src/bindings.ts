@@ -268,6 +268,8 @@ export type Match_Deserialize = {
 	walkover: boolean,
 	/**  The KO match for 3rd place; has no parent, like the final. */
 	third_place: boolean,
+	/**  Unix seconds; `None` for byes and matches finished before this was recorded. */
+	finished_at?: number | null,
 };
 
 export type Match_Serialize = {
@@ -287,6 +289,8 @@ export type Match_Serialize = {
 	walkover: boolean,
 	/**  The KO match for 3rd place; has no parent, like the final. */
 	third_place: boolean,
+	/**  Unix seconds; `None` for byes and matches finished before this was recorded. */
+	finished_at: number | null,
 };
 
 export type Participant = Participant_Serialize | Participant_Deserialize;
