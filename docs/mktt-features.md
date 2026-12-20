@@ -103,17 +103,17 @@ More detail on MKTT functions will be added as it comes in.
 
 ## Printing
 
-| MKTT                                                                          | Turnier-TT | Notes                    |
-| ----------------------------------------------------------------------------- | ---------- | ------------------------ |
-| Score sheet on call, several formats                                          | 🟡         | One format, Windows only |
-| Print score sheets in advance: per group, per round, all unprinted (KO)       | ❌         |                          |
-| Mark printed sheets, reprint from context menu                                | ❌         |                          |
-| Group table printout (portrait ≤ 9 players, landscape ≥ 10), group match plan | ❌         |                          |
-| KO bracket printout                                                           | ❌         |                          |
-| Participant list, placement list                                              | ❌         |                          |
-| Certificates for decided places, 2 per doubles pair, custom layout            | ❌         |                          |
-| Print everything as PDF                                                       | 🟡         | Score sheets are PDF     |
-| Blank score sheets                                                            | ❌         |                          |
+| MKTT                                                                          | Turnier-TT | Notes                                                                                |
+| ----------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------ |
+| Score sheet on call, several formats                                          | 🟡         | One format, Windows only                                                             |
+| Print score sheets in advance: per group, per round, all unprinted (KO)       | ❌         |                                                                                      |
+| Mark printed sheets, reprint from context menu                                | ❌         |                                                                                      |
+| Group table printout (portrait ≤ 9 players, landscape ≥ 10), group match plan | 🟡         | "Drucken" per Spielklasse: tables with match plan and results; no orientation switch |
+| KO bracket printout                                                           | 🟡         | On the same print page; very large brackets may not fit one sheet                    |
+| Participant list, placement list                                              | 🟡         | Participant list per Spielklasse; no placement list yet                              |
+| Certificates for decided places, 2 per doubles pair, custom layout            | ❌         |                                                                                      |
+| Print everything as PDF                                                       | 🟡         | Score sheets are PDF                                                                 |
+| Blank score sheets                                                            | ❌         |                                                                                      |
 
 ## Display and multiple devices
 

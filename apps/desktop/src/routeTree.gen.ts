@@ -17,6 +17,7 @@ import { Route as AppHallRouteImport } from './routes/_app/hall'
 import { Route as AppPlayersRouteImport } from './routes/_app/players'
 import { Route as AppResultsRouteImport } from './routes/_app/results'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as PrintDivisionIdRouteImport } from './routes/print.$divisionId'
 import { Route as AppDivisionsIndexRouteImport } from './routes/_app/divisions/index'
 import { Route as AppDivisionsDivisionIdRouteImport } from './routes/_app/divisions/$divisionId'
 import { Route as AppDivisionsNewRouteImport } from './routes/_app/divisions/new'
@@ -65,6 +66,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => AppRoute,
+} as any)
+const PrintDivisionIdRoute = PrintDivisionIdRouteImport.update({
+  id: '/print/$divisionId',
+  path: '/print/$divisionId',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AppDivisionsIndexRoute = AppDivisionsIndexRouteImport.update({
   id: '/',
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/players': typeof AppPlayersRoute
   '/results': typeof AppResultsRoute
   '/settings': typeof AppSettingsRoute
+  '/print/$divisionId': typeof PrintDivisionIdRoute
   '/divisions/$divisionId': typeof AppDivisionsDivisionIdRouteWithChildren
   '/divisions/new': typeof AppDivisionsNewRoute
   '/divisions/': typeof AppDivisionsIndexRoute
@@ -142,6 +149,7 @@ export interface FileRoutesByTo {
   '/players': typeof AppPlayersRoute
   '/results': typeof AppResultsRoute
   '/settings': typeof AppSettingsRoute
+  '/print/$divisionId': typeof PrintDivisionIdRoute
   '/': typeof AppIndexRoute
   '/divisions/new': typeof AppDivisionsNewRoute
   '/divisions': typeof AppDivisionsIndexRoute
@@ -161,6 +169,7 @@ export interface FileRoutesById {
   '/_app/players': typeof AppPlayersRoute
   '/_app/results': typeof AppResultsRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/print/$divisionId': typeof PrintDivisionIdRoute
   '/_app/': typeof AppIndexRoute
   '/_app/divisions/$divisionId': typeof AppDivisionsDivisionIdRouteWithChildren
   '/_app/divisions/new': typeof AppDivisionsNewRoute
@@ -182,6 +191,7 @@ export interface FileRouteTypes {
     | '/players'
     | '/results'
     | '/settings'
+    | '/print/$divisionId'
     | '/divisions/$divisionId'
     | '/divisions/new'
     | '/divisions/'
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/players'
     | '/results'
     | '/settings'
+    | '/print/$divisionId'
     | '/'
     | '/divisions/new'
     | '/divisions'
@@ -216,6 +227,7 @@ export interface FileRouteTypes {
     | '/_app/players'
     | '/_app/results'
     | '/_app/settings'
+    | '/print/$divisionId'
     | '/_app/'
     | '/_app/divisions/$divisionId'
     | '/_app/divisions/new'
@@ -231,6 +243,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   DisplayRoute: typeof DisplayRoute
+  PrintDivisionIdRoute: typeof PrintDivisionIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -290,6 +303,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings'
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/print/$divisionId': {
+      id: '/print/$divisionId'
+      path: '/print/$divisionId'
+      fullPath: '/print/$divisionId'
+      preLoaderRoute: typeof PrintDivisionIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/divisions/': {
       id: '/_app/divisions/'
@@ -420,6 +440,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   DisplayRoute: DisplayRoute,
+  PrintDivisionIdRoute: PrintDivisionIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

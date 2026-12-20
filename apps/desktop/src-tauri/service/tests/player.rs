@@ -143,13 +143,22 @@ async fn start_numbers_go_by_name_and_continue_after_the_highest() {
     assert_eq!(PlayerService::assign_start_numbers(&db).await.unwrap(), 2);
     let number = |id: i32| {
         let db = &db;
-        async move { player::Entity::find_by_id(id).one(db).await.unwrap().unwrap().start_number }
+        async move {
+            player::Entity::find_by_id(id)
+                .one(db)
+                .await
+                .unwrap()
+                .unwrap()
+                .start_number
+        }
     };
     assert_eq!((number(a.id).await, number(b.id).await), (Some(1), Some(2)));
 
     let late = save("0 Late").await.unwrap();
     assert_eq!(PlayerService::assign_start_numbers(&db).await.unwrap(), 1);
     assert_eq!(number(late.id).await, Some(3), "numbers already given stay");
-    PlayerService::save(&db, Some(a.id), data("A2"), vec![]).await.unwrap();
+    PlayerService::save(&db, Some(a.id), data("A2"), vec![])
+        .await
+        .unwrap();
     assert_eq!(number(a.id).await, Some(1), "editing keeps the number");
 }
