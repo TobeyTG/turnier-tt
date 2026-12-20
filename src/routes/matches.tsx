@@ -2,7 +2,7 @@ import { addMatchToTable, getAllMatchesNotDone } from "@/backend/match";
 import MatchList from "@/components/Matches/MatchList";
 import { MatchDetails } from "@/types/db";
 import { DndContext, DragEndEvent, DragOverlay, DragStartEvent } from "@dnd-kit/core";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { snapCenterToCursor } from "@dnd-kit/modifiers";
@@ -25,8 +25,6 @@ function Matches() {
     queryFn: getTournament,
   });
 
-  const queryClient = useQueryClient();
-
   const handleDragEnd = async (event: DragEndEvent) => {
     const { over } = event;
     if (!over) return;
@@ -37,7 +35,7 @@ function Matches() {
     if (locked === "locked") return toast.error("Tisch gesperrt");
     if (matches.some((match) => match.match.table_name === tableId)) return toast.error("Tisch bereits belegt");
 
-    await addMatchToTable(activeMatch.match, Number(tableId), queryTournament.data, queryClient);
+    await addMatchToTable(activeMatch.match, Number(tableId), queryTournament.data);
   };
 
   const matchesQuery = useQuery({

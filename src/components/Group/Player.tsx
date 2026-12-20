@@ -8,7 +8,6 @@ import {
   DropdownMenuSeparator,
 } from "../ui/dropdown-menu";
 import { removePlayerFromGroup } from "@/backend/group-player";
-import { useQueryClient } from "@tanstack/react-query";
 import { calcuateWinLossRatioGame, calcuateWinLossRatioScore, calcuateWinLossRatioSet } from "@/utils/matchUtils";
 
 interface PlayerProps {
@@ -21,8 +20,6 @@ interface PlayerProps {
 export default function PlayerComponent({ player, group, index, matches }: PlayerProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
-
-  const queryClient = useQueryClient();
 
   const winLossGame = useMemo(() => calcuateWinLossRatioGame(matches, player.id), [matches, player.id]);
   const winLossSet = useMemo(() => calcuateWinLossRatioSet(matches, player.id), [matches, player.id]);
@@ -38,10 +35,6 @@ export default function PlayerComponent({ player, group, index, matches }: Playe
 
   const handleDelete = async () => {
     await removePlayerFromGroup(group.id, player.id, group.division_id);
-    queryClient.invalidateQueries({ queryKey: ["group-players", group.id] });
-    queryClient.invalidateQueries({ queryKey: ["players-list", group.division_id] });
-    queryClient.invalidateQueries({ queryKey: ["players-in-group", group.id] });
-    queryClient.invalidateQueries({ queryKey: ["players-list-no-group", group.division_id] });
   };
 
   return (

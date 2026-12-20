@@ -11,6 +11,7 @@ pub async fn create_player_division(
     division_id: i32,
 ) -> AppResult<()> {
     PlayerDivisionService::create_entry(&state.db, player_id, division_id).await?;
+    state.changed();
     Ok(())
 }
 
@@ -36,6 +37,7 @@ pub async fn delete_all_player_division_by_player_id(
     player_id: i32,
 ) -> AppResult<()> {
     PlayerDivisionService::delete_all_entries_by_player_id(&state.db, player_id).await?;
+    state.changed();
     Ok(())
 }
 
@@ -47,6 +49,7 @@ pub async fn add_player_to_division_by_name(
 ) -> AppResult<()> {
     PlayerDivisionService::add_player_to_division_by_name(&state.db, &division_name, player_id)
         .await?;
+    state.changed();
     Ok(())
 }
 
@@ -66,6 +69,7 @@ pub async fn update_player_division(
         set_position,
     )
     .await?;
+    state.changed();
     Ok(())
 }
 
@@ -76,5 +80,6 @@ pub async fn set_best_players(
     count: i32,
 ) -> AppResult<()> {
     PlayerDivisionService::set_best_players(&state.db, division_id, count).await?;
+    state.changed();
     Ok(())
 }

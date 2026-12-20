@@ -3,7 +3,7 @@ import { IconSettings } from "@tabler/icons-react";
 import { motion } from "motion/react";
 import { Checkbox } from "../ui/checkbox";
 import deleteAllData from "@/backend/general";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { createOrUpdateTournament, getTournament } from "@/backend/tournament";
 import LoadingIndicator from "../LoadingIndicator";
@@ -23,8 +23,6 @@ interface tournamentData {
 }
 
 export default function SettingsSheet() {
-  const queryClient = useQueryClient();
-
   const {
     data: tournamentData,
     isLoading,
@@ -61,7 +59,6 @@ export default function SettingsSheet() {
         sync_data: updatedData.liveResults,
         table_number: updatedData.tableNumber,
       });
-      queryClient.invalidateQueries({ queryKey: ["tournament"] });
     }, 500),
   ).current;
 
@@ -75,7 +72,6 @@ export default function SettingsSheet() {
     try {
       await deleteAllData();
       setEdited(null);
-      queryClient.invalidateQueries();
     } catch (error) {
       console.error("Error deleting data", error);
     }

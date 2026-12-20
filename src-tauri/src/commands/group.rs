@@ -11,10 +11,12 @@ pub async fn create_groups(
     group_count: i32,
 ) -> AppResult<Vec<group::Model>> {
     let groups = GroupService::create_groups(&state.db, division_id, group_count).await?;
-    Ok(groups
+    let result = groups
         .into_iter()
         .map(TryInto::try_into)
-        .collect::<Result<_, _>>()?)
+        .collect::<Result<_, _>>()?;
+    state.changed();
+    Ok(result)
 }
 
 #[tauri::command]
@@ -39,6 +41,7 @@ pub async fn remove_all_players_from_division_groups(
     division_id: i32,
 ) -> AppResult<()> {
     GroupService::remove_all_players_from_division_groups(&state.db, division_id).await?;
+    state.changed();
     Ok(())
 }
 
@@ -48,5 +51,6 @@ pub async fn delete_all_groups_by_division_id(
     division_id: i32,
 ) -> AppResult<()> {
     GroupService::delete_all_groups_by_division_id(&state.db, division_id).await?;
+    state.changed();
     Ok(())
 }

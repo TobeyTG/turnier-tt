@@ -1,7 +1,6 @@
 import { commands, Match_Deserialize } from "@/bindings";
 import { Match, MatchDetails, Tournament } from "@/types/db";
 import { advancePlayerInKo } from "@/utils/ko";
-import { QueryClient } from "@tanstack/react-query";
 import { generateMatchSheet, printfile } from "./print";
 
 export async function createMatch(match: Match_Deserialize): Promise<Match> {
@@ -48,18 +47,12 @@ export async function deleteMatchesByGroupId(groupId: number): Promise<void> {
   await commands.deleteMatchesByGroupId(groupId);
 }
 
-export async function addMatchToTable(
-  match: Match,
-  table: number,
-  tournament: Tournament | undefined,
-  queryClient: QueryClient,
-): Promise<void> {
+export async function addMatchToTable(match: Match, table: number, tournament: Tournament | undefined): Promise<void> {
   await commands.updateMatchById(match.id, {
     ...match,
     table_name: String(table),
     match_date: new Date().toISOString(),
   });
-  await queryClient.invalidateQueries({ queryKey: ["matches-not-done"] });
 
   if (tournament?.print_on_shout) {
     const path = await generateMatchSheet(match.id);

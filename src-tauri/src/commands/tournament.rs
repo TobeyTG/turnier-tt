@@ -15,6 +15,7 @@ pub async fn create_or_update_tournament(
             .await?
             .try_into()?;
     state.sync_running.store(saved.sync_data, Ordering::Relaxed);
+    state.changed();
     Ok(saved)
 }
 

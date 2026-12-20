@@ -10,7 +10,7 @@ import {
   AlertDialogTitle,
 } from "../ui/alert-dialog";
 
-import { QueryClient, useMutation } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { deletePlayer } from "@/backend/player";
 import { toast } from "sonner";
 import { IconTrash } from "@tabler/icons-react";
@@ -18,23 +18,15 @@ import { useState } from "react";
 
 interface PlayerDeleteDialogProps {
   player: Player;
-  queryClient: QueryClient;
   resetSelectedPlayer: () => void;
   reset: () => void;
 }
 
-export default function PlayerDeleteDialog({
-  player,
-  queryClient,
-  resetSelectedPlayer,
-  reset,
-}: PlayerDeleteDialogProps) {
+export default function PlayerDeleteDialog({ player, resetSelectedPlayer, reset }: PlayerDeleteDialogProps) {
   const [open, setOpen] = useState(false);
   const deleteMutation = useMutation({
     mutationFn: deletePlayer,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["players-list"] });
-      queryClient.invalidateQueries({ queryKey: ["players-list-no-group"] });
       toast.success("Spieler wurde gelöscht");
       resetSelectedPlayer();
     },

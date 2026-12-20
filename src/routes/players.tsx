@@ -4,7 +4,7 @@ import PlayerForm from "@/components/Player/PlayerForm";
 import { createFileRoute } from "@tanstack/react-router";
 import { getPlayers } from "@/backend/player";
 import { getDivisions } from "@/backend/division";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { open } from "@tauri-apps/plugin-dialog";
 import { importPlayersCSV } from "@/utils/csv";
 import PlayerDivisionViewer from "@/components/Player/PlayerDivisionViewer";
@@ -15,12 +15,23 @@ export const Route = createFileRoute("/players")({
   component: Players,
 });
 
+async function importPlayers() {
+  const selected = await open({
+    filters: [
+      {
+        name: "CSV",
+        extensions: ["csv"],
+      },
+    ],
+  });
+  await importPlayersCSV(selected);
+}
+
 function Players() {
   const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
   const [selectedDivision, setSelectedDivision] = useState<Division | null>(null);
   const [divisionValues, setDivisionValues] = useState<Record<string, boolean>>({});
   const [setPlayersCount, setSetPlayersCount] = useState<string>("1");
-  const queryClient = useQueryClient();
 
   const playersQuery = useQuery({
     queryKey: ["players-list"],
@@ -37,24 +48,10 @@ function Players() {
     setDivisionValues({});
   };
 
-  const importPlayers = async () => {
-    const selected = await open({
-      filters: [
-        {
-          name: "CSV",
-          extensions: ["csv"],
-        },
-      ],
-    });
-    await importPlayersCSV(selected);
-    queryClient.invalidateQueries({ queryKey: ["players-list"] });
-  };
-
   const setPlayers = async (count: string) => {
     if (!selectedDivision || !playersQuery.data) return;
     const playerCount = count === "all" ? -1 : Number(count);
     await setBestPlayers(selectedDivision.id, playerCount);
-    queryClient.invalidateQueries({ queryKey: ["player-division", selectedDivision.id] });
   };
 
   return (

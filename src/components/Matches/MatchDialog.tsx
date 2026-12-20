@@ -11,7 +11,6 @@ import {
   MatchStats,
   parseScoreInput,
 } from "@/utils/matchUtils";
-import { useQueryClient } from "@tanstack/react-query";
 import { setMatchDone } from "@/backend/match";
 import { toast } from "sonner";
 
@@ -42,7 +41,6 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
     setScoreInput(inputFor(match));
   }
   const debounceRef = useRef<boolean>(false);
-  const queryClient = useQueryClient();
 
   if (!match) return null;
 
@@ -54,9 +52,6 @@ export default function MatchDialog({ open, setOpen, match, setSelectedMatch }: 
         saveMatchStats(match.match, matchStats, match.match.done),
         setMatchDone(match.match, matchStats.winner!),
       ]);
-      queryClient.invalidateQueries({ queryKey: ["matches-in-group", match.match.group_id] });
-      queryClient.invalidateQueries({ queryKey: ["matches-not-done"] });
-      queryClient.invalidateQueries({ queryKey: ["matches-done"] });
       handleDialogChange(false);
     } catch (error) {
       if (error instanceof Error) {

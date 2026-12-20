@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Division } from "@/types/db";
 import { calculateGroupSizes, generateShuffledGroups } from "@/utils/tournament";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { DndContext, DragEndEvent } from "@dnd-kit/core";
@@ -20,13 +20,22 @@ export const Route = createFileRoute("/groups")({
   component: Groups,
 });
 
+async function handleDragEnd(event: DragEndEvent) {
+  const { active, over } = event;
+  if (!active || !over) {
+    return;
+  }
+  const playerId = String(active.id).split("-")[1];
+  const groupId = String(over.id).split("-")[1];
+  await createGroupPlayerWithMatches({ group_id: Number(groupId), player_id: Number(playerId) });
+}
+
 function Groups() {
   const division = useDivisionStore((state) => state.division);
   const [chosenDivision, setSelectedDivision] = useState<Division | undefined>(division);
   const [groupsCount, setGroupsCount] = useState<number>(2);
   const [qualifyingPlaces, setQualifyingPlaces] = useState<number>(2);
   const [system, setSystem] = useState<string>("gruppe-ko");
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   const divisionQuery = useQuery({
@@ -58,9 +67,6 @@ function Groups() {
       createGroups(selectedDivision.id, groupsCount),
       setQualifyingPlacesAndPhaseForDivision(selectedDivision.id, qualifyingPlaces, "group"),
     ]);
-
-    queryClient.invalidateQueries({ queryKey: ["groups", selectedDivision.id] });
-    queryClient.invalidateQueries({ queryKey: ["divisions", selectedDivision?.id] });
   };
 
   const deleteDivisionGroups = async () => {
@@ -68,13 +74,6 @@ function Groups() {
       return;
     }
     await Promise.all([removeAllPlayersFromDivisionGroups(selectedDivision.id), deleteGroups(selectedDivision.id)]);
-    queryClient.invalidateQueries({ queryKey: ["groups", selectedDivision.id] });
-    queryClient.invalidateQueries({ queryKey: ["players-list", selectedDivision?.id] });
-    queryClient.invalidateQueries({ queryKey: ["players-list-no-group", selectedDivision.id] });
-    for (const group of groups) {
-      queryClient.invalidateQueries({ queryKey: ["group-component", group.id] });
-      queryClient.invalidateQueries({ queryKey: ["players-in-group", group.id] });
-    }
   };
 
   const groupsQuery = useQuery({
@@ -102,12 +101,6 @@ function Groups() {
       return;
     }
     await generateShuffledGroups(playersQuery.data, groups, playerDivisions);
-    queryClient.invalidateQueries({ queryKey: ["players-list", selectedDivision?.id] });
-    queryClient.invalidateQueries({ queryKey: ["players-list-no-group", selectedDivision.id] });
-    for (const group of groups) {
-      queryClient.invalidateQueries({ queryKey: ["group-component", group.id] });
-      queryClient.invalidateQueries({ queryKey: ["players-in-group", group.id] });
-    }
   };
 
   const removePlayerFromGroups = async () => {
@@ -115,28 +108,6 @@ function Groups() {
       return;
     }
     await removeAllPlayersFromDivisionGroups(selectedDivision?.id);
-    queryClient.invalidateQueries({ queryKey: ["players-list", selectedDivision?.id] });
-    queryClient.invalidateQueries({ queryKey: ["players-list-no-group", selectedDivision.id] });
-    for (const group of groups) {
-      queryClient.invalidateQueries({ queryKey: ["group-component", group.id] });
-      queryClient.invalidateQueries({ queryKey: ["players-in-group", group.id] });
-    }
-  };
-
-  const handleDragEnd = async (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!active || !over) {
-      return;
-    }
-    const playerId = String(active.id).split("-")[1];
-    const groupId = String(over.id).split("-")[1];
-    await createGroupPlayerWithMatches({ group_id: Number(groupId), player_id: Number(playerId) });
-    queryClient.invalidateQueries({ queryKey: ["players-list", selectedDivision?.id] });
-    queryClient.invalidateQueries({ queryKey: ["players-list-no-group", selectedDivision?.id] });
-    for (const group of groups) {
-      queryClient.invalidateQueries({ queryKey: ["group-component", group.id] });
-      queryClient.invalidateQueries({ queryKey: ["players-in-group", group.id] });
-    }
   };
 
   return (

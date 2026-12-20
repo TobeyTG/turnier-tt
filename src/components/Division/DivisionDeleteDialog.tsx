@@ -10,7 +10,7 @@ import {
   AlertDialogTitle,
 } from "../ui/alert-dialog";
 
-import { QueryClient, useMutation } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useState } from "react";
 import { deleteDivisionById } from "@/backend/division";
@@ -18,16 +18,14 @@ import { useNavigate } from "@tanstack/react-router";
 
 interface DivisionDeleteDialogProps {
   division: Division;
-  queryClient: QueryClient;
 }
 
-export default function DivisionDeleteDialog({ division, queryClient }: DivisionDeleteDialogProps) {
+export default function DivisionDeleteDialog({ division }: DivisionDeleteDialogProps) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const deleteMutation = useMutation({
     mutationFn: deleteDivisionById,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["division", division.id] });
       navigate({ to: "/division/list" });
       toast.success("Spielklasse wurde gelöscht");
     },

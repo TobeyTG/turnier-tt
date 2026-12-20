@@ -9,9 +9,11 @@ pub async fn create_player(
     state: State<'_, AppState>,
     player: player::Model,
 ) -> AppResult<player::Model> {
-    Ok(PlayerService::create_player(&state.db, player)
+    let result = PlayerService::create_player(&state.db, player)
         .await?
-        .try_into()?)
+        .try_into()?;
+    state.changed();
+    Ok(result)
 }
 
 #[tauri::command]
@@ -30,6 +32,7 @@ pub async fn get_player_by_id(
 #[tauri::command]
 pub async fn delete_player_by_id(state: State<'_, AppState>, id: i32) -> AppResult<()> {
     PlayerService::delete_player_by_id(&state.db, id).await?;
+    state.changed();
     Ok(())
 }
 
@@ -39,9 +42,11 @@ pub async fn update_player_by_id(
     id: i32,
     player: player::Model,
 ) -> AppResult<player::Model> {
-    Ok(PlayerService::update_by_id(&state.db, id, player)
+    let result = PlayerService::update_by_id(&state.db, id, player)
         .await?
-        .try_into()?)
+        .try_into()?;
+    state.changed();
+    Ok(result)
 }
 
 #[tauri::command]

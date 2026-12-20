@@ -32,10 +32,11 @@ The full list with status is [mktt-features.md](mktt-features.md). Order of work
 
 ## Phase 2: backend announces changes
 
-- [ ] Rust emits `changed { division_id }` after every successful write ([ADR 0003](decisions/0003-change-events.md))
-- [ ] `src/api/`: query options with division-scoped keys and one global listener that invalidates them
-- [ ] Remove the manual `invalidateQueries` blocks from routes
-- [ ] The 2nd-screen results window refreshes on its own
+- [x] Rust emits `changed` after every successful write ([ADR 0003](decisions/0003-change-events.md))
+- [x] One global listener in `main.tsx` invalidates all queries (debounced 50 ms)
+- [x] Remove the manual `invalidateQueries` blocks from routes
+- [x] The 2nd-screen results window refreshes on its own (it also needed a capability to listen)
+- [ ] Division-scoped query keys, only if refetching everything becomes noticeably slow
 
 ## Phase 3: tournament logic into Rust ([ADR 0001](decisions/0001-rust-owns-domain-logic.md))
 

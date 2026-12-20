@@ -25,11 +25,13 @@ async fn main() {
     #[cfg(debug_assertions)]
     commands::export_bindings();
 
+    let specta = commands::builder();
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
-        .invoke_handler(commands::builder().invoke_handler())
+        .invoke_handler(specta.invoke_handler())
+        .setup(move |app| Ok(specta.mount_events(app)?))
         .build(tauri::generate_context!())
         .expect("Error building the app");
     if cfg!(windows) {
@@ -40,6 +42,7 @@ async fn main() {
     let app_state = AppState {
         db: Arc::new(db),
         sync_running: Arc::new(AtomicBool::new(sync_running)),
+        app: app.handle().clone(),
     };
 
     sync::spawn_sync_worker(&app_state);

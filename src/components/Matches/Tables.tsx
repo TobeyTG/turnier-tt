@@ -9,7 +9,6 @@ import {
   DropdownMenuSeparator,
 } from "../ui/dropdown-menu";
 import { removeMatchFromTable } from "@/backend/match";
-import { QueryClient, useQueryClient } from "@tanstack/react-query";
 import { generateMatchSheet, printfile } from "@/backend/print";
 
 interface TablesProps {
@@ -21,7 +20,6 @@ interface TablesProps {
 
 export default function Tables({ matches, setDialogOpen, setDialogMatch, tournament }: TablesProps) {
   const [currentTime, setCurrentTime] = useState(() => new Date());
-  const queryClient = useQueryClient();
 
   useEffect(() => {
     const intervalId = setInterval(() => {
@@ -39,7 +37,6 @@ export default function Tables({ matches, setDialogOpen, setDialogMatch, tournam
           number={i + 1}
           match={matches && matches.find((match) => match.match.table_name === (i + 1).toString())}
           currentTime={currentTime}
-          queryClient={queryClient}
           setDialogOpen={setDialogOpen}
           setDialogMatch={setDialogMatch}
           tournament={tournament}
@@ -53,13 +50,12 @@ interface TableProps {
   number: number;
   match?: MatchDetails;
   currentTime: Date;
-  queryClient: QueryClient;
   setDialogOpen: (open: boolean) => void;
   setDialogMatch: (match: MatchDetails) => void;
   tournament: Tournament | undefined;
 }
 
-function Table({ number, match, currentTime, queryClient, setDialogOpen, setDialogMatch, tournament }: TableProps) {
+function Table({ number, match, currentTime, setDialogOpen, setDialogMatch, tournament }: TableProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isLocked, setIsLocked] = useState(false);
@@ -108,7 +104,6 @@ function Table({ number, match, currentTime, queryClient, setDialogOpen, setDial
   const handleDelete = async () => {
     if (!match) return;
     await removeMatchFromTable(match.match);
-    queryClient.invalidateQueries({ queryKey: ["matches-not-done"] });
   };
 
   const handlePrint = async () => {

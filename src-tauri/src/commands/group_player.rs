@@ -11,6 +11,7 @@ pub async fn create_group_player(
     player_id: i32,
 ) -> AppResult<()> {
     GroupPlayerService::create_entry(&state.db, group_id, player_id).await?;
+    state.changed();
     Ok(())
 }
 
@@ -37,6 +38,7 @@ pub async fn delete_group_player_by_ids(
     player_id: i32,
 ) -> AppResult<()> {
     GroupPlayerService::delete_entry_by_player_and_group(&state.db, group_id, player_id).await?;
+    state.changed();
     Ok(())
 }
 

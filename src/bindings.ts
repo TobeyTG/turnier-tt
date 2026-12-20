@@ -66,6 +66,11 @@ export const commands = {
 	generateTestSheet: (options?: InvokeOptions) => __TAURI_INVOKE<string>("generate_test_sheet", undefined, options),
 };
 
+/** Events */
+export const events = {
+	changed: makeEvent<Changed, Changed>("changed"),
+};
+
 /** Built-in Tauri events */
 export const tauriEvents = {
 	/** A window was resized. Payload: the new inner size, in physical pixels. */
@@ -104,6 +109,8 @@ export const tauriEvents = {
 
 /* Types */
 export type AppError = { kind: "NotFound"; message: string } | { kind: "Database"; message: string } | { kind: "Print"; message: string };
+
+export type Changed = null;
 
 export type Division = Division_Serialize | Division_Deserialize;
 

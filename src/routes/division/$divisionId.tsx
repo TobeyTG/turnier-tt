@@ -1,7 +1,7 @@
 import { getDivisionByID } from "@/backend/division";
 import DivisionDeleteDialog from "@/components/Division/DivisionDeleteDialog";
 import LoadingIndicator from "@/components/LoadingIndicator";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { format } from "date-fns";
 
@@ -15,8 +15,6 @@ function DivisionPage() {
     queryKey: ["division", divisionId],
     queryFn: () => getDivisionByID(Number(divisionId)),
   });
-
-  const queryClient = useQueryClient();
 
   if (divisionQuery.isLoading) {
     return <LoadingIndicator />;
@@ -54,7 +52,7 @@ function DivisionPage() {
         >
           Bearbeiten
         </Link>
-        {division && <DivisionDeleteDialog division={division} queryClient={queryClient} />}
+        {division && <DivisionDeleteDialog division={division} />}
       </div>
     </main>
   );

@@ -8,7 +8,6 @@ import { useEffect } from "react";
 import { createPlayer, updatePlayer } from "@/backend/player";
 import { Player, Division } from "@/types/db";
 import { cn } from "@/utils/cn";
-import { useQueryClient } from "@tanstack/react-query";
 import { Label } from "../ui/label";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import PlayerDeleteDialog from "./PlayerDeleteDialog";
@@ -62,8 +61,6 @@ export default function PlayerForm({
     },
   });
 
-  const queryClient = useQueryClient();
-
   useEffect(() => {
     async function setSelectedPlayerAndSetFormValues() {
       if (selectedPlayer) {
@@ -105,9 +102,6 @@ export default function PlayerForm({
         message = "Spieler wurde erstellt";
       }
       toast.success(message);
-      queryClient.invalidateQueries({ queryKey: ["players-list"] });
-      queryClient.invalidateQueries({ queryKey: ["player-division"] });
-      queryClient.invalidateQueries({ queryKey: ["players-list-no-group"] });
       reset();
     } catch (error: unknown) {
       setError("first_name", { message: errorMessage(error) });
@@ -166,12 +160,7 @@ export default function PlayerForm({
         ))}
       </div>
       <div className="flex gap-2">
-        <PlayerDeleteDialog
-          player={selectedPlayer as Player}
-          resetSelectedPlayer={resetSelectedPlayer}
-          queryClient={queryClient}
-          reset={reset}
-        />
+        <PlayerDeleteDialog player={selectedPlayer as Player} resetSelectedPlayer={resetSelectedPlayer} reset={reset} />
         <button
           className="w-1/2 rounded bg-green-600 p-4 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-green-700"
           type="submit"

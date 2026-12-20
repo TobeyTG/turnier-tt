@@ -1,0 +1,7 @@
+{
+  "identifier": "results-permissions",
+  "description": "The results display window listens for data changes so it refreshes on its own.",
+  "local": true,
+  "windows": ["results"],
+  "permissions": ["core:event:default"]
+}

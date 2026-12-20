@@ -3,7 +3,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { useMemo, useState } from "react";
 import { cn } from "@/utils/cn";
 import { getPlayerDivisionByDivisionId, updatePlayerDivision } from "@/backend/player-division";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Checkbox } from "../ui/checkbox";
 
 interface PlayerDivisionViewerProps {
@@ -22,7 +22,6 @@ export default function PlayerDivisionViewer({
   setSelectedDivisionParent,
 }: PlayerDivisionViewerProps) {
   const [selectedDivision, setSelectedDivision] = useState<Division | null>(null);
-  const queryClient = useQueryClient();
 
   const playerDivisionQuery = useQuery({
     queryKey: ["player-division", selectedDivision?.id],
@@ -36,11 +35,6 @@ export default function PlayerDivisionViewer({
     }
     return players.filter((player) => playerDivisionQuery.data.some((tp) => tp.player_id === player.id));
   }, [players, selectedDivision, playerDivisionQuery.data]);
-
-  const setPresent = async (playerId: number, divisionId: number, isPresent: boolean, setPosition: number | null) => {
-    await updatePlayerDivision(playerId, divisionId, isPresent, setPosition);
-    queryClient.invalidateQueries({ queryKey: ["player-division", divisionId] });
-  };
 
   const selectDivision = async (value: string) => {
     const division = divisions.find((t) => String(t.id) === value);
@@ -121,7 +115,7 @@ export default function PlayerDivisionViewer({
                       checked={playerDivisionQuery.data?.find((tp) => tp.player_id === player.id)?.is_present || false}
                       onCheckedChange={async () => {
                         const playerDivision = playerDivisionQuery.data?.find((tp) => tp.player_id === player.id);
-                        await setPresent(
+                        await updatePlayerDivision(
                           player.id,
                           selectedDivision.id,
                           !playerDivision?.is_present,

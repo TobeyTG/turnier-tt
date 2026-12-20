@@ -2,7 +2,7 @@ import { getDivisions } from "@/backend/division";
 import { getGroupsByDivisionId } from "@/backend/group";
 import LoadingIndicator from "@/components/LoadingIndicator";
 import { Division } from "@/types/db";
-import { useQueryClient, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,6 @@ export const Route = createFileRoute("/ko")({
 function Ko() {
   const division = useDivisionStore((state) => state.division);
   const [chosenDivision, setSelectedDivision] = useState<Division | undefined>(division);
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   const divisionQuery = useQuery({
@@ -69,8 +68,6 @@ function Ko() {
     }
 
     await drawToKo(players, selectedDivision.id);
-    queryClient.invalidateQueries({ queryKey: ["ko-matches", selectedDivision.id] });
-    queryClient.invalidateQueries({ queryKey: ["players-list-ko", selectedDivision.id] });
   };
 
   const removePlayerKO = async () => {
@@ -82,8 +79,6 @@ function Ko() {
     }
 
     await removeAllPlayersFromKoByDivisionID(selectedDivision.id);
-    queryClient.invalidateQueries({ queryKey: ["ko-matches", selectedDivision.id] });
-    queryClient.invalidateQueries({ queryKey: ["players-list-ko", selectedDivision.id] });
   };
 
   const doGenerateKoTree = async () => {
@@ -91,8 +86,6 @@ function Ko() {
       return toast.error("Die Gruppenphase ist noch nicht abgeschlossen");
     }
     await generateKoTree(selectedDivision!.qualifying_places! * groups.length, selectedDivision?.id || 0);
-    await queryClient.invalidateQueries({ queryKey: ["ko-matches", selectedDivision?.id] });
-    await queryClient.invalidateQueries({ queryKey: ["players-list-ko", selectedDivision?.id] });
   };
 
   const deleteKoTree = async () => {
@@ -101,8 +94,6 @@ function Ko() {
     }
 
     await deleteKoMatchesByDivisionId(selectedDivision?.id || 0);
-    await queryClient.invalidateQueries({ queryKey: ["ko-matches", selectedDivision?.id] });
-    await queryClient.invalidateQueries({ queryKey: ["players-list-ko", selectedDivision?.id] });
   };
 
   return (

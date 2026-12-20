@@ -6,11 +6,13 @@ import "./styles/index.css";
 
 import { routeTree } from "./routeTree.gen";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
-import { invoke } from "@tauri-apps/api/core";
+import { commands, events } from "./bindings";
+import { debounce } from "./utils/debounce";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const router = createRouter({ routeTree });
 const queryClient = new QueryClient();
+void events.changed.listen(debounce(() => queryClient.invalidateQueries(), 50));
 declare module "@tanstack/react-router" {
   interface Register {
     router: typeof router;
@@ -19,7 +21,7 @@ declare module "@tanstack/react-router" {
 
 window.addEventListener("DOMContentLoaded", () => {
   setTimeout(() => {
-    invoke("close_splashscreen");
+    void commands.closeSplashscreen();
   }, 250);
 });
 

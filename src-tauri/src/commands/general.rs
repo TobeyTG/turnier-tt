@@ -9,5 +9,7 @@ use tauri::State;
 pub async fn truncate_all_tables(state: State<'_, AppState>) -> AppResult<()> {
     state.sync_running.store(false, Ordering::Relaxed);
     let _ = sync::delete_all_data(&state.db).await;
-    Ok(GeneralService::truncate_all_tables(&state.db).await?)
+    GeneralService::truncate_all_tables(&state.db).await?;
+    state.changed();
+    Ok(())
 }
