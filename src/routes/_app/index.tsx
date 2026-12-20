@@ -13,7 +13,7 @@ import { cn } from "@/utils/cn";
 
 export const Route = createFileRoute("/_app/")({
   staticData: { title: "Übersicht" },
-  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(finishedMatchesQuery),
+  loader: ({ context: { queryClient } }) => queryClient.query(finishedMatchesQuery),
   component: Dashboard,
 });
 

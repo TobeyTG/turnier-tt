@@ -12,7 +12,7 @@ import { divisionsQuery, finishedMatchesQuery } from "@/queries";
 export const Route = createFileRoute("/_app/results")({
   staticData: { title: "Ergebnisse" },
   validateSearch: z.object({ q: z.string().optional(), division: z.number().optional(), match: z.number().optional() }),
-  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(finishedMatchesQuery),
+  loader: ({ context: { queryClient } }) => queryClient.query(finishedMatchesQuery),
   component: ResultsPage,
 });
 

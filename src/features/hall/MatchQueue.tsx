@@ -53,7 +53,7 @@ function QueueItem({ match, busy }: { match: MatchDetails; busy: boolean }) {
       {...attributes}
       data-testid={`match-${match.match.id}`}
       className={cn(
-        "touch-none rounded-lg border px-3 py-2 text-sm",
+        "touch-none rounded-lg border px-3 py-2 text-sm select-none",
         busy ? "cursor-not-allowed opacity-60" : "cursor-grab hover:bg-muted active:cursor-grabbing",
         isDragging && "opacity-40",
       )}

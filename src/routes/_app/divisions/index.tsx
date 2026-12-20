@@ -14,7 +14,7 @@ import { formatDate } from "@/utils/format";
 
 export const Route = createFileRoute("/_app/divisions/")({
   validateSearch: z.object({ q: z.string().optional() }),
-  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(divisionsQuery),
+  loader: ({ context: { queryClient } }) => queryClient.query(divisionsQuery),
   component: DivisionsPage,
 });
 

@@ -20,10 +20,10 @@ export const Route = createFileRoute("/_app/players")({
     player: z.union([z.number(), z.literal("new")]).optional(),
   }),
   loader: async ({ context: { queryClient } }) => {
-    const divisions = await queryClient.ensureQueryData(divisionsQuery);
+    const divisions = await queryClient.query(divisionsQuery);
     await Promise.all([
-      queryClient.ensureQueryData(playersQuery),
-      ...divisions.map((d) => queryClient.ensureQueryData(participantsQuery(d.id))),
+      queryClient.query(playersQuery),
+      ...divisions.map((d) => queryClient.query(participantsQuery(d.id))),
     ]);
   },
   component: PlayersPage,

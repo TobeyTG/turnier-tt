@@ -20,7 +20,7 @@ async function play(count: number) {
     const id = (await row.getAttribute("data-testid")).replace("match-", "");
     await dragTo(row, $('[data-testid="table-1"]'));
     await $('[aria-label="Ergebnis Tisch 1 eintragen"]').click();
-    await $("#result-input").setValue("5 7 9");
+    await $("#result-input").setValue(i % 2 ? "5,7,9" : "5 7 9");
     await browser.keys("Enter");
     await expect($('[role="dialog"]')).not.toBeDisplayed();
     await expect($(`[data-testid="match-${id}"]`)).not.toBeExisting();
@@ -78,5 +78,17 @@ describe("a tournament from group draw to KO final", () => {
     )!;
     expect(final.match.done).toBe(true);
     expect(final.match.winner).not.toBeNull();
+  });
+
+  // Last: after a WebDriver right-click, WebKit no longer starts drags in the same session.
+  it("offers player and table actions on right-click", async () => {
+    await goTo(`/divisions/${divisionId}/groups`);
+    await $$('[data-testid="group-A"] tbody td')[1].click({ button: "right" });
+    await expect($('[role="menuitem"]=Aus Gruppe entfernen')).toBeDisplayed();
+    await browser.keys("Escape");
+    await goTo("/hall");
+    await $('[aria-label="Tisch 2 frei"]').click({ button: "right" });
+    await expect($('[role="menuitem"]=Tisch sperren')).toBeDisplayed();
+    await browser.keys("Escape");
   });
 });

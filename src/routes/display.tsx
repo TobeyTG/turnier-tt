@@ -1,13 +1,20 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { GroupStandings } from "@/features/groups/GroupStandings";
 import { Bracket } from "@/features/ko/Bracket";
-import { divisionsQuery, groupsQuery } from "@/queries";
+import { divisionsQuery, groupsQuery, koMatchesQuery, standingsQuery } from "@/queries";
 import type { Division, Group } from "@/types/db";
 
 export const Route = createFileRoute("/display")({
-  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(divisionsQuery),
+  loader: async ({ context: { queryClient } }) => {
+    const divisions = await queryClient.query(divisionsQuery);
+    const groups = await Promise.all(divisions.map((d) => queryClient.query(groupsQuery(d.id))));
+    await Promise.all([
+      ...groups.flat().map((group) => queryClient.query(standingsQuery(group.id))),
+      ...divisions.map((d) => queryClient.query(koMatchesQuery(d.id))),
+    ]);
+  },
   component: Display,
 });
 
@@ -41,17 +48,19 @@ function Display() {
   return (
     <div className="flex h-screen flex-col bg-background p-8">
       <h1 className="mb-8 text-center font-heading text-4xl font-semibold">{division.name}</h1>
-      <div className="flex-1">
-        {groups ? (
-          <div className="grid grid-cols-2 gap-x-14 gap-y-12">
-            {groups.map((group) => (
-              <GroupStandings key={group.id} group={group} qualifying={division.qualifying_places ?? 0} size="l" />
-            ))}
-          </div>
-        ) : (
-          <Bracket divisionId={division.id} />
-        )}
-      </div>
+      <Suspense>
+        <div className="flex-1">
+          {groups ? (
+            <div className="grid grid-cols-2 gap-x-14 gap-y-12">
+              {groups.map((group) => (
+                <GroupStandings key={group.id} group={group} qualifying={division.qualifying_places ?? 0} size="l" />
+              ))}
+            </div>
+          ) : (
+            <Bracket divisionId={division.id} />
+          )}
+        </div>
+      </Suspense>
       <div className="mx-auto mt-8 h-1.5 w-3/5 overflow-hidden rounded-full bg-muted">
         <div key={slide} className="h-full animate-slide-progress bg-primary" />
       </div>

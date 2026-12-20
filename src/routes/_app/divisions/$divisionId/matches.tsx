@@ -10,7 +10,7 @@ import { finishedMatchesQuery, openMatchesQuery } from "@/queries";
 export const Route = createFileRoute("/_app/divisions/$divisionId/matches")({
   staticData: { title: "Spiele" },
   validateSearch: z.object({ q: z.string().optional(), match: z.number().optional() }),
-  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(finishedMatchesQuery),
+  loader: ({ context: { queryClient } }) => queryClient.query(finishedMatchesQuery),
   component: DivisionMatches,
 });
 

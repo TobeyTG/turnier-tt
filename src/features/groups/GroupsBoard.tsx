@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -11,6 +11,7 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { GripVertical } from "lucide-react";
 import { commands } from "@/bindings";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { Group } from "@/types/db";
 import { draggedPlayerId, droppedGroupId } from "./dndIds";
 import { GroupStandings } from "./GroupStandings";
@@ -56,7 +57,9 @@ export function GroupsBoard({
           style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(${groupSizes[size].column}, 100%), 1fr))` }}
         >
           {groups.map((group) => (
-            <GroupStandings key={group.id} group={group} qualifying={qualifying} size={size} editable />
+            <Suspense key={group.id} fallback={<Skeleton className="h-48" />}>
+              <GroupStandings group={group} qualifying={qualifying} size={size} editable />
+            </Suspense>
           ))}
         </div>
         <UnassignedPlayers divisionId={divisionId} />

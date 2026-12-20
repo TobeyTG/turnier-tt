@@ -57,23 +57,17 @@ function maxSetsOf(match: MatchDetails) {
   return winSets * 2 - 1;
 }
 
-/** Loser's points per set, separated by spaces, negative when player 2 wins the set: "5 -7 9". */
-const notation = /^-?\d{1,2}(\s+-?\d{1,2})*$/;
-
 function ResultForm({ match, onSaved }: { match: MatchDetails; onSaved: () => void }) {
   const queryClient = useQueryClient();
   const [input, setInput] = useState(() => notationOf(match));
   const [submitted, setSubmitted] = useState(false);
-  const syntaxError =
-    input.trim() && !notation.test(input.trim()) ? "Nur Zahlen mit Leerzeichen dazwischen, z. B. 5 -7 9" : undefined;
   const { data: preview } = useQuery({
     ...resultPreviewQuery(match.match.id, input),
-    enabled: !syntaxError,
     placeholderData: keepPreviousData,
   });
   const save = useMutation({
     mutationFn: async () => {
-      const checked = await queryClient.fetchQuery(resultPreviewQuery(match.match.id, input));
+      const checked = await queryClient.query(resultPreviewQuery(match.match.id, input));
       if (checked.error || !checked.winner) return false;
       await commands.enterResult(match.match.id, input);
       return true;
@@ -81,7 +75,6 @@ function ResultForm({ match, onSaved }: { match: MatchDetails; onSaved: () => vo
     onSuccess: (saved) => saved && onSaved(),
   });
   const error =
-    syntaxError ??
     preview?.error ??
     (submitted && !save.isPending && !preview?.winner ? "Noch kein Sieger – es fehlen Sätze" : undefined);
   const scores = (side: "player1" | "player2") =>
@@ -93,7 +86,7 @@ function ResultForm({ match, onSaved }: { match: MatchDetails; onSaved: () => vo
       onSubmit={(event) => {
         event.preventDefault();
         setSubmitted(true);
-        if (!syntaxError && input.trim()) save.mutate();
+        if (input.trim()) save.mutate();
       }}
     >
       <DialogHeader>
@@ -121,10 +114,11 @@ function ResultForm({ match, onSaved }: { match: MatchDetails; onSaved: () => vo
           value={input}
           aria-invalid={!!error || undefined}
           onChange={(event) => setInput(event.target.value)}
-          placeholder="z. B. 4 -5 9 8"
+          placeholder="z. B. 4 -5 9 8 oder 4,-5,9,8"
         />
         <FieldDescription>
-          Punkte des Verlierers je Satz, negativ wenn Spieler 2 gewinnt. Enter speichert.
+          Punkte des Verlierers je Satz, negativ wenn Spieler 2 gewinnt; mit Leerzeichen oder Komma trennen, auch 11:9
+          geht. Enter speichert.
         </FieldDescription>
         {error && <FieldError>{error}</FieldError>}
       </Field>

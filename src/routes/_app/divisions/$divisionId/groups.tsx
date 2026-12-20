@@ -8,16 +8,18 @@ import { Button } from "@/components/ui/button";
 import { GroupSetup } from "@/features/groups/GroupSetup";
 import { GroupsBoard } from "@/features/groups/GroupsBoard";
 import { groupSizeOrder } from "@/features/groups/sizes";
-import { divisionQuery, groupsQuery, participantsQuery, playersWithoutGroupQuery } from "@/queries";
+import { divisionQuery, groupsQuery, participantsQuery, playersWithoutGroupQuery, standingsQuery } from "@/queries";
 
 export const Route = createFileRoute("/_app/divisions/$divisionId/groups")({
   staticData: { title: "Gruppen" },
   validateSearch: z.object({ size: z.enum(["s", "m", "l"]).optional() }),
-  loader: ({ context: { queryClient }, params: { divisionId } }) =>
-    Promise.all([
-      queryClient.ensureQueryData(groupsQuery(divisionId)),
-      queryClient.ensureQueryData(playersWithoutGroupQuery(divisionId)),
-    ]),
+  loader: async ({ context: { queryClient }, params: { divisionId } }) => {
+    const [groups] = await Promise.all([
+      queryClient.query(groupsQuery(divisionId)),
+      queryClient.query(playersWithoutGroupQuery(divisionId)),
+    ]);
+    await Promise.all(groups.map((group) => queryClient.query(standingsQuery(group.id))));
+  },
   component: GroupsPage,
 });
 

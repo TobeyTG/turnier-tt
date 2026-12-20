@@ -13,10 +13,7 @@ export const Route = createFileRoute("/_app/divisions/$divisionId")({
     stringify: ({ divisionId }) => ({ divisionId: String(divisionId) }),
   },
   loader: ({ context: { queryClient }, params: { divisionId } }) =>
-    Promise.all([
-      queryClient.ensureQueryData(divisionQuery(divisionId)),
-      queryClient.ensureQueryData(participantsQuery(divisionId)),
-    ]),
+    Promise.all([queryClient.query(divisionQuery(divisionId)), queryClient.query(participantsQuery(divisionId))]),
   component: DivisionLayout,
 });
 

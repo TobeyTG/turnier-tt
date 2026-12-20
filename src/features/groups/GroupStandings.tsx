@@ -1,14 +1,7 @@
 import { useDroppable } from "@dnd-kit/core";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
-import { MoreHorizontal } from "lucide-react";
 import { commands } from "@/bindings";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { ContextActions, MoreActions } from "@/components/ActionMenu";
 import { standingsQuery } from "@/queries";
 import type { Group } from "@/types/db";
 import { cn } from "@/utils/cn";
@@ -79,14 +72,15 @@ export function GroupStandings({ group, qualifying = 0, editable = false, size =
                   </div>
                 </div>
               );
-              return (
-                <tr
-                  key={player.id}
-                  className={cn(
-                    "group/row border-t first:border-t-0",
-                    advancing > 0 && position === advancing + 1 && "border-t border-dashed border-t-foreground/40",
-                  )}
-                >
+              const actions = [
+                { label: "Aus Gruppe entfernen", destructive: true, onSelect: () => remove.mutate(player.id) },
+              ];
+              const rowClass = cn(
+                "group/row border-t first:border-t-0",
+                advancing > 0 && position === advancing + 1 && "border-t border-dashed border-t-foreground/40",
+              );
+              const cells = (
+                <>
                   <td className={cn(s.row, position <= qualifying ? "font-semibold" : "text-muted-foreground")}>
                     {position}
                   </td>
@@ -110,27 +104,22 @@ export function GroupStandings({ group, qualifying = 0, editable = false, size =
                   </td>
                   {editable && (
                     <td className={cn(s.row, "text-right")}>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger
-                          render={
-                            <Button
-                              variant="ghost"
-                              size="icon-xs"
-                              aria-label={`${name} Aktionen`}
-                              className="opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 data-[popup-open]:opacity-100"
-                            />
-                          }
-                        >
-                          <MoreHorizontal />
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem variant="destructive" onClick={() => remove.mutate(player.id)}>
-                            Aus Gruppe entfernen
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                      <MoreActions
+                        actions={actions}
+                        label={`${name} Aktionen`}
+                        className="opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 data-[popup-open]:opacity-100"
+                      />
                     </td>
                   )}
+                </>
+              );
+              return editable ? (
+                <ContextActions key={player.id} actions={actions} render={<tr className={rowClass} />}>
+                  {cells}
+                </ContextActions>
+              ) : (
+                <tr key={player.id} className={rowClass}>
+                  {cells}
                 </tr>
               );
             })}

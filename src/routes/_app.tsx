@@ -10,9 +10,9 @@ import { divisionsQuery, openMatchesQuery, tournamentQuery } from "@/queries";
 export const Route = createFileRoute("/_app")({
   loader: ({ context: { queryClient } }) =>
     Promise.all([
-      queryClient.ensureQueryData(tournamentQuery),
-      queryClient.ensureQueryData(divisionsQuery),
-      queryClient.ensureQueryData(openMatchesQuery),
+      queryClient.query(tournamentQuery),
+      queryClient.query(divisionsQuery),
+      queryClient.query(openMatchesQuery),
     ]),
   component: AppLayout,
 });

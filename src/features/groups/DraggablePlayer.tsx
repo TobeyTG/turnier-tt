@@ -20,7 +20,7 @@ export function DraggablePlayer({
       ref={setNodeRef}
       {...listeners}
       {...attributes}
-      className={cn("cursor-grab touch-none active:cursor-grabbing", isDragging && "opacity-30", className)}
+      className={cn("cursor-grab touch-none select-none active:cursor-grabbing", isDragging && "opacity-30", className)}
     >
       {children}
     </div>

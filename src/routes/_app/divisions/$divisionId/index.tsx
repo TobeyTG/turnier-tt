@@ -7,7 +7,7 @@ import { labelOf, winSetsOptions } from "@/features/divisions/labels";
 import { divisionQuery, finishedMatchesQuery, openMatchesQuery, participantsQuery } from "@/queries";
 
 export const Route = createFileRoute("/_app/divisions/$divisionId/")({
-  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(finishedMatchesQuery),
+  loader: ({ context: { queryClient } }) => queryClient.query(finishedMatchesQuery),
   component: DivisionOverview,
 });
 

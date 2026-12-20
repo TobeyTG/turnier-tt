@@ -13,10 +13,7 @@ export const Route = createFileRoute("/_app/divisions/$divisionId/ko")({
   staticData: { title: "KO" },
   validateSearch: z.object({ match: z.number().optional() }),
   loader: ({ context: { queryClient }, params: { divisionId } }) =>
-    Promise.all([
-      queryClient.ensureQueryData(koMatchesQuery(divisionId)),
-      queryClient.ensureQueryData(koEntrantsQuery(divisionId)),
-    ]),
+    Promise.all([queryClient.query(koMatchesQuery(divisionId)), queryClient.query(koEntrantsQuery(divisionId))]),
   component: KoPage,
 });
 
