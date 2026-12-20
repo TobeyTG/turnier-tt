@@ -127,13 +127,13 @@ More detail on MKTT functions will be added as it comes in.
 
 ## Schedule, statistics, data
 
-| MKTT                                                                                                                                      | Turnier-TT | Notes                                    |
-| ----------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ---------------------------------------- |
-| Schedule per day: time slots per table (different grids possible), fill group/round to the right, print                                   | ❌         |                                          |
-| Statistics: registered/present, progress per class (played/running/open), markers for "Vorrunde done", "certificates missing", "finished" | ❌         |                                          |
-| Backup and restore                                                                                                                        | ❌         | Plain SQLite file copy makes this simple |
-| Clean up / delete data                                                                                                                    | ✅         | "Alle Daten löschen"                     |
-| Show association instead of club                                                                                                          | ❌         |                                          |
+| MKTT                                                                                                                                      | Turnier-TT | Notes                                                       |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------- |
+| Schedule per day: time slots per table (different grids possible), fill group/round to the right, print                                   | ❌         |                                                             |
+| Statistics: registered/present, progress per class (played/running/open), markers for "Vorrunde done", "certificates missing", "finished" | ❌         |                                                             |
+| Backup and restore                                                                                                                        | ✅         | Settings → Sicherung; older backups are migrated on restore |
+| Clean up / delete data                                                                                                                    | ✅         | "Alle Daten löschen"                                        |
+| Show association instead of club                                                                                                          | ❌         |                                                             |
 
 ## Already better than MKTT
 

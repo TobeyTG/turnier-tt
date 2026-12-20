@@ -147,7 +147,9 @@ impl KoService {
         let first_round = create_bracket(&txn, division_id, slots.len()).await?;
         let division = division::Entity::find_by_id(division_id).one(&txn).await?;
         // With fewer than four, a semifinal is a bye and has no loser to play for 3rd.
-        if entrants.len() >= 4 && division.as_ref().and_then(|d| d.play_out_third_place) == Some(true) {
+        if entrants.len() >= 4
+            && division.as_ref().and_then(|d| d.play_out_third_place) == Some(true)
+        {
             r#match::ActiveModel {
                 division_id: Set(Some(division_id)),
                 match_type: Set("ko".into()),

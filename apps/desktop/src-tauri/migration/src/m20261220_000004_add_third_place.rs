@@ -11,7 +11,12 @@ impl MigrationTrait for Migration {
             .alter_table(
                 Table::alter()
                     .table(Match::Table)
-                    .add_column(ColumnDef::new(Match::ThirdPlace).boolean().not_null().default(false))
+                    .add_column(
+                        ColumnDef::new(Match::ThirdPlace)
+                            .boolean()
+                            .not_null()
+                            .default(false),
+                    )
                     .to_owned(),
             )
             .await
@@ -19,7 +24,12 @@ impl MigrationTrait for Migration {
 
     async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
         manager
-            .alter_table(Table::alter().table(Match::Table).drop_column(Match::ThirdPlace).to_owned())
+            .alter_table(
+                Table::alter()
+                    .table(Match::Table)
+                    .drop_column(Match::ThirdPlace)
+                    .to_owned(),
+            )
             .await
     }
 }

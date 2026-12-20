@@ -198,15 +198,25 @@ async fn walkover_wins_with_the_minimum_sets_and_moves_the_winner_on() {
     let m = get_match(&db, group).await;
     assert!(m.done && m.walkover);
     assert_eq!(m.winner, Some(b));
-    assert_eq!(sets_of(&db, group).await, vec![(0, 11); 3], "3 win sets in groups");
+    assert_eq!(
+        sets_of(&db, group).await,
+        vec![(0, 11); 3],
+        "3 win sets in groups"
+    );
 
     ResultService::enter_walkover(&db, semi, service::Side::Player1)
         .await
         .unwrap();
-    assert_eq!(sets_of(&db, semi).await, vec![(11, 0); 4], "4 win sets in the KO");
+    assert_eq!(
+        sets_of(&db, semi).await,
+        vec![(11, 0); 4],
+        "4 win sets in the KO"
+    );
     assert_eq!(get_match(&db, final_).await.player1, Some(a));
 
     // A real result afterwards replaces the walkover.
-    ResultService::enter_result(&db, group, "5 5 5").await.unwrap();
+    ResultService::enter_result(&db, group, "5 5 5")
+        .await
+        .unwrap();
     assert!(!get_match(&db, group).await.walkover);
 }

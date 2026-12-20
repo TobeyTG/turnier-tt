@@ -208,22 +208,44 @@ async fn the_semifinal_losers_play_for_third_place() {
         enroll(&db, p, division).await;
     }
     let mut rng = StdRng::seed_from_u64(7);
-    KoService::draw(&db, division, KoDrawMode::Seeded, &mut rng).await.unwrap();
+    KoService::draw(&db, division, KoDrawMode::Seeded, &mut rng)
+        .await
+        .unwrap();
 
     let matches = ko_matches(&db, division).await;
-    let third = matches.iter().find(|m| m.third_place).expect("a match for 3rd place");
+    let third = matches
+        .iter()
+        .find(|m| m.third_place)
+        .expect("a match for 3rd place");
     assert_eq!(third.parent_match_id, None);
-    let semis: Vec<_> = matches.iter().filter(|m| m.parent_match_id.is_some()).collect();
+    let semis: Vec<_> = matches
+        .iter()
+        .filter(|m| m.parent_match_id.is_some())
+        .collect();
     assert_eq!(semis.len(), 2);
 
-    ResultService::enter_result(&db, semis[0].id, "1 2 3").await.unwrap();
-    ResultService::enter_result(&db, semis[1].id, "-1 -2 -3").await.unwrap();
+    ResultService::enter_result(&db, semis[0].id, "1 2 3")
+        .await
+        .unwrap();
+    ResultService::enter_result(&db, semis[1].id, "-1 -2 -3")
+        .await
+        .unwrap();
     let third = get_match(&db, third.id).await;
-    assert_eq!(third.player1, semis[0].player2, "loser of the first semifinal");
-    assert_eq!(third.player2, semis[1].player1, "loser of the second semifinal");
+    assert_eq!(
+        third.player1, semis[0].player2,
+        "loser of the first semifinal"
+    );
+    assert_eq!(
+        third.player2, semis[1].player1,
+        "loser of the second semifinal"
+    );
 
-    ResultService::enter_result(&db, third.id, "1 2 3").await.unwrap();
-    let err = ResultService::enter_result(&db, semis[0].id, "-1 -2 -3").await.unwrap_err();
+    ResultService::enter_result(&db, third.id, "1 2 3")
+        .await
+        .unwrap();
+    let err = ResultService::enter_result(&db, semis[0].id, "-1 -2 -3")
+        .await
+        .unwrap_err();
     assert!(matches!(err, service::ResultError::NextMatchPlayed));
 }
 
@@ -236,6 +258,13 @@ async fn no_match_for_third_place_unless_the_division_plays_one() {
         enroll(&db, p, division).await;
     }
     let mut rng = StdRng::seed_from_u64(7);
-    KoService::draw(&db, division, KoDrawMode::Seeded, &mut rng).await.unwrap();
-    assert!(ko_matches(&db, division).await.iter().all(|m| !m.third_place));
+    KoService::draw(&db, division, KoDrawMode::Seeded, &mut rng)
+        .await
+        .unwrap();
+    assert!(
+        ko_matches(&db, division)
+            .await
+            .iter()
+            .all(|m| !m.third_place)
+    );
 }

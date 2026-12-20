@@ -1,6 +1,7 @@
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { MonitorPlay } from "lucide-react";
+import { open, save } from "@tauri-apps/plugin-dialog";
+import { Download, MonitorPlay, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { commands } from "@/bindings";
 import { ConfirmButton } from "@/components/ConfirmButton";
@@ -20,6 +21,25 @@ function SettingsPage() {
   const wipe = useMutation({
     mutationFn: () => commands.truncateAllTables(),
     onSuccess: () => toast.success("Alle Daten wurden gelöscht"),
+  });
+  const backup = useMutation({
+    mutationFn: async () => {
+      const date = new Date().toISOString().slice(0, 10);
+      const path = await save({ defaultPath: `turnier-tt-${date}.sqlite`, filters: [sqliteFilter] });
+      if (!path) return false;
+      await commands.backupDatabase(path);
+      return true;
+    },
+    onSuccess: (saved) => saved && toast.success("Sicherung gespeichert"),
+  });
+  const restore = useMutation({
+    mutationFn: async () => {
+      const path = await open({ filters: [sqliteFilter] });
+      if (!path) return false;
+      await commands.restoreDatabase(path);
+      return true;
+    },
+    onSuccess: (restored) => restored && toast.success("Sicherung wiederhergestellt"),
   });
 
   return (
@@ -41,6 +61,31 @@ function SettingsPage() {
           </Button>
         </CardContent>
       </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Sicherung</CardTitle>
+          <CardDescription>
+            Das ganze Turnier in einer Datei, z. B. auf einem USB-Stick oder zum Umziehen auf einen anderen Rechner.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex gap-2">
+          <Button variant="outline" disabled={backup.isPending} onClick={() => backup.mutate()}>
+            <Download />
+            Sichern…
+          </Button>
+          <ConfirmButton
+            variant="outline"
+            title="Sicherung wiederherstellen?"
+            description="Alle Daten dieses Turniers werden durch die Sicherung ersetzt."
+            confirmLabel="Datei wählen"
+            disabled={restore.isPending}
+            onConfirm={() => restore.mutate()}
+          >
+            <Upload />
+            Wiederherstellen…
+          </ConfirmButton>
+        </CardContent>
+      </Card>
       <Card className="border-destructive/40">
         <CardHeader>
           <CardTitle>Alle Daten löschen</CardTitle>
@@ -60,3 +105,5 @@ function SettingsPage() {
     </div>
   );
 }
+
+const sqliteFilter = { name: "Turnier-TT-Sicherung", extensions: ["sqlite"] };

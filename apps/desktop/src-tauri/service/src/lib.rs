@@ -15,6 +15,7 @@ mod standings;
 mod tournament;
 
 pub use division::*;
+pub use domain::score::Side;
 pub use event::*;
 pub use event_consumer::*;
 pub use general::*;
@@ -29,4 +30,3 @@ pub use player_division::*;
 pub use result::*;
 pub use standings::*;
 pub use tournament::*;
-pub use domain::score::Side;

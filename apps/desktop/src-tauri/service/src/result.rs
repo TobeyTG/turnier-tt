@@ -128,7 +128,11 @@ async fn finish(
 
     if let Some(parent_id) = m.parent_match_id {
         advance_winner(txn, parent_id, match_id, winner_id).await?;
-        let loser_id = if winner_id == player1 { player2 } else { player1 };
+        let loser_id = if winner_id == player1 {
+            player2
+        } else {
+            player1
+        };
         advance_semifinal_loser(txn, &m, parent_id, loser_id).await?;
     }
     if m.match_type == "group"

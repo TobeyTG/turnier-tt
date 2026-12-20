@@ -56,6 +56,8 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             r#match::enter_result,
             r#match::enter_walkover,
             general::truncate_all_tables,
+            general::backup_database,
+            general::restore_database,
             tournament::create_or_update_tournament,
             tournament::get_tournament,
             window::create_window,

@@ -19,7 +19,12 @@ impl MigrationTrait for Migration {
 
     async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
         manager
-            .alter_table(Table::alter().table(PlayerDivision::Table).drop_column(PlayerDivision::PartnerId).to_owned())
+            .alter_table(
+                Table::alter()
+                    .table(PlayerDivision::Table)
+                    .drop_column(PlayerDivision::PartnerId)
+                    .to_owned(),
+            )
             .await
     }
 }
