@@ -34,7 +34,7 @@ More detail on MKTT functions will be added as it comes in.
 | Einzel, Doppel, Mixed, Mannschaft                                                            | 🟡         | Einzel, Doppel and Mixed work; Mannschaft not yet                                         |
 | "Active" Spielklassen (only started classes show up)                                         | ❌         |                                                                                           |
 | Create/edit/delete players manually, late entries                                            | ✅         |                                                                                           |
-| Players listed once per Spielklasse, filter by class, "without class", singles/doubles/mixed | 🟡         | Filter by class only                                                                      |
+| Players listed once per Spielklasse, filter by class, "without class", singles/doubles/mixed | 🟡         | Filter by class and "Ohne Spielklasse"; doubles partners count                            |
 | Present / paid per Spielklasse, "all paid" button                                            | ✅         | `is_present`                                                                              |
 | Seeding position ("Spieler setzen")                                                          | ✅         |                                                                                           |
 | Start numbers                                                                                | ✅         | "Startnummern vergeben" numbers new players by name, after the highest number; searchable |

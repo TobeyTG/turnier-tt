@@ -1,8 +1,8 @@
-import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Hash, Plus } from "lucide-react";
 import { toast } from "sonner";
-import { commands } from "@/bindings";
+import { commands, type Participant_Serialize as Participant } from "@/bindings";
 import { z } from "zod";
 import { columnHelper } from "@/components/data-table/columns";
 import { DataTable } from "@/components/data-table/DataTable";
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_app/players")({
   staticData: { title: "Spieler" },
   validateSearch: z.object({
     q: z.string().optional(),
-    division: z.number().optional(),
+    division: z.union([z.number(), z.literal("none")]).optional(),
     player: z.union([z.number(), z.literal("new")]).optional(),
   }),
   loader: async ({ context: { queryClient } }) => {
@@ -55,21 +55,30 @@ function PlayersPage() {
   const navigate = useNavigate({ from: Route.fullPath });
   const { data: players } = useSuspenseQuery(playersQuery);
   const { data: divisions } = useSuspenseQuery(divisionsQuery);
-  const { data: inDivision } = useQuery({
-    ...participantsQuery(division ?? 0),
-    enabled: division !== undefined,
-    select: (participants) => new Set(participants.map((p) => p.player.id)),
-  });
+  const registered = useSuspenseQueries({
+    queries: divisions.map((d) => ({
+      ...participantsQuery(d.id),
+      select: (participants: Participant[]) =>
+        new Set(participants.flatMap((p) => (p.partner ? [p.player.id, p.partner.id] : [p.player.id]))),
+    })),
+  }).map((query) => query.data);
+  const inDivision =
+    division === "none"
+      ? (id: number) => registered.every((ids) => !ids.has(id))
+      : division !== undefined
+        ? (id: number) => !!registered[divisions.findIndex((d) => d.id === division)]?.has(id)
+        : undefined;
   const numbered = players.some((p) => p.start_number !== null);
   const numberStarts = useMutation({
     mutationFn: () => commands.assignStartNumbers(),
     onSuccess: (count) =>
       toast.success(count ? `${count} Startnummern vergeben` : "Alle Spieler haben schon eine Startnummer"),
   });
-  const visible = inDivision ? players.filter((p) => inDivision.has(p.id)) : players;
+  const visible = inDivision ? players.filter((p) => inDivision(p.id)) : players;
   const divisionOptions = {
     all: "Alle Spielklassen",
     ...Object.fromEntries(divisions.map((d) => [String(d.id), d.name])),
+    none: "Ohne Spielklasse",
   };
 
   return (
@@ -100,7 +109,10 @@ function PlayersPage() {
             value={division === undefined ? "all" : String(division)}
             onValueChange={(value) =>
               navigate({
-                search: (s) => ({ ...s, division: value === "all" ? undefined : Number(value) }),
+                search: (s) => ({
+                  ...s,
+                  division: value === "all" ? undefined : value === "none" ? "none" : Number(value),
+                }),
                 replace: true,
               })
             }
