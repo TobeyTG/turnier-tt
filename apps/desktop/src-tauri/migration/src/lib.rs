@@ -24,6 +24,7 @@ mod m20261220_000009_add_sheet_printed;
 mod m20261220_000010_add_direct_ko;
 mod m20261220_000011_add_certificates_printed;
 mod m20261220_000012_add_placement_matches;
+mod m20261220_000013_add_paid;
 
 pub struct Migrator;
 
@@ -53,6 +54,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261220_000010_add_direct_ko::Migration),
             Box::new(m20261220_000011_add_certificates_printed::Migration),
             Box::new(m20261220_000012_add_placement_matches::Migration),
+            Box::new(m20261220_000013_add_paid::Migration),
         ]
     }
 }

@@ -15,6 +15,7 @@ fn data(name: &str) -> player::Model {
         ttr: 1500,
         gender: "men".into(),
         start_number: None,
+        paid: false,
     }
 }
 
@@ -213,4 +214,30 @@ async fn new_registrations_respect_the_limits_of_the_class() {
         .await
         .unwrap();
     assert_eq!(entries(&db, ok.id).await.len(), 1);
+}
+
+#[tokio::test]
+async fn paying_marks_the_player_present_everywhere() {
+    let db = db().await;
+    let division = add_division(&db, None).await;
+    let player = add_player(&db, "Zahler").await;
+    enroll(&db, player, division).await;
+    PlayerService::set_paid(&db, vec![player], true)
+        .await
+        .unwrap();
+    let entry = player_division::Entity::find()
+        .filter(player_division::Column::PlayerId.eq(player))
+        .one(&db)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(entry.is_present, Some(true));
+    let paid = |p: player::Model| p.paid;
+    assert!(paid(
+        player::Entity::find_by_id(player)
+            .one(&db)
+            .await
+            .unwrap()
+            .unwrap()
+    ));
 }

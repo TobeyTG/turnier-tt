@@ -18,6 +18,8 @@ pub struct Model {
     pub gender: String,
     #[serde(default)]
     pub start_number: Option<i32>,
+    #[serde(default)]
+    pub paid: bool,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

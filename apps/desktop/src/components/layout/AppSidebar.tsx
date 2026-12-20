@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { LayoutDashboard, ListChecks, MonitorPlay, Settings, Table2, Trophy, Users } from "lucide-react";
+import { LayoutDashboard, ListChecks, MonitorPlay, Settings, Table2, Trophy, Users, Wallet } from "lucide-react";
 import { commands } from "@/bindings";
 import {
   Sidebar,
@@ -23,6 +23,7 @@ const sections = [
   { to: "/", label: "Übersicht", icon: LayoutDashboard },
   { to: "/hall", label: "Turnierhalle", icon: Table2 },
   { to: "/players", label: "Spieler", icon: Users },
+  { to: "/cash", label: "Kasse", icon: Wallet },
 ] as const;
 
 export function AppSidebar() {

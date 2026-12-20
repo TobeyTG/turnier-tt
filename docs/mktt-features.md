@@ -45,11 +45,11 @@ More detail on MKTT functions will be added as it comes in.
 
 ## Registration desk
 
-| MKTT                                                                                      | Turnier-TT | Notes                                                 |
-| ----------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------- |
-| Search player in the imported nuLiga database by name part or club, add with one click    | ❌         |                                                       |
-| Register for singles/doubles/mixed, respecting age/TTR limits                             | 🟡         | Limits respected; no nuLiga database to register from |
-| Cash desk: cash receipt, "club pays" collective invoice, cash book, reprint, cancellation | ❌         | Paying marks the player present                       |
+| MKTT                                                                                      | Turnier-TT | Notes                                                                                                                                                        |
+| ----------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Search player in the imported nuLiga database by name part or club, add with one click    | ❌         |                                                                                                                                                              |
+| Register for singles/doubles/mixed, respecting age/TTR limits                             | 🟡         | Limits respected; no nuLiga database to register from                                                                                                        |
+| Cash desk: cash receipt, "club pays" collective invoice, cash book, reprint, cancellation | 🟡         | "Kasse": fees from the classes\' start money, collect and cancel per player, "Verein zahlt alles"; paying marks present. No receipts, cash book or late fees |
 
 ## Draw and systems
 

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useFormatForDisplay, useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { LayoutDashboard, ListChecks, Search, Settings, Table2, Trophy, User, Users } from "lucide-react";
+import { LayoutDashboard, ListChecks, Search, Settings, Table2, Trophy, User, Users, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -20,6 +20,7 @@ const pages = [
   { to: "/", label: "Übersicht", icon: LayoutDashboard },
   { to: "/hall", label: "Turnierhalle", icon: Table2 },
   { to: "/players", label: "Spieler", icon: Users },
+  { to: "/cash", label: "Kasse", icon: Wallet },
   { to: "/divisions", label: "Spielklassen", icon: Trophy },
   { to: "/results", label: "Ergebnisse", icon: ListChecks },
   { to: "/settings", label: "Einstellungen", icon: Settings },

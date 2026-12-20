@@ -141,6 +141,33 @@ impl PlayerService {
         txn.commit().await?;
         Ok(count)
     }
+
+    /// The cash desk: a player paid (or the payment is cancelled). Paying marks them present in
+    /// every class they play, as a partner too.
+    pub async fn set_paid(
+        db: &DatabaseConnection,
+        player_ids: Vec<i32>,
+        paid: bool,
+    ) -> Result<(), DbErr> {
+        let txn = db.begin().await?;
+        player::Entity::update_many()
+            .col_expr(player::Column::Paid, paid.into())
+            .filter(player::Column::Id.is_in(player_ids.clone()))
+            .exec(&txn)
+            .await?;
+        if paid {
+            player_division::Entity::update_many()
+                .col_expr(player_division::Column::IsPresent, true.into())
+                .filter(
+                    Condition::any()
+                        .add(player_division::Column::PlayerId.is_in(player_ids.clone()))
+                        .add(player_division::Column::PartnerId.is_in(player_ids)),
+                )
+                .exec(&txn)
+                .await?;
+        }
+        txn.commit().await
+    }
 }
 
 /// Takes a player out of the pairs they are the partner in, except in `keep` divisions.

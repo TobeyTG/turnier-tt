@@ -28,6 +28,18 @@ pub async fn import_players(state: State<'_, AppState>, rows: Vec<PlayerImport>)
     Ok(count as u32)
 }
 
+/// The cash desk: players paid, or their payment is cancelled.
+#[tauri::command]
+pub async fn set_paid(
+    state: State<'_, AppState>,
+    player_ids: Vec<i32>,
+    paid: bool,
+) -> AppResult<()> {
+    PlayerService::set_paid(&state.db, player_ids, paid).await?;
+    state.changed();
+    Ok(())
+}
+
 /// Numbers the players without a start number; returns how many got one.
 #[tauri::command]
 pub async fn assign_start_numbers(state: State<'_, AppState>) -> AppResult<u32> {
