@@ -32,6 +32,14 @@ impl From<DbErr> for SyncError {
     }
 }
 
+/// The runtime environment (or .env in development) wins over the URL baked in at build time.
+fn endpoint(name: &str, built_in: Option<&str>) -> Result<String, SyncError> {
+    env::var(name)
+        .ok()
+        .or(built_in.map(String::from))
+        .ok_or(SyncError::MissingSyncUrl)
+}
+
 pub fn spawn_sync_worker(state: &AppState) {
     let db = Arc::clone(&state.db);
     let running = Arc::clone(&state.sync_running);
@@ -88,7 +96,7 @@ pub async fn send_event_data(
         "event": event,
         "tournament": tournament,
     });
-    let sync_url = env::var("LIVE_SYNC_URL").map_err(|_| SyncError::MissingSyncUrl)?;
+    let sync_url = endpoint("LIVE_SYNC_URL", option_env!("LIVE_SYNC_URL"))?;
     let res = client.post(&sync_url).json(&event_json).send().await?;
 
     if res.status().is_success() {
@@ -102,7 +110,7 @@ pub async fn send_event_data(
 
 pub async fn delete_all_data(db: &DatabaseConnection) -> Result<String, SyncError> {
     let client = Client::new();
-    let sync_url = env::var("LIVE_DELETE_URL").map_err(|_| SyncError::MissingSyncUrl)?;
+    let sync_url = endpoint("LIVE_DELETE_URL", option_env!("LIVE_DELETE_URL"))?;
     let tournament_id = TournamentService::get_tournament(db).await?.unwrap().uuid;
     let res = client
         .post(&sync_url)
