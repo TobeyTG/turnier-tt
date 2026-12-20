@@ -165,11 +165,14 @@ impl DivisionService {
         id: i32,
         form_data: division::Model,
     ) -> Result<division::ActiveModel, DbErr> {
+        let txn = db.begin().await?;
         if let Some(division) = division::Entity::find()
             .filter(division::Column::Id.eq(id))
-            .one(db)
+            .one(&txn)
             .await?
         {
+            // Groups, KO and Cup do not mix: switching the system takes every match back.
+            let switches = division.cup_system != form_data.cup_system;
             let mut division_active_model: division::ActiveModel = division.into();
             division_active_model.name = Set(form_data.name);
             division_active_model.division_type = Set(form_data.division_type);
@@ -189,7 +192,20 @@ impl DivisionService {
             division_active_model.play_out_third_place = Set(form_data.play_out_third_place);
             division_active_model.play_out_all_ko_places = Set(form_data.play_out_all_ko_places);
             division_active_model.ko_troust_round = Set(form_data.ko_troust_round);
-            division_active_model.save(db).await
+            if switches {
+                r#match::Entity::delete_many()
+                    .filter(r#match::Column::DivisionId.eq(id))
+                    .exec(&txn)
+                    .await?;
+                group::Entity::delete_many()
+                    .filter(group::Column::DivisionId.eq(id))
+                    .exec(&txn)
+                    .await?;
+                division_active_model.phase = Set(Some("group".into()));
+            }
+            let saved = division_active_model.save(&txn).await?;
+            txn.commit().await?;
+            Ok(saved)
         } else {
             Err(DbErr::RecordNotFound(String::from("Division not found")))
         }

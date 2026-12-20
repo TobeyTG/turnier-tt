@@ -1,4 +1,4 @@
-use ::entity::{division, player, player_division};
+use ::entity::{division, group, group_player, r#match, player, player_division};
 use sea_orm::*;
 use serde::Deserialize;
 use std::collections::HashMap;
@@ -19,6 +19,7 @@ impl PlayerService {
     /// Deleting one half of a pair leaves the other half registered on their own.
     pub async fn delete_player_by_id(db: &DatabaseConnection, id: i32) -> Result<(), DbErr> {
         let txn = db.begin().await?;
+        ensure_not_in_bracket(&txn, id, None).await?;
         for entry in player_division::Entity::find()
             .filter(player_division::Column::PlayerId.eq(id))
             .filter(player_division::Column::PartnerId.is_not_null())
@@ -69,9 +70,21 @@ impl PlayerService {
         active.gender = Set(data.gender);
         let player = active.save(&txn).await?.try_into_model()?;
 
-        player_division::Entity::delete_many()
+        let removed: Vec<i32> = player_division::Entity::find()
             .filter(player_division::Column::PlayerId.eq(player.id))
             .filter(player_division::Column::DivisionId.is_not_in(division_ids.clone()))
+            .all(&txn)
+            .await?
+            .into_iter()
+            .map(|entry| entry.division_id)
+            .collect();
+        if !removed.is_empty() {
+            ensure_not_in_bracket(&txn, player.id, Some(&removed)).await?;
+            leave_groups(&txn, player.id, &removed).await?;
+        }
+        player_division::Entity::delete_many()
+            .filter(player_division::Column::PlayerId.eq(player.id))
+            .filter(player_division::Column::DivisionId.is_in(removed))
             .exec(&txn)
             .await?;
         unpartner(&txn, player.id, Some(&division_ids)).await?;
@@ -168,6 +181,69 @@ impl PlayerService {
         }
         txn.commit().await
     }
+}
+
+/// A player in a KO bracket or a Cup cannot just disappear from it: their matches hold the tree
+/// together. Withdrawing them is the way out there.
+async fn ensure_not_in_bracket(
+    txn: &DatabaseTransaction,
+    player_id: i32,
+    divisions: Option<&[i32]>,
+) -> Result<(), DbErr> {
+    let mut query = r#match::Entity::find()
+        .filter(r#match::Column::MatchType.is_in(["ko", "cup"]))
+        .filter(
+            Condition::any()
+                .add(r#match::Column::Player1.eq(player_id))
+                .add(r#match::Column::Player2.eq(player_id)),
+        );
+    if let Some(divisions) = divisions {
+        query = query.filter(r#match::Column::DivisionId.is_in(divisions.to_vec()));
+    }
+    let Some(m) = query.one(txn).await? else {
+        return Ok(());
+    };
+    let name = match m.division_id {
+        Some(id) => division::Entity::find_by_id(id)
+            .one(txn)
+            .await?
+            .map(|d| d.name),
+        None => None,
+    };
+    Err(DbErr::Custom(format!(
+        "Der Spieler steht in {} schon im KO-Baum oder Cup. Dort bitte „Zurückziehen“ statt löschen.",
+        name.unwrap_or_else(|| "einer Spielklasse".into())
+    )))
+}
+
+/// Takes a player out of the groups of these divisions, with their group matches.
+async fn leave_groups(
+    txn: &DatabaseTransaction,
+    player_id: i32,
+    divisions: &[i32],
+) -> Result<(), DbErr> {
+    let groups: Vec<i32> = group::Entity::find()
+        .filter(group::Column::DivisionId.is_in(divisions.to_vec()))
+        .all(txn)
+        .await?
+        .into_iter()
+        .map(|g| g.id)
+        .collect();
+    r#match::Entity::delete_many()
+        .filter(r#match::Column::GroupId.is_in(groups.clone()))
+        .filter(
+            Condition::any()
+                .add(r#match::Column::Player1.eq(player_id))
+                .add(r#match::Column::Player2.eq(player_id)),
+        )
+        .exec(txn)
+        .await?;
+    group_player::Entity::delete_many()
+        .filter(group_player::Column::GroupId.is_in(groups))
+        .filter(group_player::Column::PlayerId.eq(player_id))
+        .exec(txn)
+        .await?;
+    Ok(())
 }
 
 /// Takes a player out of the pairs they are the partner in, except in `keep` divisions.

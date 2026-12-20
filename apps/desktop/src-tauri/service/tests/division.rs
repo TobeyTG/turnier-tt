@@ -64,3 +64,50 @@ async fn endrunde_and_trostrunde_take_the_group_places() {
         .name;
     assert!(name.ends_with("– Endrunde"), "{name}");
 }
+
+#[tokio::test]
+async fn switching_to_the_cup_takes_every_match_back() {
+    let db = db().await;
+    let division = add_division(&db, None).await;
+    for i in 0..4 {
+        let p = add_player(&db, &format!("P{i}")).await;
+        enroll(&db, p, division).await;
+    }
+    GroupStageService::setup(&db, division, 1, 2).await.unwrap();
+    GroupStageService::draw(&db, division, &mut StdRng::seed_from_u64(1))
+        .await
+        .unwrap();
+    let mut form = division::Entity::find_by_id(division)
+        .one(&db)
+        .await
+        .unwrap()
+        .unwrap();
+    form.name = "Umbenannt".into();
+    DivisionService::update_by_id(&db, division, form.clone())
+        .await
+        .unwrap();
+    let matches = || {
+        r#match::Entity::find()
+            .filter(r#match::Column::DivisionId.eq(division))
+            .count(&db)
+    };
+    assert_eq!(
+        matches().await.unwrap(),
+        6,
+        "a plain edit keeps the matches"
+    );
+
+    form.cup_system = true;
+    DivisionService::update_by_id(&db, division, form)
+        .await
+        .unwrap();
+    assert_eq!(matches().await.unwrap(), 0);
+    assert_eq!(
+        ::entity::group::Entity::find()
+            .filter(::entity::group::Column::DivisionId.eq(division))
+            .count(&db)
+            .await
+            .unwrap(),
+        0
+    );
+}

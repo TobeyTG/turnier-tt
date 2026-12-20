@@ -241,3 +241,78 @@ async fn paying_marks_the_player_present_everywhere() {
             .unwrap()
     ));
 }
+
+#[tokio::test]
+async fn leaving_a_class_takes_the_player_out_of_its_groups() {
+    let db = db().await;
+    let division = add_division(&db, None).await;
+    let mut ids = Vec::new();
+    for i in 0..4 {
+        let p = add_player(&db, &format!("P{i}")).await;
+        enroll(&db, p, division).await;
+        ids.push(p);
+    }
+    service::GroupStageService::setup(&db, division, 1, 2)
+        .await
+        .unwrap();
+    service::GroupStageService::draw(
+        &db,
+        division,
+        &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(1),
+    )
+    .await
+    .unwrap();
+    PlayerService::save(&db, Some(ids[0]), data("P0"), vec![])
+        .await
+        .unwrap();
+
+    let left = ::entity::r#match::Entity::find()
+        .filter(
+            Condition::any()
+                .add(::entity::r#match::Column::Player1.eq(ids[0]))
+                .add(::entity::r#match::Column::Player2.eq(ids[0])),
+        )
+        .count(&db)
+        .await
+        .unwrap();
+    assert_eq!(left, 0);
+    assert_eq!(
+        ::entity::group_player::Entity::find()
+            .filter(::entity::group_player::Column::PlayerId.eq(ids[0]))
+            .count(&db)
+            .await
+            .unwrap(),
+        0
+    );
+}
+
+#[tokio::test]
+async fn a_player_in_the_ko_cannot_be_deleted_or_unregistered() {
+    let db = db().await;
+    let division = add_division(&db, None).await;
+    let mut ids = Vec::new();
+    for i in 0..2 {
+        let p = add_player(&db, &format!("P{i}")).await;
+        enroll(&db, p, division).await;
+        ids.push(p);
+    }
+    service::KoService::draw(
+        &db,
+        division,
+        service::KoDrawMode::Seeded,
+        &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(1),
+    )
+    .await
+    .unwrap();
+    assert!(
+        PlayerService::delete_player_by_id(&db, ids[0])
+            .await
+            .is_err()
+    );
+    assert!(
+        PlayerService::save(&db, Some(ids[0]), data("P0"), vec![])
+            .await
+            .is_err()
+    );
+    assert_eq!(entries(&db, ids[0]).await.len(), 1);
+}
