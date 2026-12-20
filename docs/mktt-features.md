@@ -98,7 +98,7 @@ More detail on MKTT functions will be added as it comes in.
 | Different number of winning sets per class (3 or 4)                                            | ✅         | 2, 3, 4, or 3 in groups / 4 in KO                                                                                |
 | Walkover flag; double-click winner for 3:0                                                     | ✅         | "Kampflos (w.o.)" in the result dialog: minimum sets at 11:0, shown as w.o.                                      |
 | Saving recalculates group / advances KO immediately                                            | ✅         | One transaction; KO correction refused once the next match is played                                             |
-| Prompt "round finished, create next round?"                                                    | ❌         |                                                                                                                  |
+| Prompt "round finished, create next round?"                                                    | ✅         | Toast with "KO auslosen" after the last group match                                                              |
 | Results list, filter by class/group/player, correct a result                                   | ✅         |                                                                                                                  |
 
 ## Printing

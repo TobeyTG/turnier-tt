@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { keepPreviousData, type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { commands, type Side } from "@/bindings";
 import { Button } from "@/components/ui/button";
@@ -78,11 +80,36 @@ function ResultForm({ match, onSaved }: { match: MatchDetails; onSaved: () => vo
       await commands.enterResult(match.match.id, input);
       return true;
     },
-    onSuccess: (saved) => saved && onSaved(),
+    onSuccess: (saved) => {
+      if (!saved) return;
+      onSaved();
+      void offerKoDraw();
+    },
   });
+  const navigate = useNavigate();
+  /** The last group match of a class was just entered: offer the KO draw. */
+  const offerKoDraw = async () => {
+    const divisionId = match.match.division_id;
+    if (!match.group || divisionId === null) return;
+    const [division, ko] = await Promise.all([
+      commands.getDivisionById(divisionId),
+      commands.getKoMatchesByDivisionId(divisionId),
+    ]);
+    if (division?.phase !== "ko" || ko.length > 0) return;
+    toast.success(`Gruppenphase ${division.name} beendet`, {
+      duration: Infinity,
+      action: {
+        label: "KO auslosen",
+        onClick: () => navigate({ to: "/divisions/$divisionId/ko", params: { divisionId } }),
+      },
+    });
+  };
   const walkover = useMutation({
     mutationFn: (winner: Side) => commands.enterWalkover(match.match.id, winner),
-    onSuccess: onSaved,
+    onSuccess: () => {
+      onSaved();
+      void offerKoDraw();
+    },
   });
   const nameOf = (side: Side) => playerName(match[side], match[side === "player1" ? "partner1" : "partner2"]);
   const error =
