@@ -51,6 +51,7 @@ describe("forms", () => {
     await expect(await byLabel("Verein")).toHaveValue("TTF Ochsenhausen");
     await $("button=Spieler anlegen").click();
     await expect($("td=TTF Ochsenhausen")).toBeDisplayed();
+    await expect($('[role="dialog"]')).not.toBeExisting();
   });
 
   it("lists the player as a participant of the division", async () => {
