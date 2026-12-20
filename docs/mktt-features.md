@@ -32,7 +32,7 @@ More detail on MKTT functions will be added as it comes in.
 | -------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------- |
 | Spielklassen with age and TTR limits, start fee                                              | ✅         | Limits enforced on new registrations (form and CSV); fee stored                           |
 | Einzel, Doppel, Mixed, Mannschaft                                                            | 🟡         | Einzel, Doppel and Mixed work; Mannschaft not yet                                         |
-| "Active" Spielklassen (only started classes show up)                                         | ❌         |                                                                                           |
+| "Active" Spielklassen (only started classes show up)                                         | 🟡         | The hall queue (and "Freie Tische füllen") can be limited to one class                    |
 | Create/edit/delete players manually, late entries                                            | ✅         |                                                                                           |
 | Players listed once per Spielklasse, filter by class, "without class", singles/doubles/mixed | 🟡         | Filter by class and "Ohne Spielklasse"; doubles partners count                            |
 | Present / paid per Spielklasse, "all paid" button                                            | ✅         | `is_present`                                                                              |
@@ -127,13 +127,13 @@ More detail on MKTT functions will be added as it comes in.
 
 ## Schedule, statistics, data
 
-| MKTT                                                                                                                                      | Turnier-TT | Notes                                                                                          |
-| ----------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
-| Schedule per day: time slots per table (different grids possible), fill group/round to the right, print                                   | ❌         |                                                                                                |
-| Statistics: registered/present, progress per class (played/running/open), markers for "Vorrunde done", "certificates missing", "finished" | 🟡         | Overview: registered/present, open/running/played, phase and "beendet"; no certificates marker |
-| Backup and restore                                                                                                                        | ✅         | Settings → Sicherung; older backups are migrated on restore                                    |
-| Clean up / delete data                                                                                                                    | ✅         | "Alle Daten löschen"                                                                           |
-| Show association instead of club                                                                                                          | ❌         |                                                                                                |
+| MKTT                                                                                                                                      | Turnier-TT | Notes                                                                                     |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------- |
+| Schedule per day: time slots per table (different grids possible), fill group/round to the right, print                                   | ❌         |                                                                                           |
+| Statistics: registered/present, progress per class (played/running/open), markers for "Vorrunde done", "certificates missing", "finished" | 🟡         | Overview: registered/present, open/running/played, phase, "beendet" and "Urkunden fehlen" |
+| Backup and restore                                                                                                                        | ✅         | Settings → Sicherung; older backups are migrated on restore                               |
+| Clean up / delete data                                                                                                                    | ✅         | "Alle Daten löschen"                                                                      |
+| Show association instead of club                                                                                                          | ❌         |                                                                                           |
 
 ## Already better than MKTT
 

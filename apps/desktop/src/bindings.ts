@@ -59,6 +59,8 @@ export const commands = {
 	markSheetsPrinted: (matchIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<null>("mark_sheets_printed", { matchIds }, options),
 	/** Marks a player as directly qualified for the KO stage, or takes it back. */
 	setDirectKo: (divisionId: number, playerId: number, directKo: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_direct_ko", { divisionId, playerId, directKo }, options),
+	/** Remembers that the certificates of a class were printed. */
+	markCertificatesPrinted: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("mark_certificates_printed", { divisionId }, options),
 	truncateAllTables: (options?: InvokeOptions) => __TAURI_INVOKE<null>("truncate_all_tables", undefined, options),
 	backupDatabase: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("backup_database", { path }, options),
 	/** Replaces the whole tournament with the backup at `path`. */
@@ -183,6 +185,7 @@ export type Division_Deserialize = {
 	qualifying_places?: number | null,
 	phase?: string | null,
 	cup_system?: boolean,
+	certificates_printed?: boolean,
 };
 
 export type Division_Serialize = {
@@ -207,6 +210,7 @@ export type Division_Serialize = {
 	qualifying_places: number | null,
 	phase: string | null,
 	cup_system: boolean,
+	certificates_printed: boolean,
 };
 
 export type Group = Group_Serialize | Group_Deserialize;

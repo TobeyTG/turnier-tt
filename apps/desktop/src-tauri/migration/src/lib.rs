@@ -22,6 +22,7 @@ mod m20261220_000007_add_finished_at;
 mod m20261220_000008_add_cup_system;
 mod m20261220_000009_add_sheet_printed;
 mod m20261220_000010_add_direct_ko;
+mod m20261220_000011_add_certificates_printed;
 
 pub struct Migrator;
 
@@ -49,6 +50,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261220_000008_add_cup_system::Migration),
             Box::new(m20261220_000009_add_sheet_printed::Migration),
             Box::new(m20261220_000010_add_direct_ko::Migration),
+            Box::new(m20261220_000011_add_certificates_printed::Migration),
         ]
     }
 }

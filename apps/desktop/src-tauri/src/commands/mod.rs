@@ -63,6 +63,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             r#match::withdraw_player,
             r#match::mark_sheets_printed,
             r#match::set_direct_ko,
+            r#match::mark_certificates_printed,
             general::truncate_all_tables,
             general::backup_database,
             general::restore_database,

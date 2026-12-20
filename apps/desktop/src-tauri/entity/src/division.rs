@@ -31,6 +31,8 @@ pub struct Model {
     pub phase: Option<String>,
     #[serde(default)]
     pub cup_system: bool,
+    #[serde(default)]
+    pub certificates_printed: bool,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

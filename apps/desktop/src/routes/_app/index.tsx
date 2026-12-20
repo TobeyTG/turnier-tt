@@ -84,10 +84,13 @@ function Dashboard() {
               <Card className="h-full transition-shadow hover:ring-2 hover:ring-primary/40">
                 <CardHeader>
                   <CardTitle>{division.name}</CardTitle>
-                  <CardDescription>
+                  <CardDescription className="flex gap-1">
                     <StatusBadge tone={running ? "primary" : division.phase && !complete ? "neutral" : "muted"}>
                       {complete ? "beendet" : division.phase ? labelOf(phases, division.phase) : "Vorbereitung"}
                     </StatusBadge>
+                    {complete && !division.certificates_printed && (
+                      <StatusBadge tone="warning">Urkunden fehlen</StatusBadge>
+                    )}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-2 text-sm text-muted-foreground">
