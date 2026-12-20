@@ -88,7 +88,13 @@ function MatchEntry({ match }: { match: MatchDetails }) {
   }
 
   return (
-    <div ref={setNodeRef} {...listeners} {...attributes} className="grid w-full cursor-grab grid-cols-9 items-center">
+    <div
+      ref={setNodeRef}
+      {...listeners}
+      {...attributes}
+      data-testid={`match-${match.match.id}`}
+      className="grid w-full cursor-grab grid-cols-9 items-center"
+    >
       <span className="truncate">{match.match.id}</span>
       <span className="truncate">{match.group ? match.group.name : "ko"}</span>
       <span className="truncate">{"Einzel"}</span>

@@ -139,6 +139,7 @@ function Table({ number, match, currentTime, setDialogOpen, setDialogMatch, tour
   return (
     <div
       ref={setNodeRef}
+      data-testid={`table-${number}`}
       className="relative h-fit max-h-fit min-h-fit hover:cursor-pointer"
       onContextMenu={handleRightClick}
       onDoubleClick={handleDoubleClick}

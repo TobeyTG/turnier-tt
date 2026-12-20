@@ -145,8 +145,25 @@ src/
 
 ## Testing
 
-| Layer    | How                                                                                                  |
-| -------- | ---------------------------------------------------------------------------------------------------- |
-| `domain` | Plain Rust unit tests. Every tournament rule gets cases, especially tie-breaks and odd player counts |
-| commands | Tests against an in-memory SQLite database: run the command, assert the resulting rows               |
-| frontend | Only for non-trivial UI logic; rules are no longer there                                             |
+| Layer      | How                                                                                                  |
+| ---------- | ---------------------------------------------------------------------------------------------------- |
+| `domain`   | Plain Rust unit tests. Every tournament rule gets cases, especially tie-breaks and odd player counts |
+| commands   | Tests against an in-memory SQLite database: run the command, assert the resulting rows               |
+| frontend   | Only for non-trivial UI logic; rules are no longer there                                             |
+| end to end | WebdriverIO drives the real built app through `tauri-driver` (real Rust backend and SQLite)          |
+
+### End-to-end tests
+
+`e2e/run.sh` builds the app in an Ubuntu container (Podman, or Docker) and runs `e2e/specs` against it on a
+virtual display. The container is needed on Arch, whose webkit2gtk ships no `WebKitWebDriver`. The repo is
+mounted read-only, every spec file starts with an empty database, and screenshots of failed tests land in
+`e2e/results/`. The first run builds the image (several minutes); later runs take about 20 seconds plus the
+incremental build.
+
+```sh
+./e2e/run.sh                            # all specs
+./e2e/run.sh --spec specs/tournament.ts # one spec
+```
+
+Specs set up data they are not about through the backend (`invoke` in `e2e/helpers.ts`) and drive the rest
+through the UI. Elements without a readable label get a `data-testid`.

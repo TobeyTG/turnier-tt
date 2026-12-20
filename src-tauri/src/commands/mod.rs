@@ -65,7 +65,7 @@ pub fn export_bindings() {
     builder()
         .export(
             specta_typescript::Typescript::default(),
-            "../src/bindings.ts",
+            concat!(env!("CARGO_MANIFEST_DIR"), "/../src/bindings.ts"),
         )
         .expect("Failed to export typescript bindings");
 }
