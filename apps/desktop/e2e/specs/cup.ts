@@ -7,6 +7,7 @@ describe("Cup-System", () => {
     const divisionId = await seedDivisionWithPlayers("Cup U13", 9, { settings: { cup_system: true } });
     await goTo(`/divisions/${divisionId}/cup`);
     await expect($("a=Gruppen")).not.toBeExisting();
+    await expect($('[role="note"]')).not.toBeExisting();
 
     await $("button=Runde 1 auslosen").click();
     const round1 = $('[aria-label="Runde 1"]');

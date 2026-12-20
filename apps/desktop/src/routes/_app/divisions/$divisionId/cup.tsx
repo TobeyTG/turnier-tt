@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ResultDialog } from "@/features/matches/ResultDialog";
 import { setScore } from "@/features/matches/status";
-import { cupQuery, divisionMatchesQuery } from "@/queries";
+import { cupWarnings } from "@/features/cup/warnings";
+import { cupQuery, divisionMatchesQuery, participantsQuery } from "@/queries";
 import type { MatchDetails } from "@/types/db";
 import { entryMeta, playerName } from "@/utils/format";
 
@@ -24,9 +25,10 @@ function CupPage() {
   const { divisionId } = Route.useParams();
   const { match } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  const [{ data: cup }, { data: matches }] = useSuspenseQueries({
-    queries: [cupQuery(divisionId), divisionMatchesQuery(divisionId)],
+  const [{ data: cup }, { data: matches }, { data: participants }] = useSuspenseQueries({
+    queries: [cupQuery(divisionId), divisionMatchesQuery(divisionId), participantsQuery(divisionId)],
   });
+  const warnings = cup.round === 0 ? cupWarnings(participants) : [];
   const draw = useMutation({ mutationFn: () => commands.drawCupRound(divisionId) });
   const undo = useMutation({ mutationFn: () => commands.deleteCupRound(divisionId) });
   const rounds = Array.from({ length: cup.round }, (_, index) => cup.round - index).map((round) => ({
@@ -60,6 +62,12 @@ function CupPage() {
           {cup.round_open && " · Runde läuft"}
         </span>
       </div>
+
+      {warnings.map((warning) => (
+        <p key={warning} role="note" className="text-sm text-amber-700 dark:text-amber-400">
+          {warning}
+        </p>
+      ))}
 
       <Table aria-label="Cup-Tabelle">
         <TableHeader>
