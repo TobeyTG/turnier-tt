@@ -68,3 +68,8 @@ pub async fn enter_result(
     state.changed();
     Ok(())
 }
+
+#[tauri::command]
+pub async fn get_match(state: State<'_, AppState>, id: i32) -> AppResult<MatchDetails> {
+    Ok(MatchService::get_match_by_id(&state.db, id).await?)
+}

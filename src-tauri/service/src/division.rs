@@ -93,8 +93,6 @@ impl DivisionService {
             division_active_model.play_out_third_place = Set(form_data.play_out_third_place);
             division_active_model.play_out_all_ko_places = Set(form_data.play_out_all_ko_places);
             division_active_model.ko_troust_round = Set(form_data.ko_troust_round);
-            division_active_model.qualifying_places = Set(form_data.qualifying_places);
-            division_active_model.phase = Set(form_data.phase);
             division_active_model.save(db).await
         } else {
             Err(DbErr::RecordNotFound(String::from("Division not found")))

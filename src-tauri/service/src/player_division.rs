@@ -2,10 +2,46 @@ use ::entity::player;
 use ::entity::player_division;
 
 use sea_orm::*;
+use serde::Serialize;
+
+#[derive(Clone, Debug, Serialize, specta::Type)]
+pub struct Participant {
+    pub player: player::Model,
+    pub is_present: bool,
+    pub set_position: Option<i32>,
+}
 
 pub struct PlayerDivisionService;
 
 impl PlayerDivisionService {
+    /// Players of a division with their attendance and seeding, by seeding then TTR.
+    pub async fn participants(
+        db: &DatabaseConnection,
+        division_id: i32,
+    ) -> Result<Vec<Participant>, DbErr> {
+        let mut participants: Vec<Participant> = player_division::Entity::find()
+            .filter(player_division::Column::DivisionId.eq(division_id))
+            .find_also_related(player::Entity)
+            .all(db)
+            .await?
+            .into_iter()
+            .filter_map(|(entry, player)| {
+                Some(Participant {
+                    player: player?,
+                    is_present: entry.is_present.unwrap_or(false),
+                    set_position: entry.set_position,
+                })
+            })
+            .collect();
+        participants.sort_by_key(|p| {
+            (
+                p.set_position.unwrap_or(i32::MAX),
+                std::cmp::Reverse(p.player.ttr),
+            )
+        });
+        Ok(participants)
+    }
+
     pub async fn get_entries_by_player_id(
         db: &DatabaseConnection,
         player_id: i32,

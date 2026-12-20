@@ -84,3 +84,52 @@ async fn import_is_all_or_nothing() {
     );
     assert_eq!(player_division::Entity::find().count(&db).await.unwrap(), 2);
 }
+
+#[tokio::test]
+async fn participants_come_with_attendance_and_seeding_order() {
+    let db = db().await;
+    let division = add_division(&db, None).await;
+    let low = PlayerService::save(
+        &db,
+        None,
+        player::Model {
+            ttr: 1200,
+            ..data("Low")
+        },
+        vec![division],
+    )
+    .await
+    .unwrap();
+    let high = PlayerService::save(
+        &db,
+        None,
+        player::Model {
+            ttr: 1800,
+            ..data("High")
+        },
+        vec![division],
+    )
+    .await
+    .unwrap();
+    let seeded = PlayerService::save(
+        &db,
+        None,
+        player::Model {
+            ttr: 1000,
+            ..data("Seeded")
+        },
+        vec![division],
+    )
+    .await
+    .unwrap();
+    service::PlayerDivisionService::update_entry(&db, seeded.id, division, true, Some(1))
+        .await
+        .unwrap();
+
+    let participants = service::PlayerDivisionService::participants(&db, division)
+        .await
+        .unwrap();
+    let order: Vec<i32> = participants.iter().map(|p| p.player.id).collect();
+    assert_eq!(order, vec![seeded.id, high.id, low.id]);
+    assert!(participants[0].is_present && !participants[1].is_present);
+}

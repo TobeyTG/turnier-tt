@@ -1,7 +1,7 @@
 use crate::app_state::AppState;
 use crate::error::AppResult;
 use ::entity::player_division;
-use service::PlayerDivisionService;
+use service::{Participant, PlayerDivisionService};
 use tauri::State;
 
 #[tauri::command]
@@ -49,4 +49,12 @@ pub async fn set_best_players(
     PlayerDivisionService::set_best_players(&state.db, division_id, count).await?;
     state.changed();
     Ok(())
+}
+
+#[tauri::command]
+pub async fn get_participants(
+    state: State<'_, AppState>,
+    division_id: i32,
+) -> AppResult<Vec<Participant>> {
+    Ok(PlayerDivisionService::participants(&state.db, division_id).await?)
 }
