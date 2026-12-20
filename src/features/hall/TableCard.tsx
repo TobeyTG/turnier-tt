@@ -2,9 +2,7 @@ import { useDroppable } from "@dnd-kit/core";
 import { useMutation } from "@tanstack/react-query";
 import { Lock, MoreHorizontal } from "lucide-react";
 import { commands } from "@/bindings";
-import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +12,6 @@ import {
 import { useNow } from "@/hooks/useNow";
 import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
-import { playerName } from "@/utils/format";
 import { printMatchSheet } from "./print";
 
 interface TableCardProps {
@@ -33,63 +30,66 @@ export function TableCard({ number, match, locked, printer, onToggleLock, onOpen
   const reprint = useMutation({ mutationFn: (matchId: number) => printMatchSheet(matchId, printer) });
 
   return (
-    <Card
-      ref={setNodeRef}
-      size="sm"
-      data-testid={`table-${number}`}
-      onClick={() => match && onOpen(match.match.id)}
-      className={cn(
-        "min-h-36 transition-shadow",
-        match && "cursor-pointer hover:ring-2 hover:ring-primary/40",
-        isOver && "ring-2 ring-primary",
-        locked && "opacity-60",
-      )}
-    >
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 font-heading text-xl">
-          Tisch {number}
-          {locked && <Lock className="size-4 text-muted-foreground" />}
-        </CardTitle>
-        <CardAction onClick={(event) => event.stopPropagation()}>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={<Button variant="ghost" size="icon-sm" aria-label={`Tisch ${number} Aktionen`} />}
-            >
-              <MoreHorizontal />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {match && (
-                <DropdownMenuItem onClick={() => release.mutate(match.match.id)}>Spiel zurücknehmen</DropdownMenuItem>
-              )}
-              {match && (
-                <DropdownMenuItem onClick={() => reprint.mutate(match.match.id)}>
-                  Schiedsrichterzettel drucken
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem onClick={onToggleLock} disabled={!!match}>
-                {locked ? "Tisch freigeben" : "Tisch sperren"}
+    <div ref={setNodeRef} data-testid={`table-${number}`} className="flex flex-col gap-2">
+      <div className="flex items-center gap-2">
+        <span className="font-heading text-lg font-semibold">Tisch {number}</span>
+        {locked && <Lock className="size-4 text-muted-foreground" />}
+        <span className="ml-auto">{match && <Clock since={match.match.match_date} />}</span>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={<Button variant="ghost" size="icon-sm" aria-label={`Tisch ${number} Aktionen`} />}
+          >
+            <MoreHorizontal />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {match && (
+              <DropdownMenuItem onClick={() => release.mutate(match.match.id)}>Spiel zurücknehmen</DropdownMenuItem>
+            )}
+            {match && (
+              <DropdownMenuItem onClick={() => reprint.mutate(match.match.id)}>
+                Schiedsrichterzettel drucken
               </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </CardAction>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-1 text-sm">
-        {match ? (
-          <>
-            <span className="font-medium">{playerName(match.player1)}</span>
-            <span className="font-medium">{playerName(match.player2)}</span>
-            <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
-              <span className="truncate">{match.division?.name}</span>
-              <Clock since={match.match.match_date} />
-            </div>
-          </>
-        ) : (
-          <div>
-            {locked ? <StatusBadge tone="muted">gesperrt</StatusBadge> : <StatusBadge tone="neutral">frei</StatusBadge>}
-          </div>
+            )}
+            <DropdownMenuItem onClick={onToggleLock} disabled={!!match}>
+              {locked ? "Tisch freigeben" : "Tisch sperren"}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      <button
+        type="button"
+        disabled={!match}
+        onClick={() => match && onOpen(match.match.id)}
+        aria-label={match ? `Ergebnis Tisch ${number} eintragen` : `Tisch ${number} frei`}
+        className={cn(
+          "relative grid aspect-[274/152.5] grid-cols-2 overflow-hidden rounded-sm border-[3px] border-white bg-table text-white shadow-md ring-1 ring-black/20 transition",
+          match && "cursor-pointer hover:brightness-110",
+          isOver && "ring-4 ring-primary",
+          locked && "opacity-40 grayscale",
         )}
-      </CardContent>
-    </Card>
+      >
+        <span className="absolute inset-x-0 top-1/2 h-px bg-white/80" />
+        <span className="absolute inset-y-0 left-1/2 w-1.5 -translate-x-1/2 bg-neutral-300 shadow-[0_0_4px_rgb(0_0_0/0.5)]" />
+        {match && (
+          <>
+            <TableSide player={match.player1} />
+            <TableSide player={match.player2} />
+          </>
+        )}
+      </button>
+      {match && <span className="truncate text-xs text-muted-foreground">{match.division?.name}</span>}
+    </div>
+  );
+}
+
+function TableSide({ player }: { player: MatchDetails["player1"] }) {
+  return (
+    <span className="relative z-10 grid min-w-0 place-items-center px-2">
+      <span className="flex max-w-full flex-col rounded-md bg-black/45 px-2 py-1 leading-tight">
+        <span className="truncate font-semibold">{player?.last_name}</span>
+        <span className="truncate text-xs text-white/80">{player?.first_name}</span>
+      </span>
+    </span>
   );
 }
 

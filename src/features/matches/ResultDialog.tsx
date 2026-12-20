@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useLastDefined } from "@/hooks/useLastDefined";
 import { matchQuery, resultPreviewQuery } from "@/queries";
 import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
@@ -24,11 +25,12 @@ interface ResultDialogProps {
 
 /** Enter or correct a result in click-TT notation; open it by putting `?match=<id>` in the URL. */
 export function ResultDialog({ matchId, onClose }: ResultDialogProps) {
-  const { data: match } = useQuery({ ...matchQuery(matchId ?? 0), enabled: matchId !== undefined });
+  const shownId = useLastDefined(matchId);
+  const { data: match } = useQuery({ ...matchQuery(shownId ?? 0), enabled: shownId !== undefined });
   return (
     <Dialog open={matchId !== undefined} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-lg">
-        {match && match.match.id === matchId && <ResultForm key={match.match.id} match={match} onSaved={onClose} />}
+        {match && match.match.id === shownId && <ResultForm key={match.match.id} match={match} onSaved={onClose} />}
       </DialogContent>
     </Dialog>
   );
@@ -87,7 +89,7 @@ function ResultForm({ match, onSaved }: { match: MatchDetails; onSaved: () => vo
         {preview?.error && <FieldError>{preview.error}</FieldError>}
       </Field>
       <DialogFooter>
-        <Button type="submit" disabled={save.isPending || !preview?.winner}>
+        <Button type="submit" disabled={save.isPending}>
           {match.match.done ? "Ergebnis ändern" : "Speichern"}
         </Button>
       </DialogFooter>

@@ -87,7 +87,7 @@ function HallPage() {
             />
           }
         />
-        <div className="grid flex-1 auto-rows-min grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-4">
+        <div className="grid flex-1 auto-rows-min grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-6">
           {tables.map((number) => (
             <TableCard
               key={number}

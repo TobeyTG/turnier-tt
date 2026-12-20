@@ -6,7 +6,7 @@ describe("app start", () => {
 
   it("has the sidebar sections", async () => {
     for (const section of ["Übersicht", "Turnierhalle", "Spieler", "Spielklassen", "Ergebnisse", "Einstellungen"]) {
-      await expect($(`span=${section}`)).toBeExisting();
+      await expect($('[data-slot="sidebar-inner"]').$(`span=${section}`)).toBeExisting();
     }
   });
 

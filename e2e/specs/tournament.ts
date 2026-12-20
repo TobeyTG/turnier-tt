@@ -19,13 +19,12 @@ async function play(count: number) {
     const row = $$('[data-testid^="match-"]')[0];
     const id = (await row.getAttribute("data-testid")).replace("match-", "");
     await dragTo(row, $('[data-testid="table-1"]'));
-    await expect($('[data-testid="table-1"]')).toHaveText(expect.stringContaining("Nr"));
-    await $('[data-testid="table-1"]').click();
+    await $('[aria-label="Ergebnis Tisch 1 eintragen"]').click();
     await $("#result-input").setValue("5 7 9");
     await browser.keys("Enter");
     await expect($('[role="dialog"]')).not.toBeDisplayed();
     await expect($(`[data-testid="match-${id}"]`)).not.toBeExisting();
-    await expect($('[data-testid="table-1"]')).not.toHaveText(expect.stringContaining("Nr"));
+    await expect($('[aria-label="Tisch 1 frei"]')).toBeExisting();
   }
   await expect($$('[data-testid^="match-"]')).toBeElementsArrayOfSize(0);
 }

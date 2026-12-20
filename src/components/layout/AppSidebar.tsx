@@ -36,12 +36,13 @@ export function AppSidebar() {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link to="/" />}>
-              <img src="/logo.svg" alt="" className="size-8" />
-              <div className="grid leading-tight">
-                <span className="font-heading font-semibold">Turnier-TT</span>
-                <span className="truncate text-xs text-muted-foreground">{tournament.name || "Turnier"}</span>
-              </div>
+            <SidebarMenuButton size="lg" render={<Link to="/" aria-label="Turnier-TT" />}>
+              <img src="/logo.svg" alt="Turnier-TT" className="h-9 w-auto group-data-[collapsible=icon]:hidden" />
+              <img
+                src="/logo-mark.svg"
+                alt="Turnier-TT"
+                className="hidden size-8 group-data-[collapsible=icon]:block"
+              />
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

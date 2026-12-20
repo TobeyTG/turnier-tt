@@ -5,6 +5,7 @@ import { commands } from "@/bindings";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useLastDefined } from "@/hooks/useLastDefined";
 import { playerDivisionIdsQuery, playersQuery } from "@/queries";
 import { PlayerForm } from "./PlayerForm";
 import { formValuesOf } from "./schema";
@@ -16,17 +17,18 @@ interface PlayerSheetProps {
 }
 
 export function PlayerSheet({ player, onClose }: PlayerSheetProps) {
+  const shown = useLastDefined(player);
   return (
     <Sheet open={player !== undefined} onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-md">
         <SheetHeader>
-          <SheetTitle>{player === "new" ? "Neuer Spieler" : "Spieler bearbeiten"}</SheetTitle>
+          <SheetTitle>{shown === "new" ? "Neuer Spieler" : "Spieler bearbeiten"}</SheetTitle>
           <SheetDescription>Stammdaten und Spielklassen</SheetDescription>
         </SheetHeader>
         <div className="px-4">
           <Suspense fallback={<Skeleton className="h-96" />}>
-            {player === "new" && <NewPlayer onSaved={onClose} />}
-            {typeof player === "number" && <EditPlayer key={player} playerId={player} onSaved={onClose} />}
+            {shown === "new" && <NewPlayer onSaved={onClose} />}
+            {typeof shown === "number" && <EditPlayer key={shown} playerId={shown} onSaved={onClose} />}
           </Suspense>
         </div>
       </SheetContent>
