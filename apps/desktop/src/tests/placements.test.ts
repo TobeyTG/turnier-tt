@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import { placements } from "@/features/ko/placements";
+import type { MatchDetails } from "@/types/db";
+
+const m = (id: number, parent: number | null, p1: number, p2: number, winner: number, third_place = false) =>
+  ({
+    match: { id, parent_match_id: parent, done: true, winner, third_place },
+    player1: { id: p1 },
+    player2: { id: p2 },
+    partner1: null,
+    partner2: null,
+  }) as unknown as MatchDetails;
+
+const places = (ko: MatchDetails[]) => placements(ko).map((p) => [p.place, p.player.id]);
+
+describe("placements", () => {
+  it("shares 3rd place between the semifinal losers", () => {
+    expect(places([m(1, null, 1, 3, 3), m(2, 1, 1, 2, 1), m(3, 1, 3, 4, 3)])).toEqual([
+      [1, 3],
+      [2, 1],
+      [3, 2],
+      [3, 4],
+    ]);
+  });
+
+  it("takes 3rd and 4th from the match for 3rd place", () => {
+    const ko = [m(1, null, 1, 3, 1), m(2, 1, 1, 2, 1), m(3, 1, 3, 4, 3), m(4, null, 2, 4, 4, true)];
+    expect(places(ko)).toEqual([
+      [1, 1],
+      [2, 3],
+      [3, 4],
+      [4, 2],
+    ]);
+  });
+
+  it("is empty until the final is played", () => {
+    expect(
+      placements([{ ...m(1, null, 1, 2, 1), match: { id: 1, parent_match_id: null, done: false } } as never]),
+    ).toEqual([]);
+  });
+});

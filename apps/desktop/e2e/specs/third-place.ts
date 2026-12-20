@@ -11,5 +11,12 @@ describe("match for 3rd place", () => {
 
     await goTo("/results");
     await expect($("td=Spiel um Platz 3")).toBeDisplayed();
+
+    await goTo(`/divisions/${divisionId}/ko`);
+    const podium = $('[aria-label="Platzierungen"]');
+    await expect(podium.$$("li")).toBeElementsArrayOfSize(4);
+    await expect(podium.$$("span=4.")).toBeElementsArrayOfSize(1);
+    await goTo(`/print/${divisionId}`);
+    await expect($('[aria-label="Platzierungen"]').$$("li")).toBeElementsArrayOfSize(4);
   });
 });

@@ -6,6 +6,7 @@ import { commands } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import { GroupStandings } from "@/features/groups/GroupStandings";
 import { Bracket } from "@/features/ko/Bracket";
+import { Placements } from "@/features/ko/Placements";
 import { setScore } from "@/features/matches/status";
 import { divisionQuery, groupsQuery, koMatchesQuery, participantsQuery, standingsQuery } from "@/queries";
 import type { Group, MatchDetails } from "@/types/db";
@@ -65,6 +66,10 @@ function PrintDivision() {
           Drucken
         </Button>
       </header>
+
+      <div className="mb-8">
+        <Placements ko={ko} />
+      </div>
 
       <section>
         <h2 className="mb-2 font-heading text-lg font-semibold">Teilnehmer</h2>

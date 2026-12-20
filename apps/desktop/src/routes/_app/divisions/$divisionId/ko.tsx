@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { commands, type KoDrawMode } from "@/bindings";
@@ -6,6 +6,7 @@ import { ConfirmButton } from "@/components/ConfirmButton";
 import { Button } from "@/components/ui/button";
 import { Bracket } from "@/features/ko/Bracket";
 import { KoEntrants } from "@/features/ko/KoEntrants";
+import { Placements } from "@/features/ko/Placements";
 import { ResultDialog } from "@/features/matches/ResultDialog";
 import { koEntrantsQuery, koMatchesQuery } from "@/queries";
 
@@ -22,6 +23,7 @@ function KoPage() {
   const { match } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const draw = useMutation({ mutationFn: (mode: KoDrawMode) => commands.drawKo(divisionId, mode) });
+  const { data: ko } = useSuspenseQuery(koMatchesQuery(divisionId));
   const remove = useMutation({ mutationFn: () => commands.deleteKo(divisionId) });
 
   return (
@@ -45,6 +47,9 @@ function KoPage() {
       <div className="flex items-start gap-6">
         <div className="min-w-0 flex-1">
           <Bracket divisionId={divisionId} onMatchClick={(id) => navigate({ search: { match: id } })} />
+          <div className="mt-8 max-w-md">
+            <Placements ko={ko} />
+          </div>
         </div>
         <KoEntrants divisionId={divisionId} />
       </div>
