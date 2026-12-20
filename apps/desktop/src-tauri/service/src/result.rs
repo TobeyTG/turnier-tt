@@ -58,46 +58,84 @@ impl ResultService {
     ) -> Result<(), ResultError> {
         let txn = db.begin().await?;
         let m = find_match(&txn, match_id).await?;
-        let (Some(player1), Some(player2)) = (m.player1, m.player2) else {
-            return Err(ResultError::MissingPlayers);
-        };
         let (sets, winner) = score::parse_result(input, win_sets_for(&txn, &m).await?)?;
-        let winner_id = match winner {
-            Side::Player1 => player1,
-            Side::Player2 => player2,
-        };
-
-        set::Entity::delete_many()
-            .filter(set::Column::MatchId.eq(match_id))
-            .exec(&txn)
-            .await?;
-        set::Entity::insert_many(sets.iter().zip(1..).map(|(s, number)| set::ActiveModel {
-            match_id: Set(match_id),
-            set_number: Set(number),
-            player1_score: Set(s.player1),
-            player2_score: Set(s.player2),
-            ..Default::default()
-        }))
-        .exec(&txn)
-        .await?;
-
-        let mut finished: r#match::ActiveModel = m.clone().into();
-        finished.done = Set(true);
-        finished.winner = Set(Some(winner_id));
-        finished.update(&txn).await?;
-
-        if let Some(parent_id) = m.parent_match_id {
-            advance_winner(&txn, parent_id, match_id, winner_id).await?;
-        }
-        if m.match_type == "group"
-            && let Some(division_id) = m.division_id
-        {
-            end_group_phase_if_done(&txn, division_id).await?;
-        }
-
+        finish(&txn, m, &sets, winner, false).await?;
         txn.commit().await?;
         Ok(())
     }
+
+    /// The other player did not play: the match counts as won with the minimum sets at 11:0.
+    pub async fn enter_walkover(
+        db: &DatabaseConnection,
+        match_id: i32,
+        winner: Side,
+    ) -> Result<(), ResultError> {
+        let txn = db.begin().await?;
+        let m = find_match(&txn, match_id).await?;
+        let won = match winner {
+            Side::Player1 => SetScore {
+                player1: 11,
+                player2: 0,
+            },
+            Side::Player2 => SetScore {
+                player1: 0,
+                player2: 11,
+            },
+        };
+        let sets = vec![won; usize::from(win_sets_for(&txn, &m).await?)];
+        finish(&txn, m, &sets, winner, true).await?;
+        txn.commit().await?;
+        Ok(())
+    }
+}
+
+/// Saves the sets, finishes the match, moves the KO winner on and ends the group phase.
+async fn finish(
+    txn: &DatabaseTransaction,
+    m: r#match::Model,
+    sets: &[SetScore],
+    winner: Side,
+    walkover: bool,
+) -> Result<(), ResultError> {
+    let match_id = m.id;
+    let (Some(player1), Some(player2)) = (m.player1, m.player2) else {
+        return Err(ResultError::MissingPlayers);
+    };
+    let winner_id = match winner {
+        Side::Player1 => player1,
+        Side::Player2 => player2,
+    };
+
+    set::Entity::delete_many()
+        .filter(set::Column::MatchId.eq(match_id))
+        .exec(txn)
+        .await?;
+    set::Entity::insert_many(sets.iter().zip(1..).map(|(s, number)| set::ActiveModel {
+        match_id: Set(match_id),
+        set_number: Set(number),
+        player1_score: Set(s.player1),
+        player2_score: Set(s.player2),
+        ..Default::default()
+    }))
+    .exec(txn)
+    .await?;
+
+    let mut finished: r#match::ActiveModel = m.clone().into();
+    finished.done = Set(true);
+    finished.winner = Set(Some(winner_id));
+    finished.walkover = Set(walkover);
+    finished.update(txn).await?;
+
+    if let Some(parent_id) = m.parent_match_id {
+        advance_winner(txn, parent_id, match_id, winner_id).await?;
+    }
+    if m.match_type == "group"
+        && let Some(division_id) = m.division_id
+    {
+        end_group_phase_if_done(txn, division_id).await?;
+    }
+
+    Ok(())
 }
 
 async fn find_match(db: &impl ConnectionTrait, match_id: i32) -> Result<r#match::Model, DbErr> {

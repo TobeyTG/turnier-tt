@@ -11,15 +11,17 @@ export function matchStatus({ match }: MatchDetails): { tone: Tone; label: strin
 export function setScore(match: MatchDetails): string {
   if (match.sets.length === 0) return "–";
   const won = match.sets.filter((set) => set.player1_score > set.player2_score).length;
-  return `${won}:${match.sets.length - won}`;
+  return `${won}:${match.sets.length - won}${match.match.walkover ? " w.o." : ""}`;
 }
 
 export function setDetails(match: MatchDetails): string {
+  if (match.match.walkover) return "kampflos";
   return match.sets.map((set) => `${set.player1_score}:${set.player2_score}`).join(", ");
 }
 
 /** The short click-TT notation of a played match, e.g. `4 -5 9`. */
 export function notationOf(match: MatchDetails): string {
+  if (match.match.walkover) return "";
   return match.sets
     .map((set) => (set.player1_score > set.player2_score ? `${set.player2_score}` : `-${set.player1_score}`))
     .join(" ");

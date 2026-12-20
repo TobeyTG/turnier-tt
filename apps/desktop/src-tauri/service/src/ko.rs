@@ -1,4 +1,4 @@
-use crate::{entry_ttr, PlayerDivisionService, StandingsService};
+use crate::{PlayerDivisionService, StandingsService, entry_ttr};
 use ::entity::{division, group, r#match, player, player_division};
 use domain::ko::{self, Qualifier};
 use rand::Rng;

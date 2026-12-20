@@ -178,3 +178,35 @@ async fn a_table_takes_one_open_match_at_a_time() {
     let freed = get_match(&db, second).await;
     assert_eq!((freed.table_name, freed.match_date), (None, None));
 }
+
+#[tokio::test]
+async fn walkover_wins_with_the_minimum_sets_and_moves_the_winner_on() {
+    let db = db().await;
+    let division = add_division(&db, Some(34)).await;
+    let (a, b, c) = (
+        add_player(&db, "A").await,
+        add_player(&db, "B").await,
+        add_player(&db, "C").await,
+    );
+    let group = add_match(&db, division, "group", (Some(a), Some(b)), None).await;
+    let final_ = add_match(&db, division, "ko", (None, Some(c)), None).await;
+    let semi = add_match(&db, division, "ko", (Some(a), Some(b)), Some(final_)).await;
+
+    ResultService::enter_walkover(&db, group, service::Side::Player2)
+        .await
+        .unwrap();
+    let m = get_match(&db, group).await;
+    assert!(m.done && m.walkover);
+    assert_eq!(m.winner, Some(b));
+    assert_eq!(sets_of(&db, group).await, vec![(0, 11); 3], "3 win sets in groups");
+
+    ResultService::enter_walkover(&db, semi, service::Side::Player1)
+        .await
+        .unwrap();
+    assert_eq!(sets_of(&db, semi).await, vec![(11, 0); 4], "4 win sets in the KO");
+    assert_eq!(get_match(&db, final_).await.player1, Some(a));
+
+    // A real result afterwards replaces the walkover.
+    ResultService::enter_result(&db, group, "5 5 5").await.unwrap();
+    assert!(!get_match(&db, group).await.walkover);
+}

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { keepPreviousData, type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { commands } from "@/bindings";
+import { commands, type Side } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,6 +10,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useLastDefined } from "@/hooks/useLastDefined";
@@ -74,6 +80,11 @@ function ResultForm({ match, onSaved }: { match: MatchDetails; onSaved: () => vo
     },
     onSuccess: (saved) => saved && onSaved(),
   });
+  const walkover = useMutation({
+    mutationFn: (winner: Side) => commands.enterWalkover(match.match.id, winner),
+    onSuccess: onSaved,
+  });
+  const nameOf = (side: Side) => playerName(match[side], match[side === "player1" ? "partner1" : "partner2"]);
   const error =
     preview?.error ??
     (submitted && !save.isPending && !preview?.winner ? "Noch kein Sieger – es fehlen Sätze" : undefined);
@@ -97,12 +108,7 @@ function ResultForm({ match, onSaved }: { match: MatchDetails; onSaved: () => vo
       </DialogHeader>
       <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2">
         {(["player1", "player2"] as const).map((side) => (
-          <ScoreRow
-            key={side}
-            name={playerName(match[side], match[side === "player1" ? "partner1" : "partner2"])}
-            scores={scores(side)}
-            winner={preview?.winner === side}
-          />
+          <ScoreRow key={side} name={nameOf(side)} scores={scores(side)} winner={preview?.winner === side} />
         ))}
       </div>
       <Field data-invalid={!!error || undefined}>
@@ -122,7 +128,19 @@ function ResultForm({ match, onSaved }: { match: MatchDetails; onSaved: () => vo
         </FieldDescription>
         {error && <FieldError>{error}</FieldError>}
       </Field>
-      <DialogFooter>
+      <DialogFooter className="sm:justify-between">
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button type="button" variant="ghost" disabled={walkover.isPending} />}>
+            Kampflos (w.o.)
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            {(["player1", "player2"] as const).map((side) => (
+              <DropdownMenuItem key={side} onClick={() => walkover.mutate(side)}>
+                {nameOf(side)} gewinnt kampflos
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
         <Button type="submit" disabled={save.isPending}>
           {match.match.done ? "Ergebnis ändern" : "Speichern"}
         </Button>

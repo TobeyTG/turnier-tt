@@ -14,6 +14,7 @@ mod m20241024_122612_create_event_table;
 mod m20241026_233444_create_event_consumer_table;
 mod m20261220_000001_add_sync_token;
 mod m20261220_000002_add_doubles_partner;
+mod m20261220_000003_add_walkover;
 
 pub struct Migrator;
 
@@ -33,6 +34,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20241026_233444_create_event_consumer_table::Migration),
             Box::new(m20261220_000001_add_sync_token::Migration),
             Box::new(m20261220_000002_add_doubles_partner::Migration),
+            Box::new(m20261220_000003_add_walkover::Migration),
         ]
     }
 }

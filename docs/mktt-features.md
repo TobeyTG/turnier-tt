@@ -84,22 +84,22 @@ More detail on MKTT functions will be added as it comes in.
 
 ## Running the tournament
 
-| MKTT                                                                                           | Turnier-TT | Notes                                                                |
-| ---------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------- |
-| Table plan matching the hall layout                                                            | ✅         |                                                                      |
-| Call match by drag & drop onto a table, take it back                                           | ✅         |                                                                      |
-| "Fill free tables" automatically (by list order or schedule)                                   | ❌         | MKTT can skip a delayed match; do it better                          |
-| Match list colours: free, running, player busy, same club, same district                       | 🟡         |                                                                      |
-| Timer since call on each table                                                                 | ✅         |                                                                      |
-| Hover info: group, clubs, TTR                                                                  | ❓         |                                                                      |
-| Show player rest times                                                                         | ❌         |                                                                      |
-| Planned time/table columns when a schedule exists                                              | ❌         |                                                                      |
-| Result entry in click-TT short notation (`4`, `-5`, `-13`); separators space, comma, semicolon | ✅         | Also explicit `11:7`; invalid sets rejected                          |
-| Different number of winning sets per class (3 or 4)                                            | ✅         | 2, 3, 4, or 3 in groups / 4 in KO                                    |
-| Walkover flag; double-click winner for 3:0                                                     | ❌         |                                                                      |
-| Saving recalculates group / advances KO immediately                                            | ✅         | One transaction; KO correction refused once the next match is played |
-| Prompt "round finished, create next round?"                                                    | ❌         |                                                                      |
-| Results list, filter by class/group/player, correct a result                                   | ✅         |                                                                      |
+| MKTT                                                                                           | Turnier-TT | Notes                                                                       |
+| ---------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------- |
+| Table plan matching the hall layout                                                            | ✅         |                                                                             |
+| Call match by drag & drop onto a table, take it back                                           | ✅         |                                                                             |
+| "Fill free tables" automatically (by list order or schedule)                                   | ❌         | MKTT can skip a delayed match; do it better                                 |
+| Match list colours: free, running, player busy, same club, same district                       | 🟡         |                                                                             |
+| Timer since call on each table                                                                 | ✅         |                                                                             |
+| Hover info: group, clubs, TTR                                                                  | ❓         |                                                                             |
+| Show player rest times                                                                         | ❌         |                                                                             |
+| Planned time/table columns when a schedule exists                                              | ❌         |                                                                             |
+| Result entry in click-TT short notation (`4`, `-5`, `-13`); separators space, comma, semicolon | ✅         | Also explicit `11:7`; invalid sets rejected                                 |
+| Different number of winning sets per class (3 or 4)                                            | ✅         | 2, 3, 4, or 3 in groups / 4 in KO                                           |
+| Walkover flag; double-click winner for 3:0                                                     | ✅         | "Kampflos (w.o.)" in the result dialog: minimum sets at 11:0, shown as w.o. |
+| Saving recalculates group / advances KO immediately                                            | ✅         | One transaction; KO correction refused once the next match is played        |
+| Prompt "round finished, create next round?"                                                    | ❌         |                                                                             |
+| Results list, filter by class/group/player, correct a result                                   | ✅         |                                                                             |
 
 ## Printing
 

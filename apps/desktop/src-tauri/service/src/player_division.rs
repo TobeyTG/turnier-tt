@@ -1,4 +1,4 @@
-use ::entity::{division, group, group_player, player, player_division, r#match};
+use ::entity::{division, group, group_player, r#match, player, player_division};
 use sea_orm::*;
 use serde::Serialize;
 use std::collections::HashMap;
@@ -83,7 +83,12 @@ impl PlayerDivisionService {
             .collect();
         Ok(entries
             .into_iter()
-            .filter_map(|e| Some(((e.division_id, e.player_id), players.get(&e.partner_id?)?.clone())))
+            .filter_map(|e| {
+                Some((
+                    (e.division_id, e.player_id),
+                    players.get(&e.partner_id?)?.clone(),
+                ))
+            })
             .collect())
     }
 
@@ -101,7 +106,9 @@ impl PlayerDivisionService {
         match unpaired {
             0 => Ok(()),
             1 => Err(DbErr::Custom("1 Spieler hat noch keinen Partner".into())),
-            n => Err(DbErr::Custom(format!("{n} Spieler haben noch keinen Partner"))),
+            n => Err(DbErr::Custom(format!(
+                "{n} Spieler haben noch keinen Partner"
+            ))),
         }
     }
 
@@ -114,12 +121,16 @@ impl PlayerDivisionService {
         partner_id: i32,
     ) -> Result<(), DbErr> {
         if player_id == partner_id {
-            return Err(DbErr::Custom("Ein Spieler kann nicht mit sich selbst spielen".into()));
+            return Err(DbErr::Custom(
+                "Ein Spieler kann nicht mit sich selbst spielen".into(),
+            ));
         }
         let txn = db.begin().await?;
         let division = find_division(&txn, division_id).await?;
         if !is_doubles(&division) {
-            return Err(DbErr::Custom("Paare gibt es nur im Doppel und Mixed".into()));
+            return Err(DbErr::Custom(
+                "Paare gibt es nur im Doppel und Mixed".into(),
+            ));
         }
         ensure_not_drawn(&txn, division_id).await?;
         let entry = single_entry(&txn, division_id, player_id).await?;
@@ -133,7 +144,9 @@ impl PlayerDivisionService {
                 .map(|p| p.gender)
                 .collect();
             if !(genders.contains(&"men".to_string()) && genders.contains(&"woman".to_string())) {
-                return Err(DbErr::Custom("Im Mixed spielt eine Frau mit einem Mann".into()));
+                return Err(DbErr::Custom(
+                    "Im Mixed spielt eine Frau mit einem Mann".into(),
+                ));
             }
         }
         let is_present =
@@ -326,7 +339,9 @@ async fn single_entry(
     let entry = player_division::Entity::find_by_id((player_id, division_id))
         .one(db)
         .await?
-        .ok_or_else(|| DbErr::Custom("Beide Spieler müssen in der Spielklasse gemeldet sein".into()))?;
+        .ok_or_else(|| {
+            DbErr::Custom("Beide Spieler müssen in der Spielklasse gemeldet sein".into())
+        })?;
     if entry.partner_id.is_some() {
         return Err(DbErr::Custom("Der Spieler hat schon einen Partner".into()));
     }

@@ -122,7 +122,10 @@ async fn unpartner(
     keep: Option<&[i32]>,
 ) -> Result<(), DbErr> {
     let mut update = player_division::Entity::update_many()
-        .col_expr(player_division::Column::PartnerId, sea_query::Expr::value(Option::<i32>::None))
+        .col_expr(
+            player_division::Column::PartnerId,
+            sea_query::Expr::value(Option::<i32>::None),
+        )
         .filter(player_division::Column::PartnerId.eq(player_id));
     if let Some(keep) = keep {
         update = update.filter(player_division::Column::DivisionId.is_not_in(keep.to_vec()));

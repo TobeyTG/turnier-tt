@@ -69,6 +69,18 @@ pub async fn enter_result(
     Ok(())
 }
 
+/// The opponent did not play (w.o.).
+#[tauri::command]
+pub async fn enter_walkover(
+    state: State<'_, AppState>,
+    match_id: i32,
+    winner: service::Side,
+) -> AppResult<()> {
+    ResultService::enter_walkover(&state.db, match_id, winner).await?;
+    state.changed();
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn get_match(state: State<'_, AppState>, id: i32) -> AppResult<MatchDetails> {
     Ok(MatchService::get_match_by_id(&state.db, id).await?)

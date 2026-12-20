@@ -1,4 +1,4 @@
-use crate::{entry_ttr, GroupPlayerService, Participant, PlayerDivisionService};
+use crate::{GroupPlayerService, Participant, PlayerDivisionService, entry_ttr};
 use ::entity::{division, group, group_player, r#match, player, player_division};
 use domain::draw::{self, Entrant};
 use rand::Rng;

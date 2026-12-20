@@ -54,6 +54,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             r#match::get_ko_matches_by_division_id,
             r#match::preview_result,
             r#match::enter_result,
+            r#match::enter_walkover,
             general::truncate_all_tables,
             tournament::create_or_update_tournament,
             tournament::get_tournament,

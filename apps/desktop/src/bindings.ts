@@ -46,6 +46,8 @@ export const commands = {
 	getKoMatchesByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_ko_matches_by_division_id", { divisionId }, options),
 	previewResult: (matchId: number, input: string, options?: InvokeOptions) => __TAURI_INVOKE<ResultPreview_Serialize>("preview_result", { matchId, input }, options),
 	enterResult: (matchId: number, input: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("enter_result", { matchId, input }, options),
+	/** The opponent did not play (w.o.). */
+	enterWalkover: (matchId: number, winner: Side, options?: InvokeOptions) => __TAURI_INVOKE<null>("enter_walkover", { matchId, winner }, options),
 	truncateAllTables: (options?: InvokeOptions) => __TAURI_INVOKE<null>("truncate_all_tables", undefined, options),
 	createOrUpdateTournament: (tournament: Tournament_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("create_or_update_tournament", { tournament }, options),
 	getTournament: (options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("get_tournament", undefined, options),
@@ -255,6 +257,8 @@ export type Match_Deserialize = {
 	parent_match_id?: number | null,
 	round?: number | null,
 	done: boolean,
+	/**  Won without playing; the sets are stored as 11:0. */
+	walkover: boolean,
 };
 
 export type Match_Serialize = {
@@ -270,6 +274,8 @@ export type Match_Serialize = {
 	parent_match_id: number | null,
 	round: number | null,
 	done: boolean,
+	/**  Won without playing; the sets are stored as 11:0. */
+	walkover: boolean,
 };
 
 export type Participant = Participant_Serialize | Participant_Deserialize;

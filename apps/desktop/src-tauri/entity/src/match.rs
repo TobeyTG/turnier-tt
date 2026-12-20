@@ -21,6 +21,8 @@ pub struct Model {
     pub parent_match_id: Option<i32>,
     pub round: Option<i32>,
     pub done: bool,
+    /// Won without playing; the sets are stored as 11:0.
+    pub walkover: bool,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

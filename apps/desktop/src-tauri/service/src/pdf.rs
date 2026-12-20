@@ -85,7 +85,10 @@ pub fn generate_match_pdf(details: MatchDetails) -> Result<String, Box<dyn std::
         match player {
             Some(p) => sheet.text(
                 match partner {
-                    Some(q) => format!("{} {} / {} {}", p.first_name, p.last_name, q.first_name, q.last_name),
+                    Some(q) => format!(
+                        "{} {} / {} {}",
+                        p.first_name, p.last_name, q.first_name, q.last_name
+                    ),
                     None => format!("{} {}", p.first_name, p.last_name),
                 },
                 8.0,

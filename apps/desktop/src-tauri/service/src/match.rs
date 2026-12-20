@@ -120,7 +120,9 @@ impl MatchService {
                     .and_then(|id| division_map.get(&id).cloned());
                 let sets = set_map.get(&match_item.id).cloned().unwrap_or_default();
                 let partner = |player: Option<i32>| {
-                    partner_map.get(&(match_item.division_id?, player?)).cloned()
+                    partner_map
+                        .get(&(match_item.division_id?, player?))
+                        .cloned()
                 };
                 MatchDetails {
                     partner1: partner(match_item.player1),
