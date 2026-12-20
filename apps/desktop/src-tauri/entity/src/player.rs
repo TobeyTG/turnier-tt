@@ -16,6 +16,8 @@ pub struct Model {
     pub birth_year: i32,
     pub ttr: i32,
     pub gender: String,
+    #[serde(default)]
+    pub start_number: Option<i32>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

@@ -82,6 +82,34 @@ impl PlayerService {
         Ok(player)
     }
 
+    /// Numbers every player without a start number, by name, after the highest number given.
+    pub async fn assign_start_numbers(db: &DatabaseConnection) -> Result<usize, DbErr> {
+        let txn = db.begin().await?;
+        let players = player::Entity::find()
+            .order_by_asc(player::Column::LastName)
+            .order_by_asc(player::Column::FirstName)
+            .all(&txn)
+            .await?;
+        let mut next = players
+            .iter()
+            .filter_map(|p| p.start_number)
+            .max()
+            .unwrap_or(0);
+        let unnumbered: Vec<_> = players
+            .into_iter()
+            .filter(|p| p.start_number.is_none())
+            .collect();
+        let count = unnumbered.len();
+        for p in unnumbered {
+            next += 1;
+            let mut active = p.into_active_model();
+            active.start_number = Set(Some(next));
+            active.update(&txn).await?;
+        }
+        txn.commit().await?;
+        Ok(count)
+    }
+
     /// Imports all rows or none: an unknown division name rejects the whole file.
     pub async fn import(db: &DatabaseConnection, rows: Vec<PlayerImport>) -> Result<usize, DbErr> {
         let txn = db.begin().await?;

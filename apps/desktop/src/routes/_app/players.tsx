@@ -1,6 +1,8 @@
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
+import { Hash, Plus } from "lucide-react";
+import { toast } from "sonner";
+import { commands } from "@/bindings";
 import { z } from "zod";
 import { columnHelper } from "@/components/data-table/columns";
 import { DataTable } from "@/components/data-table/DataTable";
@@ -30,6 +32,12 @@ export const Route = createFileRoute("/_app/players")({
 });
 
 const column = columnHelper<Player>();
+const startNumberColumn = column.accessor((p) => p.start_number ?? undefined, {
+  id: "start_number",
+  header: "Nr.",
+  meta: { className: "w-16" },
+  cell: (info) => info.getValue() ?? <span className="text-muted-foreground">–</span>,
+});
 const columns = [
   column.accessor("last_name", {
     header: "Nachname",
@@ -52,6 +60,12 @@ function PlayersPage() {
     enabled: division !== undefined,
     select: (participants) => new Set(participants.map((p) => p.player.id)),
   });
+  const numbered = players.some((p) => p.start_number !== null);
+  const numberStarts = useMutation({
+    mutationFn: () => commands.assignStartNumbers(),
+    onSuccess: (count) =>
+      toast.success(count ? `${count} Startnummern vergeben` : "Alle Spieler haben schon eine Startnummer"),
+  });
   const visible = inDivision ? players.filter((p) => inDivision.has(p.id)) : players;
   const divisionOptions = {
     all: "Alle Spielklassen",
@@ -62,15 +76,21 @@ function PlayersPage() {
     <>
       <PageHeader title="Spieler" description={`${players.length} Spieler im Turnier`}>
         <ImportPlayersButton />
+        <Button variant="outline" disabled={numberStarts.isPending} onClick={() => numberStarts.mutate()}>
+          <Hash />
+          Startnummern vergeben
+        </Button>
         <Button onClick={() => navigate({ search: (s) => ({ ...s, player: "new" }) })}>
           <Plus />
           Neuer Spieler
         </Button>
       </PageHeader>
       <DataTable
-        columns={columns}
+        columns={numbered ? [startNumberColumn, ...columns] : columns}
         data={visible}
-        searchText={(p) => `${p.first_name} ${p.last_name} ${p.club ?? ""} ${p.birth_year} ${p.ttr}`}
+        searchText={(p) =>
+          `${p.start_number ?? ""} ${p.first_name} ${p.last_name} ${p.club ?? ""} ${p.birth_year} ${p.ttr}`
+        }
         getRowId={(p) => String(p.id)}
         search={q}
         onSearchChange={(value) => navigate({ search: (s) => ({ ...s, q: value || undefined }), replace: true })}

@@ -14,6 +14,7 @@ fn data(name: &str) -> player::Model {
         birth_year: 2000,
         ttr: 1500,
         gender: "men".into(),
+        start_number: None,
     }
 }
 
@@ -132,4 +133,23 @@ async fn participants_come_with_attendance_and_seeding_order() {
     let order: Vec<i32> = participants.iter().map(|p| p.player.id).collect();
     assert_eq!(order, vec![seeded.id, high.id, low.id]);
     assert!(participants[0].is_present && !participants[1].is_present);
+}
+
+#[tokio::test]
+async fn start_numbers_go_by_name_and_continue_after_the_highest() {
+    let db = db().await;
+    let save = |name: &'static str| PlayerService::save(&db, None, data(name), vec![]);
+    let (b, a) = (save("B").await.unwrap(), save("A").await.unwrap());
+    assert_eq!(PlayerService::assign_start_numbers(&db).await.unwrap(), 2);
+    let number = |id: i32| {
+        let db = &db;
+        async move { player::Entity::find_by_id(id).one(db).await.unwrap().unwrap().start_number }
+    };
+    assert_eq!((number(a.id).await, number(b.id).await), (Some(1), Some(2)));
+
+    let late = save("0 Late").await.unwrap();
+    assert_eq!(PlayerService::assign_start_numbers(&db).await.unwrap(), 1);
+    assert_eq!(number(late.id).await, Some(3), "numbers already given stay");
+    PlayerService::save(&db, Some(a.id), data("A2"), vec![]).await.unwrap();
+    assert_eq!(number(a.id).await, Some(1), "editing keeps the number");
 }

@@ -28,6 +28,14 @@ pub async fn import_players(state: State<'_, AppState>, rows: Vec<PlayerImport>)
     Ok(count as u32)
 }
 
+/// Numbers the players without a start number; returns how many got one.
+#[tauri::command]
+pub async fn assign_start_numbers(state: State<'_, AppState>) -> AppResult<u32> {
+    let count = PlayerService::assign_start_numbers(&state.db).await?;
+    state.changed();
+    Ok(count as u32)
+}
+
 #[tauri::command]
 pub async fn delete_player_by_id(state: State<'_, AppState>, id: i32) -> AppResult<()> {
     PlayerService::delete_player_by_id(&state.db, id).await?;

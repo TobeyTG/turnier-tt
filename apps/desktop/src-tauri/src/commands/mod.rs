@@ -18,6 +18,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             player::get_players,
             player::save_player,
             player::import_players,
+            player::assign_start_numbers,
             player::get_players_by_division_id,
             splashscreen::close_splashscreen,
             division::create_division,

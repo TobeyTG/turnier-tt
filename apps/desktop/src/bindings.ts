@@ -10,6 +10,8 @@ export const commands = {
 	getPlayers: (options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize[]>("get_players", undefined, options),
 	savePlayer: (id: number | null, player: Player_Deserialize, divisionIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize>("save_player", { id, player, divisionIds }, options),
 	importPlayers: (rows: PlayerImport_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<number>("import_players", { rows }, options),
+	/** Numbers the players without a start number; returns how many got one. */
+	assignStartNumbers: (options?: InvokeOptions) => __TAURI_INVOKE<number>("assign_start_numbers", undefined, options),
 	getPlayersByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize[]>("get_players_by_division_id", { divisionId }, options),
 	closeSplashscreen: (options?: InvokeOptions) => __TAURI_INVOKE<void>("close_splashscreen", undefined, options),
 	createDivision: (division: Division_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("create_division", { division }, options),
@@ -359,6 +361,7 @@ export type Player_Deserialize = {
 	birth_year: number,
 	ttr: number,
 	gender: string,
+	start_number?: number | null,
 };
 
 export type Player_Serialize = {
@@ -369,6 +372,7 @@ export type Player_Serialize = {
 	birth_year: number,
 	ttr: number,
 	gender: string,
+	start_number: number | null,
 };
 
 export type PrintOptions = {
