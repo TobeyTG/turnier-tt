@@ -124,6 +124,9 @@ Today this is four or more separate calls from the frontend (`saveMatchStats`, `
 
 ## Layout (target)
 
+Paths are relative to `apps/desktop/`; the repository layout is in the [root README](../README.md#repository-layout)
+and [ADR 0007](decisions/0007-monorepo.md).
+
 ```
 src-tauri/
   domain/        pure tournament rules + unit tests        (new)
@@ -154,15 +157,15 @@ src/
 
 ### End-to-end tests
 
-`e2e/run.sh` builds the app in an Ubuntu container (Podman, or Docker) and runs `e2e/specs` against it on a
+`bun run e2e` (`apps/desktop/e2e/run.sh`) builds the app in an Ubuntu container (Podman, or Docker) and runs `e2e/specs` against it on a
 virtual display. The container is needed on Arch, whose webkit2gtk ships no `WebKitWebDriver`. The repo is
 mounted read-only, every spec file starts with an empty database, and screenshots of failed tests land in
 `e2e/results/`. The first run builds the image (several minutes); later runs take about 20 seconds plus the
 incremental build.
 
 ```sh
-./e2e/run.sh                            # all specs
-./e2e/run.sh --spec specs/tournament.ts # one spec
+bun run e2e                              # all specs
+bun run e2e --spec specs/tournament.ts   # one spec
 ```
 
 Specs set up data they are not about through the backend (`invoke` in `e2e/helpers.ts`) and drive the rest

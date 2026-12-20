@@ -1,5 +1,9 @@
 # Turnier-TT docs
 
+These documents cover the whole monorepo; most of them are about the desktop app (`apps/desktop`). The
+live site and its WebSocket service are described in their READMEs ([web](../apps/web/README.md),
+[ws](../apps/ws/README.md)).
+
 | Document                             | What it is for                                                                      |
 | ------------------------------------ | ----------------------------------------------------------------------------------- |
 | [architecture.md](architecture.md)   | How the app is built today, where we want to go, and the rules every change follows |

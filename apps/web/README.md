@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<img src="public/logo-live.svg" alt="Turnier-TT Live" width="240" />
 
-## Getting Started
+# Turnier-TT Live
 
-First, run the development server:
+The public results site. The desktop app pushes every change to it; spectators see tournaments, divisions,
+players, group tables and the KO bracket, and their pages refresh by themselves when new results arrive.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Runs at [turnier-tt.tobeytg.de](https://turnier-tt.tobeytg.de/).
+
+## Stack
+
+Next.js 16 (App Router, React Compiler, standalone output), React 19, TanStack Query, Drizzle ORM on
+PostgreSQL, Tailwind 4, motion.
+
+## Development
+
+From the repository root:
+
+```sh
+docker compose up -d                 # PostgreSQL
+cp apps/web/.env.example apps/web/.env
+bun run --cwd apps/web db:push       # apply src/db/schema.ts to the database
+bun run dev                          # web on http://localhost:3001 and ws on :8080
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Variable                     | Used for                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| `DATABASE_URL`               | PostgreSQL connection string                                             |
+| `WEBSOCKET_REST_URL`         | Base URL of [apps/ws](../ws); pinged after every sync                    |
+| `NEXT_PUBLIC_WEBSOCKET_URL`  | Socket browsers connect to, e.g. `wss://…/ws`. Inlined at **build** time |
+| `INTERN_AUTH_USER` / `_PASS` | Basic auth for `/admin`. Unset means `/admin` stays locked               |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`bun run --cwd apps/web db:studio` opens Drizzle Studio on the same database.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How data gets here
 
-## Learn More
+```
+POST /api/sync     { tournament, event: { method, destination_table, data } }   one outbox event from the desktop app
+POST /api/delete   { id }                                                       remove a tournament and everything in it
+```
 
-To learn more about Next.js, take a look at the following resources:
+`src/db/service.ts` applies each event to PostgreSQL, ids are namespaced by tournament, then pings the ws service
+so open pages refetch. A failed ping never fails the sync.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/
+  app/          routes: /, /tournament/[slug], /division/[slug]/{players,groups,ko}, /admin, /api/*
+  backend/      server functions the pages query
+  components/   page components and ui/
+  db/           Drizzle schema and the sync event handler
+  proxy.ts      basic auth for /admin
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deployment
 
-## Deploy on Vercel
+Release tags publish `ghcr.io/tobeytg/turnier-tt-web` (see the root [README](../../README.md#releases)). The
+image listens on port 3005 and needs the variables above at runtime, except `NEXT_PUBLIC_WEBSOCKET_URL`, which
+comes from the GitHub variable of the same name at build time.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```sh
+docker compose --profile stack up --build   # the whole live stack from a checkout, on :3005
+```
