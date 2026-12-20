@@ -6,10 +6,10 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 
 /** Commands */
 export const commands = {
-	createPlayer: (player: Player_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize>("create_player", { player }, options),
 	deletePlayerById: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_player_by_id", { id }, options),
 	getPlayers: (options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize[]>("get_players", undefined, options),
-	updatePlayerById: (id: number, player: Player_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize>("update_player_by_id", { id, player }, options),
+	savePlayer: (id: number | null, player: Player_Deserialize, divisionIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize>("save_player", { id, player, divisionIds }, options),
+	importPlayers: (rows: PlayerImport_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<number>("import_players", { rows }, options),
 	getPlayersByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize[]>("get_players_by_division_id", { divisionId }, options),
 	closeSplashscreen: (options?: InvokeOptions) => __TAURI_INVOKE<void>("close_splashscreen", undefined, options),
 	createDivision: (division: Division_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("create_division", { division }, options),
@@ -17,11 +17,8 @@ export const commands = {
 	getDivisions: (options?: InvokeOptions) => __TAURI_INVOKE<Division_Serialize[]>("get_divisions", undefined, options),
 	deleteDivisionById: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_division_by_id", { id }, options),
 	updateDivisionById: (id: number, division: Division_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("update_division_by_id", { id, division }, options),
-	createPlayerDivision: (playerId: number, divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("create_player_division", { playerId, divisionId }, options),
 	getPlayerDivisionByPlayerId: (playerId: number, options?: InvokeOptions) => __TAURI_INVOKE<PlayerDivision_Serialize[]>("get_player_division_by_player_id", { playerId }, options),
 	getPlayerDivisionByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<PlayerDivision_Serialize[]>("get_player_division_by_division_id", { divisionId }, options),
-	deleteAllPlayerDivisionByPlayerId: (playerId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_all_player_division_by_player_id", { playerId }, options),
-	addPlayerToDivisionByName: (divisionName: string, playerId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("add_player_to_division_by_name", { divisionName, playerId }, options),
 	updatePlayerDivision: (playerId: number, divisionId: number, isPresent: boolean, setPosition: number | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("update_player_division", { playerId, divisionId, isPresent, setPosition }, options),
 	setBestPlayers: (divisionId: number, count: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_best_players", { divisionId, count }, options),
 	getGroupsByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Group_Serialize[]>("get_groups_by_division_id", { divisionId }, options),
@@ -41,7 +38,7 @@ export const commands = {
 	getAllMatchesDone: (options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_all_matches_done", undefined, options),
 	getMatchesByDivisionIdNotDone: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_matches_by_division_id_not_done", { divisionId }, options),
 	getMatchesByDivisionIdDone: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_matches_by_division_id_done", { divisionId }, options),
-	updateMatchById: (id: number, match: Match_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Match_Serialize>("update_match_by_id", { id, match }, options),
+	assignTable: (matchId: number, table: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("assign_table", { matchId, table }, options),
 	getKoMatchesByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_ko_matches_by_division_id", { divisionId }, options),
 	previewResult: (matchId: number, input: string, options?: InvokeOptions) => __TAURI_INVOKE<ResultPreview_Serialize>("preview_result", { matchId, input }, options),
 	enterResult: (matchId: number, input: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("enter_result", { matchId, input }, options),
@@ -275,6 +272,18 @@ export type PlayerDivision_Serialize = {
 	division_id: number,
 	is_present: boolean | null,
 	set_position: number | null,
+};
+
+export type PlayerImport = PlayerImport_Serialize | PlayerImport_Deserialize;
+
+export type PlayerImport_Deserialize = {
+	player: Player_Deserialize,
+	division: string,
+};
+
+export type PlayerImport_Serialize = {
+	player: Player_Serialize,
+	division: string,
 };
 
 export type PlayerRecord = {

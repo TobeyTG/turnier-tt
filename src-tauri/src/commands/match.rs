@@ -1,6 +1,5 @@
 use crate::app_state::AppState;
 use crate::error::AppResult;
-use entity::r#match;
 use service::r#match::MatchService;
 use service::{MatchDetails, ResultPreview, ResultService};
 use tauri::State;
@@ -32,16 +31,14 @@ pub async fn get_matches_by_division_id_done(
 }
 
 #[tauri::command]
-pub async fn update_match_by_id(
+pub async fn assign_table(
     state: State<'_, AppState>,
-    id: i32,
-    match_: r#match::Model,
-) -> AppResult<r#match::Model> {
-    let result = MatchService::update_match_by_id(&state.db, id, match_)
-        .await?
-        .try_into()?;
+    match_id: i32,
+    table: Option<String>,
+) -> AppResult<()> {
+    MatchService::assign_table(&state.db, match_id, table).await?;
     state.changed();
-    Ok(result)
+    Ok(())
 }
 
 #[tauri::command]

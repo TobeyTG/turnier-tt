@@ -9,10 +9,6 @@ export async function getPlayerDivisionByDivisionId(divisionId: number): Promise
   return commands.getPlayerDivisionByDivisionId(divisionId);
 }
 
-export async function addPlayerToDivisionByName(playerId: number, divisionName: string): Promise<void> {
-  await commands.addPlayerToDivisionByName(divisionName, playerId);
-}
-
 export async function updatePlayerDivision(
   playerId: number,
   divisionId: number,

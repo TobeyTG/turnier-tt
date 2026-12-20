@@ -1,7 +1,7 @@
 mod common;
 
 use common::*;
-use service::{ResultError, ResultService};
+use service::{MatchService, ResultError, ResultService};
 
 #[tokio::test]
 async fn group_result_saves_sets_and_ends_group_phase_after_last_match() {
@@ -136,4 +136,45 @@ async fn match_without_both_players_is_rejected() {
         .await
         .unwrap_err();
     assert!(matches!(err, ResultError::MissingPlayers));
+}
+
+#[tokio::test]
+async fn a_table_takes_one_open_match_at_a_time() {
+    let db = db().await;
+    let division = add_division(&db, None).await;
+    let (a, b, c) = (
+        add_player(&db, "A").await,
+        add_player(&db, "B").await,
+        add_player(&db, "C").await,
+    );
+    let first = add_match(&db, division, "group", (Some(a), Some(b)), None).await;
+    let second = add_match(&db, division, "group", (Some(a), Some(c)), None).await;
+    let empty = add_match(&db, division, "ko", (Some(a), None), None).await;
+
+    MatchService::assign_table(&db, first, Some("1".into()))
+        .await
+        .unwrap();
+    let called = get_match(&db, first).await;
+    assert_eq!(called.table_name.as_deref(), Some("1"));
+    assert!(called.match_date.is_some());
+
+    let busy = MatchService::assign_table(&db, second, Some("1".into()))
+        .await
+        .unwrap_err();
+    assert!(busy.to_string().contains("belegt"));
+    assert!(
+        MatchService::assign_table(&db, empty, Some("2".into()))
+            .await
+            .is_err()
+    );
+
+    ResultService::enter_result(&db, first, "1 2 3")
+        .await
+        .unwrap();
+    MatchService::assign_table(&db, second, Some("1".into()))
+        .await
+        .unwrap();
+    MatchService::assign_table(&db, second, None).await.unwrap();
+    let freed = get_match(&db, second).await;
+    assert_eq!((freed.table_name, freed.match_date), (None, None));
 }

@@ -14,10 +14,10 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
     tauri_specta::Builder::new()
         .events(tauri_specta::collect_events![crate::app_state::Changed])
         .commands(tauri_specta::collect_commands![
-            player::create_player,
             player::delete_player_by_id,
             player::get_players,
-            player::update_player_by_id,
+            player::save_player,
+            player::import_players,
             player::get_players_by_division_id,
             splashscreen::close_splashscreen,
             division::create_division,
@@ -25,11 +25,8 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             division::get_divisions,
             division::delete_division_by_id,
             division::update_division_by_id,
-            player_division::create_player_division,
             player_division::get_player_division_by_player_id,
             player_division::get_player_division_by_division_id,
-            player_division::delete_all_player_division_by_player_id,
-            player_division::add_player_to_division_by_name,
             player_division::update_player_division,
             player_division::set_best_players,
             group::get_groups_by_division_id,
@@ -49,7 +46,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             r#match::get_all_matches_done,
             r#match::get_matches_by_division_id_not_done,
             r#match::get_matches_by_division_id_done,
-            r#match::update_match_by_id,
+            r#match::assign_table,
             r#match::get_ko_matches_by_division_id,
             r#match::preview_result,
             r#match::enter_result,

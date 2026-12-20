@@ -6,20 +6,6 @@ use sea_orm::*;
 pub struct GroupPlayerService;
 
 impl GroupPlayerService {
-    pub async fn create_entry(
-        db: &DatabaseConnection,
-        group_id: i32,
-        player_id: i32,
-    ) -> Result<(), DbErr> {
-        let new_entry = group_player::ActiveModel {
-            group_id: Set(group_id),
-            player_id: Set(player_id),
-        };
-        group_player::Entity::insert(new_entry).exec(db).await?;
-
-        Ok(())
-    }
-
     pub async fn get_entries_by_player_id(
         db: &DatabaseConnection,
         player_id: i32,
@@ -28,18 +14,6 @@ impl GroupPlayerService {
             .filter(group_player::Column::PlayerId.eq(player_id))
             .all(db)
             .await
-    }
-
-    pub async fn delete_all_entries_by_player_id(
-        db: &DatabaseConnection,
-        player_id: i32,
-    ) -> Result<(), DbErr> {
-        group_player::Entity::delete_many()
-            .filter(group_player::Column::PlayerId.eq(player_id))
-            .exec(db)
-            .await?;
-
-        Ok(())
     }
 
     pub async fn players_in_group(

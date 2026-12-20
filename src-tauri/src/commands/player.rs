@@ -1,20 +1,8 @@
 use crate::app_state::AppState;
 use crate::error::AppResult;
 use ::entity::player;
-use service::{PlayerDivisionService, PlayerService};
+use service::{PlayerDivisionService, PlayerImport, PlayerService};
 use tauri::State;
-
-#[tauri::command]
-pub async fn create_player(
-    state: State<'_, AppState>,
-    player: player::Model,
-) -> AppResult<player::Model> {
-    let result = PlayerService::create_player(&state.db, player)
-        .await?
-        .try_into()?;
-    state.changed();
-    Ok(result)
-}
 
 #[tauri::command]
 pub async fn get_players(state: State<'_, AppState>) -> AppResult<Vec<player::Model>> {
@@ -22,23 +10,29 @@ pub async fn get_players(state: State<'_, AppState>) -> AppResult<Vec<player::Mo
 }
 
 #[tauri::command]
+pub async fn save_player(
+    state: State<'_, AppState>,
+    id: Option<i32>,
+    player: player::Model,
+    division_ids: Vec<i32>,
+) -> AppResult<player::Model> {
+    let player = PlayerService::save(&state.db, id, player, division_ids).await?;
+    state.changed();
+    Ok(player)
+}
+
+#[tauri::command]
+pub async fn import_players(state: State<'_, AppState>, rows: Vec<PlayerImport>) -> AppResult<u32> {
+    let count = PlayerService::import(&state.db, rows).await?;
+    state.changed();
+    Ok(count as u32)
+}
+
+#[tauri::command]
 pub async fn delete_player_by_id(state: State<'_, AppState>, id: i32) -> AppResult<()> {
     PlayerService::delete_player_by_id(&state.db, id).await?;
     state.changed();
     Ok(())
-}
-
-#[tauri::command]
-pub async fn update_player_by_id(
-    state: State<'_, AppState>,
-    id: i32,
-    player: player::Model,
-) -> AppResult<player::Model> {
-    let result = PlayerService::update_by_id(&state.db, id, player)
-        .await?
-        .try_into()?;
-    state.changed();
-    Ok(result)
 }
 
 #[tauri::command]

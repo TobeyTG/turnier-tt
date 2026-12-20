@@ -46,7 +46,8 @@ One use case at a time, each a single transactional command with tests on in-mem
 - [x] Group stage (`service::group_stage`): setup, draw with club separation, add/move/remove players, round robins
 - [x] Group standings by the official tie-break rules (`domain::standings`)
 - [x] KO (`service::ko`): bracket from qualifiers or all players, seeded or random draw, byes resolved
-- [ ] `assign_table` / print score sheet
+- [x] `assign_table`: refuses finished matches, missing players and busy tables
+- [x] `save_player` / `import_players`: one transaction each; editing keeps seeding, a bad CSV row imports nothing
 - [x] Delete `src/utils/ko.ts` and the draw, match and ranking logic in `tournament.ts` and `matchUtils.ts`
 
 ## Phase 4: sync

@@ -5,7 +5,7 @@ import { useForm, useWatch, UseFormRegister } from "react-hook-form";
 import { z } from "zod";
 import { toast } from "sonner";
 import { useEffect } from "react";
-import { createPlayer, updatePlayer } from "@/backend/player";
+import { commands } from "@/bindings";
 import { Player, Division } from "@/types/db";
 import { cn } from "@/utils/cn";
 import { Label } from "../ui/label";
@@ -91,17 +91,13 @@ export default function PlayerForm({
 
   const onSubmit = async (data: PlayerFormData) => {
     try {
-      let message = "";
-      if (selectedPlayer) {
-        const player = { ...data, id: selectedPlayer.id };
-        await updatePlayer(player, divisionValues);
-        message = "Spieler wurde aktualisiert";
-        resetSelectedPlayer();
-      } else {
-        await createPlayer(data);
-        message = "Spieler wurde erstellt";
-      }
-      toast.success(message);
+      const { divisions: selected, ...player } = data;
+      const divisionIds = Object.entries(selectedPlayer ? divisionValues : selected)
+        .filter(([, isParticipating]) => isParticipating)
+        .map(([divisionId]) => Number(divisionId));
+      await commands.savePlayer(selectedPlayer?.id ?? null, player, divisionIds);
+      toast.success(selectedPlayer ? "Spieler wurde aktualisiert" : "Spieler wurde erstellt");
+      if (selectedPlayer) resetSelectedPlayer();
       reset();
     } catch (error: unknown) {
       setError("first_name", { message: errorMessage(error) });

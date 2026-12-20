@@ -3,6 +3,7 @@ use ::entity::group;
 use ::entity::r#match;
 use ::entity::player;
 use ::entity::set;
+use sea_orm::sea_query::Expr;
 use sea_orm::*;
 use serde::Serialize;
 use std::collections::HashMap;
@@ -179,36 +180,46 @@ impl MatchService {
         Self::get_match_data(db, Some(filter)).await
     }
 
-    pub async fn update_match_by_id(
+    /// Calls a match to a table (stamping the time) or takes it off again with `None`.
+    pub async fn assign_table(
         db: &DatabaseConnection,
-        id: i32,
-        form_data: r#match::Model,
-    ) -> Result<r#match::ActiveModel, DbErr> {
-        if let Some(existing_match) = r#match::Entity::find()
-            .filter(r#match::Column::Id.eq(id))
-            .one(db)
+        match_id: i32,
+        table: Option<String>,
+    ) -> Result<(), DbErr> {
+        let txn = db.begin().await?;
+        let m = r#match::Entity::find_by_id(match_id)
+            .one(&txn)
             .await?
-        {
-            let mut match_active_model: r#match::ActiveModel = existing_match.into();
-
-            match_active_model.player1 = Set(form_data.player1);
-            match_active_model.player2 = Set(form_data.player2);
-            match_active_model.division_id = Set(form_data.division_id);
-            match_active_model.group_id = Set(form_data.group_id);
-            match_active_model.match_date = Set(form_data.match_date);
-            match_active_model.table_name = Set(form_data.table_name);
-            match_active_model.done = Set(form_data.done);
-            match_active_model.winner = Set(form_data.winner);
-            match_active_model.round = Set(form_data.round);
-            match_active_model.match_type = Set(form_data.match_type);
-            match_active_model.parent_match_id = Set(form_data.parent_match_id);
-
-            match_active_model.save(db).await
-        } else {
-            Err(DbErr::RecordNotFound(format!(
-                "No match found with id: {}",
-                id
-            )))
+            .ok_or_else(|| DbErr::RecordNotFound(format!("No match found with id: {match_id}")))?;
+        if let Some(table) = &table {
+            if m.done {
+                return Err(DbErr::Custom("Das Spiel ist schon beendet".into()));
+            }
+            if m.player1.is_none() || m.player2.is_none() {
+                return Err(DbErr::Custom(
+                    "Das Spiel hat noch keine zwei Spieler".into(),
+                ));
+            }
+            let busy = r#match::Entity::find()
+                .filter(r#match::Column::TableName.eq(table.as_str()))
+                .filter(r#match::Column::Done.eq(false))
+                .filter(r#match::Column::Id.ne(match_id))
+                .count(&txn)
+                .await?;
+            if busy > 0 {
+                return Err(DbErr::Custom(format!("Tisch {table} ist belegt")));
+            }
         }
+        let called_at = match table {
+            Some(_) => Expr::cust("strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"),
+            None => Expr::value(Option::<String>::None),
+        };
+        r#match::Entity::update_many()
+            .col_expr(r#match::Column::TableName, Expr::value(table))
+            .col_expr(r#match::Column::MatchDate, called_at)
+            .filter(r#match::Column::Id.eq(match_id))
+            .exec(&txn)
+            .await?;
+        txn.commit().await
     }
 }

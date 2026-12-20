@@ -1,29 +1,26 @@
-import { createPlayer, PlayerInput } from "@/backend/player";
+import { commands, PlayerImport_Deserialize } from "@/bindings";
 import { readTextFile } from "@tauri-apps/plugin-fs";
 
-export async function importPlayersCSV(file: string | string[] | null): Promise<void> {
-  if (file && typeof file === "string") {
-    try {
-      const data = await readTextFile(file);
-      const lines = data.split("\n");
-      lines.pop();
-      const players = lines.map((line): PlayerInput => {
-        const [last_name, first_name, club, division, birth_year, ttr, gender] = line.split(";");
-        return {
+export function parsePlayersCSV(data: string): PlayerImport_Deserialize[] {
+  return data
+    .split(/\r?\n/)
+    .filter((line) => line.trim())
+    .map((line) => {
+      const [last_name, first_name, club, division, birth_year, ttr, gender] = line.split(";").map((c) => c.trim());
+      return {
+        player: {
           first_name,
           last_name,
-          club,
+          club: club || null,
           birth_year: Number(birth_year),
           ttr: Number(ttr),
-          gender: gender.trim() == "M" ? "men" : "woman",
-          divisionName: division.trim(),
-        };
-      });
-      await Promise.all(players.map((player) => createPlayer(player)));
-    } catch (error) {
-      console.error("Error reading file:", error);
-    }
-  } else {
-    console.log("No file selected");
-  }
+          gender: gender === "M" ? "men" : "woman",
+        },
+        division,
+      };
+    });
+}
+
+export async function importPlayersCSV(file: string): Promise<number> {
+  return commands.importPlayers(parsePlayersCSV(await readTextFile(file)));
 }

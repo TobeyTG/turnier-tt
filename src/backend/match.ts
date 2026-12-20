@@ -15,11 +15,7 @@ export async function getMatchesByDivisionIdDone(id: number | undefined): Promis
 }
 
 export async function addMatchToTable(match: Match, table: number, tournament: Tournament | undefined): Promise<void> {
-  await commands.updateMatchById(match.id, {
-    ...match,
-    table_name: String(table),
-    match_date: new Date().toISOString(),
-  });
+  await commands.assignTable(match.id, String(table));
 
   if (tournament?.print_on_shout) {
     const path = await generateMatchSheet(match.id);
@@ -40,7 +36,7 @@ export async function addMatchToTable(match: Match, table: number, tournament: T
 }
 
 export async function removeMatchFromTable(match: Match): Promise<void> {
-  await commands.updateMatchById(match.id, { ...match, table_name: null, match_date: null });
+  await commands.assignTable(match.id, null);
 }
 
 export async function getKoMatchesByDivisionId(divisionId: number): Promise<MatchDetails[]> {

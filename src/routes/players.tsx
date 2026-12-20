@@ -10,6 +10,7 @@ import { importPlayersCSV } from "@/utils/csv";
 import PlayerDivisionViewer from "@/components/Player/PlayerDivisionViewer";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { setBestPlayers } from "@/backend/player-division";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/players")({
   component: Players,
@@ -24,7 +25,9 @@ async function importPlayers() {
       },
     ],
   });
-  await importPlayersCSV(selected);
+  if (typeof selected !== "string") return;
+  const count = await importPlayersCSV(selected);
+  toast.success(`${count} Spieler importiert`);
 }
 
 function Players() {
