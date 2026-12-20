@@ -1,8 +1,10 @@
 import { useDroppable } from "@dnd-kit/core";
-import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { commands } from "@/bindings";
 import { ContextActions, MoreActions } from "@/components/ActionMenu";
-import { standingsQuery } from "@/queries";
+import { impactOf, impactText, involving } from "@/features/matches/impact";
+import { divisionMatchesQuery, standingsQuery } from "@/queries";
+import { confirm } from "@/utils/confirm";
 import type { Group } from "@/types/db";
 import { cn } from "@/utils/cn";
 import { entryMeta, groupLabel, playerName } from "@/utils/format";
@@ -20,7 +22,21 @@ interface GroupStandingsProps {
 export function GroupStandings({ group, qualifying = 0, editable = false, size = "m" }: GroupStandingsProps) {
   const { data: standings } = useSuspenseQuery(standingsQuery(group.id));
   const { setNodeRef, isOver } = useDroppable({ id: `group-${group.id}`, disabled: !editable });
-  const remove = useMutation({ mutationFn: (playerId: number) => commands.removePlayerFromGroup(group.id, playerId) });
+  const queryClient = useQueryClient();
+  const remove = useMutation({
+    mutationFn: async ({ playerId, name }: { playerId: number; name: string }) => {
+      const matches = await queryClient.fetchQuery(divisionMatchesQuery(group.division_id));
+      const impact = impactText(
+        impactOf(matches.filter((m) => m.match.group_id === group.id).filter(involving(playerId))),
+      );
+      const ok = await confirm({
+        title: `${name} aus ${groupLabel(group.name)} entfernen?`,
+        description: impact || "Der Spieler hat in dieser Gruppe noch keine Spiele.",
+        confirmLabel: "Entfernen",
+      });
+      if (ok) await commands.removePlayerFromGroup(group.id, playerId);
+    },
+  });
   const s = groupSizes[size];
   const averageTtr = standings.length
     ? Math.round(standings.reduce((sum, { player }) => sum + player.ttr, 0) / standings.length)
@@ -71,7 +87,11 @@ export function GroupStandings({ group, qualifying = 0, editable = false, size =
                 </div>
               );
               const actions = [
-                { label: "Aus Gruppe entfernen", destructive: true, onSelect: () => remove.mutate(player.id) },
+                {
+                  label: "Aus Gruppe entfernen",
+                  destructive: true,
+                  onSelect: () => remove.mutate({ playerId: player.id, name }),
+                },
               ];
               const rowClass = cn(
                 "group/row border-t first:border-t-0",

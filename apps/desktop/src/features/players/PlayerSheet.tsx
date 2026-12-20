@@ -6,7 +6,9 @@ import { ConfirmButton } from "@/components/ConfirmButton";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLastDefined } from "@/hooks/useLastDefined";
-import { divisionsQuery, participantsQuery, playersQuery } from "@/queries";
+import { impactOf, impactText, involving } from "@/features/matches/impact";
+import { divisionsQuery, finishedMatchesQuery, openMatchesQuery, participantsQuery, playersQuery } from "@/queries";
+import { confirm } from "@/utils/confirm";
 import { PlayerForm } from "./PlayerForm";
 import { formValuesOf } from "./schema";
 
@@ -64,6 +66,10 @@ function EditPlayer({ playerId, onSaved }: { playerId: number; onSaved: () => vo
     })),
     combine: (results) => divisions.filter((_, index) => results[index].data).map((d) => d.id),
   });
+  const [{ data: open }, { data: finished }] = useSuspenseQueries({
+    queries: [openMatchesQuery, finishedMatchesQuery],
+  });
+  const matches = [...open, ...finished].filter(involving(playerId));
   const remove = useMutation({
     mutationFn: () => commands.deletePlayerById(playerId),
     onSuccess: () => {
@@ -79,6 +85,17 @@ function EditPlayer({ playerId, onSaved }: { playerId: number; onSaved: () => vo
         defaultValues={formValuesOf(player, divisionIds)}
         submitLabel="Speichern"
         onSubmit={async ({ division_ids, ...values }) => {
+          const left = divisions.filter((d) => divisionIds.includes(d.id) && !division_ids.includes(d.id));
+          const impact = impactOf(matches.filter((m) => m.group && left.some((d) => d.id === m.match.division_id)));
+          if (
+            impact.matches > 0 &&
+            !(await confirm({
+              title: `Aus ${left.map((d) => d.name).join(", ")} abmelden?`,
+              description: `Der Spieler verlässt dort seine Gruppe. ${impactText(impact)}`,
+              confirmLabel: "Abmelden",
+            }))
+          )
+            return;
           await commands.savePlayer(playerId, { ...values, club: values.club || null }, division_ids);
           toast.success("Spieler wurde aktualisiert");
           onSaved();
@@ -87,7 +104,7 @@ function EditPlayer({ playerId, onSaved }: { playerId: number; onSaved: () => vo
       <SheetFooter className="px-0">
         <ConfirmButton
           title={`${player.first_name} ${player.last_name} löschen?`}
-          description="Der Spieler wird aus allen Spielklassen, Gruppen und Spielen entfernt."
+          description={`Der Spieler wird aus allen Spielklassen und Gruppen entfernt. ${impactText(impactOf(matches))}`}
           confirmLabel="Löschen"
           onConfirm={() => remove.mutate()}
         >

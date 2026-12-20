@@ -8,10 +8,13 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { GripVertical } from "lucide-react";
 import { commands } from "@/bindings";
 import { Skeleton } from "@/components/ui/skeleton";
+import { impactOf, impactText, involving, losesData } from "@/features/matches/impact";
+import { divisionMatchesQuery } from "@/queries";
+import { confirm } from "@/utils/confirm";
 import type { Group } from "@/types/db";
 import { draggedPlayerId, droppedGroupId } from "./dndIds";
 import { GroupStandings } from "./GroupStandings";
@@ -32,16 +35,33 @@ export function GroupsBoard({
 }) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
   const [dragged, setDragged] = useState<string>();
+  const queryClient = useQueryClient();
   const move = useMutation({
-    mutationFn: ({ groupId, playerId }: { groupId: number; playerId: number }) =>
-      commands.addPlayerToGroup(groupId, playerId),
+    mutationFn: async ({ groupId, playerId, label }: { groupId: number; playerId: number; label?: string }) => {
+      // Leaving a group deletes the player's matches there; ask when results or running games go with them.
+      const matches = await queryClient.fetchQuery(divisionMatchesQuery(divisionId));
+      const impact = impactOf(
+        matches.filter((m) => m.group && m.match.group_id !== groupId).filter(involving(playerId)),
+      );
+      if (
+        losesData(impact) &&
+        !(await confirm({
+          title: `${label ?? "Spieler"} in eine andere Gruppe verschieben?`,
+          description: `Die Spiele in der bisherigen Gruppe werden gelöscht. ${impactText(impact)}`,
+          confirmLabel: "Verschieben",
+        }))
+      )
+        return;
+      await commands.addPlayerToGroup(groupId, playerId);
+    },
   });
   const onDragStart = ({ active }: DragStartEvent) => setDragged(active.data.current?.label);
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     setDragged(undefined);
     const playerId = draggedPlayerId(active.id);
     const groupId = droppedGroupId(over?.id);
-    if (playerId !== undefined && groupId !== undefined) move.mutate({ groupId, playerId });
+    if (playerId !== undefined && groupId !== undefined)
+      move.mutate({ groupId, playerId, label: active.data.current?.label });
   };
 
   return (

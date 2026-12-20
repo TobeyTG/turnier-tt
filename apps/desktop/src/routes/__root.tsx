@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, Link, Outlet } from "@tanstack/react-router";
 import { Toaster } from "sonner";
+import { ConfirmHost } from "@/components/ConfirmHost";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 
@@ -9,6 +10,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     <>
       <Outlet />
       <Toaster position="top-center" richColors />
+      <ConfirmHost />
     </>
   ),
   notFoundComponent: () => (

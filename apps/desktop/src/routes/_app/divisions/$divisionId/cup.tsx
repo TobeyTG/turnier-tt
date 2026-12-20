@@ -8,6 +8,7 @@ import { ResultDialog } from "@/features/matches/ResultDialog";
 import { setScore } from "@/features/matches/status";
 import { CupTable } from "@/features/cup/CupTable";
 import { cupWarnings } from "@/features/cup/warnings";
+import { impactOf, impactText } from "@/features/matches/impact";
 import { cupQuery, divisionMatchesQuery, divisionQuery, participantsQuery } from "@/queries";
 import type { MatchDetails } from "@/types/db";
 import { playerName } from "@/utils/format";
@@ -64,7 +65,7 @@ function CupPage() {
           <ConfirmButton
             variant="outline"
             title={`Runde ${cup.round} zurücknehmen?`}
-            description="Geht nur, solange in der Runde noch kein Ergebnis eingetragen ist."
+            description={`Geht nur, solange in der Runde noch kein Ergebnis eingetragen ist. ${impactText(impactOf(rounds[0]?.matches ?? []))}`}
             confirmLabel="Zurücknehmen"
             disabled={undo.isPending}
             onConfirm={() => undo.mutate()}

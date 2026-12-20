@@ -1,4 +1,4 @@
-import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { Download, Upload } from "lucide-react";
@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DisplayCard } from "@/features/settings/DisplayCard";
 import { TournamentForm } from "@/features/settings/TournamentForm";
-import { tournamentQuery } from "@/queries";
+import { impactOf } from "@/features/matches/impact";
+import { divisionsQuery, finishedMatchesQuery, openMatchesQuery, playersQuery, tournamentQuery } from "@/queries";
 
 export const Route = createFileRoute("/_app/settings")({
   staticData: { title: "Einstellungen" },
@@ -19,6 +20,11 @@ export const Route = createFileRoute("/_app/settings")({
 
 function SettingsPage() {
   const { data: tournament } = useSuspenseQuery(tournamentQuery);
+  const [{ data: players }, { data: divisions }, { data: waiting }, { data: finished }] = useSuspenseQueries({
+    queries: [playersQuery, divisionsQuery, openMatchesQuery, finishedMatchesQuery],
+  });
+  const impact = impactOf([...waiting, ...finished]);
+  const inventory = `${players.length} Spieler, ${divisions.length} Spielklassen und ${impact.matches} Spiele (${impact.played} mit Ergebnis, ${impact.running} laufend am Tisch)`;
   const wipe = useMutation({
     mutationFn: () => commands.truncateAllTables(),
     onSuccess: () => toast.success("Alle Daten wurden gelöscht"),
@@ -63,7 +69,7 @@ function SettingsPage() {
           <ConfirmButton
             variant="outline"
             title="Sicherung wiederherstellen?"
-            description="Alle Daten dieses Turniers werden durch die Sicherung ersetzt."
+            description={`Alle Daten dieses Turniers werden durch die Sicherung ersetzt: Ergebnisse und Änderungen seit der Sicherung gehen verloren. Aktuell: ${inventory}.`}
             confirmLabel="Datei wählen"
             disabled={restore.isPending}
             onConfirm={() => restore.mutate()}
@@ -81,7 +87,7 @@ function SettingsPage() {
         <CardContent>
           <ConfirmButton
             title="Wirklich alle Daten löschen?"
-            description="Das lässt sich nicht rückgängig machen."
+            description={`Gelöscht werden ${inventory}. Das lässt sich nicht rückgängig machen – vorher eine Sicherung speichern.`}
             confirmLabel="Alles löschen"
             onConfirm={() => wipe.mutate()}
           >

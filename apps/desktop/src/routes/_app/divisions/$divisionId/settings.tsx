@@ -7,7 +7,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Separator } from "@/components/ui/separator";
 import { DivisionForm } from "@/features/divisions/DivisionForm";
 import { formValuesOf, toDivision } from "@/features/divisions/schema";
-import { divisionQuery } from "@/queries";
+import { impactOf, impactText } from "@/features/matches/impact";
+import { divisionMatchesQuery, divisionQuery, groupsQuery } from "@/queries";
+import { confirm } from "@/utils/confirm";
 
 export const Route = createFileRoute("/_app/divisions/$divisionId/settings")({
   staticData: { title: "Einstellungen" },
@@ -17,6 +19,9 @@ export const Route = createFileRoute("/_app/divisions/$divisionId/settings")({
 function DivisionSettings() {
   const { divisionId } = Route.useParams();
   const { data: division } = useSuspenseQuery(divisionQuery(divisionId));
+  const { data: matches } = useSuspenseQuery(divisionMatchesQuery(divisionId));
+  const { data: groups } = useSuspenseQuery(groupsQuery(divisionId));
+  const impact = impactText(impactOf(matches));
   const navigate = useNavigate();
   const remove = useMutation({
     mutationFn: () => commands.deleteDivisionById(divisionId),
@@ -33,6 +38,17 @@ function DivisionSettings() {
         defaultValues={formValuesOf(division)}
         submitLabel="Änderungen speichern"
         onSubmit={async (values) => {
+          const switches = values.cup_system !== division.cup_system;
+          if (
+            switches &&
+            (matches.length > 0 || groups.length > 0) &&
+            !(await confirm({
+              title: values.cup_system ? "Auf Cup-System umstellen?" : "Cup-System verlassen?",
+              description: `Gruppen, KO-Baum und Cup passen nicht zusammen: alle Spiele und Gruppen dieser Klasse werden zurückgenommen. ${impact}`,
+              confirmLabel: "Umstellen",
+            }))
+          )
+            return;
           await commands.updateDivisionById(divisionId, toDivision(values));
           toast.success("Gespeichert");
         }}
@@ -46,7 +62,7 @@ function DivisionSettings() {
         <CardContent>
           <ConfirmButton
             title={`${division.name} löschen?`}
-            description="Alle Gruppen, Spiele und Ergebnisse dieser Klasse gehen verloren."
+            description={`Die Klasse verschwindet mit ihren Meldungen, Gruppen, Spielen und Ergebnissen. ${impact}`}
             confirmLabel="Endgültig löschen"
             onConfirm={() => remove.mutate()}
           >

@@ -8,7 +8,9 @@ import { Bracket } from "@/features/ko/Bracket";
 import { KoEntrants } from "@/features/ko/KoEntrants";
 import { Placements } from "@/features/ko/Placements";
 import { ResultDialog } from "@/features/matches/ResultDialog";
+import { impactOf, impactText } from "@/features/matches/impact";
 import { koEntrantsQuery, koMatchesQuery } from "@/queries";
+import { confirm } from "@/utils/confirm";
 
 export const Route = createFileRoute("/_app/divisions/$divisionId/ko")({
   staticData: { title: "KO" },
@@ -22,8 +24,20 @@ function KoPage() {
   const { divisionId } = Route.useParams();
   const { match } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  const draw = useMutation({ mutationFn: (mode: KoDrawMode) => commands.drawKo(divisionId, mode) });
   const { data: ko } = useSuspenseQuery(koMatchesQuery(divisionId));
+  const impact = impactText(impactOf(ko));
+  const draw = useMutation({
+    mutationFn: async (mode: KoDrawMode) => {
+      const replace =
+        ko.length > 0 &&
+        (await confirm({
+          title: "KO neu auslosen?",
+          description: `Der bestehende KO-Baum wird ersetzt. ${impact}`,
+          confirmLabel: "Neu auslosen",
+        }));
+      if (ko.length === 0 || replace) await commands.drawKo(divisionId, mode);
+    },
+  });
   const remove = useMutation({ mutationFn: () => commands.deleteKo(divisionId) });
 
   return (
@@ -36,8 +50,9 @@ function KoPage() {
           KO auslosen (zufällig)
         </Button>
         <ConfirmButton
+          disabled={ko.length === 0}
           title="KO-Baum löschen?"
-          description="Alle KO-Spiele und ihre Ergebnisse gehen verloren."
+          description={impact || "Der leere KO-Baum wird entfernt."}
           confirmLabel="KO-Baum löschen"
           onConfirm={() => remove.mutate()}
         >

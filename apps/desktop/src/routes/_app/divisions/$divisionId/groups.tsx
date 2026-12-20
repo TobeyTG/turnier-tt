@@ -8,7 +8,16 @@ import { Button } from "@/components/ui/button";
 import { GroupSetup } from "@/features/groups/GroupSetup";
 import { GroupsBoard } from "@/features/groups/GroupsBoard";
 import { groupSizeOrder } from "@/features/groups/sizes";
-import { divisionQuery, groupsQuery, participantsQuery, playersWithoutGroupQuery, standingsQuery } from "@/queries";
+import { impactOf, impactText } from "@/features/matches/impact";
+import {
+  divisionMatchesQuery,
+  divisionQuery,
+  groupsQuery,
+  participantsQuery,
+  playersWithoutGroupQuery,
+  standingsQuery,
+} from "@/queries";
+import { confirm } from "@/utils/confirm";
 
 export const Route = createFileRoute("/_app/divisions/$divisionId/groups")({
   staticData: { title: "Gruppen" },
@@ -17,6 +26,7 @@ export const Route = createFileRoute("/_app/divisions/$divisionId/groups")({
     const [groups] = await Promise.all([
       queryClient.query(groupsQuery(divisionId)),
       queryClient.query(playersWithoutGroupQuery(divisionId)),
+      queryClient.query(divisionMatchesQuery(divisionId)),
     ]);
     await Promise.all(groups.map((group) => queryClient.query(standingsQuery(group.id))));
   },
@@ -34,7 +44,23 @@ function GroupsPage() {
   const { data: division } = useSuspenseQuery(divisionQuery(divisionId));
   const { data: groups } = useSuspenseQuery(groupsQuery(divisionId));
   const { data: participants } = useSuspenseQuery(participantsQuery(divisionId));
-  const draw = useMutation({ mutationFn: () => commands.drawGroups(divisionId) });
+  const { data: groupMatches } = useSuspenseQuery({
+    ...divisionMatchesQuery(divisionId),
+    select: (matches) => matches.filter((m) => m.group),
+  });
+  const impact = impactText(impactOf(groupMatches));
+  const draw = useMutation({
+    mutationFn: async () => {
+      const redraw =
+        groupMatches.length > 0 &&
+        (await confirm({
+          title: "Gruppen neu auslosen?",
+          description: `Alle Spieler werden neu verteilt. ${impact}`,
+          confirmLabel: "Neu auslosen",
+        }));
+      if (groupMatches.length === 0 || redraw) await commands.drawGroups(divisionId);
+    },
+  });
   const clear = useMutation({ mutationFn: () => commands.clearGroups(divisionId) });
   const remove = useMutation({ mutationFn: () => commands.deleteGroups(divisionId) });
   const followUp = useMutation({
@@ -54,7 +80,7 @@ function GroupsPage() {
         <ConfirmButton
           variant="outline"
           title="Alle Spieler aus den Gruppen nehmen?"
-          description="Die Gruppen bleiben, alle Spieler und ihre Gruppenspiele werden entfernt."
+          description={`Die Gruppen bleiben, alle Spieler werden herausgenommen. ${impact}`}
           confirmLabel="Gruppen leeren"
           onConfirm={() => clear.mutate()}
         >
@@ -62,7 +88,7 @@ function GroupsPage() {
         </ConfirmButton>
         <ConfirmButton
           title="Gruppen löschen?"
-          description="Löscht alle Gruppen dieser Klasse mit ihren Spielen und Ergebnissen."
+          description={`Alle Gruppen dieser Klasse verschwinden. ${impact}`}
           confirmLabel="Gruppen löschen"
           onConfirm={() => remove.mutate()}
         >
