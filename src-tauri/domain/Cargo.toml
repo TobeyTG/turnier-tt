@@ -5,6 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
+rand = "0.10.5"
 serde = { version = "1.0.230", features = ["derive"] }
 specta = { version = "=2.0.0-rc.29", features = ["derive"] }
 thiserror = "2.0.21"

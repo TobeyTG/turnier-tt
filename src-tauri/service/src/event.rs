@@ -4,10 +4,6 @@ use sea_orm::*;
 pub struct EventService;
 
 impl EventService {
-    pub async fn get_all_events(db: &DatabaseConnection) -> Result<Vec<event::Model>, DbErr> {
-        event::Entity::find().all(db).await
-    }
-
     pub async fn get_events_above_id(
         db: &DatabaseConnection,
         id: i32,

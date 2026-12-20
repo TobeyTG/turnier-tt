@@ -15,8 +15,6 @@ export const commands = {
 	createDivision: (division: Division_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("create_division", { division }, options),
 	getDivisionById: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<Division_Serialize | null>("get_division_by_id", { id }, options),
 	getDivisions: (options?: InvokeOptions) => __TAURI_INVOKE<Division_Serialize[]>("get_divisions", undefined, options),
-	setQualifyingPlaces: (divisionId: number, qualifyingPlaces: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_qualifying_places", { divisionId, qualifyingPlaces }, options),
-	setPhase: (divisionId: number, phase: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_phase", { divisionId, phase }, options),
 	deleteDivisionById: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_division_by_id", { id }, options),
 	updateDivisionById: (id: number, division: Division_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("update_division_by_id", { id, division }, options),
 	createPlayerDivision: (playerId: number, divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("create_player_division", { playerId, divisionId }, options),
@@ -26,32 +24,25 @@ export const commands = {
 	addPlayerToDivisionByName: (divisionName: string, playerId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("add_player_to_division_by_name", { divisionName, playerId }, options),
 	updatePlayerDivision: (playerId: number, divisionId: number, isPresent: boolean, setPosition: number | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("update_player_division", { playerId, divisionId, isPresent, setPosition }, options),
 	setBestPlayers: (divisionId: number, count: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_best_players", { divisionId, count }, options),
-	createGroups: (divisionId: number, groupCount: number, options?: InvokeOptions) => __TAURI_INVOKE<Group_Serialize[]>("create_groups", { divisionId, groupCount }, options),
 	getGroupsByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Group_Serialize[]>("get_groups_by_division_id", { divisionId }, options),
 	getGroupById: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<Group_Serialize | null>("get_group_by_id", { id }, options),
 	getGroupStandings: (groupId: number, options?: InvokeOptions) => __TAURI_INVOKE<GroupStanding_Serialize[]>("get_group_standings", { groupId }, options),
-	removeAllPlayersFromDivisionGroups: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_all_players_from_division_groups", { divisionId }, options),
-	deleteAllGroupsByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_all_groups_by_division_id", { divisionId }, options),
-	createGroupPlayer: (groupId: number, playerId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("create_group_player", { groupId, playerId }, options),
-	getGroupPlayerByGroupId: (groupId: number, options?: InvokeOptions) => __TAURI_INVOKE<GroupPlayer_Serialize[]>("get_group_player_by_group_id", { groupId }, options),
-	getPlayersByGroupId: (groupId: number, options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize[]>("get_players_by_group_id", { groupId }, options),
-	deleteGroupPlayerByIds: (groupId: number, playerId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_group_player_by_ids", { groupId, playerId }, options),
-	getGroupPlayerByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<GroupPlayer_Serialize[]>("get_group_player_by_division_id", { divisionId }, options),
-	createMatch: (match: Match_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Match_Serialize>("create_match", { match }, options),
-	getAllMatches: (options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_all_matches", undefined, options),
+	setupGroups: (divisionId: number, groupCount: number, qualifyingPlaces: number, options?: InvokeOptions) => __TAURI_INVOKE<Group_Serialize[]>("setup_groups", { divisionId, groupCount, qualifyingPlaces }, options),
+	drawGroups: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("draw_groups", { divisionId }, options),
+	addPlayerToGroup: (groupId: number, playerId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("add_player_to_group", { groupId, playerId }, options),
+	removePlayerFromGroup: (groupId: number, playerId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_player_from_group", { groupId, playerId }, options),
+	clearGroups: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("clear_groups", { divisionId }, options),
+	deleteGroups: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_groups", { divisionId }, options),
+	getPlayersWithoutGroup: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize[]>("get_players_without_group", { divisionId }, options),
+	getKoEntrants: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<KoEntrant_Serialize[]>("get_ko_entrants", { divisionId }, options),
+	drawKo: (divisionId: number, mode: KoDrawMode, options?: InvokeOptions) => __TAURI_INVOKE<null>("draw_ko", { divisionId, mode }, options),
+	deleteKo: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_ko", { divisionId }, options),
 	getAllMatchesNotDone: (options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_all_matches_not_done", undefined, options),
 	getAllMatchesDone: (options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_all_matches_done", undefined, options),
-	getMatchesByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_matches_by_division_id", { divisionId }, options),
 	getMatchesByDivisionIdNotDone: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_matches_by_division_id_not_done", { divisionId }, options),
 	getMatchesByDivisionIdDone: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_matches_by_division_id_done", { divisionId }, options),
-	deleteMatchesByPlayerIdAndDivisionId: (playerId: number, divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_matches_by_player_id_and_division_id", { playerId, divisionId }, options),
-	deleteMatchesByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_matches_by_division_id", { divisionId }, options),
-	deleteMatchesByGroupId: (groupId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_matches_by_group_id", { groupId }, options),
 	updateMatchById: (id: number, match: Match_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Match_Serialize>("update_match_by_id", { id, match }, options),
-	getMatchesByGroupId: (groupId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_matches_by_group_id", { groupId }, options),
 	getKoMatchesByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_ko_matches_by_division_id", { divisionId }, options),
-	deleteKoMatchesByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_ko_matches_by_division_id", { divisionId }, options),
-	removeAllPlayersFromKoByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_all_players_from_ko_by_division_id", { divisionId }, options),
 	previewResult: (matchId: number, input: string, options?: InvokeOptions) => __TAURI_INVOKE<ResultPreview_Serialize>("preview_result", { matchId, input }, options),
 	enterResult: (matchId: number, input: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("enter_result", { matchId, input }, options),
 	truncateAllTables: (options?: InvokeOptions) => __TAURI_INVOKE<null>("truncate_all_tables", undefined, options),
@@ -159,15 +150,6 @@ export type Division_Serialize = {
 
 export type Group = Group_Serialize | Group_Deserialize;
 
-export type GroupPlayer = GroupPlayer_Serialize | GroupPlayer_Deserialize;
-
-export type GroupPlayer_Deserialize = Record<string, never>;
-
-export type GroupPlayer_Serialize = {
-	group_id: number,
-	player_id: number,
-};
-
 export type GroupStanding = GroupStanding_Serialize | GroupStanding_Deserialize;
 
 export type GroupStanding_Deserialize = {
@@ -191,6 +173,24 @@ export type Group_Serialize = {
 	id: number,
 	name: string,
 	division_id: number,
+};
+
+export type KoDrawMode = 
+/**  Group winners on the seed positions, the others away from their group. */
+"seeded" | "random";
+
+export type KoEntrant = KoEntrant_Serialize | KoEntrant_Deserialize;
+
+export type KoEntrant_Deserialize = {
+	player: Player_Deserialize,
+	group?: string | null,
+	place: number,
+};
+
+export type KoEntrant_Serialize = {
+	player: Player_Serialize,
+	group: string | null,
+	place: number,
 };
 
 export type Match = Match_Serialize | Match_Deserialize;

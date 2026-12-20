@@ -53,34 +53,34 @@ More detail on MKTT functions will be added as it comes in.
 
 ## Draw and systems
 
-| MKTT                                                                                                                        | Turnier-TT | Notes                                                       |
-| --------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------- |
-| Systems: Gruppe; Vorrunde Gruppe → Endrunde Gruppe; Vorrunde Gruppe → Endrunde KO; KO                                       | 🟡         | Gruppe → KO works; Gruppe → Gruppe selectable, not verified |
-| Number of groups, qualifying places                                                                                         | ✅         |                                                             |
-| Group draw: seeded players first, rest random, **players of the same club in different groups** (also district/association) | 🟡         | No club separation                                          |
-| Same-club players in one group meet in round 1                                                                              | ❌         |                                                             |
-| Manual draw by drag & drop, remove from group, delete empty group                                                           | ✅         |                                                             |
-| Group names A–Z, numbers above 26                                                                                           | ❓         | To check                                                    |
-| Add/remove players after matches were generated; unplayed matches regenerate                                                | ❓         | To check                                                    |
-| Endrunde: take over placed players from Vorrunde, carry over Vorrunde results, extra Trostrunde groups                      | ❌         |                                                             |
-| KO size from player count; enlarge manually for directly qualified players                                                  | 🟡         | Size automatic                                              |
-| KO draw by seeding with byes placed by seeding                                                                              | ❌         | Random only                                                 |
-| KO random draw                                                                                                              | ✅         |                                                             |
-| KO draw from group placings                                                                                                 | ✅         |                                                             |
-| "Score byes" so following matches become available                                                                          | ❌         |                                                             |
-| Play out 3rd place, play out all places                                                                                     | ❌         | Stored, not implemented                                     |
-| **Cup-System** (Swiss style, 6 rounds, 9–16 players): pairing rules, byes, withdrawals, Buchholz ranking                    | ❌         | Rules in ADR 0006                                           |
-| 5–8 players: automatic round robin instead of Cup-System                                                                    | ❌         |                                                             |
-| Checks before draw: 5–16 players, ≥ 2 clubs, < 50 % of players from one club                                                | ❌         |                                                             |
-| Deactivate a player (injury), irreversible, remaining matches lost by walkover                                              | ❌         |                                                             |
-| Team tournaments                                                                                                            | ❌         |                                                             |
+| MKTT                                                                                                                        | Turnier-TT | Notes                                                                         |
+| --------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------- |
+| Systems: Gruppe; Vorrunde Gruppe → Endrunde Gruppe; Vorrunde Gruppe → Endrunde KO; KO                                       | 🟡         | Gruppe → KO and nur KO work; Gruppe → Gruppe not yet                          |
+| Number of groups, qualifying places                                                                                         | ✅         |                                                                               |
+| Group draw: seeded players first, rest random, **players of the same club in different groups** (also district/association) | ✅         | Snake seeding, then by TTR with club separation; district/association not yet |
+| Same-club players in one group meet in round 1                                                                              | ❌         |                                                                               |
+| Manual draw by drag & drop, remove from group, delete empty group                                                           | ✅         |                                                                               |
+| Group names A–Z, numbers above 26                                                                                           | ✅         |                                                                               |
+| Add/remove players after matches were generated; unplayed matches regenerate                                                | ✅         | Played and called matches are kept                                            |
+| Endrunde: take over placed players from Vorrunde, carry over Vorrunde results, extra Trostrunde groups                      | ❌         |                                                                               |
+| KO size from player count; enlarge manually for directly qualified players                                                  | 🟡         | Size automatic; manual enlarging not yet                                      |
+| KO draw by seeding with byes placed by seeding                                                                              | ✅         | Group winners seeded, runners-up in the other half                            |
+| KO random draw                                                                                                              | ✅         |                                                                               |
+| KO draw from group placings                                                                                                 | ✅         |                                                                               |
+| "Score byes" so following matches become available                                                                          | ✅         | Byes are resolved when the bracket is drawn                                   |
+| Play out 3rd place, play out all places                                                                                     | ❌         | Stored, not implemented                                                       |
+| **Cup-System** (Swiss style, 6 rounds, 9–16 players): pairing rules, byes, withdrawals, Buchholz ranking                    | ❌         | Rules in ADR 0006                                                             |
+| 5–8 players: automatic round robin instead of Cup-System                                                                    | ❌         |                                                                               |
+| Checks before draw: 5–16 players, ≥ 2 clubs, < 50 % of players from one club                                                | ❌         |                                                                               |
+| Deactivate a player (injury), irreversible, remaining matches lost by walkover                                              | ❌         |                                                                               |
+| Team tournaments                                                                                                            | ❌         |                                                                               |
 
 ## Group ranking
 
-| MKTT                                                                     | Turnier-TT | Notes                                                                       |
-| ------------------------------------------------------------------------ | ---------- | --------------------------------------------------------------------------- |
-| Groups: match ratio, set ratio, direct comparison, balls (handbook 2011) | 🟡         | We use differences and TTR. WO uses direct comparison earlier; see ADR 0005 |
-| Cup-System: wins, Buchholz, Feinbuchholz, set difference, sets won       | ❌         |                                                                             |
+| MKTT                                                                     | Turnier-TT | Notes                                                                           |
+| ------------------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------- |
+| Groups: match ratio, set ratio, direct comparison, balls (handbook 2011) | ➖         | We follow the DTTB/ITTF rules (direct comparison before overall sets); ADR 0005 |
+| Cup-System: wins, Buchholz, Feinbuchholz, set difference, sets won       | ❌         |                                                                                 |
 
 ## Running the tournament
 

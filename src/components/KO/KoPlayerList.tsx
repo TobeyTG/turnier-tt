@@ -1,44 +1,23 @@
-import { useDraggable } from "@dnd-kit/core";
-import { Player } from "@/types/db";
+import { KoEntrant_Serialize } from "@/bindings";
 
 interface KoPlayerListProps {
-  players: Player[];
+  entrants: KoEntrant_Serialize[];
 }
 
-export default function KoPlayerListComponent({ players }: KoPlayerListProps) {
-  if (!players.length) {
-    return <div>Keine Spieler eingetragen</div>;
+export default function KoPlayerListComponent({ entrants }: KoPlayerListProps) {
+  if (!entrants.length) {
+    return <div>Keine Spieler qualifiziert</div>;
   }
   return (
     <div className="flex flex-col gap-2 border-2 border-solid border-black p-2">
-      {players.map((player: Player) => (
-        <PlayerComponent key={player.id} {...player} />
+      {entrants.map(({ player, group, place }) => (
+        <div key={player.id} className="flex gap-2">
+          <span className="w-16">{group ? `${group}${place}` : `#${place}`}</span>
+          <span>
+            {player.last_name}, {player.first_name}
+          </span>
+        </div>
       ))}
-    </div>
-  );
-}
-
-interface PlayerComponentProps {
-  id: number;
-  first_name: string;
-  last_name: string;
-}
-
-function PlayerComponent({ id, first_name, last_name }: PlayerComponentProps) {
-  const { attributes, listeners, setNodeRef, transform } = useDraggable({
-    id: "player-" + id,
-  });
-
-  const style = transform
-    ? {
-        transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
-      }
-    : undefined;
-  return (
-    <div className="flex gap-2" ref={setNodeRef} style={style} {...listeners} {...attributes}>
-      <span>{id}</span>
-      <span>{first_name}</span>
-      <span>{last_name}</span>
     </div>
   );
 }

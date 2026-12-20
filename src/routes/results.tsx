@@ -1,5 +1,5 @@
 import { getDivisions } from "@/backend/division";
-import { getGroupsByDivisionId } from "@/backend/group";
+import { commands } from "@/bindings";
 import { getMatchesByDivisionIdDone } from "@/backend/match";
 import { getPlayersByDivisionId } from "@/backend/player";
 import MatchDialog from "@/components/Matches/MatchDialog";
@@ -39,7 +39,7 @@ function Results() {
 
   const groupsQuery = useQuery({
     queryKey: ["groups", selectedDivision?.id],
-    queryFn: () => (selectedDivision ? getGroupsByDivisionId(selectedDivision.id) : Promise.resolve([])),
+    queryFn: () => (selectedDivision ? commands.getGroupsByDivisionId(selectedDivision.id) : Promise.resolve([])),
     enabled: !!selectedDivision,
   });
 

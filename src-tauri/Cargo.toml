@@ -36,6 +36,7 @@ tauri-specta = { version = "=2.0.0-rc.30", features = ["derive", "typescript"] }
 specta-typescript = "0.0.16"
 thiserror = "2.0.21"
 specta = { version = "=2.0.0-rc.29", features = ["derive", "uuid1", "serde_json1"] }
+rand = "0.10.5"
 
 [dependencies.uuid]
 version = "1.29.3"

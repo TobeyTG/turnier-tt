@@ -10,6 +10,7 @@ dependencies = [
  "entity",
  "futures",
  "migration",
+ "rand 0.10.5",
  "reqwest",
  "sea-orm",
  "serde",
@@ -1379,6 +1380,7 @@ dependencies = [
 name = "domain"
 version = "0.1.0"
 dependencies = [
+ "rand 0.10.5",
  "serde",
  "specta",
  "thiserror 2.0.21",
@@ -4622,6 +4624,7 @@ dependencies = [
  "entity",
  "migration",
  "printpdf",
+ "rand 0.10.5",
  "reqwest",
  "sea-orm",
  "serde",

@@ -18,6 +18,7 @@ impl From<DbErr> for AppError {
     fn from(err: DbErr) -> Self {
         match err {
             DbErr::RecordNotFound(message) => Self::NotFound(message),
+            DbErr::Custom(message) => Self::Invalid(message),
             other => Self::Database(other.to_string()),
         }
     }
@@ -27,6 +28,15 @@ impl From<service::ResultError> for AppError {
     fn from(err: service::ResultError) -> Self {
         match err {
             service::ResultError::Db(err) => err.into(),
+            other => Self::Invalid(other.to_string()),
+        }
+    }
+}
+
+impl From<service::KoError> for AppError {
+    fn from(err: service::KoError) -> Self {
+        match err {
+            service::KoError::Db(err) => err.into(),
             other => Self::Invalid(other.to_string()),
         }
     }

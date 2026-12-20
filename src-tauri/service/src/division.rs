@@ -100,40 +100,4 @@ impl DivisionService {
             Err(DbErr::RecordNotFound(String::from("Division not found")))
         }
     }
-
-    pub async fn set_qualifying_places(
-        db: &DatabaseConnection,
-        id: i32,
-        qualifying_places: i32,
-    ) -> Result<division::ActiveModel, DbErr> {
-        if let Some(division) = division::Entity::find()
-            .filter(division::Column::Id.eq(id))
-            .one(db)
-            .await?
-        {
-            let mut division_active_model: division::ActiveModel = division.into();
-            division_active_model.qualifying_places = Set(Some(qualifying_places));
-            division_active_model.save(db).await
-        } else {
-            Err(DbErr::RecordNotFound(String::from("Division not found")))
-        }
-    }
-
-    pub async fn set_phase(
-        db: &DatabaseConnection,
-        id: i32,
-        phase: String,
-    ) -> Result<division::ActiveModel, DbErr> {
-        if let Some(division) = division::Entity::find()
-            .filter(division::Column::Id.eq(id))
-            .one(db)
-            .await?
-        {
-            let mut division_active_model: division::ActiveModel = division.into();
-            division_active_model.phase = Set(Some(phase));
-            division_active_model.save(db).await
-        } else {
-            Err(DbErr::RecordNotFound(String::from("Division not found")))
-        }
-    }
 }

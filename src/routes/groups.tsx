@@ -1,20 +1,18 @@
-import { createGroups, deleteGroups, getGroupsByDivisionId, removeAllPlayersFromDivisionGroups } from "@/backend/group";
+import { commands } from "@/bindings";
 import { getPlayers, getPlayersByDivisionId } from "@/backend/player";
-import { getDivisions, setQualifyingPlacesAndPhaseForDivision } from "@/backend/division";
+import { getDivisions } from "@/backend/division";
 import GroupComponent from "@/components/Group/Group";
 import LoadingIndicator from "@/components/LoadingIndicator";
 import PlayerListComponent from "@/components/Player/PlayerList";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Division } from "@/types/db";
-import { calculateGroupSizes, generateShuffledGroups } from "@/utils/tournament";
+import { calculateGroupSizes } from "@/utils/tournament";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { DndContext, DragEndEvent } from "@dnd-kit/core";
-import { createGroupPlayerWithMatches } from "@/backend/group-player";
 import { useDivisionStore } from "@/hooks/useDivisionStore";
-import { getPlayerDivisionByDivisionId } from "@/backend/player-division";
 
 export const Route = createFileRoute("/groups")({
   component: Groups,
@@ -27,7 +25,7 @@ async function handleDragEnd(event: DragEndEvent) {
   }
   const playerId = String(active.id).split("-")[1];
   const groupId = String(over.id).split("-")[1];
-  await createGroupPlayerWithMatches({ group_id: Number(groupId), player_id: Number(playerId) });
+  await commands.addPlayerToGroup(Number(groupId), Number(playerId));
 }
 
 function Groups() {
@@ -51,34 +49,19 @@ function Groups() {
     enabled: !!selectedDivision,
   });
 
-  const playerDivisionQuery = useQuery({
-    queryKey: ["player-division", selectedDivision?.id],
-    queryFn: () => (selectedDivision ? getPlayerDivisionByDivisionId(selectedDivision?.id) : Promise.resolve([])),
-    enabled: !!playersQuery.data && !!selectedDivision,
-  });
-
-  const playerDivisions = playerDivisionQuery.data || [];
-
   const createDivisionGroups = async () => {
-    if (!selectedDivision) {
-      return;
-    }
-    await Promise.all([
-      createGroups(selectedDivision.id, groupsCount),
-      setQualifyingPlacesAndPhaseForDivision(selectedDivision.id, qualifyingPlaces, "group"),
-    ]);
+    if (!selectedDivision) return;
+    await commands.setupGroups(selectedDivision.id, groupsCount, qualifyingPlaces);
   };
 
   const deleteDivisionGroups = async () => {
-    if (!selectedDivision) {
-      return;
-    }
-    await Promise.all([removeAllPlayersFromDivisionGroups(selectedDivision.id), deleteGroups(selectedDivision.id)]);
+    if (!selectedDivision) return;
+    await commands.deleteGroups(selectedDivision.id);
   };
 
   const groupsQuery = useQuery({
     queryKey: ["groups", selectedDivision?.id],
-    queryFn: () => (selectedDivision ? getGroupsByDivisionId(selectedDivision.id) : Promise.resolve([])),
+    queryFn: () => (selectedDivision ? commands.getGroupsByDivisionId(selectedDivision.id) : Promise.resolve([])),
     enabled: !!selectedDivision,
   });
 
@@ -97,17 +80,13 @@ function Groups() {
   };
 
   const drawGroups = async () => {
-    if (!selectedDivision || !playersQuery.data || !groups) {
-      return;
-    }
-    await generateShuffledGroups(playersQuery.data, groups, playerDivisions);
+    if (!selectedDivision) return;
+    await commands.drawGroups(selectedDivision.id);
   };
 
   const removePlayerFromGroups = async () => {
-    if (!selectedDivision) {
-      return;
-    }
-    await removeAllPlayersFromDivisionGroups(selectedDivision?.id);
+    if (!selectedDivision) return;
+    await commands.clearGroups(selectedDivision.id);
   };
 
   return (

@@ -1,0 +1,188 @@
+mod common;
+
+use ::entity::{division, r#match, set};
+use common::*;
+use rand::SeedableRng;
+use rand::rngs::StdRng;
+use sea_orm::*;
+use service::{GroupStageService, KoDrawMode, KoError, KoService, ResultService};
+
+async fn ko_matches(db: &DatabaseConnection, division_id: i32) -> Vec<r#match::Model> {
+    r#match::Entity::find()
+        .filter(r#match::Column::DivisionId.eq(division_id))
+        .filter(r#match::Column::MatchType.eq("ko"))
+        .order_by_asc(r#match::Column::Id)
+        .all(db)
+        .await
+        .unwrap()
+}
+
+async fn play_group_stage(db: &DatabaseConnection, division_id: i32) {
+    let open = r#match::Entity::find()
+        .filter(r#match::Column::DivisionId.eq(division_id))
+        .filter(r#match::Column::MatchType.eq("group"))
+        .all(db)
+        .await
+        .unwrap();
+    for m in open {
+        ResultService::enter_result(db, m.id, "1 2 3")
+            .await
+            .unwrap();
+    }
+}
+
+#[tokio::test]
+async fn without_groups_all_players_enter_and_byes_are_resolved() {
+    let db = db().await;
+    let division = add_division(&db, None).await;
+    for i in 0..5 {
+        let p = add_player_with_club(&db, &format!("P{i}"), "C", 1000 + i * 100).await;
+        enroll(&db, p, division).await;
+    }
+    let entrants = KoService::entrants(&db, division).await.unwrap();
+    assert_eq!(
+        entrants.iter().map(|e| e.player.ttr).collect::<Vec<_>>(),
+        vec![1400, 1300, 1200, 1100, 1000]
+    );
+
+    KoService::draw(
+        &db,
+        division,
+        KoDrawMode::Seeded,
+        &mut StdRng::seed_from_u64(1),
+    )
+    .await
+    .unwrap();
+    let matches = ko_matches(&db, division).await;
+    assert_eq!(matches.len(), 7);
+    let first_round: Vec<_> = matches.iter().filter(|m| m.round == Some(1)).collect();
+    assert_eq!(first_round.len(), 4);
+    let byes: Vec<_> = first_round.iter().filter(|m| m.done).collect();
+    assert_eq!(byes.len(), 3);
+    for bye in byes {
+        let parent = matches
+            .iter()
+            .find(|m| Some(m.id) == bye.parent_match_id)
+            .unwrap();
+        assert!(parent.player1 == bye.winner || parent.player2 == bye.winner);
+    }
+    let d = division::Entity::find_by_id(division)
+        .one(&db)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(d.phase.as_deref(), Some("ko"));
+}
+
+#[tokio::test]
+async fn group_qualifiers_enter_and_the_bracket_can_be_played_to_the_end() {
+    let db = db().await;
+    let division = add_division(&db, None).await;
+    for i in 0..9 {
+        let p = add_player_with_club(&db, &format!("P{i}"), &format!("C{i}"), 1000 + i * 10).await;
+        enroll(&db, p, division).await;
+    }
+    GroupStageService::setup(&db, division, 3, 2).await.unwrap();
+    GroupStageService::draw(&db, division, &mut StdRng::seed_from_u64(2))
+        .await
+        .unwrap();
+
+    let err = KoService::draw(
+        &db,
+        division,
+        KoDrawMode::Seeded,
+        &mut StdRng::seed_from_u64(1),
+    )
+    .await
+    .unwrap_err();
+    assert!(matches!(err, KoError::GroupStageOpen));
+
+    play_group_stage(&db, division).await;
+    let entrants = KoService::entrants(&db, division).await.unwrap();
+    assert_eq!(entrants.len(), 6);
+    assert!(entrants.iter().all(|e| e.place <= 2 && e.group.is_some()));
+
+    KoService::draw(
+        &db,
+        division,
+        KoDrawMode::Seeded,
+        &mut StdRng::seed_from_u64(1),
+    )
+    .await
+    .unwrap();
+    loop {
+        let open: Vec<_> = ko_matches(&db, division)
+            .await
+            .into_iter()
+            .filter(|m| !m.done && m.player1.is_some() && m.player2.is_some())
+            .collect();
+        if open.is_empty() {
+            break;
+        }
+        for m in open {
+            ResultService::enter_result(&db, m.id, "1 2 3")
+                .await
+                .unwrap();
+        }
+    }
+    let matches = ko_matches(&db, division).await;
+    assert!(matches.iter().all(|m| m.done), "every KO match is decided");
+    assert!(matches[0].parent_match_id.is_none() && matches[0].winner.is_some());
+}
+
+#[tokio::test]
+async fn drawing_again_replaces_the_bracket_and_its_sets() {
+    let db = db().await;
+    let division = add_division(&db, None).await;
+    for i in 0..4 {
+        let p = add_player(&db, &format!("P{i}")).await;
+        enroll(&db, p, division).await;
+    }
+    KoService::draw(
+        &db,
+        division,
+        KoDrawMode::Random,
+        &mut StdRng::seed_from_u64(1),
+    )
+    .await
+    .unwrap();
+    let semi = ko_matches(&db, division)
+        .await
+        .into_iter()
+        .find(|m| m.round == Some(1))
+        .unwrap();
+    ResultService::enter_result(&db, semi.id, "1 2 3")
+        .await
+        .unwrap();
+
+    KoService::draw(
+        &db,
+        division,
+        KoDrawMode::Random,
+        &mut StdRng::seed_from_u64(2),
+    )
+    .await
+    .unwrap();
+    assert_eq!(ko_matches(&db, division).await.len(), 3);
+    assert_eq!(set::Entity::find().count(&db).await.unwrap(), 0);
+
+    KoService::delete(&db, division).await.unwrap();
+    assert!(ko_matches(&db, division).await.is_empty());
+}
+
+#[tokio::test]
+async fn one_player_is_not_enough() {
+    let db = db().await;
+    let division = add_division(&db, None).await;
+    let p = add_player(&db, "Solo").await;
+    enroll(&db, p, division).await;
+    let err = KoService::draw(
+        &db,
+        division,
+        KoDrawMode::Seeded,
+        &mut StdRng::seed_from_u64(1),
+    )
+    .await
+    .unwrap_err();
+    assert!(matches!(err, KoError::TooFewPlayers));
+}

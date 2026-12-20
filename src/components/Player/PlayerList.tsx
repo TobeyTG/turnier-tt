@@ -1,4 +1,4 @@
-import { getPlayersByDivisionIdNotInGroup } from "@/backend/player";
+import { commands } from "@/bindings";
 import { useDraggable } from "@dnd-kit/core";
 import { useQuery } from "@tanstack/react-query";
 import { Player } from "@/types/db";
@@ -9,7 +9,7 @@ interface PlayerListProps {
 export default function PlayerListComponent({ divisionId }: PlayerListProps) {
   const playersQuery = useQuery({
     queryKey: ["players-list-no-group", divisionId],
-    queryFn: () => getPlayersByDivisionIdNotInGroup(divisionId),
+    queryFn: () => commands.getPlayersWithoutGroup(divisionId),
     enabled: !!divisionId,
   });
 

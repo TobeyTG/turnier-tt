@@ -20,12 +20,6 @@ impl GroupPlayerService {
         Ok(())
     }
 
-    pub async fn get_all_entries(
-        db: &DatabaseConnection,
-    ) -> Result<Vec<group_player::Model>, DbErr> {
-        group_player::Entity::find().all(db).await
-    }
-
     pub async fn get_entries_by_player_id(
         db: &DatabaseConnection,
         player_id: i32,
@@ -48,23 +42,6 @@ impl GroupPlayerService {
         Ok(())
     }
 
-    pub async fn get_entries_by_group_id(
-        db: &DatabaseConnection,
-        group_id: i32,
-    ) -> Result<Vec<group_player::Model>, DbErr> {
-        group_player::Entity::find()
-            .filter(group_player::Column::GroupId.eq(group_id))
-            .all(db)
-            .await
-    }
-
-    pub async fn get_players_by_group_id(
-        db: &DatabaseConnection,
-        group_id: i32,
-    ) -> Result<Vec<player::Model>, DbErr> {
-        Self::players_in_group(db, group_id).await
-    }
-
     pub async fn players_in_group(
         db: &impl ConnectionTrait,
         group_id: i32,
@@ -82,38 +59,6 @@ impl GroupPlayerService {
             .await?;
 
         Ok(players)
-    }
-
-    pub async fn get_groups_by_player_id(
-        db: &DatabaseConnection,
-        player_id: i32,
-    ) -> Result<Vec<group::Model>, DbErr> {
-        let groups = group::Entity::find()
-            .join_rev(
-                JoinType::InnerJoin,
-                group_player::Entity::belongs_to(group::Entity)
-                    .from(group_player::Column::GroupId)
-                    .to(group::Column::Id)
-                    .into(),
-            )
-            .filter(group_player::Column::PlayerId.eq(player_id))
-            .all(db)
-            .await?;
-
-        Ok(groups)
-    }
-
-    pub async fn delete_entry_by_player_and_group(
-        db: &DatabaseConnection,
-        group_id: i32,
-        player_id: i32,
-    ) -> Result<(), DbErr> {
-        let _result = group_player::Entity::delete_many()
-            .filter(group_player::Column::PlayerId.eq(player_id))
-            .filter(group_player::Column::GroupId.eq(group_id))
-            .exec(db)
-            .await?;
-        Ok(())
     }
 
     pub async fn get_entries_by_division_id(

@@ -127,33 +127,6 @@ impl MatchService {
         Ok(results)
     }
 
-    pub async fn create_match(
-        db: &DatabaseConnection,
-        form_data: r#match::Model,
-    ) -> Result<r#match::ActiveModel, DbErr> {
-        r#match::ActiveModel {
-            player1: Set(form_data.player1),
-            player2: Set(form_data.player2),
-            division_id: Set(form_data.division_id),
-            group_id: Set(form_data.group_id),
-            match_date: Set(form_data.match_date),
-            table_name: Set(form_data.table_name),
-            done: Set(form_data.done),
-            winner: Set(form_data.winner),
-            round: Set(form_data.round),
-            match_type: Set(form_data.match_type),
-            parent_match_id: Set(form_data.parent_match_id),
-
-            ..Default::default()
-        }
-        .save(db)
-        .await
-    }
-
-    pub async fn get_all_matches(db: &DatabaseConnection) -> Result<Vec<MatchDetails>, DbErr> {
-        Self::get_match_data(db, None).await
-    }
-
     pub async fn get_all_matches_not_done(
         db: &DatabaseConnection,
     ) -> Result<Vec<MatchDetails>, DbErr> {
@@ -175,22 +148,6 @@ impl MatchService {
             .ok_or_else(|| DbErr::RecordNotFound(format!("No match found with id: {id}")))
     }
 
-    pub async fn get_matches_by_division_id(
-        db: &DatabaseConnection,
-        division_id: i32,
-    ) -> Result<Vec<MatchDetails>, DbErr> {
-        let filter = Condition::all().add(r#match::Column::DivisionId.eq(division_id));
-        Self::get_match_data(db, Some(filter)).await
-    }
-
-    pub async fn get_matches_by_group_id(
-        db: &DatabaseConnection,
-        group_id: i32,
-    ) -> Result<Vec<MatchDetails>, DbErr> {
-        let filter = Condition::all().add(r#match::Column::GroupId.eq(group_id));
-        Self::get_match_data(db, Some(filter)).await
-    }
-
     pub async fn get_ko_matches_by_division_id(
         db: &DatabaseConnection,
         division_id: i32,
@@ -200,19 +157,6 @@ impl MatchService {
             .add(r#match::Column::DivisionId.eq(division_id));
 
         Self::get_match_data(db, Some(filter)).await
-    }
-
-    pub async fn delete_ko_matches_by_division_id(
-        db: &DatabaseConnection,
-        division_id: i32,
-    ) -> Result<(), DbErr> {
-        r#match::Entity::delete_many()
-            .filter(r#match::Column::MatchType.eq("ko"))
-            .filter(r#match::Column::DivisionId.eq(division_id))
-            .exec(db)
-            .await?;
-
-        Ok(())
     }
 
     pub async fn get_matches_by_division_id_not_done(
@@ -233,69 +177,6 @@ impl MatchService {
             .add(r#match::Column::DivisionId.eq(division_id))
             .add(r#match::Column::Done.eq(true));
         Self::get_match_data(db, Some(filter)).await
-    }
-
-    pub async fn delete_matches_by_player_id_and_division_id(
-        db: &DatabaseConnection,
-        player_id: i32,
-        division_id: i32,
-    ) -> Result<(), DbErr> {
-        r#match::Entity::delete_many()
-            .filter(
-                r#match::Column::Player1
-                    .eq(player_id)
-                    .or(r#match::Column::Player2.eq(player_id)),
-            )
-            .filter(r#match::Column::DivisionId.eq(division_id))
-            .exec(db)
-            .await?;
-
-        Ok(())
-    }
-
-    pub async fn delete_matches_by_division_id(
-        db: &DatabaseConnection,
-        division_id: i32,
-    ) -> Result<(), DbErr> {
-        r#match::Entity::delete_many()
-            .filter(r#match::Column::DivisionId.eq(division_id))
-            .exec(db)
-            .await?;
-
-        Ok(())
-    }
-
-    pub async fn delete_matches_by_group_id(
-        db: &DatabaseConnection,
-        group_id: i32,
-    ) -> Result<(), DbErr> {
-        r#match::Entity::delete_many()
-            .filter(r#match::Column::GroupId.eq(group_id))
-            .exec(db)
-            .await?;
-
-        Ok(())
-    }
-
-    pub async fn remove_all_players_from_ko_by_division_id(
-        db: &DatabaseConnection,
-        division_id: i32,
-    ) -> Result<(), DbErr> {
-        let existing_matches = r#match::Entity::find()
-            .filter(r#match::Column::MatchType.eq("ko"))
-            .filter(r#match::Column::DivisionId.eq(division_id))
-            .all(db)
-            .await?;
-
-        for existing_match in existing_matches {
-            let mut match_active_model: r#match::ActiveModel = existing_match.into();
-
-            match_active_model.player1 = ActiveValue::Set(None);
-            match_active_model.player2 = ActiveValue::Set(None);
-            match_active_model.save(db).await?;
-        }
-
-        Ok(())
     }
 
     pub async fn update_match_by_id(

@@ -43,10 +43,11 @@ The full list with status is [mktt-features.md](mktt-features.md). Order of work
 One use case at a time, each a single transactional command with tests on in-memory SQLite:
 
 - [x] `enter_result`: validate score, save sets, finish match, advance KO winner (`domain::score`, `service::result`)
-- [ ] `draw_groups`: seeding + random draw (seeded RNG passed in)
-- [ ] `create_ko` / `draw_ko`: bracket with byes, qualified players from group ranking
+- [x] Group stage (`service::group_stage`): setup, draw with club separation, add/move/remove players, round robins
+- [x] Group standings by the official tie-break rules (`domain::standings`)
+- [x] KO (`service::ko`): bracket from qualifiers or all players, seeded or random draw, byes resolved
 - [ ] `assign_table` / print score sheet
-- [ ] Delete `src/utils/ko.ts`, `tournament.ts`, the logic parts of `matchUtils.ts`
+- [x] Delete `src/utils/ko.ts` and the draw, match and ranking logic in `tournament.ts` and `matchUtils.ts`
 
 ## Phase 4: sync
 

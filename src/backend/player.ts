@@ -39,21 +39,3 @@ export async function updatePlayer(player: Player, updatedDivisions: Record<stri
 export async function getPlayersByDivisionId(divisionId: number): Promise<Player[]> {
   return commands.getPlayersByDivisionId(divisionId);
 }
-
-export async function getPlayersByDivisionIdNotInGroup(divisionId: number): Promise<Player[]> {
-  const [groupPlayers, players] = await Promise.all([
-    commands.getGroupPlayerByDivisionId(divisionId),
-    getPlayersByDivisionId(divisionId),
-  ]);
-  const inGroup = new Set(groupPlayers.map((groupPlayer) => groupPlayer.player_id));
-  return players.filter((player) => !inGroup.has(player.id));
-}
-
-export async function getPlayerByDivisionIdNotInKo(divisionId: number): Promise<Player[]> {
-  const [koMatches, players] = await Promise.all([
-    commands.getKoMatchesByDivisionId(divisionId),
-    getPlayersByDivisionId(divisionId),
-  ]);
-  const inKo = new Set(koMatches.flatMap(({ match }) => [match.player1, match.player2]));
-  return players.filter((player) => !inKo.has(player.id));
-}

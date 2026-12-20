@@ -1,9 +1,8 @@
 import { getKoMatchesByDivisionId } from "@/backend/match";
 import { Division, MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
-import { calcuateWinLossRatioSet } from "@/utils/matchUtils";
+import { calculateEndScore } from "@/utils/matchUtils";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
 
 interface KoTreeProps {
   selectedDivision: Division | undefined;
@@ -55,10 +54,7 @@ interface MatchCardProps {
 function MatchCard({ match }: MatchCardProps) {
   const { match: matchData, player1, player2 } = match;
 
-  const winLossSet = useMemo(
-    () => (player1 && player2 ? calcuateWinLossRatioSet([match], player1.id) : [0, 0]),
-    [match, player1, player2],
-  );
+  const winLossSet = calculateEndScore(match.sets);
 
   return (
     <div className="relative mb-4 last:mb-0">

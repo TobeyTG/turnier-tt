@@ -1,5 +1,5 @@
 import { getDivisions } from "@/backend/division";
-import { getGroupsByDivisionId } from "@/backend/group";
+import { commands, KoDrawMode } from "@/bindings";
 import LoadingIndicator from "@/components/LoadingIndicator";
 import { Division } from "@/types/db";
 import { useQuery } from "@tanstack/react-query";
@@ -7,12 +7,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { drawToKo, generateKoTree } from "@/utils/ko";
 import KoTree from "@/components/KO/KoTree";
-import { deleteKoMatchesByDivisionId, removeAllPlayersFromKoByDivisionID } from "@/backend/match";
 import KoPlayerListComponent from "@/components/KO/KoPlayerList";
-import { getPlayersQualifiedForKo } from "@/utils/matchUtils";
-import { toast } from "sonner";
 import { useDivisionStore } from "@/hooks/useDivisionStore";
 
 export const Route = createFileRoute("/ko")({
@@ -31,69 +27,26 @@ function Ko() {
 
   const selectedDivision = chosenDivision ?? divisionQuery.data?.[0];
 
-  const playersQuery = useQuery({
-    queryKey: ["players-list-ko", selectedDivision?.id],
-    queryFn: () => getPlayersQualifiedForKo(selectedDivision?.id || 0),
+  const entrantsQuery = useQuery({
+    queryKey: ["ko-entrants", selectedDivision?.id],
+    queryFn: () => commands.getKoEntrants(selectedDivision!.id),
     enabled: !!selectedDivision,
   });
-
-  const groupsQuery = useQuery({
-    queryKey: ["groups", selectedDivision?.id],
-    queryFn: () => (selectedDivision ? getGroupsByDivisionId(selectedDivision.id) : Promise.resolve([])),
-    enabled: !!selectedDivision,
-  });
-
-  const groups = groupsQuery.data || [];
-  const players = playersQuery.data || [];
 
   const selectDivision = async (value: string) => {
-    if (divisionQuery.data === undefined) {
-      return;
-    }
-    const division = divisionQuery.data.find((t) => String(t.id) === value);
-    setSelectedDivision(division || undefined);
-    useDivisionStore.setState({ division: division });
-    if (!division) {
-      return;
-    }
+    const division = divisionQuery.data?.find((t) => String(t.id) === value);
+    setSelectedDivision(division);
+    useDivisionStore.setState({ division });
   };
 
-  const drawKO = async () => {
-    if (!selectedDivision || !playersQuery.data || !groups) {
-      return;
-    }
-
-    if (selectedDivision && selectedDivision.phase !== "ko") {
-      return toast.error("Die Gruppenphase ist noch nicht abgeschlossen");
-    }
-
-    await drawToKo(players, selectedDivision.id);
+  const drawKo = async (mode: KoDrawMode) => {
+    if (!selectedDivision) return;
+    await commands.drawKo(selectedDivision.id, mode);
   };
 
-  const removePlayerKO = async () => {
-    if (!selectedDivision) {
-      return;
-    }
-    if (selectedDivision && selectedDivision.phase !== "ko") {
-      return toast.error("Die Gruppenphase ist noch nicht abgeschlossen");
-    }
-
-    await removeAllPlayersFromKoByDivisionID(selectedDivision.id);
-  };
-
-  const doGenerateKoTree = async () => {
-    if (selectedDivision && selectedDivision.phase !== "ko") {
-      return toast.error("Die Gruppenphase ist noch nicht abgeschlossen");
-    }
-    await generateKoTree(selectedDivision!.qualifying_places! * groups.length, selectedDivision?.id || 0);
-  };
-
-  const deleteKoTree = async () => {
-    if (selectedDivision && selectedDivision.phase !== "ko") {
-      return toast.error("Die Gruppenphase ist noch nicht abgeschlossen");
-    }
-
-    await deleteKoMatchesByDivisionId(selectedDivision?.id || 0);
+  const deleteKo = async () => {
+    if (!selectedDivision) return;
+    await commands.deleteKo(selectedDivision.id);
   };
 
   return (
@@ -145,40 +98,28 @@ function Ko() {
         <div className="flex gap-2">
           <Button
             className="w-max rounded bg-green-600 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-green-700"
-            onClick={doGenerateKoTree}
+            onClick={() => drawKo("seeded")}
           >
-            KO-Baum generieren
+            KO auslosen (gesetzt)
           </Button>
           <Button
             className="w-max rounded bg-green-600 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-green-700"
-            onClick={deleteKoTree}
+            onClick={() => drawKo("random")}
+          >
+            KO auslosen (zufällig)
+          </Button>
+          <Button
+            className="w-max rounded bg-green-600 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-green-700"
+            onClick={deleteKo}
           >
             KO-Baum löschen
           </Button>
         </div>
-        {selectedDivision && selectedDivision.phase == "ko" ? (
-          <KoTree selectedDivision={selectedDivision} />
-        ) : (
-          <div className="mt-4 text-xl font-bold italic"> Gruppenphase noch nicht abgeschlossen</div>
-        )}
+        <KoTree selectedDivision={selectedDivision} />
       </div>
 
       <div className="flex flex-col gap-2 p-4">
-        <div className="flex gap-2">
-          <Button
-            className="w-64 rounded bg-green-600 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-green-700"
-            onClick={removePlayerKO}
-          >
-            Löschen
-          </Button>
-          <Button
-            className="w-64 rounded bg-green-600 px-4 py-2 text-center font-semibold text-white transition-colors duration-200 hover:bg-green-700"
-            onClick={drawKO}
-          >
-            Auslosen
-          </Button>
-        </div>
-        {selectedDivision?.id ? <KoPlayerListComponent players={players} /> : <LoadingIndicator />}
+        {selectedDivision?.id ? <KoPlayerListComponent entrants={entrantsQuery.data ?? []} /> : <LoadingIndicator />}
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from "../ui/dropdown-menu";
-import { removePlayerFromGroup } from "@/backend/group-player";
+import { commands } from "@/bindings";
 
 interface PlayerProps {
   standing: GroupStanding_Serialize;
@@ -29,7 +29,7 @@ export default function PlayerComponent({ standing, group }: PlayerProps) {
   const handleDropdownChange = (isOpen: boolean) => setDropdownOpen(isOpen);
 
   const handleDelete = async () => {
-    await removePlayerFromGroup(group.id, player.id, group.division_id);
+    await commands.removePlayerFromGroup(group.id, player.id);
   };
 
   return (

@@ -21,11 +21,3 @@ export async function deleteDivisionById(id: number): Promise<void> {
 export async function updateDivision(id: number, division: Division_Deserialize): Promise<void> {
   await commands.updateDivisionById(id, division);
 }
-
-export async function setQualifyingPlacesAndPhaseForDivision(
-  divisionId: number,
-  places: number,
-  phase: string,
-): Promise<void> {
-  await Promise.all([commands.setQualifyingPlaces(divisionId, places), commands.setPhase(divisionId, phase)]);
-}

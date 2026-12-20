@@ -1,29 +1,9 @@
-import { commands, Match_Deserialize } from "@/bindings";
+import { commands } from "@/bindings";
 import { Match, MatchDetails, Tournament } from "@/types/db";
 import { generateMatchSheet, printfile } from "./print";
 
-export async function createMatch(match: Match_Deserialize): Promise<Match> {
-  return commands.createMatch(match);
-}
-
-export async function getMatchesByGroupID(groupId: number): Promise<MatchDetails[]> {
-  return commands.getMatchesByGroupId(groupId);
-}
-
-export async function getAllMatches(): Promise<MatchDetails[]> {
-  return commands.getAllMatches();
-}
-
 export async function getAllMatchesNotDone(): Promise<MatchDetails[]> {
   return commands.getAllMatchesNotDone();
-}
-
-export async function getAllMatchesDone(): Promise<MatchDetails[]> {
-  return commands.getAllMatchesDone();
-}
-
-export async function getMatchesByDivisionId(id: number | undefined): Promise<MatchDetails[]> {
-  return id === undefined ? commands.getAllMatches() : commands.getMatchesByDivisionId(id);
 }
 
 export async function getMatchesByDivisionIdNotDone(id: number | undefined): Promise<MatchDetails[]> {
@@ -32,18 +12,6 @@ export async function getMatchesByDivisionIdNotDone(id: number | undefined): Pro
 
 export async function getMatchesByDivisionIdDone(id: number | undefined): Promise<MatchDetails[]> {
   return id === undefined ? commands.getAllMatchesDone() : commands.getMatchesByDivisionIdDone(id);
-}
-
-export async function deleteMatchesByPlayerIdAndDivisionId(playerId: number, divisionId: number): Promise<void> {
-  await commands.deleteMatchesByPlayerIdAndDivisionId(playerId, divisionId);
-}
-
-export async function deleteMatchesByDivisionId(divisionId: number): Promise<void> {
-  await commands.deleteMatchesByDivisionId(divisionId);
-}
-
-export async function deleteMatchesByGroupId(groupId: number): Promise<void> {
-  await commands.deleteMatchesByGroupId(groupId);
 }
 
 export async function addMatchToTable(match: Match, table: number, tournament: Tournament | undefined): Promise<void> {
@@ -75,18 +43,6 @@ export async function removeMatchFromTable(match: Match): Promise<void> {
   await commands.updateMatchById(match.id, { ...match, table_name: null, match_date: null });
 }
 
-export async function updateMatchById(match: Match): Promise<void> {
-  await commands.updateMatchById(match.id, match);
-}
-
 export async function getKoMatchesByDivisionId(divisionId: number): Promise<MatchDetails[]> {
   return commands.getKoMatchesByDivisionId(divisionId);
-}
-
-export async function deleteKoMatchesByDivisionId(divisionId: number): Promise<void> {
-  await commands.deleteKoMatchesByDivisionId(divisionId);
-}
-
-export async function removeAllPlayersFromKoByDivisionID(divisionId: number): Promise<void> {
-  await commands.removeAllPlayersFromKoByDivisionId(divisionId);
 }

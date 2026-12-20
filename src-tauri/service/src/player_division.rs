@@ -22,12 +22,6 @@ impl PlayerDivisionService {
         Ok(())
     }
 
-    pub async fn get_all_entries(
-        db: &DatabaseConnection,
-    ) -> Result<Vec<player_division::Model>, DbErr> {
-        player_division::Entity::find().all(db).await
-    }
-
     pub async fn get_entries_by_player_id(
         db: &DatabaseConnection,
         player_id: i32,

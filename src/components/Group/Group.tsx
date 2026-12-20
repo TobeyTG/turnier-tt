@@ -1,4 +1,3 @@
-import { getGroupById } from "@/backend/group";
 import { useQuery } from "@tanstack/react-query";
 import { useDroppable } from "@dnd-kit/core";
 import { commands } from "@/bindings";
@@ -19,7 +18,7 @@ export default function GroupComponent({ groupID }: GroupProps) {
 
   const groupQuery = useQuery({
     queryKey: ["group-component", groupID],
-    queryFn: () => getGroupById(groupID),
+    queryFn: () => commands.getGroupById(groupID),
   });
 
   const standingsQuery = useQuery({
