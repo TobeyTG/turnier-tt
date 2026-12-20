@@ -1,13 +1,14 @@
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { Download, MonitorPlay, Upload } from "lucide-react";
+import { Download, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { commands } from "@/bindings";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DisplayCard } from "@/features/settings/DisplayCard";
 import { TournamentForm } from "@/features/settings/TournamentForm";
 import { tournamentQuery } from "@/queries";
 
@@ -46,21 +47,7 @@ function SettingsPage() {
     <div className="flex max-w-3xl flex-col gap-6">
       <PageHeader title="Einstellungen" />
       <TournamentForm key={tournament.uuid} tournament={tournament} />
-      <Card>
-        <CardHeader>
-          <CardTitle>Zweiter Bildschirm</CardTitle>
-          <CardDescription>Gruppen und KO-Bäume im Wechsel, z. B. für einen Beamer in der Halle.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button
-            variant="outline"
-            onClick={() => commands.createWindow("/display", "results", "Ergebnisse Turnier-TT")}
-          >
-            <MonitorPlay />
-            Anzeige öffnen
-          </Button>
-        </CardContent>
-      </Card>
+      <DisplayCard />
       <Card>
         <CardHeader>
           <CardTitle>Sicherung</CardTitle>

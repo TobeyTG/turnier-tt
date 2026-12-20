@@ -1,12 +1,18 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
 import { GroupStandings } from "@/features/groups/GroupStandings";
 import { Bracket } from "@/features/ko/Bracket";
 import { divisionsQuery, groupsQuery, koMatchesQuery, standingsQuery } from "@/queries";
 import type { Division, Group } from "@/types/db";
 
 export const Route = createFileRoute("/display")({
+  /** `?interval=20&divisions=1,3`: seconds per slide and the classes shown; every class by default. */
+  validateSearch: z.object({
+    interval: z.coerce.number().int().min(5).catch(20),
+    divisions: z.coerce.string().optional(),
+  }),
   loader: async ({ context: { queryClient } }) => {
     const divisions = await queryClient.query(divisionsQuery);
     const groups = await Promise.all(divisions.map((d) => queryClient.query(groupsQuery(d.id))));
@@ -18,20 +24,24 @@ export const Route = createFileRoute("/display")({
   component: Display,
 });
 
-const SLIDE_MS = 30_000;
 const GROUPS_PER_SLIDE = 4;
 
 type Slide = { division: Division; groups?: Group[] };
 
 /** Second screen: cycles through every Spielklasse, four groups or the bracket per slide. */
 function Display() {
-  const { data: divisions } = useSuspenseQuery(divisionsQuery);
+  const { interval, divisions: only } = Route.useSearch();
+  const shown = only?.split(",").map(Number);
+  const { data: divisions } = useSuspenseQuery({
+    ...divisionsQuery,
+    select: (all) => (shown ? all.filter((d) => shown.includes(d.id)) : all),
+  });
   const groupsPerDivision = useSuspenseQueries({ queries: divisions.map((d) => groupsQuery(d.id)) });
   const [slide, setSlide] = useState(0);
   useEffect(() => {
-    const id = setInterval(() => setSlide((value) => value + 1), SLIDE_MS);
+    const id = setInterval(() => setSlide((value) => value + 1), interval * 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [interval]);
 
   const slides: Slide[] = divisions.flatMap((division, index) => {
     const groups = groupsPerDivision[index].data;
@@ -62,7 +72,11 @@ function Display() {
         </div>
       </Suspense>
       <div className="mx-auto mt-8 h-1.5 w-3/5 overflow-hidden rounded-full bg-muted">
-        <div key={slide} className="h-full animate-slide-progress bg-primary" />
+        <div
+          key={slide}
+          className="h-full animate-slide-progress bg-primary"
+          style={{ animationDuration: `${interval}s` }}
+        />
       </div>
     </div>
   );

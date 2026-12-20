@@ -119,8 +119,8 @@ More detail on MKTT functions will be added as it comes in.
 
 | MKTT                                                                                       | Turnier-TT | Notes                                                                       |
 | ------------------------------------------------------------------------------------------ | ---------- | --------------------------------------------------------------------------- |
-| Display mode on extra monitors, any number, rotating, configurable interval (default 20 s) | 🟡         | One window, 30 s fixed                                                      |
-| Choose classes per display, Vorrunde/Endrunde, "next matches" under groups                 | ❌         |                                                                             |
+| Display mode on extra monitors, any number, rotating, configurable interval (default 20 s) | ✅         | Settings → Zweiter Bildschirm opens as many as needed                       |
+| Choose classes per display, Vorrunde/Endrunde, "next matches" under groups                 | 🟡         | Classes per display; no "next matches" yet                                  |
 | Display table occupancy, registered players                                                | ❌         |                                                                             |
 | Smartphone view in the local network                                                       | ➖         | Turnier-TT Live website instead                                             |
 | Several organiser PCs on one MySQL database, manual "reload"                               | ➖         | Not copied; if needed, done without a database server and with live updates |
