@@ -5,6 +5,7 @@
 | [architecture.md](architecture.md)   | How the app is built today, where we want to go, and the rules every change follows |
 | [roadmap.md](roadmap.md)             | The migration plan in phases, with progress checkboxes and known bugs               |
 | [mktt-features.md](mktt-features.md) | Every MKTT function and whether Turnier-TT has it                                   |
+| [ui-concept.md](ui-concept.md)       | App structure, navigation, page layout and components for the UI redesign           |
 | [decisions/](decisions/)             | Architecture Decision Records (ADRs): one short file per decision, why we made it   |
 
 ## Keeping this up to date

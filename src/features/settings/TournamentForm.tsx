@@ -1,0 +1,106 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
+import { commands } from "@/bindings";
+import { InputField, SelectField, SwitchField } from "@/components/form/fields";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { FieldGroup } from "@/components/ui/field";
+import { printTestPage } from "@/features/hall/print";
+import { printersQuery } from "@/queries";
+import type { Tournament } from "@/types/db";
+
+const schema = z.object({
+  name: z.string().trim(),
+  place: z.string().trim(),
+  table_number: z.number({ error: "Bitte eine Zahl eingeben" }).int().min(1).max(200),
+  print_on_shout: z.boolean(),
+  printer: z.string(),
+  sync_data: z.boolean(),
+});
+type Values = z.infer<typeof schema>;
+
+export function TournamentForm({ tournament }: { tournament: Tournament }) {
+  const { data: printers = [] } = useQuery(printersQuery);
+  const {
+    register,
+    control,
+    handleSubmit,
+    getValues,
+    reset,
+    formState: { errors, isDirty, isSubmitting },
+  } = useForm<Values>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      name: tournament.name,
+      place: tournament.place,
+      table_number: tournament.table_number,
+      print_on_shout: tournament.print_on_shout,
+      printer: tournament.printer,
+      sync_data: tournament.sync_data,
+    },
+  });
+  const testPrint = useMutation({ mutationFn: () => printTestPage(getValues("printer")) });
+  const printerOptions = Object.fromEntries(printers.map((p) => [p.Name, p.Name]));
+
+  const onSubmit = async (values: Values) => {
+    await commands.createOrUpdateTournament({ ...values, uuid: tournament.uuid });
+    reset(values);
+    toast.success("Einstellungen gespeichert");
+  };
+
+  return (
+    <form className="flex flex-col gap-6" onSubmit={handleSubmit(onSubmit)}>
+      <Card>
+        <CardHeader>
+          <CardTitle>Turnier</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <FieldGroup className="grid gap-4 sm:grid-cols-3">
+            <InputField label="Name" error={errors.name} {...register("name")} />
+            <InputField label="Ort" error={errors.place} {...register("place")} />
+            <InputField
+              label="Tische"
+              type="number"
+              error={errors.table_number}
+              {...register("table_number", { valueAsNumber: true })}
+            />
+          </FieldGroup>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Drucken</CardTitle>
+          <CardDescription>Schiedsrichterzettel, nur unter Windows.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <FieldGroup className="gap-4">
+            <SelectField control={control} name="printer" label="Drucker" options={printerOptions} />
+            <SwitchField control={control} name="print_on_shout" label="Zettel beim Aufruf an den Tisch drucken" />
+          </FieldGroup>
+        </CardContent>
+        <CardFooter>
+          <Button type="button" variant="outline" onClick={() => testPrint.mutate()} disabled={testPrint.isPending}>
+            Testseite drucken
+          </Button>
+        </CardFooter>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Turnier-TT Live</CardTitle>
+          <CardDescription>Ergebnisse online veröffentlichen.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <SwitchField control={control} name="sync_data" label="Ergebnisse live übertragen" />
+        </CardContent>
+      </Card>
+      <div>
+        <Button type="submit" disabled={!isDirty || isSubmitting}>
+          Speichern
+        </Button>
+      </div>
+    </form>
+  );
+}

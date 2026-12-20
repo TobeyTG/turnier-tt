@@ -1,0 +1,30 @@
+import type { Tone } from "@/components/StatusBadge";
+import type { MatchDetails } from "@/types/db";
+
+export function matchStatus({ match }: MatchDetails): { tone: Tone; label: string } {
+  if (match.done) return { tone: "muted", label: "beendet" };
+  if (match.table_name) return { tone: "primary", label: `läuft · Tisch ${match.table_name}` };
+  return { tone: "neutral", label: "offen" };
+}
+
+export function setScore(match: MatchDetails): string {
+  if (match.sets.length === 0) return "–";
+  const won = match.sets.filter((set) => set.player1_score > set.player2_score).length;
+  return `${won}:${match.sets.length - won}`;
+}
+
+export function setDetails(match: MatchDetails): string {
+  return match.sets.map((set) => `${set.player1_score}:${set.player2_score}`).join(", ");
+}
+
+/** The short click-TT notation of a played match, e.g. `4 -5 9`. */
+export function notationOf(match: MatchDetails): string {
+  return match.sets
+    .map((set) => (set.player1_score > set.player2_score ? `${set.player2_score}` : `-${set.player1_score}`))
+    .join(" ");
+}
+
+export function roundLabel(round: number, rounds: number): string {
+  const fromEnd = rounds - round;
+  return ["Finale", "Halbfinale", "Viertelfinale", "Achtelfinale"][fromEnd] ?? `Runde ${round}`;
+}

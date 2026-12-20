@@ -1,43 +1,45 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "./styles/index.css";
-
-import { routeTree } from "./routeTree.gen";
+import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { commands, events } from "./bindings";
+import { routeTree } from "./routeTree.gen";
 import { debounce } from "./utils/debounce";
 import { errorMessage } from "./utils/errorMessage";
-import { toast } from "sonner";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import "./styles/index.css";
 
-const router = createRouter({ routeTree });
-const queryClient = new QueryClient();
-void events.changed.listen(debounce(() => queryClient.invalidateQueries(), 50));
-window.addEventListener("unhandledrejection", (event) => toast.error(errorMessage(event.reason)));
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: Infinity, retry: false } },
+  mutationCache: new MutationCache({ onError: (error) => toast.error(errorMessage(error)) }),
+});
+
+const router = createRouter({
+  routeTree,
+  context: { queryClient },
+  defaultPreload: "intent",
+  defaultPreloadStaleTime: 0,
+  scrollRestoration: true,
+});
+
 declare module "@tanstack/react-router" {
   interface Register {
     router: typeof router;
   }
+  interface StaticDataRouteOption {
+    title?: string;
+  }
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  setTimeout(() => {
-    void commands.closeSplashscreen();
-  }, 250);
-});
+void events.changed.listen(debounce(() => queryClient.invalidateQueries(), 50));
+window.addEventListener("unhandledrejection", (event) => toast.error(errorMessage(event.reason)));
+window.addEventListener("DOMContentLoaded", () => setTimeout(() => void commands.closeSplashscreen(), 250));
+if (import.meta.env.PROD) document.addEventListener("contextmenu", (event) => event.preventDefault());
 
-document.addEventListener("contextmenu", (e) => {
-  e.preventDefault();
-});
-
-const rootElement = document.getElementById("root")!;
-if (!rootElement.innerHTML) {
-  const root = createRoot(rootElement);
-  root.render(
-    <StrictMode>
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
-    </StrictMode>,
-  );
-}
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  </StrictMode>,
+);

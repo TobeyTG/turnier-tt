@@ -1,0 +1,72 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Controller, useForm } from "react-hook-form";
+import { InputField, SelectField } from "@/components/form/fields";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
+import { divisionsQuery } from "@/queries";
+import { playerSchema, type PlayerFormValues } from "./schema";
+
+const genders = { men: "männlich", woman: "weiblich" } as const;
+
+interface PlayerFormProps {
+  defaultValues: PlayerFormValues;
+  submitLabel: string;
+  onSubmit: (values: PlayerFormValues) => Promise<unknown>;
+}
+
+export function PlayerForm({ defaultValues, submitLabel, onSubmit }: PlayerFormProps) {
+  const { data: divisions } = useSuspenseQuery(divisionsQuery);
+  const {
+    register,
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<PlayerFormValues>({ resolver: zodResolver(playerSchema), defaultValues });
+  const number = { valueAsNumber: true } as const;
+
+  return (
+    <form className="flex flex-col gap-6" onSubmit={handleSubmit(onSubmit)}>
+      <FieldGroup className="grid grid-cols-2 gap-4">
+        <InputField label="Vorname" error={errors.first_name} {...register("first_name")} />
+        <InputField label="Nachname" error={errors.last_name} {...register("last_name")} />
+        <InputField label="Verein" error={errors.club} {...register("club")} />
+        <SelectField control={control} name="gender" label="Geschlecht" options={genders} />
+        <InputField label="Jahrgang" type="number" error={errors.birth_year} {...register("birth_year", number)} />
+        <InputField label="TTR" type="number" error={errors.ttr} {...register("ttr", number)} />
+      </FieldGroup>
+      <FieldSet>
+        <FieldLegend variant="label">Spielklassen</FieldLegend>
+        {divisions.length === 0 && <p className="text-sm text-muted-foreground">Noch keine Spielklassen angelegt.</p>}
+        <Controller
+          control={control}
+          name="division_ids"
+          render={({ field }) => (
+            <FieldGroup className="gap-2">
+              {divisions.map((division) => (
+                <Field key={division.id} orientation="horizontal">
+                  <Checkbox
+                    id={`division-${division.id}`}
+                    checked={field.value.includes(division.id)}
+                    onCheckedChange={(checked) =>
+                      field.onChange(
+                        checked ? [...field.value, division.id] : field.value.filter((id) => id !== division.id),
+                      )
+                    }
+                  />
+                  <FieldLabel htmlFor={`division-${division.id}`} className="font-normal">
+                    {division.name}
+                  </FieldLabel>
+                </Field>
+              ))}
+            </FieldGroup>
+          )}
+        />
+      </FieldSet>
+      <Button type="submit" disabled={isSubmitting}>
+        {submitLabel}
+      </Button>
+    </form>
+  );
+}

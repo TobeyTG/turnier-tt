@@ -1,0 +1,100 @@
+import { queryOptions } from "@tanstack/react-query";
+import { notFound } from "@tanstack/react-router";
+import { commands } from "@/bindings";
+
+export type Printer = { Name: string };
+
+export const tournamentQuery = queryOptions({
+  queryKey: ["tournament"],
+  queryFn: () => commands.getTournament(),
+});
+
+export const divisionsQuery = queryOptions({
+  queryKey: ["divisions"],
+  queryFn: () => commands.getDivisions(),
+});
+
+export const divisionQuery = (id: number) =>
+  queryOptions({
+    queryKey: ["divisions", id],
+    queryFn: async () => {
+      const division = await commands.getDivisionById(id);
+      if (!division) throw notFound();
+      return division;
+    },
+  });
+
+export const participantsQuery = (divisionId: number) =>
+  queryOptions({
+    queryKey: ["divisions", divisionId, "participants"],
+    queryFn: () => commands.getParticipants(divisionId),
+  });
+
+export const playersQuery = queryOptions({
+  queryKey: ["players"],
+  queryFn: () => commands.getPlayers(),
+});
+
+export const playerDivisionIdsQuery = (playerId: number) =>
+  queryOptions({
+    queryKey: ["players", playerId, "divisions"],
+    queryFn: async () => (await commands.getPlayerDivisionByPlayerId(playerId)).map((entry) => entry.division_id),
+  });
+
+export const groupsQuery = (divisionId: number) =>
+  queryOptions({
+    queryKey: ["divisions", divisionId, "groups"],
+    queryFn: () => commands.getGroupsByDivisionId(divisionId),
+  });
+
+export const standingsQuery = (groupId: number) =>
+  queryOptions({
+    queryKey: ["groups", groupId, "standings"],
+    queryFn: () => commands.getGroupStandings(groupId),
+  });
+
+export const playersWithoutGroupQuery = (divisionId: number) =>
+  queryOptions({
+    queryKey: ["divisions", divisionId, "without-group"],
+    queryFn: () => commands.getPlayersWithoutGroup(divisionId),
+  });
+
+export const koEntrantsQuery = (divisionId: number) =>
+  queryOptions({
+    queryKey: ["divisions", divisionId, "ko-entrants"],
+    queryFn: () => commands.getKoEntrants(divisionId),
+  });
+
+export const koMatchesQuery = (divisionId: number) =>
+  queryOptions({
+    queryKey: ["divisions", divisionId, "ko-matches"],
+    queryFn: () => commands.getKoMatchesByDivisionId(divisionId),
+  });
+
+export const openMatchesQuery = queryOptions({
+  queryKey: ["matches", "open"],
+  queryFn: () => commands.getAllMatchesNotDone(),
+});
+
+export const finishedMatchesQuery = queryOptions({
+  queryKey: ["matches", "finished"],
+  queryFn: () => commands.getAllMatchesDone(),
+});
+
+export const matchQuery = (id: number) =>
+  queryOptions({
+    queryKey: ["matches", id],
+    queryFn: () => commands.getMatch(id),
+  });
+
+export const resultPreviewQuery = (matchId: number, input: string) =>
+  queryOptions({
+    queryKey: ["matches", matchId, "preview", input],
+    queryFn: () => commands.previewResult(matchId, input),
+  });
+
+export const printersQuery = queryOptions({
+  queryKey: ["printers"],
+  queryFn: async (): Promise<Printer[]> => JSON.parse(await commands.getPrinters()),
+  staleTime: Infinity,
+});

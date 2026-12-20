@@ -1,0 +1,90 @@
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Plus } from "lucide-react";
+import { z } from "zod";
+import { columnHelper } from "@/components/data-table/columns";
+import { DataTable } from "@/components/data-table/DataTable";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { OptionSelect } from "@/components/OptionSelect";
+import { Button } from "@/components/ui/button";
+import { ImportPlayersButton } from "@/features/players/ImportPlayersButton";
+import { PlayerSheet } from "@/features/players/PlayerSheet";
+import { divisionsQuery, participantsQuery, playersQuery } from "@/queries";
+import type { Player } from "@/types/db";
+
+export const Route = createFileRoute("/_app/players")({
+  staticData: { title: "Spieler" },
+  validateSearch: z.object({
+    q: z.string().optional(),
+    division: z.number().optional(),
+    player: z.union([z.number(), z.literal("new")]).optional(),
+  }),
+  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(playersQuery),
+  component: PlayersPage,
+});
+
+const column = columnHelper<Player>();
+const columns = [
+  column.accessor("last_name", {
+    header: "Nachname",
+    cell: (info) => <span className="font-medium">{info.getValue()}</span>,
+  }),
+  column.accessor("first_name", { header: "Vorname" }),
+  column.accessor((p) => p.club ?? "", { id: "club", header: "Verein" }),
+  column.accessor("birth_year", { header: "Jahrgang" }),
+  column.accessor("ttr", { header: "TTR" }),
+  column.accessor((p) => (p.gender === "woman" ? "w" : "m"), { id: "gender", header: "", meta: { className: "w-10" } }),
+];
+
+function PlayersPage() {
+  const { q, division, player } = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const { data: players } = useSuspenseQuery(playersQuery);
+  const { data: divisions } = useSuspenseQuery(divisionsQuery);
+  const { data: inDivision } = useQuery({
+    ...participantsQuery(division ?? 0),
+    enabled: division !== undefined,
+    select: (participants) => new Set(participants.map((p) => p.player.id)),
+  });
+  const visible = inDivision ? players.filter((p) => inDivision.has(p.id)) : players;
+  const divisionOptions = {
+    all: "Alle Spielklassen",
+    ...Object.fromEntries(divisions.map((d) => [String(d.id), d.name])),
+  };
+
+  return (
+    <>
+      <PageHeader title="Spieler" description={`${players.length} Spieler im Turnier`}>
+        <ImportPlayersButton />
+        <Button onClick={() => navigate({ search: (s) => ({ ...s, player: "new" }) })}>
+          <Plus />
+          Neuer Spieler
+        </Button>
+      </PageHeader>
+      <DataTable
+        columns={columns}
+        data={visible}
+        getRowId={(p) => String(p.id)}
+        search={q}
+        onSearchChange={(value) => navigate({ search: (s) => ({ ...s, q: value || undefined }), replace: true })}
+        toolbar={
+          <OptionSelect
+            options={divisionOptions}
+            value={division === undefined ? "all" : String(division)}
+            onValueChange={(value) =>
+              navigate({
+                search: (s) => ({ ...s, division: value === "all" ? undefined : Number(value) }),
+                replace: true,
+              })
+            }
+            aria-label="Spielklasse"
+          />
+        }
+        emptyText="Noch keine Spieler"
+        isRowSelected={(p) => p.id === player}
+        onRowClick={(p) => navigate({ search: (s) => ({ ...s, player: p.id }) })}
+      />
+      <PlayerSheet player={player} onClose={() => navigate({ search: (s) => ({ ...s, player: undefined }) })} />
+    </>
+  );
+}

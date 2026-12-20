@@ -1,30 +1,30 @@
-import { choose, goTo } from "../helpers.ts";
-
-const field = (label: string) => $(`span=${label}`).parentElement().$("input");
+import { byLabel, goTo } from "../helpers.ts";
 
 describe("forms", () => {
   it("creates a division", async () => {
-    await $("a=Spielklasse erstellen").click();
-    await $("#name").setValue("Herren A");
-    await $("button[type=submit]").click();
-    await expect($("li*=Spielklasse wurde erstellt")).toBeDisplayed();
+    await $("a*=Spielklasse erstellen").click();
+    await (await byLabel("Name")).setValue("Herren A");
+    await $("button=Spielklasse erstellen").click();
+    await expect($("div*=Spielklasse wurde erstellt")).toBeDisplayed();
+    await expect($("td*=Herren A")).toBeDisplayed();
   });
 
   it("creates a player in that division", async () => {
     await goTo("/players");
-    await field("Vorname").setValue("Timo");
-    await field("Nachname").setValue("Boll");
-    await field("Verein").setValue("TTC Nord");
-    await field("TTR").setValue("2400");
-    await $("span=Herren A").parentElement().$('[role="checkbox"]').click();
-    await $("button=Spieler erstellen").click();
-    await expect($("li*=Spieler wurde erstellt")).toBeDisplayed();
+    await $("button*=Neuer Spieler").click();
+    await (await byLabel("Vorname")).setValue("Timo");
+    await (await byLabel("Nachname")).setValue("Boll");
+    await (await byLabel("Verein")).setValue("TTC Nord");
+    await (await byLabel("TTR")).setValue("2400");
+    await $("label=Herren A").click();
+    await $("button=Spieler anlegen").click();
+    await expect($("div*=Spieler wurde erstellt")).toBeDisplayed();
     await expect($("td=Boll")).toBeDisplayed();
   });
 
-  it("counts the new player on the groups page", async () => {
-    await goTo("/groups");
-    await choose($("span=Spielklasse").nextElement(), "Herren A");
-    await expect($("span=Anzahl Teilnehmer").nextElement()).toHaveText("1");
+  it("lists the player as a participant of the division", async () => {
+    await $('[data-sidebar="menu-sub-button"]*=Herren A').click();
+    await $("a=Teilnehmer").click();
+    await expect($("td*=Boll, Timo")).toBeDisplayed();
   });
 });

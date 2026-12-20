@@ -9,286 +9,417 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as GroupsRouteImport } from './routes/groups'
-import { Route as KoRouteImport } from './routes/ko'
-import { Route as MatchesRouteImport } from './routes/matches'
-import { Route as PlayersRouteImport } from './routes/players'
-import { Route as ResultsRouteImport } from './routes/results'
-import { Route as ShowResultsRouteImport } from './routes/show-results'
-import { Route as DivisionIndexRouteImport } from './routes/division/index'
-import { Route as DivisionDivisionIdRouteImport } from './routes/division/$divisionId'
-import { Route as DivisionCreateRouteImport } from './routes/division/create'
-import { Route as DivisionListRouteImport } from './routes/division/list'
-import { Route as DivisionUpdateDivisionIdRouteImport } from './routes/division/update/$divisionId'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as DisplayRouteImport } from './routes/display'
+import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppDivisionsRouteImport } from './routes/_app/divisions'
+import { Route as AppHallRouteImport } from './routes/_app/hall'
+import { Route as AppPlayersRouteImport } from './routes/_app/players'
+import { Route as AppResultsRouteImport } from './routes/_app/results'
+import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as AppDivisionsIndexRouteImport } from './routes/_app/divisions/index'
+import { Route as AppDivisionsDivisionIdRouteImport } from './routes/_app/divisions/$divisionId'
+import { Route as AppDivisionsNewRouteImport } from './routes/_app/divisions/new'
+import { Route as AppDivisionsDivisionIdIndexRouteImport } from './routes/_app/divisions/$divisionId/index'
+import { Route as AppDivisionsDivisionIdGroupsRouteImport } from './routes/_app/divisions/$divisionId/groups'
+import { Route as AppDivisionsDivisionIdKoRouteImport } from './routes/_app/divisions/$divisionId/ko'
+import { Route as AppDivisionsDivisionIdMatchesRouteImport } from './routes/_app/divisions/$divisionId/matches'
+import { Route as AppDivisionsDivisionIdPlayersRouteImport } from './routes/_app/divisions/$divisionId/players'
+import { Route as AppDivisionsDivisionIdSettingsRouteImport } from './routes/_app/divisions/$divisionId/settings'
 
-const IndexRoute = IndexRouteImport.update({
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DisplayRoute = DisplayRouteImport.update({
+  id: '/display',
+  path: '/display',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const GroupsRoute = GroupsRouteImport.update({
-  id: '/groups',
-  path: '/groups',
-  getParentRoute: () => rootRouteImport,
+const AppDivisionsRoute = AppDivisionsRouteImport.update({
+  id: '/divisions',
+  path: '/divisions',
+  getParentRoute: () => AppRoute,
 } as any)
-const KoRoute = KoRouteImport.update({
-  id: '/ko',
-  path: '/ko',
-  getParentRoute: () => rootRouteImport,
+const AppHallRoute = AppHallRouteImport.update({
+  id: '/hall',
+  path: '/hall',
+  getParentRoute: () => AppRoute,
 } as any)
-const MatchesRoute = MatchesRouteImport.update({
-  id: '/matches',
-  path: '/matches',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlayersRoute = PlayersRouteImport.update({
+const AppPlayersRoute = AppPlayersRouteImport.update({
   id: '/players',
   path: '/players',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const ResultsRoute = ResultsRouteImport.update({
+const AppResultsRoute = AppResultsRouteImport.update({
   id: '/results',
   path: '/results',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const ShowResultsRoute = ShowResultsRouteImport.update({
-  id: '/show-results',
-  path: '/show-results',
-  getParentRoute: () => rootRouteImport,
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
 } as any)
-const DivisionIndexRoute = DivisionIndexRouteImport.update({
-  id: '/division/',
-  path: '/division/',
-  getParentRoute: () => rootRouteImport,
+const AppDivisionsIndexRoute = AppDivisionsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppDivisionsRoute,
 } as any)
-const DivisionDivisionIdRoute = DivisionDivisionIdRouteImport.update({
-  id: '/division/$divisionId',
-  path: '/division/$divisionId',
-  getParentRoute: () => rootRouteImport,
+const AppDivisionsDivisionIdRoute = AppDivisionsDivisionIdRouteImport.update({
+  id: '/$divisionId',
+  path: '/$divisionId',
+  getParentRoute: () => AppDivisionsRoute,
 } as any)
-const DivisionCreateRoute = DivisionCreateRouteImport.update({
-  id: '/division/create',
-  path: '/division/create',
-  getParentRoute: () => rootRouteImport,
+const AppDivisionsNewRoute = AppDivisionsNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => AppDivisionsRoute,
 } as any)
-const DivisionListRoute = DivisionListRouteImport.update({
-  id: '/division/list',
-  path: '/division/list',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DivisionUpdateDivisionIdRoute =
-  DivisionUpdateDivisionIdRouteImport.update({
-    id: '/division/update/$divisionId',
-    path: '/division/update/$divisionId',
-    getParentRoute: () => rootRouteImport,
+const AppDivisionsDivisionIdIndexRoute =
+  AppDivisionsDivisionIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AppDivisionsDivisionIdRoute,
+  } as any)
+const AppDivisionsDivisionIdGroupsRoute =
+  AppDivisionsDivisionIdGroupsRouteImport.update({
+    id: '/groups',
+    path: '/groups',
+    getParentRoute: () => AppDivisionsDivisionIdRoute,
+  } as any)
+const AppDivisionsDivisionIdKoRoute =
+  AppDivisionsDivisionIdKoRouteImport.update({
+    id: '/ko',
+    path: '/ko',
+    getParentRoute: () => AppDivisionsDivisionIdRoute,
+  } as any)
+const AppDivisionsDivisionIdMatchesRoute =
+  AppDivisionsDivisionIdMatchesRouteImport.update({
+    id: '/matches',
+    path: '/matches',
+    getParentRoute: () => AppDivisionsDivisionIdRoute,
+  } as any)
+const AppDivisionsDivisionIdPlayersRoute =
+  AppDivisionsDivisionIdPlayersRouteImport.update({
+    id: '/players',
+    path: '/players',
+    getParentRoute: () => AppDivisionsDivisionIdRoute,
+  } as any)
+const AppDivisionsDivisionIdSettingsRoute =
+  AppDivisionsDivisionIdSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AppDivisionsDivisionIdRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/groups': typeof GroupsRoute
-  '/ko': typeof KoRoute
-  '/matches': typeof MatchesRoute
-  '/players': typeof PlayersRoute
-  '/results': typeof ResultsRoute
-  '/show-results': typeof ShowResultsRoute
-  '/division/$divisionId': typeof DivisionDivisionIdRoute
-  '/division/create': typeof DivisionCreateRoute
-  '/division/list': typeof DivisionListRoute
-  '/division/': typeof DivisionIndexRoute
-  '/division/update/$divisionId': typeof DivisionUpdateDivisionIdRoute
+  '/': typeof AppIndexRoute
+  '/display': typeof DisplayRoute
+  '/divisions': typeof AppDivisionsRouteWithChildren
+  '/hall': typeof AppHallRoute
+  '/players': typeof AppPlayersRoute
+  '/results': typeof AppResultsRoute
+  '/settings': typeof AppSettingsRoute
+  '/divisions/$divisionId': typeof AppDivisionsDivisionIdRouteWithChildren
+  '/divisions/new': typeof AppDivisionsNewRoute
+  '/divisions/': typeof AppDivisionsIndexRoute
+  '/divisions/$divisionId/groups': typeof AppDivisionsDivisionIdGroupsRoute
+  '/divisions/$divisionId/ko': typeof AppDivisionsDivisionIdKoRoute
+  '/divisions/$divisionId/matches': typeof AppDivisionsDivisionIdMatchesRoute
+  '/divisions/$divisionId/players': typeof AppDivisionsDivisionIdPlayersRoute
+  '/divisions/$divisionId/settings': typeof AppDivisionsDivisionIdSettingsRoute
+  '/divisions/$divisionId/': typeof AppDivisionsDivisionIdIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/groups': typeof GroupsRoute
-  '/ko': typeof KoRoute
-  '/matches': typeof MatchesRoute
-  '/players': typeof PlayersRoute
-  '/results': typeof ResultsRoute
-  '/show-results': typeof ShowResultsRoute
-  '/division/$divisionId': typeof DivisionDivisionIdRoute
-  '/division/create': typeof DivisionCreateRoute
-  '/division/list': typeof DivisionListRoute
-  '/division': typeof DivisionIndexRoute
-  '/division/update/$divisionId': typeof DivisionUpdateDivisionIdRoute
+  '/display': typeof DisplayRoute
+  '/hall': typeof AppHallRoute
+  '/players': typeof AppPlayersRoute
+  '/results': typeof AppResultsRoute
+  '/settings': typeof AppSettingsRoute
+  '/': typeof AppIndexRoute
+  '/divisions/new': typeof AppDivisionsNewRoute
+  '/divisions': typeof AppDivisionsIndexRoute
+  '/divisions/$divisionId/groups': typeof AppDivisionsDivisionIdGroupsRoute
+  '/divisions/$divisionId/ko': typeof AppDivisionsDivisionIdKoRoute
+  '/divisions/$divisionId/matches': typeof AppDivisionsDivisionIdMatchesRoute
+  '/divisions/$divisionId/players': typeof AppDivisionsDivisionIdPlayersRoute
+  '/divisions/$divisionId/settings': typeof AppDivisionsDivisionIdSettingsRoute
+  '/divisions/$divisionId': typeof AppDivisionsDivisionIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/groups': typeof GroupsRoute
-  '/ko': typeof KoRoute
-  '/matches': typeof MatchesRoute
-  '/players': typeof PlayersRoute
-  '/results': typeof ResultsRoute
-  '/show-results': typeof ShowResultsRoute
-  '/division/$divisionId': typeof DivisionDivisionIdRoute
-  '/division/create': typeof DivisionCreateRoute
-  '/division/list': typeof DivisionListRoute
-  '/division/': typeof DivisionIndexRoute
-  '/division/update/$divisionId': typeof DivisionUpdateDivisionIdRoute
+  '/_app': typeof AppRouteWithChildren
+  '/display': typeof DisplayRoute
+  '/_app/divisions': typeof AppDivisionsRouteWithChildren
+  '/_app/hall': typeof AppHallRoute
+  '/_app/players': typeof AppPlayersRoute
+  '/_app/results': typeof AppResultsRoute
+  '/_app/settings': typeof AppSettingsRoute
+  '/_app/': typeof AppIndexRoute
+  '/_app/divisions/$divisionId': typeof AppDivisionsDivisionIdRouteWithChildren
+  '/_app/divisions/new': typeof AppDivisionsNewRoute
+  '/_app/divisions/': typeof AppDivisionsIndexRoute
+  '/_app/divisions/$divisionId/groups': typeof AppDivisionsDivisionIdGroupsRoute
+  '/_app/divisions/$divisionId/ko': typeof AppDivisionsDivisionIdKoRoute
+  '/_app/divisions/$divisionId/matches': typeof AppDivisionsDivisionIdMatchesRoute
+  '/_app/divisions/$divisionId/players': typeof AppDivisionsDivisionIdPlayersRoute
+  '/_app/divisions/$divisionId/settings': typeof AppDivisionsDivisionIdSettingsRoute
+  '/_app/divisions/$divisionId/': typeof AppDivisionsDivisionIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/groups'
-    | '/ko'
-    | '/matches'
+    | '/display'
+    | '/divisions'
+    | '/hall'
     | '/players'
     | '/results'
-    | '/show-results'
-    | '/division/$divisionId'
-    | '/division/create'
-    | '/division/list'
-    | '/division/'
-    | '/division/update/$divisionId'
+    | '/settings'
+    | '/divisions/$divisionId'
+    | '/divisions/new'
+    | '/divisions/'
+    | '/divisions/$divisionId/groups'
+    | '/divisions/$divisionId/ko'
+    | '/divisions/$divisionId/matches'
+    | '/divisions/$divisionId/players'
+    | '/divisions/$divisionId/settings'
+    | '/divisions/$divisionId/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
-    | '/groups'
-    | '/ko'
-    | '/matches'
+    | '/display'
+    | '/hall'
     | '/players'
     | '/results'
-    | '/show-results'
-    | '/division/$divisionId'
-    | '/division/create'
-    | '/division/list'
-    | '/division'
-    | '/division/update/$divisionId'
+    | '/settings'
+    | '/'
+    | '/divisions/new'
+    | '/divisions'
+    | '/divisions/$divisionId/groups'
+    | '/divisions/$divisionId/ko'
+    | '/divisions/$divisionId/matches'
+    | '/divisions/$divisionId/players'
+    | '/divisions/$divisionId/settings'
+    | '/divisions/$divisionId'
   id:
     | '__root__'
-    | '/'
-    | '/groups'
-    | '/ko'
-    | '/matches'
-    | '/players'
-    | '/results'
-    | '/show-results'
-    | '/division/$divisionId'
-    | '/division/create'
-    | '/division/list'
-    | '/division/'
-    | '/division/update/$divisionId'
+    | '/_app'
+    | '/display'
+    | '/_app/divisions'
+    | '/_app/hall'
+    | '/_app/players'
+    | '/_app/results'
+    | '/_app/settings'
+    | '/_app/'
+    | '/_app/divisions/$divisionId'
+    | '/_app/divisions/new'
+    | '/_app/divisions/'
+    | '/_app/divisions/$divisionId/groups'
+    | '/_app/divisions/$divisionId/ko'
+    | '/_app/divisions/$divisionId/matches'
+    | '/_app/divisions/$divisionId/players'
+    | '/_app/divisions/$divisionId/settings'
+    | '/_app/divisions/$divisionId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  GroupsRoute: typeof GroupsRoute
-  KoRoute: typeof KoRoute
-  MatchesRoute: typeof MatchesRoute
-  PlayersRoute: typeof PlayersRoute
-  ResultsRoute: typeof ResultsRoute
-  ShowResultsRoute: typeof ShowResultsRoute
-  DivisionDivisionIdRoute: typeof DivisionDivisionIdRoute
-  DivisionCreateRoute: typeof DivisionCreateRoute
-  DivisionListRoute: typeof DivisionListRoute
-  DivisionIndexRoute: typeof DivisionIndexRoute
-  DivisionUpdateDivisionIdRoute: typeof DivisionUpdateDivisionIdRoute
+  AppRoute: typeof AppRouteWithChildren
+  DisplayRoute: typeof DisplayRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/display': {
+      id: '/display'
+      path: '/display'
+      fullPath: '/display'
+      preLoaderRoute: typeof DisplayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/': {
+      id: '/_app/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/groups': {
-      id: '/groups'
-      path: '/groups'
-      fullPath: '/groups'
-      preLoaderRoute: typeof GroupsRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_app/divisions': {
+      id: '/_app/divisions'
+      path: '/divisions'
+      fullPath: '/divisions'
+      preLoaderRoute: typeof AppDivisionsRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/ko': {
-      id: '/ko'
-      path: '/ko'
-      fullPath: '/ko'
-      preLoaderRoute: typeof KoRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_app/hall': {
+      id: '/_app/hall'
+      path: '/hall'
+      fullPath: '/hall'
+      preLoaderRoute: typeof AppHallRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/matches': {
-      id: '/matches'
-      path: '/matches'
-      fullPath: '/matches'
-      preLoaderRoute: typeof MatchesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/players': {
-      id: '/players'
+    '/_app/players': {
+      id: '/_app/players'
       path: '/players'
       fullPath: '/players'
-      preLoaderRoute: typeof PlayersRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppPlayersRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/results': {
-      id: '/results'
+    '/_app/results': {
+      id: '/_app/results'
       path: '/results'
       fullPath: '/results'
-      preLoaderRoute: typeof ResultsRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppResultsRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/show-results': {
-      id: '/show-results'
-      path: '/show-results'
-      fullPath: '/show-results'
-      preLoaderRoute: typeof ShowResultsRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/division/': {
-      id: '/division/'
-      path: '/division'
-      fullPath: '/division/'
-      preLoaderRoute: typeof DivisionIndexRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_app/divisions/': {
+      id: '/_app/divisions/'
+      path: '/'
+      fullPath: '/divisions/'
+      preLoaderRoute: typeof AppDivisionsIndexRouteImport
+      parentRoute: typeof AppDivisionsRoute
     }
-    '/division/$divisionId': {
-      id: '/division/$divisionId'
-      path: '/division/$divisionId'
-      fullPath: '/division/$divisionId'
-      preLoaderRoute: typeof DivisionDivisionIdRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_app/divisions/$divisionId': {
+      id: '/_app/divisions/$divisionId'
+      path: '/$divisionId'
+      fullPath: '/divisions/$divisionId'
+      preLoaderRoute: typeof AppDivisionsDivisionIdRouteImport
+      parentRoute: typeof AppDivisionsRoute
     }
-    '/division/create': {
-      id: '/division/create'
-      path: '/division/create'
-      fullPath: '/division/create'
-      preLoaderRoute: typeof DivisionCreateRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_app/divisions/new': {
+      id: '/_app/divisions/new'
+      path: '/new'
+      fullPath: '/divisions/new'
+      preLoaderRoute: typeof AppDivisionsNewRouteImport
+      parentRoute: typeof AppDivisionsRoute
     }
-    '/division/list': {
-      id: '/division/list'
-      path: '/division/list'
-      fullPath: '/division/list'
-      preLoaderRoute: typeof DivisionListRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_app/divisions/$divisionId/': {
+      id: '/_app/divisions/$divisionId/'
+      path: '/'
+      fullPath: '/divisions/$divisionId/'
+      preLoaderRoute: typeof AppDivisionsDivisionIdIndexRouteImport
+      parentRoute: typeof AppDivisionsDivisionIdRoute
     }
-    '/division/update/$divisionId': {
-      id: '/division/update/$divisionId'
-      path: '/division/update/$divisionId'
-      fullPath: '/division/update/$divisionId'
-      preLoaderRoute: typeof DivisionUpdateDivisionIdRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_app/divisions/$divisionId/groups': {
+      id: '/_app/divisions/$divisionId/groups'
+      path: '/groups'
+      fullPath: '/divisions/$divisionId/groups'
+      preLoaderRoute: typeof AppDivisionsDivisionIdGroupsRouteImport
+      parentRoute: typeof AppDivisionsDivisionIdRoute
+    }
+    '/_app/divisions/$divisionId/ko': {
+      id: '/_app/divisions/$divisionId/ko'
+      path: '/ko'
+      fullPath: '/divisions/$divisionId/ko'
+      preLoaderRoute: typeof AppDivisionsDivisionIdKoRouteImport
+      parentRoute: typeof AppDivisionsDivisionIdRoute
+    }
+    '/_app/divisions/$divisionId/matches': {
+      id: '/_app/divisions/$divisionId/matches'
+      path: '/matches'
+      fullPath: '/divisions/$divisionId/matches'
+      preLoaderRoute: typeof AppDivisionsDivisionIdMatchesRouteImport
+      parentRoute: typeof AppDivisionsDivisionIdRoute
+    }
+    '/_app/divisions/$divisionId/players': {
+      id: '/_app/divisions/$divisionId/players'
+      path: '/players'
+      fullPath: '/divisions/$divisionId/players'
+      preLoaderRoute: typeof AppDivisionsDivisionIdPlayersRouteImport
+      parentRoute: typeof AppDivisionsDivisionIdRoute
+    }
+    '/_app/divisions/$divisionId/settings': {
+      id: '/_app/divisions/$divisionId/settings'
+      path: '/settings'
+      fullPath: '/divisions/$divisionId/settings'
+      preLoaderRoute: typeof AppDivisionsDivisionIdSettingsRouteImport
+      parentRoute: typeof AppDivisionsDivisionIdRoute
     }
   }
 }
 
+interface AppDivisionsDivisionIdRouteChildren {
+  AppDivisionsDivisionIdGroupsRoute: typeof AppDivisionsDivisionIdGroupsRoute
+  AppDivisionsDivisionIdKoRoute: typeof AppDivisionsDivisionIdKoRoute
+  AppDivisionsDivisionIdMatchesRoute: typeof AppDivisionsDivisionIdMatchesRoute
+  AppDivisionsDivisionIdPlayersRoute: typeof AppDivisionsDivisionIdPlayersRoute
+  AppDivisionsDivisionIdSettingsRoute: typeof AppDivisionsDivisionIdSettingsRoute
+  AppDivisionsDivisionIdIndexRoute: typeof AppDivisionsDivisionIdIndexRoute
+}
+
+const AppDivisionsDivisionIdRouteChildren: AppDivisionsDivisionIdRouteChildren =
+  {
+    AppDivisionsDivisionIdGroupsRoute: AppDivisionsDivisionIdGroupsRoute,
+    AppDivisionsDivisionIdKoRoute: AppDivisionsDivisionIdKoRoute,
+    AppDivisionsDivisionIdMatchesRoute: AppDivisionsDivisionIdMatchesRoute,
+    AppDivisionsDivisionIdPlayersRoute: AppDivisionsDivisionIdPlayersRoute,
+    AppDivisionsDivisionIdSettingsRoute: AppDivisionsDivisionIdSettingsRoute,
+    AppDivisionsDivisionIdIndexRoute: AppDivisionsDivisionIdIndexRoute,
+  }
+
+const AppDivisionsDivisionIdRouteWithChildren =
+  AppDivisionsDivisionIdRoute._addFileChildren(
+    AppDivisionsDivisionIdRouteChildren,
+  )
+
+interface AppDivisionsRouteChildren {
+  AppDivisionsDivisionIdRoute: typeof AppDivisionsDivisionIdRouteWithChildren
+  AppDivisionsNewRoute: typeof AppDivisionsNewRoute
+  AppDivisionsIndexRoute: typeof AppDivisionsIndexRoute
+}
+
+const AppDivisionsRouteChildren: AppDivisionsRouteChildren = {
+  AppDivisionsDivisionIdRoute: AppDivisionsDivisionIdRouteWithChildren,
+  AppDivisionsNewRoute: AppDivisionsNewRoute,
+  AppDivisionsIndexRoute: AppDivisionsIndexRoute,
+}
+
+const AppDivisionsRouteWithChildren = AppDivisionsRoute._addFileChildren(
+  AppDivisionsRouteChildren,
+)
+
+interface AppRouteChildren {
+  AppDivisionsRoute: typeof AppDivisionsRouteWithChildren
+  AppHallRoute: typeof AppHallRoute
+  AppPlayersRoute: typeof AppPlayersRoute
+  AppResultsRoute: typeof AppResultsRoute
+  AppSettingsRoute: typeof AppSettingsRoute
+  AppIndexRoute: typeof AppIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppDivisionsRoute: AppDivisionsRouteWithChildren,
+  AppHallRoute: AppHallRoute,
+  AppPlayersRoute: AppPlayersRoute,
+  AppResultsRoute: AppResultsRoute,
+  AppSettingsRoute: AppSettingsRoute,
+  AppIndexRoute: AppIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  GroupsRoute: GroupsRoute,
-  KoRoute: KoRoute,
-  MatchesRoute: MatchesRoute,
-  PlayersRoute: PlayersRoute,
-  ResultsRoute: ResultsRoute,
-  ShowResultsRoute: ShowResultsRoute,
-  DivisionDivisionIdRoute: DivisionDivisionIdRoute,
-  DivisionCreateRoute: DivisionCreateRoute,
-  DivisionListRoute: DivisionListRoute,
-  DivisionIndexRoute: DivisionIndexRoute,
-  DivisionUpdateDivisionIdRoute: DivisionUpdateDivisionIdRoute,
+  AppRoute: AppRouteWithChildren,
+  DisplayRoute: DisplayRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

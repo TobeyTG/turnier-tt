@@ -1,5 +1,18 @@
 describe("app start", () => {
-  it("shows the start page", async () => {
-    await expect($("a=Spielklasse erstellen")).toBeDisplayed();
+  it("greets an empty tournament with the first step", async () => {
+    await expect($("div=Willkommen bei Turnier-TT")).toBeDisplayed();
+    await expect($("a*=Spielklasse erstellen")).toBeDisplayed();
+  });
+
+  it("has the sidebar sections", async () => {
+    for (const section of ["Übersicht", "Turnierhalle", "Spieler", "Spielklassen", "Ergebnisse", "Einstellungen"]) {
+      await expect($(`span=${section}`)).toBeExisting();
+    }
+  });
+
+  it("opens the command menu", async () => {
+    await $("button*=Suchen").click();
+    await expect($('[role="dialog"]')).toHaveText(expect.stringContaining("Turnierhalle"));
+    await browser.keys("Escape");
   });
 });

@@ -1,0 +1,119 @@
+import type { ReactNode } from "react";
+import { flexRender, type RowData, useTable } from "@tanstack/react-table";
+import { type DataColumn, type Features, features } from "./columns";
+import { ArrowDown, ArrowUp, ArrowUpDown, Search } from "lucide-react";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { cn } from "@/utils/cn";
+
+interface DataTableProps<T extends RowData> {
+  columns: DataColumn<T>[];
+  data: T[];
+  /** Global search text; pass it from a search param so it survives navigation. */
+  search?: string;
+  onSearchChange?: (search: string) => void;
+  toolbar?: ReactNode;
+  emptyText?: string;
+  onRowClick?: (row: T) => void;
+  isRowSelected?: (row: T) => boolean;
+  getRowId?: (row: T) => string;
+}
+
+export function DataTable<T extends RowData>({
+  columns,
+  data,
+  search,
+  onSearchChange,
+  toolbar,
+  emptyText = "Keine Einträge",
+  onRowClick,
+  isRowSelected,
+  getRowId,
+}: DataTableProps<T>) {
+  const table = useTable<Features, T>({
+    features,
+    data,
+    columns,
+    state: { globalFilter: search ?? "" },
+    globalFilterFn: "includesString",
+    getRowId: getRowId && ((row) => getRowId(row)),
+  });
+  const rows = table.getRowModel().rows;
+
+  return (
+    <div className="flex min-h-0 flex-col gap-3">
+      {(onSearchChange || toolbar) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {onSearchChange && (
+            <InputGroup className="w-64">
+              <InputGroupAddon>
+                <Search />
+              </InputGroupAddon>
+              <InputGroupInput
+                placeholder="Suchen…"
+                value={search ?? ""}
+                onChange={(event) => onSearchChange(event.target.value)}
+              />
+            </InputGroup>
+          )}
+          {toolbar}
+        </div>
+      )}
+      <div className="min-h-0 overflow-auto rounded-xl border">
+        <Table>
+          <TableHeader className="sticky top-0 z-10 bg-background">
+            {table.getHeaderGroups().map((group) => (
+              <TableRow key={group.id}>
+                {group.headers.map((header) => {
+                  const sorted = header.column.getIsSorted();
+                  const SortIcon = sorted === "asc" ? ArrowUp : sorted === "desc" ? ArrowDown : ArrowUpDown;
+                  return (
+                    <TableHead key={header.id} className={header.column.columnDef.meta?.className}>
+                      {header.isPlaceholder ? null : header.column.getCanSort() ? (
+                        <button
+                          type="button"
+                          className="inline-flex items-center gap-1 hover:text-foreground"
+                          onClick={header.column.getToggleSortingHandler()}
+                        >
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          <SortIcon className={cn("size-3.5", !sorted && "opacity-40")} />
+                        </button>
+                      ) : (
+                        flexRender(header.column.columnDef.header, header.getContext())
+                      )}
+                    </TableHead>
+                  );
+                })}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody>
+            {rows.map((row) => (
+              <TableRow
+                key={row.id}
+                data-state={isRowSelected?.(row.original) ? "selected" : undefined}
+                className={cn(onRowClick && "cursor-pointer")}
+                onClick={onRowClick && (() => onRowClick(row.original))}
+              >
+                {row.getVisibleCells().map((cell) => (
+                  <TableCell key={cell.id} className={cell.column.columnDef.meta?.className}>
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        {rows.length === 0 && (
+          <Empty className="py-10">
+            <EmptyHeader>
+              <EmptyTitle>{emptyText}</EmptyTitle>
+              {search && <EmptyDescription>Kein Treffer für „{search}“.</EmptyDescription>}
+            </EmptyHeader>
+          </Empty>
+        )}
+      </div>
+    </div>
+  );
+}

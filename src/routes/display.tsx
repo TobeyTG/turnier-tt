@@ -1,0 +1,60 @@
+import { useEffect, useState } from "react";
+import { useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+import { GroupCard } from "@/features/groups/GroupCard";
+import { Bracket } from "@/features/ko/Bracket";
+import { divisionsQuery, groupsQuery } from "@/queries";
+import type { Division, Group } from "@/types/db";
+
+export const Route = createFileRoute("/display")({
+  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(divisionsQuery),
+  component: Display,
+});
+
+const SLIDE_MS = 30_000;
+const GROUPS_PER_SLIDE = 4;
+
+type Slide = { division: Division; groups?: Group[] };
+
+/** Second screen: cycles through every Spielklasse, four groups or the bracket per slide. */
+function Display() {
+  const { data: divisions } = useSuspenseQuery(divisionsQuery);
+  const groupsPerDivision = useSuspenseQueries({ queries: divisions.map((d) => groupsQuery(d.id)) });
+  const [slide, setSlide] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setSlide((value) => value + 1), SLIDE_MS);
+    return () => clearInterval(id);
+  }, []);
+
+  const slides: Slide[] = divisions.flatMap((division, index) => {
+    const groups = groupsPerDivision[index].data;
+    if (division.phase === "ko") return [{ division }];
+    return Array.from({ length: Math.ceil(groups.length / GROUPS_PER_SLIDE) }, (_, page) => ({
+      division,
+      groups: groups.slice(page * GROUPS_PER_SLIDE, (page + 1) * GROUPS_PER_SLIDE),
+    }));
+  });
+  if (slides.length === 0)
+    return <div className="grid h-screen place-items-center text-2xl text-muted-foreground">Turnier-TT</div>;
+  const { division, groups } = slides[slide % slides.length];
+
+  return (
+    <div className="flex h-screen flex-col bg-background p-8">
+      <h1 className="mb-8 text-center font-heading text-4xl font-semibold">{division.name}</h1>
+      <div className="flex-1">
+        {groups ? (
+          <div className="grid grid-cols-2 gap-6">
+            {groups.map((group) => (
+              <GroupCard key={group.id} group={group} qualifying={division.qualifying_places ?? 0} />
+            ))}
+          </div>
+        ) : (
+          <Bracket divisionId={division.id} />
+        )}
+      </div>
+      <div className="mx-auto mt-8 h-1.5 w-3/5 overflow-hidden rounded-full bg-muted">
+        <div key={slide} className="h-full animate-slide-progress bg-primary" />
+      </div>
+    </div>
+  );
+}

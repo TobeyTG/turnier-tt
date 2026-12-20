@@ -1,15 +1,25 @@
-import { createRootRoute, Outlet } from "@tanstack/react-router";
-import Header from "@/components/Navigation/Header";
-import Footer from "@/components/Navigation/Footer";
+import type { QueryClient } from "@tanstack/react-query";
+import { createRootRouteWithContext, Link, Outlet } from "@tanstack/react-router";
 import { Toaster } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   component: () => (
     <>
-      <Header />
-      <Toaster position="top-center" richColors={true} />
       <Outlet />
-      <Footer />
+      <Toaster position="top-center" richColors />
     </>
+  ),
+  notFoundComponent: () => (
+    <Empty>
+      <EmptyHeader>
+        <EmptyTitle>Nicht gefunden</EmptyTitle>
+        <EmptyDescription>Diese Seite oder dieser Eintrag existiert nicht (mehr).</EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Button render={<Link to="/" />}>Zur Übersicht</Button>
+      </EmptyContent>
+    </Empty>
   ),
 });

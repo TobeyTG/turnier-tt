@@ -1,0 +1,86 @@
+import { Suspense } from "react";
+import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { commands } from "@/bindings";
+import { ConfirmButton } from "@/components/ConfirmButton";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
+import { playerDivisionIdsQuery, playersQuery } from "@/queries";
+import { PlayerForm } from "./PlayerForm";
+import { formValuesOf } from "./schema";
+
+interface PlayerSheetProps {
+  /** `"new"` to create, a player id to edit, undefined when closed. */
+  player: number | "new" | undefined;
+  onClose: () => void;
+}
+
+export function PlayerSheet({ player, onClose }: PlayerSheetProps) {
+  return (
+    <Sheet open={player !== undefined} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+        <SheetHeader>
+          <SheetTitle>{player === "new" ? "Neuer Spieler" : "Spieler bearbeiten"}</SheetTitle>
+          <SheetDescription>Stammdaten und Spielklassen</SheetDescription>
+        </SheetHeader>
+        <div className="px-4">
+          <Suspense fallback={<Skeleton className="h-96" />}>
+            {player === "new" && <NewPlayer onSaved={onClose} />}
+            {typeof player === "number" && <EditPlayer key={player} playerId={player} onSaved={onClose} />}
+          </Suspense>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function NewPlayer({ onSaved }: { onSaved: () => void }) {
+  return (
+    <PlayerForm
+      defaultValues={formValuesOf(undefined, [])}
+      submitLabel="Spieler anlegen"
+      onSubmit={async ({ division_ids, ...player }) => {
+        await commands.savePlayer(null, { ...player, club: player.club || null }, division_ids);
+        toast.success("Spieler wurde erstellt");
+        onSaved();
+      }}
+    />
+  );
+}
+
+function EditPlayer({ playerId, onSaved }: { playerId: number; onSaved: () => void }) {
+  const { data: player } = useQuery({ ...playersQuery, select: (players) => players.find((p) => p.id === playerId) });
+  const { data: divisionIds } = useSuspenseQuery(playerDivisionIdsQuery(playerId));
+  const remove = useMutation({
+    mutationFn: () => commands.deletePlayerById(playerId),
+    onSuccess: () => {
+      toast.success("Spieler wurde gelöscht");
+      onSaved();
+    },
+  });
+  if (!player) return null;
+
+  return (
+    <>
+      <PlayerForm
+        defaultValues={formValuesOf(player, divisionIds)}
+        submitLabel="Speichern"
+        onSubmit={async ({ division_ids, ...values }) => {
+          await commands.savePlayer(playerId, { ...values, club: values.club || null }, division_ids);
+          toast.success("Spieler wurde aktualisiert");
+          onSaved();
+        }}
+      />
+      <SheetFooter className="px-0">
+        <ConfirmButton
+          title={`${player.first_name} ${player.last_name} löschen?`}
+          description="Der Spieler wird aus allen Spielklassen, Gruppen und Spielen entfernt."
+          confirmLabel="Löschen"
+          onConfirm={() => remove.mutate()}
+        >
+          Spieler löschen
+        </ConfirmButton>
+      </SheetFooter>
+    </>
+  );
+}

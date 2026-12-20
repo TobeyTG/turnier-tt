@@ -21,6 +21,7 @@ export const commands = {
 	getPlayerDivisionByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<PlayerDivision_Serialize[]>("get_player_division_by_division_id", { divisionId }, options),
 	updatePlayerDivision: (playerId: number, divisionId: number, isPresent: boolean, setPosition: number | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("update_player_division", { playerId, divisionId, isPresent, setPosition }, options),
 	setBestPlayers: (divisionId: number, count: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_best_players", { divisionId, count }, options),
+	getParticipants: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Participant_Serialize[]>("get_participants", { divisionId }, options),
 	getGroupsByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Group_Serialize[]>("get_groups_by_division_id", { divisionId }, options),
 	getGroupById: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<Group_Serialize | null>("get_group_by_id", { id }, options),
 	getGroupStandings: (groupId: number, options?: InvokeOptions) => __TAURI_INVOKE<GroupStanding_Serialize[]>("get_group_standings", { groupId }, options),
@@ -39,6 +40,7 @@ export const commands = {
 	getMatchesByDivisionIdNotDone: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_matches_by_division_id_not_done", { divisionId }, options),
 	getMatchesByDivisionIdDone: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_matches_by_division_id_done", { divisionId }, options),
 	assignTable: (matchId: number, table: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("assign_table", { matchId, table }, options),
+	getMatch: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize>("get_match", { id }, options),
 	getKoMatchesByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_ko_matches_by_division_id", { divisionId }, options),
 	previewResult: (matchId: number, input: string, options?: InvokeOptions) => __TAURI_INVOKE<ResultPreview_Serialize>("preview_result", { matchId, input }, options),
 	enterResult: (matchId: number, input: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("enter_result", { matchId, input }, options),
@@ -256,6 +258,20 @@ export type Match_Serialize = {
 	parent_match_id: number | null,
 	round: number | null,
 	done: boolean,
+};
+
+export type Participant = Participant_Serialize | Participant_Deserialize;
+
+export type Participant_Deserialize = {
+	player: Player_Deserialize,
+	is_present: boolean,
+	set_position?: number | null,
+};
+
+export type Participant_Serialize = {
+	player: Player_Serialize,
+	is_present: boolean,
+	set_position: number | null,
 };
 
 export type Player = Player_Serialize | Player_Deserialize;

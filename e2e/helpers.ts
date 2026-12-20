@@ -17,6 +17,12 @@ export async function goTo(path: string) {
   }, path);
 }
 
+/** The form control a visible `<label>` points to. */
+export async function byLabel(label: string) {
+  const id = await $(`label=${label}`).getAttribute("for");
+  return $(`[id="${id}"]`);
+}
+
 /** Picks an option of a Base UI select; `trigger` finds the select's button. */
 export async function choose(trigger: ChainablePromiseElement, option: string) {
   await trigger.click();
