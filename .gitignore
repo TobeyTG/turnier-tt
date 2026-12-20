@@ -25,7 +25,8 @@ out
 *.sw?
 
 # Tauri app ignore
-src-tauri/gen
+**/src-tauri/gen
+**/src-tauri/target
 
 # Per plugin ignore
 plugin/permissions/schemas
