@@ -252,7 +252,12 @@ async fn sync_matches(txn: &DatabaseTransaction, group: &group::Model) -> Result
 
     let mut players = GroupPlayerService::players_in_group(txn, group.id).await?;
     players.sort_by_key(|p| std::cmp::Reverse(p.ttr));
-    let ids: Vec<i32> = players.iter().map(|p| p.id).collect();
+    let ids = draw::club_mates_first(
+        &players
+            .iter()
+            .map(|p| (p.id, p.club.as_deref()))
+            .collect::<Vec<_>>(),
+    );
     let missing: Vec<r#match::ActiveModel> = draw::round_robin(&ids)
         .into_iter()
         .filter(|p| !existing.contains(&pair(p.player1, p.player2)))

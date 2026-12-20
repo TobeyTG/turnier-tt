@@ -106,6 +106,37 @@ pub fn round_robin(players: &[i32]) -> Vec<Pairing> {
     pairings
 }
 
+/// Orders a group for [`round_robin`] so that players of the same club meet in round 1
+/// (DTTB rule): club mates take the slots the circle method pairs first, everyone else keeps
+/// their order. `players` is `(id, club)` in seeding order.
+pub fn club_mates_first(players: &[(i32, Option<&str>)]) -> Vec<i32> {
+    let len = players.len();
+    // With an odd count, slot 0 rests in round 1.
+    let mut round_one = (len % 2..len / 2 + len % 2).map(|i| (i, len - 1 - i + len % 2));
+    let mut slots: Vec<Option<i32>> = vec![None; len];
+    let mut placed = vec![false; len];
+    for i in 0..len {
+        let Some(club) = players[i].1.filter(|_| !placed[i]) else {
+            continue;
+        };
+        let Some(j) = (i + 1..len).find(|&j| !placed[j] && players[j].1 == Some(club)) else {
+            continue;
+        };
+        let Some((a, b)) = round_one.next() else {
+            break;
+        };
+        slots[a] = Some(players[i].0);
+        slots[b] = Some(players[j].0);
+        placed[i] = true;
+        placed[j] = true;
+    }
+    let mut rest = (0..len).filter(|&i| !placed[i]).map(|i| players[i].0);
+    slots
+        .into_iter()
+        .map(|slot| slot.or_else(|| rest.next()).expect("one slot per player"))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -206,5 +237,33 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn club_mates_meet_in_round_one() {
+        let round_one = |players: &[(i32, Option<&str>)]| -> HashSet<(i32, i32)> {
+            round_robin(&club_mates_first(players))
+                .into_iter()
+                .filter(|p| p.round == 1)
+                .map(|p| (p.player1.min(p.player2), p.player1.max(p.player2)))
+                .collect()
+        };
+        let even = [
+            (1, Some("A")),
+            (2, Some("B")),
+            (3, Some("A")),
+            (4, Some("C")),
+        ];
+        assert_eq!(round_one(&even), HashSet::from([(1, 3), (2, 4)]));
+        let odd = [
+            (1, Some("A")),
+            (2, Some("B")),
+            (3, Some("B")),
+            (4, Some("A")),
+            (5, None),
+        ];
+        assert_eq!(round_one(&odd), HashSet::from([(1, 4), (2, 3)]));
+        let none = [(1, None), (2, Some("X")), (3, Some("Y"))];
+        assert_eq!(club_mates_first(&none), vec![1, 2, 3]);
     }
 }
