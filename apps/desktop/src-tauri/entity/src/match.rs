@@ -28,6 +28,7 @@ pub struct Model {
     /// Unix seconds; `None` for byes and matches finished before this was recorded.
     #[specta(type = Option<f64>)]
     pub finished_at: Option<i64>,
+    pub sheet_printed: bool,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

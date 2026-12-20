@@ -106,8 +106,8 @@ More detail on MKTT functions will be added as it comes in.
 | MKTT                                                                          | Turnier-TT | Notes                                                                                |
 | ----------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------ |
 | Score sheet on call, several formats                                          | 🟡         | One format, Windows only                                                             |
-| Print score sheets in advance: per group, per round, all unprinted (KO)       | 🟡         | "Zettel" per Spielklasse: every open match with both players; no printed marker      |
-| Mark printed sheets, reprint from context menu                                | ❌         |                                                                                      |
+| Print score sheets in advance: per group, per round, all unprinted (KO)       | 🟡         | "Zettel" per Spielklasse: open matches not printed yet, or all                       |
+| Mark printed sheets, reprint from context menu                                | ✅         | Printing marks them; tables reprint from their menu                                  |
 | Group table printout (portrait ≤ 9 players, landscape ≥ 10), group match plan | 🟡         | "Drucken" per Spielklasse: tables with match plan and results; no orientation switch |
 | KO bracket printout                                                           | 🟡         | On the same print page; very large brackets may not fit one sheet                    |
 | Participant list, placement list                                              | ✅         | Per Spielklasse on the print page; places 1–4 also on the KO tab                     |

@@ -55,6 +55,8 @@ export const commands = {
 	enterWalkover: (matchId: number, winner: Side, options?: InvokeOptions) => __TAURI_INVOKE<null>("enter_walkover", { matchId, winner }, options),
 	/** The player withdrew (injury) and loses all remaining matches by walkover. Cannot be undone. */
 	withdrawPlayer: (divisionId: number, playerId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("withdraw_player", { divisionId, playerId }, options),
+	/** Remembers that these score sheets went to the printer. */
+	markSheetsPrinted: (matchIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<null>("mark_sheets_printed", { matchIds }, options),
 	truncateAllTables: (options?: InvokeOptions) => __TAURI_INVOKE<null>("truncate_all_tables", undefined, options),
 	backupDatabase: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("backup_database", { path }, options),
 	/** Replaces the whole tournament with the backup at `path`. */
@@ -317,6 +319,7 @@ export type Match_Deserialize = {
 	third_place: boolean,
 	/**  Unix seconds; `None` for byes and matches finished before this was recorded. */
 	finished_at?: number | null,
+	sheet_printed: boolean,
 };
 
 export type Match_Serialize = {
@@ -338,6 +341,7 @@ export type Match_Serialize = {
 	third_place: boolean,
 	/**  Unix seconds; `None` for byes and matches finished before this was recorded. */
 	finished_at: number | null,
+	sheet_printed: boolean,
 };
 
 export type Participant = Participant_Serialize | Participant_Deserialize;

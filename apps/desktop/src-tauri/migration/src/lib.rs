@@ -20,6 +20,7 @@ mod m20261220_000005_add_withdrawn;
 mod m20261220_000006_add_start_number;
 mod m20261220_000007_add_finished_at;
 mod m20261220_000008_add_cup_system;
+mod m20261220_000009_add_sheet_printed;
 
 pub struct Migrator;
 
@@ -45,6 +46,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261220_000006_add_start_number::Migration),
             Box::new(m20261220_000007_add_finished_at::Migration),
             Box::new(m20261220_000008_add_cup_system::Migration),
+            Box::new(m20261220_000009_add_sheet_printed::Migration),
         ]
     }
 }

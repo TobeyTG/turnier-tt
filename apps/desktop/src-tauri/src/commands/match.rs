@@ -93,6 +93,19 @@ pub async fn withdraw_player(
     Ok(())
 }
 
+/// Remembers that these score sheets went to the printer.
+#[tauri::command]
+pub async fn mark_sheets_printed(state: State<'_, AppState>, match_ids: Vec<i32>) -> AppResult<()> {
+    use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, sea_query::Expr};
+    entity::r#match::Entity::update_many()
+        .col_expr(entity::r#match::Column::SheetPrinted, Expr::value(true))
+        .filter(entity::r#match::Column::Id.is_in(match_ids))
+        .exec(state.db.as_ref())
+        .await?;
+    state.changed();
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn get_match(state: State<'_, AppState>, id: i32) -> AppResult<MatchDetails> {
     Ok(MatchService::get_match_by_id(&state.db, id).await?)

@@ -21,7 +21,13 @@ interface TableCardProps {
 export function TableCard({ number, match, locked, printer, onToggleLock, onOpen }: TableCardProps) {
   const { setNodeRef, isOver } = useDroppable({ id: `table-${number}`, disabled: locked || !!match });
   const release = useMutation({ mutationFn: (matchId: number) => commands.assignTable(matchId, null) });
-  const reprint = useMutation({ mutationFn: (matchId: number) => printMatchSheet(matchId, printer) });
+  // Without a printer set up (it is Windows only), the sheet opens to print through the system dialog.
+  const reprint = useMutation({
+    mutationFn: (matchId: number) =>
+      printer
+        ? printMatchSheet(matchId, printer)
+        : commands.createWindow(`/sheets?match=${matchId}`, `sheet-${matchId}`, "Schiedsrichterzettel"),
+  });
 
   const actions = [
     match && { label: "Spiel zurücknehmen", onSelect: () => release.mutate(match.match.id) },
