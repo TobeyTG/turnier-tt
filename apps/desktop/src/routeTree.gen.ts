@@ -17,6 +17,7 @@ import { Route as AppHallRouteImport } from './routes/_app/hall'
 import { Route as AppPlayersRouteImport } from './routes/_app/players'
 import { Route as AppResultsRouteImport } from './routes/_app/results'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as CertificatesDivisionIdRouteImport } from './routes/certificates.$divisionId'
 import { Route as PrintDivisionIdRouteImport } from './routes/print.$divisionId'
 import { Route as AppDivisionsIndexRouteImport } from './routes/_app/divisions/index'
 import { Route as AppDivisionsDivisionIdRouteImport } from './routes/_app/divisions/$divisionId'
@@ -67,6 +68,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => AppRoute,
+} as any)
+const CertificatesDivisionIdRoute = CertificatesDivisionIdRouteImport.update({
+  id: '/certificates/$divisionId',
+  path: '/certificates/$divisionId',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const PrintDivisionIdRoute = PrintDivisionIdRouteImport.update({
   id: '/print/$divisionId',
@@ -139,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/players': typeof AppPlayersRoute
   '/results': typeof AppResultsRoute
   '/settings': typeof AppSettingsRoute
+  '/certificates/$divisionId': typeof CertificatesDivisionIdRoute
   '/print/$divisionId': typeof PrintDivisionIdRoute
   '/divisions/$divisionId': typeof AppDivisionsDivisionIdRouteWithChildren
   '/divisions/new': typeof AppDivisionsNewRoute
@@ -157,6 +164,7 @@ export interface FileRoutesByTo {
   '/players': typeof AppPlayersRoute
   '/results': typeof AppResultsRoute
   '/settings': typeof AppSettingsRoute
+  '/certificates/$divisionId': typeof CertificatesDivisionIdRoute
   '/print/$divisionId': typeof PrintDivisionIdRoute
   '/': typeof AppIndexRoute
   '/divisions/new': typeof AppDivisionsNewRoute
@@ -178,6 +186,7 @@ export interface FileRoutesById {
   '/_app/players': typeof AppPlayersRoute
   '/_app/results': typeof AppResultsRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/certificates/$divisionId': typeof CertificatesDivisionIdRoute
   '/print/$divisionId': typeof PrintDivisionIdRoute
   '/_app/': typeof AppIndexRoute
   '/_app/divisions/$divisionId': typeof AppDivisionsDivisionIdRouteWithChildren
@@ -201,6 +210,7 @@ export interface FileRouteTypes {
     | '/players'
     | '/results'
     | '/settings'
+    | '/certificates/$divisionId'
     | '/print/$divisionId'
     | '/divisions/$divisionId'
     | '/divisions/new'
@@ -219,6 +229,7 @@ export interface FileRouteTypes {
     | '/players'
     | '/results'
     | '/settings'
+    | '/certificates/$divisionId'
     | '/print/$divisionId'
     | '/'
     | '/divisions/new'
@@ -239,6 +250,7 @@ export interface FileRouteTypes {
     | '/_app/players'
     | '/_app/results'
     | '/_app/settings'
+    | '/certificates/$divisionId'
     | '/print/$divisionId'
     | '/_app/'
     | '/_app/divisions/$divisionId'
@@ -256,6 +268,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   DisplayRoute: typeof DisplayRoute
+  CertificatesDivisionIdRoute: typeof CertificatesDivisionIdRoute
   PrintDivisionIdRoute: typeof PrintDivisionIdRoute
 }
 
@@ -316,6 +329,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings'
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/certificates/$divisionId': {
+      id: '/certificates/$divisionId'
+      path: '/certificates/$divisionId'
+      fullPath: '/certificates/$divisionId'
+      preLoaderRoute: typeof CertificatesDivisionIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/print/$divisionId': {
       id: '/print/$divisionId'
@@ -462,6 +482,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   DisplayRoute: DisplayRoute,
+  CertificatesDivisionIdRoute: CertificatesDivisionIdRoute,
   PrintDivisionIdRoute: PrintDivisionIdRoute,
 }
 export const routeTree = rootRouteImport

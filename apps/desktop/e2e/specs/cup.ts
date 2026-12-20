@@ -39,5 +39,7 @@ describe("Cup-System", () => {
     await goTo(`/print/${divisionId}`);
     await expect($("h2=Cup nach Runde 6 von 6")).toBeDisplayed();
     await expect($$('[aria-label="Cup-Tabelle"] tbody tr')).toBeElementsArrayOfSize(9);
+    await goTo(`/certificates/${divisionId}`);
+    await expect($$('[aria-label="Urkunde"]')).toBeElementsArrayOfSize(4);
   });
 });

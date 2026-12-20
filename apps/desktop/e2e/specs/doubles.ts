@@ -69,6 +69,11 @@ describe("doubles", () => {
       (m) => m.match.parent_match_id === null,
     )!;
     expect(final.match.done).toBe(true);
+
+    // Places 1, 2, 3, 3, two players each.
+    await goTo(`/certificates/${divisionId}`);
+    await expect($$('[aria-label="Urkunde"]')).toBeElementsArrayOfSize(8);
+    await expect($$("p=1. Platz")).toBeElementsArrayOfSize(2);
     expect(final.partner1).not.toBeNull();
     expect(final.partner2).not.toBeNull();
   });

@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { Printer } from "lucide-react";
+import { Award, Printer } from "lucide-react";
 import { z } from "zod";
 import { commands } from "@/bindings";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -42,6 +42,19 @@ function DivisionLayout() {
         >
           <Printer />
           Drucken
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() =>
+            commands.createWindow(
+              `/certificates/${divisionId}`,
+              `certificates-${divisionId}`,
+              `Urkunden – ${division.name}`,
+            )
+          }
+        >
+          <Award />
+          Urkunden
         </Button>
       </PageHeader>
       <DivisionTabs divisionId={divisionId} cup={division.cup_system} />
