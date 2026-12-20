@@ -1,0 +1,150 @@
+---
+import { render } from "astro:content";
+import Header from "../../components/Header.astro";
+import { chapters, pdf } from "../../handbuch";
+import Base from "../../layouts/Base.astro";
+import "../../styles/handbuch.css";
+
+export async function getStaticPaths() {
+  const list = await chapters();
+  return list.map((chapter, i) => ({
+    params: { slug: chapter.slug },
+    props: { chapter, list, prev: list[i - 1], next: list[i + 1] },
+  }));
+}
+
+const { chapter, list, prev, next } = Astro.props;
+const { Content } = await render(chapter.entry);
+---
+
+<Base title={`${chapter.entry.data.title} – Handbuch – Turnier-TT`} description={chapter.entry.data.lead}>
+  <Header />
+  <div class="wrap layout">
+    <nav class="side" aria-label="Kapitel">
+      <a class="home" href="/handbuch/">
+        Handbuch
+      </a>
+      <ol>
+        {list.map((c) => (
+          <li>
+            <a href={`/handbuch/${c.slug}/`} aria-current={c.slug === chapter.slug ? "page" : undefined}>
+              {c.entry.data.title}
+            </a>
+          </li>
+        ))}
+      </ol>
+      <a class="pdf" href={pdf} download>
+        PDF herunterladen
+      </a>
+    </nav>
+
+    <article>
+      <p class="no">Kapitel {chapter.no}</p>
+      <h1>{chapter.entry.data.title}</h1>
+      <p class="lead">{chapter.entry.data.lead}</p>
+      <div class="prose">
+        <Content />
+      </div>
+      <footer class="pager">
+        {prev ? <a href={`/handbuch/${prev.slug}/`}>← {prev.entry.data.title}</a> : <span />}
+        {next && <a href={`/handbuch/${next.slug}/`}>{next.entry.data.title} →</a>}
+      </footer>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: 4rem;
+    padding: 3rem 0 6rem;
+  }
+
+  .side {
+    position: sticky;
+    top: 2rem;
+    align-self: start;
+    font-size: 0.92rem;
+  }
+
+  .side ol {
+    margin: 0.75rem 0 1.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .side li a {
+    display: block;
+    padding: 0.3rem 0 0.3rem 0.75rem;
+    border-left: 2px solid var(--border);
+    color: var(--muted-foreground);
+    text-decoration: none;
+  }
+
+  .side li a:hover {
+    color: var(--foreground);
+  }
+
+  .side li a[aria-current] {
+    border-color: var(--primary);
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  .home {
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .pdf {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  article {
+    max-width: 46rem;
+  }
+
+  .no {
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  h1 {
+    margin-top: 0.3rem;
+    font-size: clamp(2rem, 5vw, 2.8rem);
+  }
+
+  .lead {
+    margin: 1rem 0 2rem;
+    font-size: 1.15rem;
+    color: var(--muted-foreground);
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .pager a {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  @media (max-width: 52rem) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    .side {
+      position: static;
+    }
+  }
+</style>

@@ -1,0 +1,341 @@
+---
+import Header from "../components/Header.astro";
+import Base from "../layouts/Base.astro";
+
+const repo = "https://github.com/TobeyTG/turnier-tt";
+const download = `${repo}/releases/latest`;
+
+const points = [
+  {
+    title: "Open Source",
+    text: "Der Quellcode ist öffentlich. Jeder kann reinschauen, Fehler melden und mitbauen.",
+  },
+  {
+    title: "Kostenlos",
+    text: "Keine Lizenz, kein Abo, keine Profi-Version. Für jeden Verein, für jedes Turnier.",
+  },
+  {
+    title: "Was du von MKTT kennst",
+    text: "Gruppen, KO, Cup-System, Doppel, Zettel, Urkunden, zweiter Bildschirm: das meiste ist schon drin.",
+  },
+];
+
+const features = [
+  "Gruppen mit TTR-Setzliste",
+  "Gruppe → KO, nur KO, direkt ins KO",
+  "Spiel um Platz 3 und alle Plätze",
+  "Cup-System mit Buchholz",
+  "Endrunde und Trostrunde",
+  "Einzel, Doppel und Mixed",
+  "Schiedsrichterzettel",
+  "Tabellen und KO-Baum drucken",
+  "Urkunden",
+  "Zweiter Bildschirm für die Halle",
+  "Live-Ergebnisse im Netz",
+  "Kasse und Startgeld",
+  "CSV-Import",
+  "Läuft offline",
+  "Sicherung und Wiederherstellung",
+  "Rückfrage vor jedem Löschen",
+];
+---
+
+<Base
+  title="Turnier-TT – kostenlose Open-Source-Turniersoftware für Tischtennis"
+  description="Turnier-TT kann das meiste, was du von MKTT kennst – kostenlos und Open Source. Gruppen, KO, Cup-System, Doppel, Schiedsrichterzettel, Urkunden und Live-Ergebnisse."
+>
+  <Header />
+
+  <main>
+    <section class="wrap hero">
+      <div class="copy">
+        <h1>
+          Turniersoftware für Tischtennis.
+          <br />
+          <span>Offen für alle.</span>
+        </h1>
+        <p class="lead">
+          Turnier-TT kann das meiste, was du von MKTT kennst – ist aber kostenlos und Open Source. Von der Meldung bis
+          zur Urkunde, offline in der Halle und live im Netz.
+        </p>
+        <div class="actions">
+          <a class="button" href={download}>
+            Kostenlos herunterladen
+          </a>
+          <a class="button outline" href={repo}>
+            Auf GitHub ansehen
+          </a>
+        </div>
+        <p class="meta">Windows · macOS · Linux</p>
+      </div>
+      <div class="juggle" aria-hidden="true">
+        <span class="ball"></span>
+        <img class="paddle" src="/logo-mark.svg" alt="" />
+      </div>
+    </section>
+
+    <section class="wrap points">
+      {points.map((p) => (
+        <div>
+          <h3>{p.title}</h3>
+          <p>{p.text}</p>
+        </div>
+      ))}
+    </section>
+
+    <section class="wrap split">
+      <h2>Die Zukunft ist offen.</h2>
+      <div class="text">
+        <p>
+          Geschlossene Software hängt an einer Person oder einer Firma. Hört die auf, steht dein Verein ohne Updates da
+          – und deine Turnierdaten in einem Format, das niemand mehr lesen kann.
+        </p>
+        <p>
+          Offener Code gehört allen. Er kann geprüft, verbessert und weitergegeben werden. Heute und in zehn Jahren.
+        </p>
+      </div>
+    </section>
+
+    <section class="wrap split">
+      <h2>Das ist drin.</h2>
+      <div>
+        <ul class="features">
+          {features.map((f) => (
+            <li>{f}</li>
+          ))}
+        </ul>
+        <p class="meta">In Arbeit: click-TT-Import, Mannschaftsturniere, Zeitplan.</p>
+      </div>
+    </section>
+
+    <section class="wrap final">
+      <img src="/logo-mark.svg" alt="" width="64" height="64" />
+      <h2>Probier es beim nächsten Turnier.</h2>
+      <a class="button" href={download}>
+        Kostenlos herunterladen
+      </a>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    Turnier-TT · Open Source · <a href="/handbuch/">Handbuch</a> · <a href={repo}>GitHub</a>
+  </footer>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 3rem;
+    padding: 5rem 0 4rem;
+  }
+
+  /* The logo's paddle keeps a ball up: the ball lands on the top of the blade, the paddle taps back. */
+  .juggle {
+    position: relative;
+    width: 17rem;
+    height: 27rem;
+  }
+
+  .paddle {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    transform-origin: 15% 90%;
+    animation: tap 1.1s infinite;
+  }
+
+  .ball {
+    position: absolute;
+    top: 8.7rem;
+    left: calc(61% - 1.1rem);
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: var(--primary);
+    transform-origin: 50% 100%;
+    animation: bounce 1.1s infinite;
+  }
+
+  @keyframes bounce {
+    0%,
+    100% {
+      translate: 0 0;
+      scale: 1.15 0.85;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+    }
+    8% {
+      scale: 1;
+    }
+    50% {
+      translate: 0 -8rem;
+      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+    }
+  }
+
+  @keyframes tap {
+    0%,
+    100% {
+      rotate: -3deg;
+    }
+    50% {
+      rotate: 1deg;
+    }
+  }
+
+  h1 {
+    max-width: 48rem;
+    font-size: clamp(2.5rem, 6.5vw, 4.5rem);
+  }
+
+  h1 span {
+    color: var(--primary);
+  }
+
+  .lead {
+    max-width: 38rem;
+    margin: 1.75rem 0 2.25rem;
+    font-size: 1.2rem;
+    color: var(--muted-foreground);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .button {
+    padding: 0.8rem 1.4rem;
+    border-radius: 0.45rem;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s;
+  }
+
+  .button:hover {
+    background: oklch(0.448 0.119 151.328);
+  }
+
+  .button.outline {
+    background: none;
+    color: var(--foreground);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
+  .button.outline:hover {
+    background: var(--muted);
+  }
+
+  .meta {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    color: var(--muted-foreground);
+  }
+
+  .points {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.5rem;
+    padding: 3rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .points h3::before {
+    content: "";
+    display: block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background: var(--logo-green);
+  }
+
+  .points p,
+  .text {
+    color: var(--muted-foreground);
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 2.5rem;
+    padding: 5rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  h2 {
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+  }
+
+  .text {
+    display: grid;
+    gap: 1rem;
+    font-size: 1.15rem;
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .features li {
+    display: flex;
+    gap: 0.7rem;
+    align-items: baseline;
+  }
+
+  .features li::before {
+    content: "";
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--primary);
+    translate: 0 -0.1em;
+  }
+
+  .final {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 6rem 0;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .footer {
+    padding: 2rem 0 3rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: var(--muted-foreground);
+  }
+
+  @media (max-width: 48rem) {
+    .points,
+    .split,
+    .features {
+      grid-template-columns: 1fr;
+    }
+    .hero {
+      grid-template-columns: 1fr;
+      padding: 3.5rem 0 4rem;
+    }
+    .juggle {
+      display: none;
+    }
+  }
+</style>

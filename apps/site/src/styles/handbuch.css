@@ -1,0 +1,179 @@
+/* Chapter text of the manual, on the web and in the PDF. `code` is a button or field name of the app; `code.raw` is something you type. */
+.prose {
+  counter-reset: fig;
+}
+
+.prose h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.5rem;
+}
+
+.prose h3 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose table,
+.prose blockquote,
+.prose figure {
+  margin: 0 0 1rem;
+}
+
+.prose ul {
+  padding-left: 1.25rem;
+}
+
+.prose li {
+  margin-bottom: 0.35rem;
+}
+
+.prose ol {
+  list-style: none;
+  padding: 0;
+  counter-reset: step;
+}
+
+.prose ol > li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 2.2rem;
+  break-inside: avoid;
+}
+
+.prose ol > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0.1em;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--primary);
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3rem;
+  text-align: center;
+}
+
+.prose code {
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--border);
+  border-radius: 0.3rem;
+  background: oklch(0.985 0 0);
+  font-family: var(--font-sans);
+  font-size: 0.88em;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.prose code.raw {
+  border: 0;
+  padding: 0;
+  background: none;
+  font-family: ui-monospace, monospace;
+  color: var(--primary);
+}
+
+.prose kbd {
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 0.3rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.82em;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95em;
+  break-inside: avoid;
+}
+
+.prose th {
+  text-align: left;
+  font-size: 0.78em;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  padding: 0 1rem 0.4rem 0;
+  border-bottom: 1px solid var(--foreground);
+}
+
+.prose td {
+  padding: 0.45rem 1rem 0.45rem 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.prose td:first-child {
+  white-space: nowrap;
+}
+
+.prose blockquote {
+  padding: 0.1rem 0 0.1rem 1rem;
+  border-left: 3px solid var(--primary);
+  break-inside: avoid;
+}
+
+.prose blockquote p:first-child strong {
+  font-size: 0.78em;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+}
+
+.prose blockquote p:last-child {
+  margin: 0;
+}
+
+.prose figure {
+  counter-increment: fig;
+  break-inside: avoid;
+}
+
+.prose figure img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+}
+
+.prose figure img.narrow {
+  width: 60%;
+}
+
+.prose figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.82em;
+  color: var(--muted-foreground);
+}
+
+.prose figcaption::before {
+  content: "Abb. " counter(fig) "  ";
+  color: var(--foreground);
+  font-weight: 600;
+  white-space: pre;
+}
+
+.prose .annotated {
+  position: relative;
+}
+
+.prose .pin {
+  position: absolute;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: -0.7rem 0 0 -0.7rem;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4rem;
+  text-align: center;
+  box-shadow: 0 0 0 2px white;
+}

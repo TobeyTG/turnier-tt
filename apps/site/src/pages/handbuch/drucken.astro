@@ -1,0 +1,181 @@
+---
+import { render } from "astro:content";
+import { chapters } from "../../handbuch";
+import Base from "../../layouts/Base.astro";
+import "../../styles/handbuch.css";
+
+/** All chapters on one page; scripts/handbuch-pdf.sh prints it to the PDF. */
+const list = await Promise.all(
+  (await chapters()).map(async (c) => ({ ...c, Content: (await render(c.entry)).Content })),
+);
+const stand = new Intl.DateTimeFormat("de-DE", { month: "long", year: "numeric" }).format(new Date());
+---
+
+<Base title="Turnier-TT Handbuch" description="Das Handbuch für die Turnierleitung als Druckfassung.">
+  <section class="cover">
+    <img src="/logo.svg" alt="Turnier-TT" class="logo" />
+    <h1>Handbuch</h1>
+    <p>Tischtennisturniere planen, auslosen und spielen. Vom ersten Spieler bis zur letzten Urkunde.</p>
+    <p class="stand">Für die Turnierleitung · Stand {stand}</p>
+    <img src="/logo-mark.svg" alt="" class="mark" />
+  </section>
+
+  <nav class="toc">
+    <h1>Inhalt</h1>
+    <ol>
+      {list.map(({ entry, no }) => (
+        <li>
+          <span class="no">{no}</span>
+          <span>
+            <strong>{entry.data.title}</strong>
+            <small>{entry.data.summary}</small>
+          </span>
+        </li>
+      ))}
+    </ol>
+  </nav>
+
+  <div class="prose">
+    {list.map(({ entry, no, Content }) => (
+      <section class="chapter">
+        <p class="no big">{no}</p>
+        <h1>{entry.data.title}</h1>
+        <p class="lead">{entry.data.lead}</p>
+        <Content />
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style is:global>
+  @page {
+    size: A4;
+    margin: 22mm 20mm 24mm 24mm;
+    @bottom-left {
+      content: "Turnier-TT · Handbuch";
+      font: 7pt "Figtree Variable";
+      color: #999;
+    }
+    @bottom-right {
+      content: counter(page);
+      font: 600 8pt "Figtree Variable";
+    }
+  }
+
+  @page cover {
+    margin: 0;
+    @bottom-left {
+      content: none;
+    }
+    @bottom-right {
+      content: none;
+    }
+  }
+
+  html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    font-size: 10pt;
+    line-height: 1.55;
+    hyphens: auto;
+  }
+
+  .cover {
+    page: cover;
+    position: relative;
+    height: 297mm;
+    overflow: hidden;
+    padding: 24mm 24mm;
+    break-after: page;
+  }
+
+  .cover .logo {
+    height: 13mm;
+  }
+
+  .cover h1 {
+    margin: 45mm 0 8mm;
+    font-size: 60pt;
+  }
+
+  .cover p {
+    max-width: 110mm;
+    font-size: 15pt;
+    line-height: 1.35;
+  }
+
+  .cover .stand {
+    margin-top: 6mm;
+    font-size: 9pt;
+    color: var(--muted-foreground);
+  }
+
+  .cover .mark {
+    position: absolute;
+    right: -30mm;
+    bottom: -40mm;
+    width: 190mm;
+    opacity: 0.35;
+  }
+
+  .toc {
+    break-after: page;
+  }
+
+  .toc h1 {
+    font-size: 26pt;
+    margin-bottom: 10mm;
+  }
+
+  .toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .toc li {
+    display: flex;
+    gap: 6mm;
+    padding: 2.6mm 0;
+    border-top: 0.6pt solid var(--border);
+  }
+
+  .toc small {
+    display: block;
+    color: var(--muted-foreground);
+  }
+
+  .no {
+    min-width: 6mm;
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .chapter {
+    break-before: page;
+  }
+
+  .chapter > .big {
+    font-size: 36pt;
+    line-height: 1;
+    margin-bottom: 3mm;
+  }
+
+  .chapter > h1 {
+    font-size: 25pt;
+  }
+
+  .chapter > .lead {
+    margin: 3mm 0 7mm;
+    font-size: 12pt;
+    color: var(--muted-foreground);
+  }
+
+  .prose h2,
+  .prose h3 {
+    break-after: avoid;
+  }
+</style>

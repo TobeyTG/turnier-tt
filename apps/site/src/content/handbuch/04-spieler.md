@@ -1,0 +1,34 @@
+---
+title: Spieler
+summary: Anlegen, Vereine, CSV-Import, Startnummern
+lead: Spieler gibt es einmal pro Turnier. Für welche Klassen sie spielen, legst du beim Anlegen fest.
+---
+
+<figure>
+  <img src="/handbuch/players.png" alt="Spielerliste" />
+  <figcaption>Die Spielerliste. Ein Klick auf eine Spaltenüberschrift sortiert.</figcaption>
+</figure>
+
+## Einen Spieler anlegen
+
+1. Öffne `Spieler` und klicke auf `Neuer Spieler`.
+2. Trage **Vorname**, **Nachname**, **Jahrgang**, **TTR** und **Geschlecht** ein.
+3. Beim **Verein** schlägt Turnier-TT schon bekannte Vereine vor. Tippe ein paar Buchstaben und wähle einen aus. Ist der Verein neu, wähle „neu anlegen“. So entstehen keine doppelten Schreibweisen wie „TTC Nord“ und „TTC-Nord“.
+4. Hake die Spielklassen an, in denen der Spieler mitspielt, und klicke auf `Spieler anlegen`.
+
+Passt ein Spieler nicht in eine Klasse, etwa weil sein TTR zu hoch ist oder sein Jahrgang nicht passt, lehnt Turnier-TT die Meldung ab und sagt warum. Ein Klick auf eine Zeile öffnet den Spieler zum Bearbeiten oder Löschen.
+
+## Viele Spieler auf einmal: CSV-Import
+
+Mit `CSV importieren` liest du eine Meldeliste ein, zum Beispiel aus einer Tabellenkalkulation. Die Datei hat eine Zeile pro Spieler, ohne Überschrift, Spalten getrennt mit Semikolon, in dieser Reihenfolge:
+
+| Nachname | Vorname | Verein   | Spielklasse | Jahrgang | TTR  | Geschlecht |
+| -------- | ------- | -------- | ----------- | -------- | ---- | ---------- |
+| Boll     | Timo    | TTC Nord | Herren A    | 1981     | 2400 | M          |
+| Han      | Ying    | TTF Süd  | Damen       | 1983     | 2250 | W          |
+
+Die Zeile sieht in der Datei also so aus: <code class="raw">Boll;Timo;TTC Nord;Herren A;1981;2400;M</code>. Die Spielklasse muss genau so heißen wie in Turnier-TT. Beim Geschlecht steht <code class="raw">M</code> für männlich, alles andere zählt als weiblich.
+
+## Startnummern und Filter
+
+`Startnummern vergeben` nummeriert alle Spieler ohne Nummer alphabetisch durch. Über das Auswahlfeld neben der Suche siehst du nur die Spieler einer Klasse, oder mit „Ohne Spielklasse“ alle, die noch nirgends gemeldet sind. Das ist vor der Auslosung ein guter letzter Blick.

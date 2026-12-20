@@ -1,0 +1,17 @@
+{
+  "name": "@turnier-tt/site",
+  "version": "0.0.6",
+  "private": true,
+  "description": "The German product website.",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && ./scripts/handbuch-pdf.sh",
+    "preview": "astro preview",
+    "screenshots": "./scripts/handbuch-pdf.sh --screenshots"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
+    "astro": "^7.5.2"
+  }
+}
