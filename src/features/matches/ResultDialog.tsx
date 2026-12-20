@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { commands } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,16 +36,33 @@ export function ResultDialog({ matchId, onClose }: ResultDialogProps) {
   );
 }
 
+/** Loser's points per set, separated by spaces, negative when player 2 wins the set: "5 -7 9". */
+const notation = /^-?\d{1,2}(\s+-?\d{1,2})*$/;
+
 function ResultForm({ match, onSaved }: { match: MatchDetails; onSaved: () => void }) {
+  const queryClient = useQueryClient();
   const [input, setInput] = useState(() => notationOf(match));
+  const [submitted, setSubmitted] = useState(false);
+  const syntaxError =
+    input.trim() && !notation.test(input.trim()) ? "Nur Zahlen mit Leerzeichen dazwischen, z. B. 5 -7 9" : undefined;
   const { data: preview } = useQuery({
     ...resultPreviewQuery(match.match.id, input),
+    enabled: !syntaxError,
     placeholderData: keepPreviousData,
   });
   const save = useMutation({
-    mutationFn: () => commands.enterResult(match.match.id, input),
-    onSuccess: onSaved,
+    mutationFn: async () => {
+      const checked = await queryClient.fetchQuery(resultPreviewQuery(match.match.id, input));
+      if (checked.error || !checked.winner) return false;
+      await commands.enterResult(match.match.id, input);
+      return true;
+    },
+    onSuccess: (saved) => saved && onSaved(),
   });
+  const error =
+    syntaxError ??
+    preview?.error ??
+    (submitted && !save.isPending && !preview?.winner ? "Noch kein Sieger – es fehlen Sätze" : undefined);
   const scores = (side: "player1" | "player2") =>
     Array.from({ length: preview?.max_sets ?? 5 }, (_, index) => preview?.sets[index]?.[side]);
 
@@ -54,7 +71,8 @@ function ResultForm({ match, onSaved }: { match: MatchDetails; onSaved: () => vo
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
-        save.mutate();
+        setSubmitted(true);
+        if (!syntaxError && input.trim()) save.mutate();
       }}
     >
       <DialogHeader>
@@ -73,20 +91,21 @@ function ResultForm({ match, onSaved }: { match: MatchDetails; onSaved: () => vo
           />
         ))}
       </div>
-      <Field data-invalid={!!preview?.error || undefined}>
+      <Field data-invalid={!!error || undefined}>
         <FieldLabel htmlFor="result-input">Sätze</FieldLabel>
         <Input
           id="result-input"
           autoFocus
           autoComplete="off"
           value={input}
+          aria-invalid={!!error || undefined}
           onChange={(event) => setInput(event.target.value)}
           placeholder="z. B. 4 -5 9 8"
         />
         <FieldDescription>
           Punkte des Verlierers je Satz, negativ wenn Spieler 2 gewinnt. Enter speichert.
         </FieldDescription>
-        {preview?.error && <FieldError>{preview.error}</FieldError>}
+        {error && <FieldError>{error}</FieldError>}
       </Field>
       <DialogFooter>
         <Button type="submit" disabled={save.isPending}>

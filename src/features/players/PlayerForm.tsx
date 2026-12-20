@@ -23,11 +23,11 @@ export function PlayerForm({ defaultValues, submitLabel, onSubmit }: PlayerFormP
     control,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<PlayerFormValues>({ resolver: zodResolver(playerSchema), defaultValues });
+  } = useForm<PlayerFormValues>({ resolver: zodResolver(playerSchema), defaultValues, mode: "onTouched" });
   const number = { valueAsNumber: true } as const;
 
   return (
-    <form className="flex flex-col gap-6" onSubmit={handleSubmit(onSubmit)}>
+    <form noValidate className="flex flex-col gap-6" onSubmit={handleSubmit(onSubmit)}>
       <FieldGroup className="grid grid-cols-2 gap-4">
         <InputField label="Vorname" error={errors.first_name} {...register("first_name")} />
         <InputField label="Nachname" error={errors.last_name} {...register("last_name")} />

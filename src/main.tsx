@@ -20,6 +20,7 @@ const router = createRouter({
   defaultPreload: "intent",
   defaultPreloadStaleTime: 0,
   scrollRestoration: true,
+  getScrollRestorationKey: (location) => location.pathname,
 });
 
 declare module "@tanstack/react-router" {

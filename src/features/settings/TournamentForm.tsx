@@ -11,11 +11,12 @@ import { FieldGroup } from "@/components/ui/field";
 import { printTestPage } from "@/features/hall/print";
 import { printersQuery } from "@/queries";
 import type { Tournament } from "@/types/db";
+import { intIn, text } from "@/utils/validation";
 
 const schema = z.object({
-  name: z.string().trim(),
-  place: z.string().trim(),
-  table_number: z.number({ error: "Bitte eine Zahl eingeben" }).int().min(1).max(200),
+  name: text(80),
+  place: text(80),
+  table_number: intIn(1, 200, "die Anzahl Tische"),
   print_on_shout: z.boolean(),
   printer: z.string(),
   sync_data: z.boolean(),
@@ -33,6 +34,7 @@ export function TournamentForm({ tournament }: { tournament: Tournament }) {
     formState: { errors, isDirty, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(schema),
+    mode: "onTouched",
     defaultValues: {
       name: tournament.name,
       place: tournament.place,
@@ -52,7 +54,7 @@ export function TournamentForm({ tournament }: { tournament: Tournament }) {
   };
 
   return (
-    <form className="flex flex-col gap-6" onSubmit={handleSubmit(onSubmit)}>
+    <form noValidate className="flex flex-col gap-6" onSubmit={handleSubmit(onSubmit)}>
       <Card>
         <CardHeader>
           <CardTitle>Turnier</CardTitle>

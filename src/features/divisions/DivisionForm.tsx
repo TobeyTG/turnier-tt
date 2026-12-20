@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { InputField, SelectField, SwitchField } from "@/components/form/fields";
+import { DatePickerField, InputField, SelectField, SwitchField } from "@/components/form/fields";
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldLegend, FieldSet } from "@/components/ui/field";
 import { divisionTypes, genders, winSetsOptions } from "./labels";
@@ -18,12 +18,12 @@ export function DivisionForm({ defaultValues, submitLabel, onSubmit }: DivisionF
     register,
     control,
     handleSubmit,
-    formState: { errors, isSubmitting, isDirty },
-  } = useForm<DivisionFormValues>({ resolver: zodResolver(divisionSchema), defaultValues });
+    formState: { errors, isSubmitting },
+  } = useForm<DivisionFormValues>({ resolver: zodResolver(divisionSchema), defaultValues, mode: "onTouched" });
   const number = { valueAsNumber: true } as const;
 
   return (
-    <form className="flex max-w-3xl flex-col gap-8" onSubmit={handleSubmit(onSubmit)}>
+    <form noValidate className="flex max-w-3xl flex-col gap-8" onSubmit={handleSubmit(onSubmit)}>
       <FieldSet>
         <FieldLegend>Allgemein</FieldLegend>
         <FieldGroup className="grid gap-4 sm:grid-cols-2">
@@ -31,7 +31,7 @@ export function DivisionForm({ defaultValues, submitLabel, onSubmit }: DivisionF
           <SelectField control={control} name="division_type" label="Art" options={divisionTypes} />
           <SelectField control={control} name="gender" label="Geschlecht" options={genders} />
           <div className="grid grid-cols-2 gap-4">
-            <InputField label="Datum" type="date" error={errors.date} {...register("date")} />
+            <DatePickerField control={control} name="date" label="Datum" />
             <InputField label="Beginn" type="time" error={errors.time} {...register("time")} />
           </div>
         </FieldGroup>
@@ -88,7 +88,7 @@ export function DivisionForm({ defaultValues, submitLabel, onSubmit }: DivisionF
         </FieldGroup>
       </FieldSet>
       <div>
-        <Button type="submit" disabled={isSubmitting || !isDirty}>
+        <Button type="submit" disabled={isSubmitting}>
           {submitLabel}
         </Button>
       </div>
