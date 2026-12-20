@@ -72,11 +72,14 @@ function QueueItem({ match, busy, rest }: { match: MatchDetails; busy: boolean; 
         <span className="truncate">
           {match.division?.name} · {stageLabel(match)}
         </span>
-        {busy ? (
-          <StatusBadge tone="warning">Spieler beschäftigt</StatusBadge>
-        ) : (
-          rest !== undefined && <StatusBadge tone="neutral">Pause {rest} min</StatusBadge>
-        )}
+        <div className="flex shrink-0 gap-1">
+          {sameClub(match) && <StatusBadge tone="muted">gleicher Verein</StatusBadge>}
+          {busy ? (
+            <StatusBadge tone="warning">Spieler beschäftigt</StatusBadge>
+          ) : (
+            rest !== undefined && <StatusBadge tone="neutral">Pause {rest} min</StatusBadge>
+          )}
+        </div>
       </div>
       <div className="mt-0.5 font-medium">
         {playerName(match.player1, match.partner1)} – {playerName(match.player2, match.partner2)}
@@ -84,3 +87,6 @@ function QueueItem({ match, busy, rest }: { match: MatchDetails; busy: boolean; 
     </div>
   );
 }
+
+/** Club mates: worth knowing when picking an umpire or a table. */
+const sameClub = ({ player1, player2 }: MatchDetails) => !!player1?.club && player1.club === player2?.club;

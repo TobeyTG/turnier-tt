@@ -27,5 +27,6 @@ describe("group draw", () => {
 
     await goTo("/hall");
     await expect($$('[data-testid^="match-"]')).toBeElementsArrayOfSize(6);
+    await expect($$("span=gleicher Verein")).toBeElementsArrayOfSize(1);
   });
 });

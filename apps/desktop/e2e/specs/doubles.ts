@@ -1,4 +1,4 @@
-import { byLabel, goTo, invoke, openMatches, play, seedDivisionWithPlayers } from "../helpers.ts";
+import { goTo, invoke, openMatches, play, seedDivisionWithPlayers } from "../helpers.ts";
 
 /** The innermost element whose text contains `t`. */
 const text = (t: string) =>
@@ -37,11 +37,8 @@ describe("doubles", () => {
   it("refuses to draw while players have no partner", async () => {
     await invoke("pair_players", { divisionId, playerId: ids[2], partnerId: ids[3] });
     await invoke("pair_players", { divisionId, playerId: ids[4], partnerId: ids[5] });
+    await invoke("setup_groups", { divisionId, groupCount: 2, qualifyingPlaces: 2 });
     await goTo(`/divisions/${divisionId}/groups`);
-    const groups = await byLabel("Gruppen");
-    await groups.clearValue();
-    await groups.setValue("2");
-    await $("button=Gruppen erstellen").click();
     await $("button*=Auslosen").click();
     await expect(text("2 Spieler haben noch keinen Partner")).toBeDisplayed();
   });
