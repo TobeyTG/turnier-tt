@@ -29,6 +29,7 @@ export const commands = {
 	createGroups: (divisionId: number, groupCount: number, options?: InvokeOptions) => __TAURI_INVOKE<Group_Serialize[]>("create_groups", { divisionId, groupCount }, options),
 	getGroupsByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Group_Serialize[]>("get_groups_by_division_id", { divisionId }, options),
 	getGroupById: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<Group_Serialize | null>("get_group_by_id", { id }, options),
+	getGroupStandings: (groupId: number, options?: InvokeOptions) => __TAURI_INVOKE<GroupStanding_Serialize[]>("get_group_standings", { groupId }, options),
 	removeAllPlayersFromDivisionGroups: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_all_players_from_division_groups", { divisionId }, options),
 	deleteAllGroupsByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_all_groups_by_division_id", { divisionId }, options),
 	createGroupPlayer: (groupId: number, playerId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("create_group_player", { groupId, playerId }, options),
@@ -167,6 +168,20 @@ export type GroupPlayer_Serialize = {
 	player_id: number,
 };
 
+export type GroupStanding = GroupStanding_Serialize | GroupStanding_Deserialize;
+
+export type GroupStanding_Deserialize = {
+	position: number,
+	player: Player_Deserialize,
+	record: PlayerRecord,
+};
+
+export type GroupStanding_Serialize = {
+	position: number,
+	player: Player_Serialize,
+	record: PlayerRecord,
+};
+
 export type Group_Deserialize = {
 	name: string,
 	division_id: number,
@@ -260,6 +275,15 @@ export type PlayerDivision_Serialize = {
 	division_id: number,
 	is_present: boolean | null,
 	set_position: number | null,
+};
+
+export type PlayerRecord = {
+	matches_won: number,
+	matches_lost: number,
+	sets_won: number,
+	sets_lost: number,
+	balls_won: number,
+	balls_lost: number,
 };
 
 export type Player_Deserialize = {

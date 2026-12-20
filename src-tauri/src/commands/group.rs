@@ -1,7 +1,7 @@
 use crate::app_state::AppState;
 use crate::error::AppResult;
 use ::entity::group;
-use service::GroupService;
+use service::{GroupService, GroupStanding, StandingsService};
 use tauri::State;
 
 #[tauri::command]
@@ -53,4 +53,12 @@ pub async fn delete_all_groups_by_division_id(
     GroupService::delete_all_groups_by_division_id(&state.db, division_id).await?;
     state.changed();
     Ok(())
+}
+
+#[tauri::command]
+pub async fn get_group_standings(
+    state: State<'_, AppState>,
+    group_id: i32,
+) -> AppResult<Vec<GroupStanding>> {
+    Ok(StandingsService::group(state.db.as_ref(), group_id).await?)
 }

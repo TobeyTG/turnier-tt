@@ -37,6 +37,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             group::create_groups,
             group::get_groups_by_division_id,
             group::get_group_by_id,
+            group::get_group_standings,
             group::remove_all_players_from_division_groups,
             group::delete_all_groups_by_division_id,
             group_player::create_group_player,

@@ -62,6 +62,13 @@ impl GroupPlayerService {
         db: &DatabaseConnection,
         group_id: i32,
     ) -> Result<Vec<player::Model>, DbErr> {
+        Self::players_in_group(db, group_id).await
+    }
+
+    pub async fn players_in_group(
+        db: &impl ConnectionTrait,
+        group_id: i32,
+    ) -> Result<Vec<player::Model>, DbErr> {
         let players = player::Entity::find()
             .join_rev(
                 JoinType::InnerJoin,

@@ -9,6 +9,7 @@ pub mod pdf;
 mod player;
 mod player_division;
 pub mod result;
+mod standings;
 mod tournament;
 
 pub use division::*;
@@ -22,4 +23,5 @@ pub use pdf::*;
 pub use player::*;
 pub use player_division::*;
 pub use result::*;
+pub use standings::*;
 pub use tournament::*;

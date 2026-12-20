@@ -1,5 +1,6 @@
-import { Group, Player, MatchDetails } from "@/types/db";
-import { useState, useMemo } from "react";
+import { GroupStanding_Serialize } from "@/bindings";
+import { Group } from "@/types/db";
+import { useState } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,22 +9,16 @@ import {
   DropdownMenuSeparator,
 } from "../ui/dropdown-menu";
 import { removePlayerFromGroup } from "@/backend/group-player";
-import { calcuateWinLossRatioGame, calcuateWinLossRatioScore, calcuateWinLossRatioSet } from "@/utils/matchUtils";
 
 interface PlayerProps {
-  player: Player;
+  standing: GroupStanding_Serialize;
   group: Group;
-  index: number;
-  matches: MatchDetails[];
 }
 
-export default function PlayerComponent({ player, group, index, matches }: PlayerProps) {
+export default function PlayerComponent({ standing, group }: PlayerProps) {
+  const { player, record, position: rank } = standing;
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
-
-  const winLossGame = useMemo(() => calcuateWinLossRatioGame(matches, player.id), [matches, player.id]);
-  const winLossSet = useMemo(() => calcuateWinLossRatioSet(matches, player.id), [matches, player.id]);
-  const winLossScore = useMemo(() => calcuateWinLossRatioScore(matches, player.id), [matches, player.id]);
 
   const handleRightClick = (event: React.MouseEvent) => {
     event.preventDefault();
@@ -40,19 +35,19 @@ export default function PlayerComponent({ player, group, index, matches }: Playe
   return (
     <div className="relative" onContextMenu={handleRightClick}>
       <div className="flex gap-2">
-        <span className="flex w-12 items-center justify-center">{index + 1}</span>
+        <span className="flex w-12 items-center justify-center">{rank}</span>
         <span className="w-48 truncate">
           {player.last_name}, {player.first_name}
         </span>
         <span className="w-48 truncate">{player.club}</span>
         <span className="flex w-14 items-center justify-center">
-          {winLossGame[0]} : {winLossGame[1]}
+          {record.matches_won} : {record.matches_lost}
         </span>
         <span className="w-14">
-          {winLossSet[0]} : {winLossSet[1]}
+          {record.sets_won} : {record.sets_lost}
         </span>
         <span className="w-14">
-          {winLossScore[0]} : {winLossScore[1]}
+          {record.balls_won} : {record.balls_lost}
         </span>
         <span className="w-14">{player.ttr}</span>
       </div>

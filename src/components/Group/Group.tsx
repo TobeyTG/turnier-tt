@@ -1,12 +1,8 @@
 import { getGroupById } from "@/backend/group";
 import { useQuery } from "@tanstack/react-query";
 import { useDroppable } from "@dnd-kit/core";
-import { getPlayersByGroupID } from "@/backend/group-player";
-import { getMatchesByGroupID } from "@/backend/match";
-import { calculateAverageTTR } from "@/utils/tournament";
+import { commands } from "@/bindings";
 import PlayerComponent from "./Player";
-import { useMemo } from "react";
-import { sortPlayers } from "@/utils/matchUtils";
 
 interface GroupProps {
   groupID: number;
@@ -26,26 +22,16 @@ export default function GroupComponent({ groupID }: GroupProps) {
     queryFn: () => getGroupById(groupID),
   });
 
-  const playersQuery = useQuery({
-    queryKey: ["players-in-group", groupID],
-    queryFn: () => getPlayersByGroupID(groupID),
-  });
-
-  const matchesQuery = useQuery({
-    queryKey: ["matches-in-group", groupID],
-    queryFn: () => getMatchesByGroupID(groupID),
+  const standingsQuery = useQuery({
+    queryKey: ["group-standings", groupID],
+    queryFn: () => commands.getGroupStandings(groupID),
   });
 
   const group = groupQuery.data;
-  const averageTTR = useMemo(() => {
-    return calculateAverageTTR(playersQuery.data || []);
-  }, [playersQuery.data]);
-
-  const sortedPlayers = useMemo(() => {
-    return sortPlayers(playersQuery.data || [], matchesQuery.data || []);
-  }, [playersQuery.data, matchesQuery.data]);
-
-  const matches = matchesQuery.data || [];
+  const standings = standingsQuery.data ?? [];
+  const averageTTR = standings.length
+    ? Math.round(standings.reduce((sum, { player }) => sum + player.ttr, 0) / standings.length)
+    : 0;
 
   return (
     <div className="flex max-w-[50%] flex-col" ref={setNodeRef} style={style}>
@@ -63,16 +49,8 @@ export default function GroupComponent({ groupID }: GroupProps) {
         <span className="w-14">TTR</span>
       </div>
       <div>
-        {sortedPlayers.length > 0 && group ? (
-          sortedPlayers.map((player, index) => (
-            <PlayerComponent
-              key={player.id}
-              player={player}
-              index={index}
-              group={group}
-              matches={matches.filter((match) => match.player1?.id === player.id || match.player2?.id === player.id)}
-            />
-          ))
+        {standings.length > 0 && group ? (
+          standings.map((standing) => <PlayerComponent key={standing.player.id} standing={standing} group={group} />)
         ) : (
           <div className="flex items-center justify-center">&lt;Keine Spieler&gt;</div>
         )}
