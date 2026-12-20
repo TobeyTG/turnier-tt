@@ -1,8 +1,11 @@
 # Turnier-TT Desktop
 
-The tournament software that runs on the laptop at the venue: players and divisions, group draw, the hall with
-its tables, result entry, KO bracket, score sheets and a second-screen display. It works fully offline; when live
-sync is on, every change is queued in an outbox and sent to [Turnier-TT Live](../web) once the network is there.
+The tournament software that runs on the laptop at the venue: players and classes (singles, doubles, mixed),
+group draw, KO bracket with a match for 3rd place, the MKTT Cup-System, the hall with its tables, result entry
+with walkovers and withdrawals, printouts (tables, brackets, score sheets, certificates), any number of displays,
+and backup and restore. It works fully offline; when live sync is on, every change is queued in an outbox and
+sent to [Turnier-TT Live](../web) once the network is there. What MKTT can do and where Turnier-TT stands is in
+the [feature inventory](../../docs/mktt-features.md).
 
 ## Stack
 
@@ -82,7 +85,8 @@ bun run e2e                              # all specs
 bun run e2e --spec specs/tournament.ts   # one spec
 ```
 
-The first run builds the image (several minutes); later runs take about 20 seconds plus the incremental build.
+The first run builds the image (several minutes); the whole suite then takes about two minutes plus the
+incremental build.
 Specs set up data they are not about through the backend (`invoke` in `e2e/helpers.ts`) and drive the rest
 through the UI.
 
