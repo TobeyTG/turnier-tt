@@ -11,10 +11,13 @@ import {
 } from "@dnd-kit/core";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ListPlus } from "lucide-react";
 import { z } from "zod";
 import { commands } from "@/bindings";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { OptionSelect } from "@/components/OptionSelect";
+import { Button } from "@/components/ui/button";
+import { busyPlayersOf, planFill } from "@/features/hall/fillTables";
 import { MatchQueue } from "@/features/hall/MatchQueue";
 import { printMatchSheet } from "@/features/hall/print";
 import { TableCard } from "@/features/hall/TableCard";
@@ -39,7 +42,7 @@ function HallPage() {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
   const onTable = openMatches.filter((m) => m.match.table_name);
-  const busyPlayers = new Set(onTable.flatMap((m) => [m.match.player1, m.match.player2]).filter((id) => id !== null));
+  const busyPlayers = busyPlayersOf(onTable);
   const queue = openMatches
     .filter((m) => !m.match.table_name && m.player1 && m.player2)
     .filter((m) => division === undefined || m.match.division_id === division)
@@ -51,6 +54,19 @@ function HallPage() {
     mutationFn: async ({ matchId, table }: { matchId: number; table: number }) => {
       await commands.assignTable(matchId, String(table));
       if (tournament.print_on_shout && tournament.printer) await printMatchSheet(matchId, tournament.printer);
+    },
+  });
+
+  const freeTables = tables.filter(
+    (number) => !locked.has(number) && !onTable.some((m) => m.match.table_name === String(number)),
+  );
+  const plan = planFill(queue, freeTables, busyPlayers);
+  const fill = useMutation({
+    mutationFn: async () => {
+      for (const call of plan) {
+        await commands.assignTable(call.matchId, String(call.table));
+        if (tournament.print_on_shout && tournament.printer) await printMatchSheet(call.matchId, tournament.printer);
+      }
     },
   });
 
@@ -67,7 +83,12 @@ function HallPage() {
 
   return (
     <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragStart={onDragStart} onDragEnd={onDragEnd}>
-      <PageHeader title="Turnierhalle" description={`${onTable.length} von ${tables.length} Tischen belegt`} />
+      <PageHeader title="Turnierhalle" description={`${onTable.length} von ${tables.length} Tischen belegt`}>
+        <Button disabled={plan.length === 0 || fill.isPending} onClick={() => fill.mutate()}>
+          <ListPlus />
+          Freie Tische füllen
+        </Button>
+      </PageHeader>
       <div className="flex min-h-0 flex-1 gap-6">
         <MatchQueue
           matches={queue}

@@ -6,6 +6,7 @@ import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
 import { playerName } from "@/utils/format";
 import { stageLabel } from "@/features/matches/status";
+import { isBusy } from "./fillTables";
 
 interface MatchQueueProps {
   matches: MatchDetails[];
@@ -26,11 +27,7 @@ export function MatchQueue({ matches, busyPlayers, toolbar }: MatchQueueProps) {
         <ScrollArea className="h-full">
           <div className="flex flex-col gap-1.5 pr-3">
             {matches.map((match) => (
-              <QueueItem
-                key={match.match.id}
-                match={match}
-                busy={[match.player1?.id, match.player2?.id].some((id) => id !== undefined && busyPlayers.has(id))}
-              />
+              <QueueItem key={match.match.id} match={match} busy={isBusy(match, busyPlayers)} />
             ))}
             {matches.length === 0 && (
               <p className="py-6 text-center text-sm text-muted-foreground">Keine Spiele offen</p>
