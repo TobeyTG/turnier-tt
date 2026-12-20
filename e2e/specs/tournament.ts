@@ -43,7 +43,7 @@ describe("a tournament from group draw to KO final", () => {
     await $("button*=Auslosen").click();
     await expect($('[data-testid="group-A"]')).toHaveText(expect.stringContaining("3 Spieler"));
     await expect($('[data-testid="group-B"]')).toHaveText(expect.stringContaining("3 Spieler"));
-    await expect($("div=Alle Spieler sind eingeteilt")).toBeDisplayed();
+    await expect($("h3=Ohne Gruppe")).not.toBeExisting();
     expect(await openMatches(divisionId)).toHaveLength(6);
   });
 

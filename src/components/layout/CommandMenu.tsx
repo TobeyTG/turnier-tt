@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { formatForDisplay, useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { LayoutDashboard, ListChecks, Search, Settings, Table2, Trophy, User, Users } from "lucide-react";
@@ -31,16 +32,7 @@ export function CommandMenu() {
   const { data: divisions = [] } = useQuery({ ...divisionsQuery, enabled: open });
   const { data: players = [] } = useQuery({ ...playersQuery, enabled: open });
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault();
-        setOpen((value) => !value);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  useHotkey("Mod+K", () => setOpen((value) => !value), { ignoreInputs: false });
 
   const select = (go: () => Promise<void>) => () => {
     setOpen(false);
@@ -57,7 +49,7 @@ export function CommandMenu() {
       >
         <Search />
         Suchen…
-        <Kbd className="ml-auto">Strg K</Kbd>
+        <Kbd className="ml-auto">{formatForDisplay("Mod+K")}</Kbd>
       </Button>
       <CommandDialog open={open} onOpenChange={setOpen} title="Suche" description="Seite, Spielklasse oder Spieler">
         <Command>

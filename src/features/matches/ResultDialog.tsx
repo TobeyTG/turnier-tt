@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { commands } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +16,7 @@ import { useLastDefined } from "@/hooks/useLastDefined";
 import { matchQuery, resultPreviewQuery } from "@/queries";
 import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
+import { groupLabel } from "@/utils/format";
 import { notationOf } from "./status";
 
 interface ResultDialogProps {
@@ -25,8 +26,13 @@ interface ResultDialogProps {
 
 /** Enter or correct a result in click-TT notation; open it by putting `?match=<id>` in the URL. */
 export function ResultDialog({ matchId, onClose }: ResultDialogProps) {
+  const queryClient = useQueryClient();
   const shownId = useLastDefined(matchId);
-  const { data: match } = useQuery({ ...matchQuery(shownId ?? 0), enabled: shownId !== undefined });
+  const { data: match } = useQuery({
+    ...matchQuery(shownId ?? 0),
+    enabled: shownId !== undefined,
+    initialData: () => (shownId === undefined ? undefined : cachedMatch(queryClient, shownId)),
+  });
   return (
     <Dialog open={matchId !== undefined} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-lg">
@@ -34,6 +40,21 @@ export function ResultDialog({ matchId, onClose }: ResultDialogProps) {
       </DialogContent>
     </Dialog>
   );
+}
+
+/** The page that opens the dialog has the match in some list already; start from it instead of an empty dialog. */
+function cachedMatch(queryClient: QueryClient, id: number): MatchDetails | undefined {
+  for (const [, data] of queryClient.getQueriesData<unknown>({})) {
+    if (!Array.isArray(data)) continue;
+    const hit = data.find((item: Partial<MatchDetails> | null) => item?.match?.id === id);
+    if (hit) return hit;
+  }
+}
+
+/** Sets a match can last, so the score boxes have their final count before the preview arrives. */
+function maxSetsOf(match: MatchDetails) {
+  const winSets = match.division?.win_sets === 34 ? (match.group ? 3 : 4) : (match.division?.win_sets ?? 3);
+  return winSets * 2 - 1;
 }
 
 /** Loser's points per set, separated by spaces, negative when player 2 wins the set: "5 -7 9". */
@@ -64,7 +85,7 @@ function ResultForm({ match, onSaved }: { match: MatchDetails; onSaved: () => vo
     preview?.error ??
     (submitted && !save.isPending && !preview?.winner ? "Noch kein Sieger – es fehlen Sätze" : undefined);
   const scores = (side: "player1" | "player2") =>
-    Array.from({ length: preview?.max_sets ?? 5 }, (_, index) => preview?.sets[index]?.[side]);
+    Array.from({ length: preview?.max_sets ?? maxSetsOf(match) }, (_, index) => preview?.sets[index]?.[side]);
 
   return (
     <form
@@ -78,7 +99,7 @@ function ResultForm({ match, onSaved }: { match: MatchDetails; onSaved: () => vo
       <DialogHeader>
         <DialogTitle>Ergebnis eingeben</DialogTitle>
         <DialogDescription>
-          {match.division?.name} · {match.group ? `Gruppe ${match.group.name}` : "KO"} · Spiel {match.match.id}
+          {match.division?.name} · {match.group ? groupLabel(match.group.name) : "KO"} · Spiel {match.match.id}
         </DialogDescription>
       </DialogHeader>
       <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2">

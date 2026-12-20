@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
-import { playerName } from "@/utils/format";
+import { groupLabel, playerName } from "@/utils/format";
 
 interface MatchQueueProps {
   matches: MatchDetails[];
@@ -60,7 +60,7 @@ function QueueItem({ match, busy }: { match: MatchDetails; busy: boolean }) {
     >
       <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="truncate">
-          {match.division?.name} · {match.group ? `Gruppe ${match.group.name}` : "KO"} · R{match.match.round}
+          {match.division?.name} · {match.group ? groupLabel(match.group.name) : "KO"} · R{match.match.round}
         </span>
         {busy && <StatusBadge tone="warning">Spieler beschäftigt</StatusBadge>}
       </div>

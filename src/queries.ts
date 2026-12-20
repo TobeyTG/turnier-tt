@@ -35,12 +35,6 @@ export const playersQuery = queryOptions({
   queryFn: () => commands.getPlayers(),
 });
 
-export const playerDivisionIdsQuery = (playerId: number) =>
-  queryOptions({
-    queryKey: ["players", playerId, "divisions"],
-    queryFn: async () => (await commands.getPlayerDivisionByPlayerId(playerId)).map((entry) => entry.division_id),
-  });
-
 export const groupsQuery = (divisionId: number) =>
   queryOptions({
     queryKey: ["divisions", divisionId, "groups"],

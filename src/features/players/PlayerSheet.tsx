@@ -1,12 +1,12 @@
 import { Suspense } from "react";
-import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { commands } from "@/bindings";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLastDefined } from "@/hooks/useLastDefined";
-import { playerDivisionIdsQuery, playersQuery } from "@/queries";
+import { divisionsQuery, participantsQuery, playersQuery } from "@/queries";
 import { PlayerForm } from "./PlayerForm";
 import { formValuesOf } from "./schema";
 
@@ -51,8 +51,18 @@ function NewPlayer({ onSaved }: { onSaved: () => void }) {
 }
 
 function EditPlayer({ playerId, onSaved }: { playerId: number; onSaved: () => void }) {
-  const { data: player } = useQuery({ ...playersQuery, select: (players) => players.find((p) => p.id === playerId) });
-  const { data: divisionIds } = useSuspenseQuery(playerDivisionIdsQuery(playerId));
+  const { data: player } = useSuspenseQuery({
+    ...playersQuery,
+    select: (players) => players.find((p) => p.id === playerId),
+  });
+  const { data: divisions } = useSuspenseQuery(divisionsQuery);
+  const divisionIds = useSuspenseQueries({
+    queries: divisions.map((d) => ({
+      ...participantsQuery(d.id),
+      select: (participants: { player: { id: number } }[]) => participants.some((p) => p.player.id === playerId),
+    })),
+    combine: (results) => divisions.filter((_, index) => results[index].data).map((d) => d.id),
+  });
   const remove = useMutation({
     mutationFn: () => commands.deletePlayerById(playerId),
     onSuccess: () => {

@@ -159,6 +159,17 @@
   body {
     @apply bg-background text-foreground;
   }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="option"],
+  [role="menuitem"],
+  [role="checkbox"],
+  [role="switch"],
+  label[for],
+  summary {
+    cursor: pointer;
+  }
   h1,
   h2,
   h3,

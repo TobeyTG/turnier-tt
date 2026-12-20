@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { GroupCard } from "@/features/groups/GroupCard";
+import { GroupStandings } from "@/features/groups/GroupStandings";
 import { Bracket } from "@/features/ko/Bracket";
 import { divisionsQuery, groupsQuery } from "@/queries";
 import type { Division, Group } from "@/types/db";
@@ -43,9 +43,9 @@ function Display() {
       <h1 className="mb-8 text-center font-heading text-4xl font-semibold">{division.name}</h1>
       <div className="flex-1">
         {groups ? (
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-2 gap-x-14 gap-y-12">
             {groups.map((group) => (
-              <GroupCard key={group.id} group={group} qualifying={division.qualifying_places ?? 0} />
+              <GroupStandings key={group.id} group={group} qualifying={division.qualifying_places ?? 0} />
             ))}
           </div>
         ) : (

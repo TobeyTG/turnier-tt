@@ -14,5 +14,9 @@ describe("app start", () => {
     await $("button*=Suchen").click();
     await expect($('[role="dialog"]')).toHaveText(expect.stringContaining("Turnierhalle"));
     await browser.keys("Escape");
+    await expect($('[role="dialog"]')).not.toBeExisting();
+    await browser.keys(["Control", "k"]);
+    await expect($('[role="dialog"]')).toHaveText(expect.stringContaining("Turnierhalle"));
+    await browser.keys("Escape");
   });
 });

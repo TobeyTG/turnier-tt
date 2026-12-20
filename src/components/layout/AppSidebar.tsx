@@ -36,7 +36,11 @@ export function AppSidebar() {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link to="/" aria-label="Turnier-TT" />}>
+            <SidebarMenuButton
+              size="lg"
+              className="group-data-[collapsible=icon]:p-0!"
+              render={<Link to="/" aria-label="Turnier-TT" />}
+            >
               <img src="/logo.svg" alt="Turnier-TT" className="h-9 w-auto group-data-[collapsible=icon]:hidden" />
               <img
                 src="/logo-mark.svg"

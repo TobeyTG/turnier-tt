@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { commands } from "@/bindings";
 import type { Group } from "@/types/db";
 import { draggedPlayerId, droppedGroupId } from "./dndIds";
-import { GroupCard } from "./GroupCard";
+import { GroupStandings } from "./GroupStandings";
 import { UnassignedPlayers } from "./UnassignedPlayers";
 
 /** Group cards plus the unassigned list; drag a player onto a group to add or move them. */
@@ -29,10 +29,10 @@ export function GroupsBoard({
 
   return (
     <DndContext sensors={sensors} onDragEnd={onDragEnd}>
-      <div className="flex items-start gap-6">
-        <div className="grid flex-1 gap-4 xl:grid-cols-2">
+      <div className="flex items-start gap-10">
+        <div className="grid min-w-0 flex-1 gap-x-14 gap-y-12 2xl:grid-cols-2">
           {groups.map((group) => (
-            <GroupCard key={group.id} group={group} qualifying={qualifying} editable />
+            <GroupStandings key={group.id} group={group} qualifying={qualifying} editable />
           ))}
         </div>
         <UnassignedPlayers divisionId={divisionId} />

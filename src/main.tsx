@@ -14,13 +14,19 @@ const queryClient = new QueryClient({
   mutationCache: new MutationCache({ onError: (error) => toast.error(errorMessage(error)) }),
 });
 
+/** Only a new page touches scroll; opening a dialog or filter (search params) keeps the position. */
+let lastPathname = "";
+
 const router = createRouter({
   routeTree,
   context: { queryClient },
   defaultPreload: "intent",
   defaultPreloadStaleTime: 0,
-  scrollRestoration: true,
-  getScrollRestorationKey: (location) => location.pathname,
+  scrollRestoration: ({ location }) => {
+    const pageChanged = location.pathname !== lastPathname;
+    lastPathname = location.pathname;
+    return pageChanged;
+  },
 });
 
 declare module "@tanstack/react-router" {
