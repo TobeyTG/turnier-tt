@@ -76,7 +76,7 @@ impl PlayerService {
             .await?;
         unpartner(&txn, player.id, Some(&division_ids)).await?;
         for division_id in division_ids {
-            enroll(&txn, player.id, division_id).await?;
+            enroll(&txn, &player, division_id).await?;
         }
         txn.commit().await?;
         Ok(player)
@@ -136,7 +136,7 @@ impl PlayerService {
             active.ttr = Set(row.player.ttr);
             active.gender = Set(row.player.gender);
             let player = active.insert(&txn).await?;
-            enroll(&txn, player.id, division_id).await?;
+            enroll(&txn, &player, division_id).await?;
         }
         txn.commit().await?;
         Ok(count)
@@ -163,7 +163,12 @@ async fn unpartner(
 }
 
 /// Registers a player, unless they already are: on their own or as someone's partner.
-async fn enroll(db: &impl ConnectionTrait, player_id: i32, division_id: i32) -> Result<(), DbErr> {
+async fn enroll(
+    db: &impl ConnectionTrait,
+    player: &player::Model,
+    division_id: i32,
+) -> Result<(), DbErr> {
+    let player_id = player.id;
     let exists = player_division::Entity::find()
         .filter(player_division::Column::DivisionId.eq(division_id))
         .filter(
@@ -175,6 +180,18 @@ async fn enroll(db: &impl ConnectionTrait, player_id: i32, division_id: i32) -> 
         .await?
         .is_some();
     if !exists {
+        let division = division::Entity::find_by_id(division_id)
+            .one(db)
+            .await?
+            .ok_or_else(|| {
+                DbErr::RecordNotFound(format!("No division found with id: {division_id}"))
+            })?;
+        if let Some(reason) = outside_limits(&division, player) {
+            return Err(DbErr::Custom(format!(
+                "{} {} passt nicht in {}: {reason}",
+                player.first_name, player.last_name, division.name
+            )));
+        }
         player_division::ActiveModel {
             player_id: Set(player_id),
             division_id: Set(division_id),
@@ -184,4 +201,37 @@ async fn enroll(db: &impl ConnectionTrait, player_id: i32, division_id: i32) -> 
         .await?;
     }
     Ok(())
+}
+
+/// Why the player may not enter the Spielklasse, if they may not. Men's classes are open to
+/// women (DTTB rules), women's classes only to women.
+fn outside_limits(division: &division::Model, player: &player::Model) -> Option<String> {
+    if division.gender.as_deref() == Some("woman") && player.gender != "woman" {
+        return Some("nur für Damen/Mädchen".into());
+    }
+    if let Some(from) = division
+        .birth_year_from
+        .filter(|&from| player.birth_year < from)
+    {
+        return Some(format!(
+            "Jahrgang {} (erlaubt ab {from})",
+            player.birth_year
+        ));
+    }
+    if let Some(till) = division
+        .birth_year_till
+        .filter(|&till| player.birth_year > till)
+    {
+        return Some(format!(
+            "Jahrgang {} (erlaubt bis {till})",
+            player.birth_year
+        ));
+    }
+    if let Some(from) = division.ttr_from.filter(|&from| player.ttr < from) {
+        return Some(format!("TTR {} (mindestens {from})", player.ttr));
+    }
+    if let Some(until) = division.ttr_until.filter(|&until| player.ttr > until) {
+        return Some(format!("TTR {} (höchstens {until})", player.ttr));
+    }
+    None
 }

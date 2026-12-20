@@ -162,3 +162,38 @@ async fn start_numbers_go_by_name_and_continue_after_the_highest() {
         .unwrap();
     assert_eq!(number(a.id).await, Some(1), "editing keeps the number");
 }
+
+#[tokio::test]
+async fn new_registrations_respect_the_limits_of_the_class() {
+    let db = db().await;
+    let division = add_division(&db, None).await;
+    let mut limits: ::entity::division::ActiveModel = ::entity::division::Entity::find_by_id(division)
+        .one(&db)
+        .await
+        .unwrap()
+        .unwrap()
+        .into();
+    limits.ttr_until = Set(Some(1400));
+    limits.birth_year_from = Set(Some(1990));
+    limits.gender = Set(Some("woman".into()));
+    limits.update(&db).await.unwrap();
+
+    let err = PlayerService::save(&db, None, data("Strong"), vec![division]).await.unwrap_err();
+    assert!(err.to_string().contains("nur für Damen"), "{err}");
+
+    let woman = |ttr: i32, birth_year: i32| player::Model {
+        gender: "woman".into(),
+        ttr,
+        birth_year,
+        ..data("W")
+    };
+    let err = PlayerService::save(&db, None, woman(1500, 2000), vec![division]).await.unwrap_err();
+    assert!(err.to_string().contains("TTR 1500 (höchstens 1400)"), "{err}");
+    let err = PlayerService::save(&db, None, woman(1300, 1980), vec![division]).await.unwrap_err();
+    assert!(err.to_string().contains("Jahrgang 1980 (erlaubt ab 1990)"), "{err}");
+
+    let ok = PlayerService::save(&db, None, woman(1300, 2000), vec![division]).await.unwrap();
+    // Gaining TTR later does not throw anyone out.
+    PlayerService::save(&db, Some(ok.id), woman(1600, 2000), vec![division]).await.unwrap();
+    assert_eq!(entries(&db, ok.id).await.len(), 1);
+}

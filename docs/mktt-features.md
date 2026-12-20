@@ -30,7 +30,7 @@ More detail on MKTT functions will be added as it comes in.
 
 | MKTT                                                                                         | Turnier-TT | Notes                                                                                     |
 | -------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------- |
-| Spielklassen with age and TTR limits, start fee                                              | 🟡         | Limits and fees stored; limits not enforced on assignment                                 |
+| Spielklassen with age and TTR limits, start fee                                              | ✅         | Limits enforced on new registrations (form and CSV); fee stored                           |
 | Einzel, Doppel, Mixed, Mannschaft                                                            | 🟡         | Einzel, Doppel and Mixed work; Mannschaft not yet                                         |
 | "Active" Spielklassen (only started classes show up)                                         | ❌         |                                                                                           |
 | Create/edit/delete players manually, late entries                                            | ✅         |                                                                                           |
@@ -45,11 +45,11 @@ More detail on MKTT functions will be added as it comes in.
 
 ## Registration desk
 
-| MKTT                                                                                      | Turnier-TT | Notes                           |
-| ----------------------------------------------------------------------------------------- | ---------- | ------------------------------- |
-| Search player in the imported nuLiga database by name part or club, add with one click    | ❌         |                                 |
-| Register for singles/doubles/mixed, respecting age/TTR limits                             | ❌         |                                 |
-| Cash desk: cash receipt, "club pays" collective invoice, cash book, reprint, cancellation | ❌         | Paying marks the player present |
+| MKTT                                                                                      | Turnier-TT | Notes                                                 |
+| ----------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------- |
+| Search player in the imported nuLiga database by name part or club, add with one click    | ❌         |                                                       |
+| Register for singles/doubles/mixed, respecting age/TTR limits                             | 🟡         | Limits respected; no nuLiga database to register from |
+| Cash desk: cash receipt, "club pays" collective invoice, cash book, reprint, cancellation | ❌         | Paying marks the player present                       |
 
 ## Draw and systems
 
