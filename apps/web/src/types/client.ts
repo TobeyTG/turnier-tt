@@ -80,7 +80,9 @@ export interface Match {
   winner?: string;
   parent_match_id?: string;
   round?: number;
-  match_type: "ko" | "group";
+  match_type: "ko" | "group" | "cup";
+  place?: number;
+  walkover?: boolean;
 }
 
 export interface MatchSet {

@@ -93,6 +93,9 @@ export const matchTable = pgTable("match", {
   parent_match_id: varchar("parent_match_id"),
   round: integer("round"),
   match_type: varchar("match_type", { length: 10 }).notNull(),
+  /** Best place of the (placement) bracket the match is in; 1 or null for the main bracket. */
+  place: integer("place"),
+  walkover: boolean("walkover").notNull().default(false),
 });
 
 export const matchSetTable = pgTable("match_set", {

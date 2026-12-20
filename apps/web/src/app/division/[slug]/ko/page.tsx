@@ -52,7 +52,13 @@ export default function Page() {
     return tidNumA - tidNumB;
   });
 
-  const rounds = Math.max(...matchesSorted.map((match) => match.match.round ?? 0));
+  // The main bracket; matches with a higher place belong to the brackets for the places below.
+  const main = matchesSorted.filter((m) => (m.match.place ?? 1) === 1);
+  const placements = Map.groupBy(
+    matchesSorted.filter((m) => (m.match.place ?? 1) > 1),
+    (m) => m.match.place!,
+  );
+  const rounds = Math.max(...main.map((match) => match.match.round ?? 0));
 
   return (
     <div className="overflow-x-auto p-4">
@@ -64,7 +70,7 @@ export default function Page() {
               {round === rounds ? "Finale" : round === rounds - 1 ? "Halbfinale" : `Round ${round}`}
             </h3>
             <div className="flex h-full flex-col justify-around">
-              {matchesSorted
+              {main
                 .filter((match) => match.match.round === round)
                 .map((match) => (
                   <MatchCard
@@ -79,6 +85,26 @@ export default function Page() {
           </div>
         ))}
       </div>
+      {placements.size > 0 && (
+        <div className="mt-10 flex flex-wrap gap-12">
+          {[...placements].map(([place, matches]) => (
+            <div key={place}>
+              <h3 className="mb-2 text-lg font-semibold">
+                {matches.length === 1 ? `Spiel um Platz ${place}` : `Platz ${place}+`}
+              </h3>
+              {matches.map((match) => (
+                <MatchCard
+                  key={match.match.id}
+                  match={match.match}
+                  player1={match.player1}
+                  player2={match.player2}
+                  sets={match.sets}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -131,6 +157,7 @@ function MatchCard({ match, player1, player2, sets }: MatchCardProps) {
           <div className="max-w-fit">{player2 ? `${player2?.first_name} ${player2?.last_name}` : "TBD"}</div>
           <div className="text-sm text-gray-500">{winLossSet[1]}</div>
         </div>
+        {match.walkover && <div className="mt-1 text-xs text-gray-500">kampflos (w.o.)</div>}
       </div>
     </div>
   );

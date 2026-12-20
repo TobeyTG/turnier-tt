@@ -260,7 +260,12 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
     "
     .to_string();
 
+    // Dropped first so databases created before a column was added get the new payload.
     let match_trigger = "
+        DROP TRIGGER IF EXISTS log_match_insert;
+        DROP TRIGGER IF EXISTS log_match_update;
+        DROP TRIGGER IF EXISTS log_match_delete;
+
         CREATE TRIGGER IF NOT EXISTS log_match_insert
         AFTER INSERT ON \"match\"
         BEGIN
@@ -280,7 +285,9 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
                     'winner', NEW.winner,
                     'parent_match_id', NEW.parent_match_id,
                     'round', NEW.round,
-                    'done', NEW.done
+                    'done', NEW.done,
+                    'place', NEW.place,
+                    'walkover', NEW.walkover
                 )
             );
         END;
@@ -304,7 +311,9 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
                     'winner', NEW.winner,
                     'parent_match_id', NEW.parent_match_id,
                     'round', NEW.round,
-                    'done', NEW.done
+                    'done', NEW.done,
+                    'place', NEW.place,
+                    'walkover', NEW.walkover
                 )
             );
         END;
@@ -328,7 +337,9 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
                     'winner', OLD.winner,
                     'parent_match_id', OLD.parent_match_id,
                     'round', OLD.round,
-                    'done', OLD.done
+                    'done', OLD.done,
+                    'place', OLD.place,
+                    'walkover', OLD.walkover
                 )
             );
         END;
@@ -523,4 +534,35 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use migration::{Migrator, MigratorTrait};
+    use sea_orm::{ConnectionTrait, Database};
+
+    #[tokio::test]
+    async fn match_events_carry_the_placement_and_triggers_can_be_reinstalled() {
+        let db = Database::connect("sqlite::memory:").await.unwrap();
+        Migrator::up(&db, None).await.unwrap();
+        create_triggers(&db).await.unwrap();
+        create_triggers(&db).await.unwrap();
+        db.execute_unprepared(
+            "INSERT INTO division (name, division_type) VALUES ('D', 'single');
+             INSERT INTO \"match\" (division_id, match_type, done, place) VALUES (1, 'ko', 0, 5);",
+        )
+        .await
+        .unwrap();
+        let row = db
+            .query_one_raw(Statement::from_string(
+                DbBackend::Sqlite,
+                "SELECT data FROM event WHERE destination_table = 'match'",
+            ))
+            .await
+            .unwrap()
+            .unwrap();
+        let data: String = row.try_get("", "data").unwrap();
+        assert!(data.contains("\"place\":5"), "{data}");
+    }
 }
