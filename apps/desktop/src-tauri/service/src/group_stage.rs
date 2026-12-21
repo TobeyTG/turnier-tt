@@ -145,7 +145,6 @@ impl GroupStageService {
         txn.commit().await
     }
 
-    /// Players of the division who are not in any of its groups yet.
     pub async fn players_without_group(
         db: &DatabaseConnection,
         division_id: i32,

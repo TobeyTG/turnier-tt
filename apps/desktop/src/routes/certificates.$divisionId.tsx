@@ -18,7 +18,6 @@ export const Route = createFileRoute("/certificates/$divisionId")({
 
 type Named = { first_name: string; last_name: string; club: string | null };
 
-/** One certificate per sheet for every decided place 1–4; both players of a pair get their own. */
 function Certificates() {
   const { divisionId } = Route.useParams();
   const [{ data: tournament }, { data: division }, { data: ko }, { data: cup }] = useSuspenseQueries({

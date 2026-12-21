@@ -69,7 +69,6 @@ export const commands = {
 	withdrawPlayer: (divisionId: number, playerId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("withdraw_player", { divisionId, playerId }, options),
 	/** Remembers that these score sheets went to the printer. */
 	markSheetsPrinted: (matchIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<null>("mark_sheets_printed", { matchIds }, options),
-	/** Marks a player as directly qualified for the KO stage, or takes it back. */
 	setDirectKo: (divisionId: number, playerId: number, directKo: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_direct_ko", { divisionId, playerId, directKo }, options),
 	/** Remembers that the certificates of a class were printed. */
 	markCertificatesPrinted: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("mark_certificates_printed", { divisionId }, options),
@@ -410,13 +409,10 @@ export type Match_Serialize = {
 export type NetworkStatus = NetworkStatus_Serialize | NetworkStatus_Deserialize;
 
 export type NetworkStatus_Deserialize = {
-	/**  Other computers may connect to this one. */
 	hosting: boolean,
-	/**  The code the others enter to connect. */
 	code: string,
 	/**  Where the others reach this computer, e.g. 192.168.1.20. */
 	address?: string | null,
-	/**  The host this computer works on. */
 	host?: string | null,
 	/**  The host answered the last request. */
 	connected: boolean,
@@ -425,13 +421,10 @@ export type NetworkStatus_Deserialize = {
 };
 
 export type NetworkStatus_Serialize = {
-	/**  Other computers may connect to this one. */
 	hosting: boolean,
-	/**  The code the others enter to connect. */
 	code: string,
 	/**  Where the others reach this computer, e.g. 192.168.1.20. */
 	address: string | null,
-	/**  The host this computer works on. */
 	host: string | null,
 	/**  The host answered the last request. */
 	connected: boolean,
@@ -537,7 +530,6 @@ export type PrinterInfo = PrinterInfo_Serialize | PrinterInfo_Deserialize;
 
 export type PrinterInfo_Deserialize = {
 	Name: string,
-	/**  Windows' default printer. */
 	Default?: boolean,
 	/**  Switched off, unplugged or set to work offline. */
 	WorkOffline?: boolean,
@@ -545,7 +537,6 @@ export type PrinterInfo_Deserialize = {
 
 export type PrinterInfo_Serialize = {
 	name: string,
-	/**  Windows' default printer. */
 	default: boolean,
 	/**  Switched off, unplugged or set to work offline. */
 	offline: boolean,

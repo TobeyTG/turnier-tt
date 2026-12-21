@@ -24,7 +24,6 @@ const candidatesQuery = (divisionId: number) =>
     queryFn: () => commands.getCandidates(divisionId),
   });
 
-/** Picks several existing players at once and registers them for the Spielklasse. */
 export function AddPlayersDialog({ divisionId, divisionName }: { divisionId: number; divisionName: string }) {
   const [open, setOpen] = useState(false);
   return (

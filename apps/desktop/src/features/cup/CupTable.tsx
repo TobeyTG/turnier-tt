@@ -2,7 +2,6 @@ import type { CupRow_Serialize as CupRow } from "@/bindings";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { entryMeta, playerName } from "@/utils/format";
 
-/** The Cup ranking: wins, Buchholz, Feinbuchholz, sets. */
 export function CupTable({ rows }: { rows: CupRow[] }) {
   return (
     <Table aria-label="Cup-Tabelle">

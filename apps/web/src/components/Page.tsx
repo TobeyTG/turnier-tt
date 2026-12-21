@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 
-/** Title row of a page, as in the desktop app. */
 export function PageHeader({ title, description }: { title: ReactNode; description?: ReactNode }) {
   return (
     <div className="mb-6">
@@ -12,7 +11,6 @@ export function PageHeader({ title, description }: { title: ReactNode; descripti
   );
 }
 
-/** A list of links, one row each. */
 export function LinkList({ items }: { items: { href: string; label: ReactNode; meta?: ReactNode }[] }) {
   return (
     <ul className="divide-y rounded-lg border">

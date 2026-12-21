@@ -98,7 +98,6 @@ impl PlayerDivisionService {
             .collect())
     }
 
-    /// Marks a player (or pair) as directly qualified for the KO stage, or takes it back.
     pub async fn set_direct_ko(
         db: &DatabaseConnection,
         division_id: i32,

@@ -21,7 +21,6 @@ export const Route = createFileRoute("/_app/divisions/$divisionId/cup")({
   component: CupPage,
 });
 
-/** MKTT Cup-System: six Swiss-style rounds, each drawn when the previous one is played. */
 function CupPage() {
   const { divisionId } = Route.useParams();
   const { match } = Route.useSearch();

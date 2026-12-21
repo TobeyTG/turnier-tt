@@ -20,7 +20,6 @@ import { divisionsQuery } from "@/queries";
 
 const divisionRoute = "/_app/divisions/$divisionId";
 
-/** Crumbs come from each route's `staticData.title`; the Spielklasse crumb switches class on the same tab. */
 export function Breadcrumbs() {
   const matches = useMatches();
   const { data: divisions } = useSuspenseQuery(divisionsQuery);

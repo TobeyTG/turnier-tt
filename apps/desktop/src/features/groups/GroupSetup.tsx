@@ -8,7 +8,6 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { calculateGroupSizes } from "@/utils/tournament";
 
-/** Shown before a Spielklasse has groups: choose how many and how many qualify. */
 export function GroupSetup({ divisionId, players }: { divisionId: number; players: number }) {
   const [groups, setGroups] = useState(() => Math.max(1, Math.round(players / 4)));
   const [qualifying, setQualifying] = useState(2);

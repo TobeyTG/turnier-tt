@@ -106,13 +106,10 @@ struct Inner {
 
 #[derive(Serialize, specta::Type)]
 pub struct NetworkStatus {
-    /// Other computers may connect to this one.
     hosting: bool,
-    /// The code the others enter to connect.
     code: String,
     /// Where the others reach this computer, e.g. 192.168.1.20.
     address: Option<String>,
-    /// The host this computer works on.
     host: Option<String>,
     /// The host answered the last request.
     connected: bool,
@@ -286,7 +283,6 @@ impl Lockout {
     }
 }
 
-/// The address of the computer on the other end.
 #[derive(Clone)]
 struct Peer(SocketAddr);
 

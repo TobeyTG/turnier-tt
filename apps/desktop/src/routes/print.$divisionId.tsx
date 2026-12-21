@@ -39,7 +39,6 @@ export const Route = createFileRoute("/print/$divisionId")({
   component: PrintDivision,
 });
 
-/** Everything of one Spielklasse for paper: participants, group tables with match plan, KO bracket. */
 function PrintDivision() {
   const { divisionId } = Route.useParams();
   const [{ data: division }, { data: participants }, { data: groups }, { data: ko }, { data: matches }, { data: cup }] =

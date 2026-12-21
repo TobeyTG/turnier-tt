@@ -2,7 +2,6 @@ import type { MatchDetails } from "@/types/db";
 import { entryMeta, playerName } from "@/utils/format";
 import { placements } from "./placements";
 
-/** The places decided once the final is played; nothing before. */
 export function Placements({ ko }: { ko: MatchDetails[] }) {
   const ranked = placements(ko);
   if (ranked.length === 0) return null;

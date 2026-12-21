@@ -21,7 +21,6 @@ import { GroupStandings } from "./GroupStandings";
 import { type GroupSize, groupSizes } from "./sizes";
 import { UnassignedPlayers } from "./UnassignedPlayers";
 
-/** The groups plus the unassigned list; drag a player onto a group to add or move them. */
 export function GroupsBoard({
   divisionId,
   groups,

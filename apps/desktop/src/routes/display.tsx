@@ -43,7 +43,6 @@ const GROUPS_PER_SLIDE = 4;
 
 type Slide = { division: Division; groups?: Group[] } | "tables";
 
-/** Second screen: cycles through every Spielklasse, four groups or the bracket per slide. */
 function Display() {
   const { interval, divisions: only, tables } = Route.useSearch();
   const shown = only?.split(",").map(Number);
@@ -129,7 +128,6 @@ function CupSlide({ divisionId }: { divisionId: number }) {
   );
 }
 
-/** Who plays where right now. */
 function TablesSlide() {
   const [{ data: tournament }, { data: open }] = useSuspenseQueries({ queries: [tournamentQuery, openMatchesQuery] });
   const tables = Array.from({ length: tournament.table_number || 10 }, (_, index) => String(index + 1));
@@ -158,7 +156,6 @@ function TablesSlide() {
 
 const NEXT_MATCHES = 4;
 
-/** The class's next matches waiting for a table, under its groups. */
 function NextMatches({ divisionId }: { divisionId: number }) {
   const { data: open } = useSuspenseQuery(openMatchesQuery);
   const next = open

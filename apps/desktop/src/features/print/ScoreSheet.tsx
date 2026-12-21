@@ -7,7 +7,6 @@ import { type SheetFormat, sheetFormats } from "./sheetFormat";
 const SETS = 5;
 const sides = ["1", "2"] as const;
 
-/** A field to write on, pre-filled where the match is known. */
 const line = (value?: string) => (
   <span className="min-w-0 flex-1 truncate border-b border-foreground/60 px-1 pb-0.5">{value ?? " "}</span>
 );
@@ -15,7 +14,6 @@ const line = (value?: string) => (
 const name = (match: MatchDetails | undefined, side: "1" | "2") =>
   match ? playerName(match[`player${side}`], match[`partner${side}`]) : "";
 
-/** Wide sheet (A5 landscape): one row per player, one column per set. */
 function WideSheet({ match }: { match: MatchDetails | undefined }) {
   return (
     <>
@@ -56,7 +54,6 @@ function WideSheet({ match }: { match: MatchDetails | undefined }) {
   );
 }
 
-/** Narrow sheet (A6 portrait): the players side by side, one row per set. */
 function CompactSheet({ match }: { match: MatchDetails | undefined }) {
   return (
     <>
@@ -100,10 +97,6 @@ function CompactSheet({ match }: { match: MatchDetails | undefined }) {
   );
 }
 
-/**
- * Score sheets laid out on sheets of paper of the chosen format: on screen as pages with cut
- * lines, in print one page per sheet of paper.
- */
 export function SheetPages({ sheets, format }: { sheets: (MatchDetails | undefined)[]; format: SheetFormat }) {
   const f = sheetFormats[format];
   const pages = Array.from({ length: Math.ceil(sheets.length / f.perPage) }, (_, page) =>

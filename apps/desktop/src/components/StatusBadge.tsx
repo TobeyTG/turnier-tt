@@ -10,7 +10,6 @@ const tones = {
 
 export type Tone = keyof typeof tones;
 
-/** One status vocabulary for matches, tables and Spielklassen (see docs/ui-concept.md). */
 export function StatusBadge({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   return (
     <Badge variant="outline" className={cn(tones[tone])}>

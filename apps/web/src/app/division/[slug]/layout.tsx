@@ -14,7 +14,6 @@ const tabs = [
   { path: "players", label: "Teilnehmer" },
 ];
 
-/** Title, way back to the tournament and the tabs of one Spielklasse. */
 export default function DivisionLayout({ children }: { children: ReactNode }) {
   const { slug } = useParams<{ slug: string }>();
   const pathname = usePathname();

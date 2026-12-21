@@ -18,7 +18,6 @@ interface GroupStandingsProps {
   size?: GroupSize;
 }
 
-/** A group with its live standings; when editable it takes dropped players and can remove them. */
 export function GroupStandings({ group, qualifying = 0, editable = false, size = "m" }: GroupStandingsProps) {
   const { data: standings } = useSuspenseQuery(standingsQuery(group.id));
   const { setNodeRef, isOver } = useDroppable({ id: `group-${group.id}`, disabled: !editable });

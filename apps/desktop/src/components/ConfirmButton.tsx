@@ -21,7 +21,6 @@ interface ConfirmButtonProps {
   disabled?: boolean;
 }
 
-/** A button that asks before it does something that cannot be undone. */
 export function ConfirmButton({
   children,
   title,

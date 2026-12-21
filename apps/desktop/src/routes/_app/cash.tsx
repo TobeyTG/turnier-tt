@@ -66,7 +66,6 @@ const columns = [
   }),
 ];
 
-/** Entry fees: what every registered player owes for their classes, and who has paid. */
 function CashPage() {
   const { q, club } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });

@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { networkQuery } from "@/queries";
 
-/** Several computers on one tournament: this one is the host, or works on another one's data. */
 export function NetworkCard() {
   const { data: network } = useSuspenseQuery(networkQuery);
   const queryClient = useQueryClient();
@@ -114,7 +113,6 @@ export function NetworkCard() {
   );
 }
 
-/** In the header: which tournament this computer works on, when that is not its own. */
 export function NetworkBadge() {
   const { data: network } = useSuspenseQuery(networkQuery);
   if (network.host)

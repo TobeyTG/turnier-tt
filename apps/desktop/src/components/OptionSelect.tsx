@@ -9,7 +9,6 @@ interface OptionSelectProps<V extends string> {
   "aria-label"?: string;
 }
 
-/** A select over a fixed `value → label` map; the shared shape of every dropdown in the app. */
 export function OptionSelect<V extends string>({
   options,
   value,

@@ -1,6 +1,5 @@
 import type { Match, MatchSet, Player } from "@/types/server";
 
-/** A match with its players and sets, as the queries return it. */
 export interface MatchEntry {
   match: Match;
   player1: Player | null | undefined;
@@ -30,7 +29,6 @@ export const calcuateWinLossRatioGame = (entries: MatchEntry[], playerId: string
     match.done && match.winner ? (match.winner === playerId ? [1, 0] : [0, 1]) : [0, 0],
   );
 
-/** Sets won and lost. */
 export const calcuateWinLossRatioSet = (entries: MatchEntry[], playerId: string): Ratio =>
   tally(entries, playerId, ({ sets }, first) => {
     const won = sets.filter((s) => s.player1_score > s.player2_score).length;
@@ -38,7 +36,6 @@ export const calcuateWinLossRatioSet = (entries: MatchEntry[], playerId: string)
     return first ? [won, lost] : [lost, won];
   });
 
-/** Balls won and lost. */
 export const calcuateWinLossRatioScore = (entries: MatchEntry[], playerId: string): Ratio =>
   tally(entries, playerId, ({ sets }, first) => {
     const p1 = sets.reduce((sum, s) => sum + s.player1_score, 0);

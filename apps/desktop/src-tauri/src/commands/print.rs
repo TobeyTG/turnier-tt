@@ -43,7 +43,6 @@ pub struct Printers {
 #[serde(rename_all(deserialize = "PascalCase"))]
 pub struct PrinterInfo {
     name: String,
-    /// Windows' default printer.
     #[serde(default)]
     default: bool,
     /// Switched off, unplugged or set to work offline.

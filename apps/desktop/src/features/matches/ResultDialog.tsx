@@ -32,7 +32,6 @@ interface ResultDialogProps {
   onClose: () => void;
 }
 
-/** Enter or correct a result in click-TT notation; open it by putting `?match=<id>` in the URL. */
 export function ResultDialog({ matchId, onClose }: ResultDialogProps) {
   const queryClient = useQueryClient();
   const shownId = useLastDefined(matchId);

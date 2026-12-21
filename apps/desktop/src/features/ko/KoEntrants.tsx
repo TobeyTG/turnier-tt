@@ -3,7 +3,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { koEntrantsQuery } from "@/queries";
 import { playerName } from "@/utils/format";
 
-/** Who would enter the bracket right now: group places, or all players by seeding. */
 export function KoEntrants({ divisionId }: { divisionId: number }) {
   const { data: entrants } = useSuspenseQuery(koEntrantsQuery(divisionId));
   return (

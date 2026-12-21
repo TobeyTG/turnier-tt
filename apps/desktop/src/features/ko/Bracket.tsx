@@ -12,7 +12,6 @@ interface BracketProps {
   onMatchClick?: (matchId: number) => void;
 }
 
-/** The KO tree and, below it, the brackets in which the losers play out the places below. */
 export function Bracket({ divisionId, onMatchClick }: BracketProps) {
   const { data: matches } = useSuspenseQuery(koMatchesQuery(divisionId));
   if (matches.length === 0) {
@@ -73,7 +72,6 @@ type TreeProps = {
   onMatchClick?: (matchId: number) => void;
 };
 
-/** One bracket, one column per round, its final on the right. */
 function Tree({ root, matches, label, onMatchClick }: TreeProps) {
   const columns = bracketColumns(matches, root);
   return (

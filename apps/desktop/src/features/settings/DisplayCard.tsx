@@ -11,7 +11,6 @@ import { divisionsQuery } from "@/queries";
 
 const intervals = { "10": "10 Sekunden", "20": "20 Sekunden", "30": "30 Sekunden", "60": "1 Minute" } as const;
 
-/** Opens a display window per click, e.g. one per beamer, each with its own classes and pace. */
 export function DisplayCard() {
   const { data: divisions } = useSuspenseQuery(divisionsQuery);
   const [interval, setPace] = useState<keyof typeof intervals>("20");

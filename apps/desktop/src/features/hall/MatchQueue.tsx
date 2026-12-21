@@ -16,7 +16,6 @@ interface MatchQueueProps {
   toolbar: React.ReactNode;
 }
 
-/** Open matches waiting for a table; drag one onto a table to call it. */
 export function MatchQueue({ matches, busyPlayers, lastPlayed, toolbar }: MatchQueueProps) {
   const [now, setNow] = useState(() => Date.now() / 1000);
   useEffect(() => {
@@ -88,5 +87,4 @@ function QueueItem({ match, busy, rest }: { match: MatchDetails; busy: boolean; 
   );
 }
 
-/** Club mates: worth knowing when picking an umpire or a table. */
 const sameClub = ({ player1, player2 }: MatchDetails) => !!player1?.club && player1.club === player2?.club;

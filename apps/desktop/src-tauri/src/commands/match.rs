@@ -93,7 +93,6 @@ pub async fn withdraw_player(
     Ok(())
 }
 
-/// Marks a player as directly qualified for the KO stage, or takes it back.
 #[tauri::command]
 pub async fn set_direct_ko(
     state: State<'_, AppState>,

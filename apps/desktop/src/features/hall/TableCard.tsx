@@ -17,7 +17,6 @@ interface TableCardProps {
   onOpen: (matchId: number) => void;
 }
 
-/** One table of the hall: free, running (with clock) or locked. Takes dropped matches. */
 export function TableCard({ number, match, locked, printer, onToggleLock, onOpen }: TableCardProps) {
   const { setNodeRef, isOver } = useDroppable({ id: `table-${number}`, disabled: locked || !!match });
   const release = useMutation({ mutationFn: (matchId: number) => commands.assignTable(matchId, null) });
@@ -71,7 +70,6 @@ export function TableCard({ number, match, locked, printer, onToggleLock, onOpen
   );
 }
 
-/** Last and first name; a doubles pair shows both last names. */
 function TableSide({ player, partner }: { player: MatchDetails["player1"]; partner: MatchDetails["partner1"] }) {
   return (
     <span className="relative z-10 grid min-w-0 place-items-center px-2">

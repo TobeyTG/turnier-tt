@@ -21,7 +21,6 @@ export interface Action {
 type Actions = (Action | false | undefined)[];
 const usable = (actions: Actions) => actions.filter((action): action is Action => !!action);
 
-/** The same actions on right-click anywhere in `render` (a row, a card) ... */
 export function ContextActions({
   actions,
   render,
@@ -50,7 +49,6 @@ export function ContextActions({
   );
 }
 
-/** ... and behind a ⋯ button, for mouse users who don't think of right-clicking and for keyboards. */
 export function MoreActions({ actions, label, className }: { actions: Actions; label: string; className?: string }) {
   return (
     <DropdownMenu>

@@ -6,7 +6,6 @@ import { useQuery } from "@tanstack/react-query";
 const name = (player?: { first_name: string; last_name: string }) =>
   player ? `${player.first_name} ${player.last_name}` : "offen";
 
-/** Who plays at which table right now. Shown only while something is running. */
 export default function RunningMatches({ tournamentId }: { tournamentId: string }) {
   const { data } = useQuery({
     queryKey: ["running", tournamentId],

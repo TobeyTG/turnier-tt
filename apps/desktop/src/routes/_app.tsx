@@ -37,7 +37,6 @@ function useUpdateNotice() {
   }, [navigate]);
 }
 
-/** The host switched the network mode off: back to this computer's own tournament, from the start. */
 function useHostStopped() {
   const navigate = useNavigate();
   useEffect(() => {

@@ -17,7 +17,6 @@ interface PartnerCellProps {
   mixed: boolean;
 }
 
-/** Pairs a player with another unpaired player of the division, or splits the pair again. */
 export function PartnerCell({ divisionId, participant, candidates, mixed }: PartnerCellProps) {
   const { player, partner } = participant;
   const pair = useMutation({

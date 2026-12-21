@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { commands } from "@/bindings";
 import { Button } from "@/components/ui/button";
 
-/** Takes over the participant file from click-TT: Spielklassen, players and pairs. */
 export function ImportClickTtButton() {
   const importFile = useMutation({
     mutationFn: async () => {

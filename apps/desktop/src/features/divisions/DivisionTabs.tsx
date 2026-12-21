@@ -11,7 +11,6 @@ const tabs = [
   { to: "/divisions/$divisionId/settings", label: "Einstellungen" },
 ] as const;
 
-/** Sub-navigation of a Spielklasse; every tab is a child route. */
 export function DivisionTabs({ divisionId, cup }: { divisionId: number; cup: boolean }) {
   const stages: string[] = cup
     ? ["/divisions/$divisionId/groups", "/divisions/$divisionId/ko"]

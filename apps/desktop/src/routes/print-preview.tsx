@@ -18,7 +18,6 @@ export const Route = createFileRoute("/print-preview")({
 const player = (id: number, first_name: string, last_name: string, club: string) =>
   ({ id, first_name, last_name, club, ttr: 1500 }) as MatchDetails["player1"];
 
-/** Made-up matches, so every printout can be looked at before the tournament has data. */
 const sample = [
   [player(1, "Lena", "Hoffmann", "TTC Lich"), player(2, "Mia", "Schulz", "TSV Pohlheim")],
   [player(3, "Jonas", "Weber", "SV Gießen"), player(4, "Paul", "Becker", "TTC Lich")],
@@ -37,7 +36,6 @@ const sample = [
     }) as unknown as MatchDetails,
 );
 
-/** Every printout of the app with sample data, each paper format of the score sheets side by side. */
 function PrintPreview() {
   const [format, setFormat] = useSheetFormat();
   const { data: divisions } = useSuspenseQuery(divisionsQuery);

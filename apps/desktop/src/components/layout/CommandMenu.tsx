@@ -26,7 +26,6 @@ const pages = [
   { to: "/settings", label: "Einstellungen", icon: Settings },
 ] as const;
 
-/** ⌘K / Ctrl+K: jump to a page, Spielklasse or player. */
 export function CommandMenu() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();

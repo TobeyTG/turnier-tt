@@ -14,7 +14,6 @@ interface GroupProps {
   matches: { match: Match; player1: Player; player2: Player; group: GroupType; sets: MatchSet[] }[];
 }
 
-/** One group's table, laid out like the group tables in the desktop app. */
 export default function Group({ players, group, matches }: GroupProps) {
   const standings = sortPlayers(players, matches);
   const played = matches.filter((m) => m.match.done).length;
@@ -87,7 +86,6 @@ export default function Group({ players, group, matches }: GroupProps) {
 
 const lastName = (player?: Player | null) => player?.last_name ?? "offen";
 
-/** The group's matches: results with sets, running ones with their table. */
 function MatchList({ matches }: { matches: GroupProps["matches"] }) {
   const ordered = matches.toSorted((a, b) => (a.match.round ?? 0) - (b.match.round ?? 0));
   return (

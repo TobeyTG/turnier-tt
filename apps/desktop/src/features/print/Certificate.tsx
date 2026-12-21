@@ -7,7 +7,6 @@ export interface CertificateProps {
   player: { first_name: string; last_name: string; club?: string | null };
 }
 
-/** One A4 certificate. */
 export function Certificate({ tournament, division, place, player }: CertificateProps) {
   return (
     <article

@@ -2,7 +2,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
-/** Refetches every query when the server announces new synced data. */
 export default function LiveUpdates() {
   const queryClient = useQueryClient();
   useEffect(() => {

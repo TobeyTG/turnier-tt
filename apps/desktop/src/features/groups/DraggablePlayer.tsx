@@ -2,7 +2,6 @@ import { useDraggable } from "@dnd-kit/core";
 import type { ReactNode } from "react";
 import { cn } from "@/utils/cn";
 
-/** Anything that can be dropped on a group: its id is `player-<id>`, its label shows under the cursor. */
 export function DraggablePlayer({
   playerId,
   label,

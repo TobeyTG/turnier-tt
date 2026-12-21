@@ -117,7 +117,6 @@ export function TournamentForm({ tournament }: { tournament: Tournament }) {
   );
 }
 
-/** Picks the printer for sheets without a dialog: default printer first, offline ones marked, list reloadable. */
 function PrinterSettings({
   control,
   testPrint,

@@ -63,7 +63,6 @@ export const koMatchesQuery = (divisionId: number) =>
     queryFn: () => commands.getKoMatchesByDivisionId(divisionId),
   });
 
-/** Every match of a class, played or not. */
 export const divisionMatchesQuery = (divisionId: number) =>
   queryOptions({
     queryKey: ["divisions", divisionId, "all-matches"],

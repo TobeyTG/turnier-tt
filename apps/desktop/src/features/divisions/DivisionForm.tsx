@@ -12,7 +12,6 @@ interface DivisionFormProps {
   onSubmit: (values: DivisionFormValues) => Promise<unknown>;
 }
 
-/** Create and edit a Spielklasse; the one form for both. */
 export function DivisionForm({ defaultValues, submitLabel, onSubmit }: DivisionFormProps) {
   const {
     register,

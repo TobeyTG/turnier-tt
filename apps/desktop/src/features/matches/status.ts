@@ -41,7 +41,6 @@ export function stageLabel(m: MatchDetails): string {
   return m.match.parent_match_id === null ? `Spiel um Platz ${place}` : `Platz ${place}+ · R${m.match.round ?? "?"}`;
 }
 
-/** What a match is found by in a search: both players with clubs, class, group and number. */
 export const matchSearchText = (m: MatchDetails) =>
   [m.player1, m.partner1, m.player2, m.partner2]
     .map((p) => (p ? `${p.first_name} ${p.last_name} ${p.club ?? ""}` : ""))

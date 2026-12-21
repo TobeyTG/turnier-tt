@@ -3,7 +3,6 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { cn } from "@/utils/cn";
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react";
 
-// Base UI emits null on clear; callers only care about real values.
 function Select({
   onValueChange,
   ...props

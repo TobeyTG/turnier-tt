@@ -24,7 +24,6 @@ interface InputFieldProps extends React.ComponentProps<"input"> {
   description?: ReactNode;
 }
 
-/** Label, input and error in one; spread `register(...)` into it. */
 export function InputField({ label, error, description, ...inputProps }: InputFieldProps) {
   const id = useId();
   return (
@@ -92,7 +91,6 @@ const fromIsoDay = (value: string) => {
   return year ? new Date(year, month - 1, day) : undefined;
 };
 
-/** Date picker for a `YYYY-MM-DD` string value. */
 export function DatePickerField<T extends FieldValues>({ control, name, label }: ControlledProps<T>) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -214,7 +212,6 @@ function CreatableCombobox({
   );
 }
 
-/** Pick one of `options` or type something new, e.g. a club that isn't in the database yet. */
 export function CreatableComboboxField<T extends FieldValues>({
   control,
   name,
