@@ -29,6 +29,7 @@ mod m20261221_000014_add_system;
 mod m20261221_000015_add_match_minutes;
 mod m20261221_000016_add_match_plan;
 mod m20261221_000017_add_player_pin;
+mod m20261221_000018_add_clicktt_file;
 
 pub struct Migrator;
 
@@ -63,6 +64,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261221_000015_add_match_minutes::Migration),
             Box::new(m20261221_000016_add_match_plan::Migration),
             Box::new(m20261221_000017_add_player_pin::Migration),
+            Box::new(m20261221_000018_add_clicktt_file::Migration),
         ]
     }
 }

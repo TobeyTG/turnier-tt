@@ -8,6 +8,14 @@ lead: "Alles, was nach außen geht: an die Wand, aufs Papier und ins Netz."
 
 `Ergebnisse` listet jedes gespielte Spiel. Die Suche findet ein Spiel über beide Namen, in beliebiger Reihenfolge: „boll ovtcharov“ findet dasselbe Spiel wie „Ovtcharov Boll“. Ein Klick auf das Spiel öffnet das Ergebnis zum Ändern. Tabellen und KO-Baum rechnen sofort neu.
 
+## Ergebnisse an click-TT
+
+Hast du die Teilnehmer mit `click-TT importieren` übernommen, schickst du die Ergebnisse auf demselben Weg zurück. Unter `Ergebnisse` speichert `click-TT-Export` eine Datei mit jedem gespielten Spiel. Lade sie in click-TT beim Turnier als Ergebnisse hoch. Bei einem Turnier über mehrere Tage geht das nach jedem Tag. Jeder Export enthält alles bisher Gespielte.
+
+- Spiele mit einem Spieler, den du am Turniertisch angelegt hast, fehlen. click-TT kennt ihn nicht. Turnier-TT sagt dir, wie viele es sind.
+- Kampflose Spiele (w.o.) fehlen auch. Sie zählen nicht für den TTR-Wert.
+- Turnier-TT erkennt die Spielklassen am Namen, den der Import vergeben hat. Benenne eine importierte Klasse deshalb nicht um, sonst fehlen ihre Spiele im Export.
+
 ## Hallenanzeige
 
 `Anzeige öffnen` öffnet ein eigenes Fenster für einen Beamer oder Fernseher. Es zeigt die Gruppen und KO-Bäume der Klassen im Wechsel, unter jeder Gruppe die nächsten Spiele.

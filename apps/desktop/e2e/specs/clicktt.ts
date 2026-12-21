@@ -1,4 +1,4 @@
-import { goTo, invoke } from "../helpers.ts";
+import { goTo, invoke, openMatches } from "../helpers.ts";
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <tournament name="Vereinsmeisterschaft" table-count="8">
@@ -22,5 +22,21 @@ describe("click-TT import", () => {
     await goTo("/players");
     await expect($("button=click-TT importieren")).toBeDisplayed();
     await expect($("td*=Köhler")).toBeDisplayed();
+  });
+
+  it("writes the results back for click-TT", async () => {
+    const [division] = await invoke<{ id: number }[]>("get_divisions");
+    await invoke("setup_groups", { divisionId: division.id, groupCount: 1, qualifyingPlaces: 1 });
+    await invoke("draw_groups", { divisionId: division.id });
+    const [match] = await openMatches(division.id);
+    await invoke("enter_result", { matchId: match.match.id, input: "5 -8 9 7" });
+
+    const result = await invoke<{ xml: string; matches: number }>("export_clicktt");
+    expect(result.matches).toBe(1);
+    expect(result.xml).toMatch(/<match nr="1" group="Gruppe A" player-a="P\d" player-b="P\d"/);
+    expect(result.xml).toContain('sets-a="3"');
+
+    await goTo("/results");
+    await expect($("button=click-TT-Export")).toBeDisplayed();
   });
 });

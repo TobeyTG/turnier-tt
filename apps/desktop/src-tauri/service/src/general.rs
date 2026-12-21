@@ -40,6 +40,7 @@ impl GeneralService {
                 table_number: 10,
                 sync_token: String::new(),
                 self_scoring: false,
+                clicktt_file: None,
             },
         )
         .await?;

@@ -29,7 +29,7 @@ describe("Zeitplan", () => {
     await expect($("h2=Nicht eingeplant (0)")).toBeDisplayed();
 
     await goTo("/hall");
-    await expect($('[title="Laut Zeitplan"]')).toBeExisting();
+    await expect($$('[title="Laut Zeitplan"]')).toBeElementsArrayOfSize({ gte: 1 });
     const first = await $$('[data-testid^="match-"]')[0].getAttribute("data-testid");
     await $("button=Freie Tische füllen").click();
     await expect($(`[data-testid="${first}"]`)).not.toBeExisting();

@@ -12,6 +12,11 @@ export const commands = {
 	importPlayers: (rows: PlayerImport_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<number>("import_players", { rows }, options),
 	/** Takes over the participant file from click-TT (`Turnierteilnehmer.xml`), as its raw bytes. */
 	importClicktt: (file: number[], options?: InvokeOptions) => __TAURI_INVOKE<ClickTtImport>("import_clicktt", { file }, options),
+	/**
+	 * The imported click-TT file with every finished match, for click-TT's result import; None
+	 * before a click-TT import.
+	 */
+	exportClicktt: (options?: InvokeOptions) => __TAURI_INVOKE<ClickTtExport | null>("export_clicktt", undefined, options),
 	/** Players who are not in the Spielklasse yet, with the reason if they may not join. */
 	getCandidates: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Candidate_Serialize[]>("get_candidates", { divisionId }, options),
 	enrollPlayers: (divisionId: number, playerIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<number>("enroll_players", { divisionId, playerIds }, options),
@@ -156,6 +161,14 @@ export type Candidate_Serialize = {
 };
 
 export type Changed = null;
+
+export type ClickTtExport = {
+	/**  The participant file with every finished match, ready for click-TT's result import. */
+	xml: string,
+	matches: number,
+	/**  Finished matches click-TT would not know, e.g. with a player added at the desk. */
+	skipped: number,
+};
 
 export type ClickTtImport = {
 	divisions_created: number,

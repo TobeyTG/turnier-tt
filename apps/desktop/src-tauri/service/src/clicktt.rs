@@ -1,7 +1,7 @@
 //! Import of the participant file click-TT/nuLiga offers for a tournament (`Turnierteilnehmer.xml`):
 //! the tournament, one Spielklasse per `competition`, and every registered single or pair.
 
-use ::entity::{division, player, player_division, tournament};
+use ::entity::{division, group, r#match, player, player_division, set, tournament};
 use sea_orm::*;
 use serde::Serialize;
 use std::collections::HashMap;
@@ -28,11 +28,17 @@ pub struct Competition {
     pub start_money: Option<i32>,
     /// One person for a single, two for a pair.
     pub entries: Vec<Vec<Person>>,
+    /// click-TT's id of each entry, the one results refer to.
+    pub entry_ids: Vec<String>,
+    /// Where the results go when exporting: an existing `<matches>`, or just before `</competition>`.
+    pub matches_at: std::ops::Range<usize>,
     pub waiting_list: Vec<String>,
 }
 
 #[derive(Debug)]
 pub struct ClickTtFile {
+    /// The file as text, kept to write the results back into it.
+    pub text: String,
     pub name: String,
     pub place: Option<String>,
     pub tables: Option<i32>,
@@ -138,6 +144,7 @@ pub fn parse(bytes: &[u8]) -> Result<ClickTtFile, String> {
         };
 
         let mut entries = Vec::new();
+        let mut entry_ids = Vec::new();
         let mut waiting_list = Vec::new();
         for entry in node.descendants().filter(|n| n.has_tag_name("player")) {
             let persons: Vec<Person> = entry
@@ -157,6 +164,7 @@ pub fn parse(bytes: &[u8]) -> Result<ClickTtFile, String> {
                 waiting_list.push(format!("{who} ({name})"));
             } else {
                 entries.push(persons);
+                entry_ids.push(entry.attribute("id").unwrap_or_default().to_string());
             }
         }
         competitions.push(Competition {
@@ -169,10 +177,19 @@ pub fn parse(bytes: &[u8]) -> Result<ClickTtFile, String> {
             ttr_until,
             start_money: number(node.attribute("entry-fee")),
             entries,
+            entry_ids,
             waiting_list,
+            matches_at: match node.children().find(|n| n.has_tag_name("matches")) {
+                Some(matches) => matches.range(),
+                None => {
+                    let end = node.range().end - "</competition>".len();
+                    end..end
+                }
+            },
         });
     }
     Ok(ClickTtFile {
+        text: text.clone(),
         name: root
             .attribute("name")
             .unwrap_or_default()
@@ -214,16 +231,18 @@ pub async fn import(db: &DatabaseConnection, file: ClickTtFile) -> Result<ClickT
         waiting_list: Vec::new(),
     };
 
-    if let Some(current) = tournament::Entity::find().one(&txn).await?
-        && current.name.trim().is_empty()
-    {
+    if let Some(current) = tournament::Entity::find().one(&txn).await? {
+        let fill = current.name.trim().is_empty();
         let mut active = current.into_active_model();
-        active.name = Set(file.name.clone());
-        if let Some(place) = &file.place {
-            active.place = Set(place.clone());
-        }
-        if let Some(tables) = file.tables {
-            active.table_number = Set(tables);
+        active.clicktt_file = Set(Some(file.text.clone()));
+        if fill {
+            active.name = Set(file.name.clone());
+            if let Some(place) = &file.place {
+                active.place = Set(place.clone());
+            }
+            if let Some(tables) = file.tables {
+                active.table_number = Set(tables);
+            }
         }
         active.update(&txn).await?;
     }
@@ -343,4 +362,184 @@ pub async fn import(db: &DatabaseConnection, file: ClickTtFile) -> Result<ClickT
     }
     txn.commit().await?;
     Ok(summary)
+}
+
+#[derive(Serialize, specta::Type, Debug)]
+pub struct ClickTtExport {
+    /// The participant file with every finished match, ready for click-TT's result import.
+    pub xml: String,
+    pub matches: u32,
+    /// Finished matches click-TT would not know, e.g. with a player added at the desk.
+    pub skipped: u32,
+}
+
+fn escape(value: &str) -> String {
+    value
+        .replace('&', "&amp;")
+        .replace('"', "&quot;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+}
+
+/// What click-TT calls the round: the group, or the KO round.
+fn round_name(m: &r#match::Model, groups: &HashMap<i32, String>) -> String {
+    if let Some(group) = m.group_id.and_then(|id| groups.get(&id)) {
+        return format!("Gruppe {group}");
+    }
+    let round = m.round.unwrap_or(0);
+    match m.bracket.as_deref() {
+        Some("losers") => format!("Verliererrunde {round}"),
+        Some("final" | "rematch") => "Finale".into(),
+        _ if m.match_type == "cup" => format!("Cup Runde {round}"),
+        _ => format!("KO Runde {round}"),
+    }
+}
+
+/// One `<match>` in the format of click-TT's TournamentPortal.dtd; a is player1.
+fn match_element(nr: usize, group: &str, a: &str, b: &str, sets: &[(i32, i32)]) -> String {
+    let won_a = sets.iter().filter(|(x, y)| x > y).count();
+    let won_b = sets.len() - won_a;
+    let mut attributes = format!(
+        r#"nr="{nr}" group="{}" player-a="{}" player-b="{}""#,
+        escape(group),
+        escape(a),
+        escape(b)
+    );
+    for (side, pick) in [("a", 0), ("b", 1)] {
+        for index in 0..7 {
+            let points = sets
+                .get(index)
+                .map_or(0, |&(x, y)| if pick == 0 { x } else { y });
+            attributes.push_str(&format!(r#" set-{side}-{}="{points}""#, index + 1));
+        }
+        let (won, lost) = if pick == 0 {
+            (won_a, won_b)
+        } else {
+            (won_b, won_a)
+        };
+        let games: i32 = sets
+            .iter()
+            .map(|&(x, y)| if pick == 0 { x } else { y })
+            .sum();
+        attributes.push_str(&format!(
+            r#" sets-{side}="{won}" matches-{side}="{}" games-{side}="{games}""#,
+            u8::from(won > lost)
+        ));
+    }
+    format!("\n      <match {attributes}/>")
+}
+
+/// Writes every finished match back into the imported click-TT file, for click-TT's result
+/// import. Walkovers are left out: they were not played and do not count for the TTR.
+pub async fn export(db: &DatabaseConnection) -> Result<Option<ClickTtExport>, DbErr> {
+    let Some(text) = tournament::Entity::find()
+        .one(db)
+        .await?
+        .and_then(|t| t.clicktt_file)
+    else {
+        return Ok(None);
+    };
+    let file = parse(text.as_bytes()).map_err(DbErr::Custom)?;
+    let divisions: HashMap<String, i32> = division::Entity::find()
+        .all(db)
+        .await?
+        .into_iter()
+        .map(|d| (d.name, d.id))
+        .collect();
+    let players: HashMap<(String, String, i32), i32> = player::Entity::find()
+        .all(db)
+        .await?
+        .into_iter()
+        .map(|p| {
+            let key = (
+                p.first_name.to_lowercase(),
+                p.last_name.to_lowercase(),
+                p.birth_year,
+            );
+            (key, p.id)
+        })
+        .collect();
+    let groups: HashMap<i32, String> = group::Entity::find()
+        .all(db)
+        .await?
+        .into_iter()
+        .map(|g| (g.id, g.name))
+        .collect();
+
+    let mut summary = ClickTtExport {
+        xml: String::new(),
+        matches: 0,
+        skipped: 0,
+    };
+    let mut inserts = Vec::new();
+    for competition in &file.competitions {
+        let Some(&division_id) = divisions.get(&competition.name) else {
+            continue;
+        };
+        let ids: HashMap<i32, &str> = competition
+            .entries
+            .iter()
+            .zip(&competition.entry_ids)
+            .filter_map(|(persons, id)| {
+                let p = &persons[0];
+                let key = (
+                    p.first_name.to_lowercase(),
+                    p.last_name.to_lowercase(),
+                    p.birth_year,
+                );
+                players.get(&key).map(|&player| (player, id.as_str()))
+            })
+            .collect();
+        let matches = r#match::Entity::find()
+            .filter(r#match::Column::DivisionId.eq(division_id))
+            .filter(r#match::Column::Done.eq(true))
+            .filter(r#match::Column::Walkover.eq(false))
+            .order_by_asc(r#match::Column::Id)
+            .all(db)
+            .await?;
+        let mut elements = String::new();
+        for m in matches {
+            let (Some(a), Some(b)) = (m.player1, m.player2) else {
+                continue;
+            };
+            let (Some(a), Some(b)) = (ids.get(&a), ids.get(&b)) else {
+                summary.skipped += 1;
+                continue;
+            };
+            let sets: Vec<(i32, i32)> = set::Entity::find()
+                .filter(set::Column::MatchId.eq(m.id))
+                .order_by_asc(set::Column::SetNumber)
+                .all(db)
+                .await?
+                .into_iter()
+                .map(|s| (s.player1_score, s.player2_score))
+                .collect();
+            summary.matches += 1;
+            elements.push_str(&match_element(
+                summary.matches as usize,
+                &round_name(&m, &groups),
+                a,
+                b,
+                &sets,
+            ));
+        }
+        inserts.push((
+            competition.matches_at.clone(),
+            format!("<matches>{elements}\n    </matches>\n  "),
+        ));
+    }
+
+    let mut xml = file.text;
+    inserts.sort_by_key(|(range, _)| std::cmp::Reverse(range.start));
+    for (range, matches) in inserts {
+        xml.replace_range(range, &matches);
+    }
+    // The text was decoded already, whatever click-TT wrote; it is saved as UTF-8.
+    if xml.starts_with("<?xml")
+        && let Some(end) = xml.find("?>")
+    {
+        xml.replace_range(..end + 2, r#"<?xml version="1.0" encoding="UTF-8"?>"#);
+    }
+    summary.xml = xml;
+    Ok(Some(summary))
 }

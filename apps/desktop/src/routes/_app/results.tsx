@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { OptionSelect } from "@/components/OptionSelect";
 import { matchColumns } from "@/features/matches/columns";
 import { matchSearchText } from "@/features/matches/status";
+import { ExportClickTtButton } from "@/features/matches/ExportClickTtButton";
 import { ResultDialog } from "@/features/matches/ResultDialog";
 import { divisionsQuery, finishedMatchesQuery } from "@/queries";
 
@@ -38,7 +39,9 @@ function ResultsPage() {
 
   return (
     <>
-      <PageHeader title="Ergebnisse" description="Zum Korrigieren ein Spiel anklicken" />
+      <PageHeader title="Ergebnisse" description="Zum Korrigieren ein Spiel anklicken">
+        <ExportClickTtButton />
+      </PageHeader>
       <DataTable
         columns={columns}
         data={results}

@@ -506,6 +506,7 @@ async fn dispatch(app: &AppHandle, name: &str, args: Value) -> AppResult<Value> 
         player::save_player(id: Option<i32>, player: player::Model, division_ids: Vec<i32>);
         player::import_players(rows: Vec<PlayerImport>);
         player::import_clicktt(file: Vec<u8>);
+        player::export_clicktt();
         player::get_candidates(division_id: i32);
         player::enroll_players(division_id: i32, player_ids: Vec<i32>);
         player::assign_start_numbers();

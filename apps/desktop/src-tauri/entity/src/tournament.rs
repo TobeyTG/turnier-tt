@@ -23,6 +23,9 @@ pub struct Model {
     /// Players report their results on Turnier-TT Live with their PIN.
     #[serde(default)]
     pub self_scoring: bool,
+    /// The last participant file imported from click-TT; never sent to the screen or synced.
+    #[serde(skip)]
+    pub clicktt_file: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

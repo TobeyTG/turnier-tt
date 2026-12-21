@@ -112,6 +112,7 @@ async fn setup_db(app: &App) -> (DatabaseConnection, bool) {
                 table_number: 10,
                 sync_token: String::new(),
                 self_scoring: false,
+                clicktt_file: None,
             },
         )
         .await

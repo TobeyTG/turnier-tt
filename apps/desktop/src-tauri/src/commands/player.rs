@@ -60,6 +60,15 @@ pub async fn import_clicktt(
     Ok(summary)
 }
 
+/// The imported click-TT file with every finished match, for click-TT's result import; None
+/// before a click-TT import.
+#[tauri::command]
+pub async fn export_clicktt(
+    state: State<'_, AppState>,
+) -> AppResult<Option<service::clicktt::ClickTtExport>> {
+    Ok(service::clicktt::export(&state.db).await?)
+}
+
 /// The cash desk: players paid, or their payment is cancelled.
 #[tauri::command]
 pub async fn set_paid(

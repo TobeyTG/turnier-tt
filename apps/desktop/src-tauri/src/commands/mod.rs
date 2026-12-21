@@ -23,6 +23,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             player::save_player,
             player::import_players,
             player::import_clicktt,
+            player::export_clicktt,
             player::get_candidates,
             player::enroll_players,
             player::assign_start_numbers,

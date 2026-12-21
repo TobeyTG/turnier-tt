@@ -50,6 +50,7 @@ async fn takes_over_classes_players_and_pairs_from_click_tt() {
         printer: Set(String::new()),
         sync_token: Set(String::new()),
         self_scoring: Set(false),
+        clicktt_file: Set(None),
         ..Default::default()
     }
     .insert(&db)
@@ -130,4 +131,94 @@ async fn takes_over_classes_players_and_pairs_from_click_tt() {
 fn refuses_a_file_that_is_not_from_click_tt() {
     assert!(parse(b"<players/>").unwrap_err().contains("click-TT"));
     assert!(parse(b"not xml").is_err());
+}
+
+#[tokio::test]
+async fn writes_the_results_back_into_the_click_tt_file() {
+    let db = common::db().await;
+    tournament::ActiveModel {
+        id: Set(1),
+        name: Set(String::new()),
+        place: Set(String::new()),
+        table_number: Set(10),
+        sync_data: Set(false),
+        print_on_shout: Set(false),
+        printer: Set(String::new()),
+        sync_token: Set(String::new()),
+        self_scoring: Set(false),
+        clicktt_file: Set(None),
+        ..Default::default()
+    }
+    .insert(&db)
+    .await
+    .unwrap();
+    assert!(service::clicktt::export(&db).await.unwrap().is_none());
+    import(&db, parse(&file()).unwrap()).await.unwrap();
+
+    let division = division::Entity::find().one(&db).await.unwrap().unwrap();
+    let id_of = |name: &'static str| {
+        let db = &db;
+        async move {
+            player::Entity::find()
+                .filter(player::Column::LastName.eq(name))
+                .one(db)
+                .await
+                .unwrap()
+                .unwrap()
+                .id
+        }
+    };
+    let (joerg, anna) = (id_of("Bäcker").await, id_of("Groß").await);
+    let local = common::add_player(&db, "Lokal").await;
+    let played = common::add_match(&db, division.id, "ko", (Some(anna), Some(joerg)), None).await;
+    let unknown = common::add_match(&db, division.id, "ko", (Some(joerg), Some(local)), None).await;
+    service::ResultService::enter_result(&db, played, "-9 7 -12 5 3")
+        .await
+        .unwrap();
+    service::ResultService::enter_result(&db, unknown, "1 1 1")
+        .await
+        .unwrap();
+
+    let export = service::clicktt::export(&db).await.unwrap().unwrap();
+    assert_eq!((export.matches, export.skipped), (1, 1));
+    assert!(
+        export
+            .xml
+            .starts_with(r#"<?xml version="1.0" encoding="UTF-8"?>"#)
+    );
+    assert!(
+        export.xml.contains("Wöllstadt"),
+        "names survive the re-encoding"
+    );
+
+    let document = roxmltree::Document::parse_with_options(
+        &export.xml,
+        roxmltree::ParsingOptions {
+            allow_dtd: true,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let competitions: Vec<_> = document
+        .descendants()
+        .filter(|n| n.has_tag_name("competition"))
+        .collect();
+    assert!(
+        competitions
+            .iter()
+            .all(|c| c.children().any(|n| n.has_tag_name("matches"))),
+        "every competition gets its <matches>, empty ones too"
+    );
+    let m = document
+        .descendants()
+        .find(|n| n.has_tag_name("match"))
+        .unwrap();
+    let attr = |name| m.attribute(name).unwrap();
+    assert_eq!((attr("player-a"), attr("player-b")), ("P2", "P1"));
+    assert_eq!((attr("set-a-1"), attr("set-b-1")), ("9", "11"));
+    assert_eq!((attr("set-a-5"), attr("set-b-5")), ("11", "3"));
+    assert_eq!((attr("set-a-6"), attr("set-a-7")), ("0", "0"));
+    assert_eq!((attr("sets-a"), attr("sets-b")), ("3", "2"));
+    assert_eq!((attr("matches-a"), attr("matches-b")), ("1", "0"));
+    assert_eq!(attr("games-a"), (9 + 11 + 12 + 11 + 11).to_string());
 }
