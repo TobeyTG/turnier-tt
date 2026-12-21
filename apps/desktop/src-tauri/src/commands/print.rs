@@ -1,28 +1,24 @@
 use crate::AppState;
 use crate::error::{AppError, AppResult};
-use crate::print::remove_file;
-use serde::{Deserialize, Serialize};
 use service::r#match::MatchService;
 use service::{generate_match_pdf, generate_test_pdf};
-use std::env;
 use tauri::State;
 use tauri_plugin_shell::ShellExt;
+use tauri_plugin_shell::process::Command;
 
 fn ensure_windows() -> AppResult<()> {
     if cfg!(windows) {
         Ok(())
     } else {
         Err(AppError::Print(
-            "Printing is only supported on Windows".into(),
+            "Direkt drucken geht nur unter Windows".into(),
         ))
     }
 }
 
-async fn powershell(app_handle: &tauri::AppHandle, script: String) -> AppResult<String> {
-    let output = app_handle
-        .shell()
-        .command("powershell")
-        .args([script])
+/// Runs a program directly, without a shell in between, so names with spaces or quotes stay whole.
+async fn run(command: Command) -> AppResult<String> {
+    let output = command
         .output()
         .await
         .map_err(|err| AppError::Print(err.to_string()))?;
@@ -35,55 +31,58 @@ async fn powershell(app_handle: &tauri::AppHandle, script: String) -> AppResult<
     }
 }
 
+/// The names of the printers Windows knows.
 #[tauri::command]
-pub async fn get_printers(app_handle: tauri::AppHandle) -> AppResult<String> {
+pub async fn get_printers(state: State<'_, AppState>) -> AppResult<Vec<String>> {
     ensure_windows()?;
-    powershell(
-        &app_handle,
-        "Get-Printer | Select-Object Name, DriverName, JobCount, PrintProcessor, PortName, ShareName, ComputerName, PrinterStatus, Shared, Type, Priority | ConvertTo-Json".into(),
-    )
-    .await
+    let command = state.app.shell().command("powershell").args([
+        "-NoProfile",
+        "-Command",
+        "Get-Printer | ForEach-Object Name",
+    ]);
+    let names = run(command).await?;
+    Ok(names
+        .lines()
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+        .map(String::from)
+        .collect())
 }
 
-#[derive(Serialize, Deserialize, specta::Type)]
-pub struct PrintOptions {
-    pub id: String,
-    pub path: String,
-    pub print_setting: String,
-    pub remove_after_print: bool,
-}
-
-#[tauri::command]
-pub async fn print_pdf(app_handle: tauri::AppHandle, options: PrintOptions) -> AppResult<String> {
-    ensure_windows()?;
-    let target = if options.id.is_empty() {
-        "-print-to-default".to_owned()
+async fn print_pdf(state: &AppState, path: &str, printer: &str, paper: &str) -> AppResult<()> {
+    let target = if printer.is_empty() {
+        vec!["-print-to-default".to_string()]
     } else {
-        format!("-print-to {}", options.id)
+        vec!["-print-to".to_string(), printer.to_string()]
     };
-    let script = format!(
-        "{}sm.exe {} {} -silent {}",
-        env::temp_dir().display(),
-        target,
-        options.print_setting,
-        options.path
-    );
-    let result = powershell(&app_handle, script).await;
-    if options.remove_after_print {
-        let _ = remove_file(&options.path);
-    }
-    result
+    let settings = format!("1-1,paper={paper},simplex,noscale,portrait,1x");
+    let command = state
+        .app
+        .shell()
+        .command(crate::print::sumatra()?)
+        .args(target)
+        .args(["-print-settings", &settings, "-silent", path]);
+    let result = run(command).await;
+    let _ = std::fs::remove_file(path);
+    result.map(|_| ())
 }
 
+/// Prints the match's score sheet on A5 without a dialog. In the network mode on the host.
 #[tauri::command]
-pub async fn generate_match_sheet(state: State<'_, AppState>, id: i32) -> AppResult<String> {
+pub async fn print_match_sheet(
+    state: State<'_, AppState>,
+    id: i32,
+    printer: String,
+) -> AppResult<()> {
     ensure_windows()?;
     let details = MatchService::get_match_by_id(&state.db, id).await?;
-    generate_match_pdf(details).map_err(|err| AppError::Print(err.to_string()))
+    let path = generate_match_pdf(details).map_err(|err| AppError::Print(err.to_string()))?;
+    print_pdf(&state, &path, &printer, "A5").await
 }
 
 #[tauri::command]
-pub async fn generate_test_sheet() -> AppResult<String> {
+pub async fn print_test_sheet(state: State<'_, AppState>, printer: String) -> AppResult<()> {
     ensure_windows()?;
-    generate_test_pdf().map_err(|err| AppError::Print(err.to_string()))
+    let path = generate_test_pdf().map_err(|err| AppError::Print(err.to_string()))?;
+    print_pdf(&state, &path, &printer, "A4").await
 }

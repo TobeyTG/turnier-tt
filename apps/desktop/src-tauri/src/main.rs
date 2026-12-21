@@ -39,9 +39,6 @@ async fn main() {
         .setup(move |app| Ok(specta.mount_events(app)?))
         .build(tauri::generate_context!())
         .expect("Error building the app");
-    if cfg!(windows) {
-        print::init_printing_on_windows();
-    }
     dotenvy::dotenv().ok();
     let (db, sync_running) = setup_db(&app).await;
     let app_state = AppState {

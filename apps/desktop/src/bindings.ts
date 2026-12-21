@@ -78,10 +78,11 @@ export const commands = {
 	createOrUpdateTournament: (tournament: Tournament_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("create_or_update_tournament", { tournament }, options),
 	getTournament: (options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("get_tournament", undefined, options),
 	createWindow: (url: string, label: string, title: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("create_window", { url, label, title }, options),
-	getPrinters: (options?: InvokeOptions) => __TAURI_INVOKE<string>("get_printers", undefined, options),
-	printPdf: (options: PrintOptions, _options?: InvokeOptions) => __TAURI_INVOKE<string>("print_pdf", { options }, _options),
-	generateMatchSheet: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<string>("generate_match_sheet", { id }, options),
-	generateTestSheet: (options?: InvokeOptions) => __TAURI_INVOKE<string>("generate_test_sheet", undefined, options),
+	/** The names of the printers Windows knows. */
+	getPrinters: (options?: InvokeOptions) => __TAURI_INVOKE<string[]>("get_printers", undefined, options),
+	/** Prints the match's score sheet on A5 without a dialog. In the network mode on the host. */
+	printMatchSheet: (id: number, printer: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("print_match_sheet", { id, printer }, options),
+	printTestSheet: (printer: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("print_test_sheet", { printer }, options),
 	getNetwork: (options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("get_network", undefined, options),
 	/** Lets other computers connect to this one, or stops that. */
 	setHosting: (hosting: boolean, options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("set_hosting", { hosting }, options),
@@ -520,13 +521,6 @@ export type Player_Serialize = {
 	gender: string,
 	start_number: number | null,
 	paid: boolean,
-};
-
-export type PrintOptions = {
-	id: string,
-	path: string,
-	print_setting: string,
-	remove_after_print: boolean,
 };
 
 export type ResultPreview = ResultPreview_Serialize | ResultPreview_Deserialize;

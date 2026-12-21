@@ -52,7 +52,7 @@ export function TournamentForm({ tournament }: { tournament: Tournament }) {
     },
   });
   const testPrint = useMutation({ mutationFn: () => printTestPage(getValues("printer")) });
-  const printerOptions = Object.fromEntries(printers.map((p) => [p.Name, p.Name]));
+  const printerOptions = Object.fromEntries(printers.map((name) => [name, name]));
 
   const onSubmit = async (values: Values) => {
     await commands.createOrUpdateTournament({ ...values, uuid: tournament.uuid });

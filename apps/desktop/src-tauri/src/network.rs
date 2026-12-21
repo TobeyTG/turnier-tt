@@ -43,11 +43,9 @@ const LOCKOUT: Duration = Duration::from_secs(60);
 /// Stands for the live sync key, which never leaves the host.
 const HIDDEN_KEY: &str = "••••••••";
 
-/// What a connected computer still does itself: printing, its windows and these settings.
+/// What a connected computer still does itself: its windows and these settings.
+/// Printing without a dialog happens at the host, where the printer is set up.
 const LOCAL: &[&str] = &[
-    "get_printers",
-    "print_pdf",
-    "generate_test_sheet",
     "close_splashscreen",
     "create_window",
     "get_network",
@@ -478,8 +476,8 @@ fn hide_key(mut tournament: ::entity::tournament::Model) -> ::entity::tournament
     tournament
 }
 
-/// Every command but those that touch this computer's files, printers or windows:
-/// backup, restore, deleting everything and the PDF for direct printing stay at the host.
+/// Every command but those that touch this computer's files or windows:
+/// backup, restore and deleting everything stay at the host.
 async fn dispatch(app: &AppHandle, name: &str, args: Value) -> AppResult<Value> {
     use ::entity::{division, player, tournament};
     use service::{KoDrawMode, PlayerImport, Side};
@@ -558,6 +556,9 @@ async fn dispatch(app: &AppHandle, name: &str, args: Value) -> AppResult<Value> 
         r#match::mark_sheets_printed(match_ids: Vec<i32>);
         r#match::set_direct_ko(division_id: i32, player_id: i32, direct_ko: bool);
         r#match::mark_certificates_printed(division_id: i32);
+        print::get_printers();
+        print::print_match_sheet(id: i32, printer: String);
+        print::print_test_sheet(printer: String);
     }
 }
 

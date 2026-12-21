@@ -132,13 +132,20 @@ pub fn generate_match_pdf(details: MatchDetails) -> Result<String, Box<dyn std::
         sheet.text("_____", 8.0, 68.0, y, normal);
     }
 
-    sheet.save("Tournament Score Sheet", "tournament-score-sheet.pdf")
+    // One file per print: sheets printed at the same moment must not overwrite each other.
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos());
+    sheet.save(
+        "Tournament Score Sheet",
+        &format!("schiedsrichterzettel-{}-{stamp}.pdf", r#match.id),
+    )
 }
 
 pub fn generate_test_pdf() -> Result<String, Box<dyn std::error::Error>> {
     let mut sheet = Sheet::new();
     sheet.text("TESTDRUCK!", 12.0, 5.0, 140.0, BuiltinFont::HelveticaBold);
-    sheet.save("Test PDF", "test.pdf")
+    sheet.save("Test PDF", "turnier-tt-testseite.pdf")
 }
 
 #[cfg(test)]

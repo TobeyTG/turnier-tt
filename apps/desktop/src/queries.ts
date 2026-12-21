@@ -2,8 +2,6 @@ import { queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 import { commands } from "@/bindings";
 
-export type Printer = { Name: string };
-
 export const tournamentQuery = queryOptions({
   queryKey: ["tournament"],
   queryFn: () => commands.getTournament(),
@@ -105,7 +103,7 @@ export const resultPreviewQuery = (matchId: number, input: string) =>
 
 export const printersQuery = queryOptions({
   queryKey: ["printers"],
-  queryFn: async (): Promise<Printer[]> => JSON.parse(await commands.getPrinters()),
+  queryFn: () => commands.getPrinters(),
   staleTime: Infinity,
 });
 

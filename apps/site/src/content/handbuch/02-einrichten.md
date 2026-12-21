@@ -40,7 +40,7 @@ Die Verbindung ist verschlüsselt. Der verbundene Rechner merkt sich den Hauptre
 
 Oben rechts steht dann `Verbunden mit …`. Jede Änderung erscheint sofort auf allen Rechnern. Beide Einstellungen bleiben nach einem Neustart erhalten.
 
-Drucken und Fenster wie die Anzeige bleiben am jeweiligen Rechner. Sichern, Wiederherstellen, Alle Daten löschen und der automatische Zetteldruck beim Aufruf gehen nur am Hauptrechner.
+Der direkte Druck (Zettel beim Aufruf, Testseite) kommt immer aus dem Drucker des Hauptrechners. Druckansichten mit Druckdialog und Fenster wie die Anzeige öffnen sich am jeweiligen Rechner. Sichern, Wiederherstellen und Alle Daten löschen gehen nur am Hauptrechner.
 
 Schaltet der Hauptrechner den Netzbetrieb aus, sagen die anderen Rechner Bescheid und gehen zurück zur Übersicht. Sie arbeiten dann wieder mit ihren eigenen Daten.
 
