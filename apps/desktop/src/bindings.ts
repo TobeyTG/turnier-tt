@@ -256,6 +256,8 @@ export type Division_Deserialize = {
 	/**  For the schedule; `None` means by the winning sets. */
 	match_minutes?: number | null,
 	certificates_printed?: boolean,
+	/**  An Endrunde's Vorrunde: players who met there do not play again, the match is taken over. */
+	carry_over_from?: number | null,
 };
 
 export type Division_Serialize = {
@@ -286,6 +288,8 @@ export type Division_Serialize = {
 	/**  For the schedule; `None` means by the winning sets. */
 	match_minutes: number | null,
 	certificates_printed: boolean,
+	/**  An Endrunde's Vorrunde: players who met there do not play again, the match is taken over. */
+	carry_over_from: number | null,
 };
 
 export type Group = Group_Serialize | Group_Deserialize;
@@ -415,6 +419,8 @@ export type Match_Deserialize = {
 	/**  Zeitplan: local `YYYY-MM-DDTHH:MM` and table number. */
 	planned_at?: string | null,
 	planned_table?: number | null,
+	/**  Taken over from this Vorrunde match; click-TT already has it. */
+	carried_from?: number | null,
 };
 
 export type Match_Serialize = {
@@ -446,6 +452,8 @@ export type Match_Serialize = {
 	/**  Zeitplan: local `YYYY-MM-DDTHH:MM` and table number. */
 	planned_at: string | null,
 	planned_table: number | null,
+	/**  Taken over from this Vorrunde match; click-TT already has it. */
+	carried_from: number | null,
 };
 
 export type NetworkStatus = NetworkStatus_Serialize | NetworkStatus_Deserialize;

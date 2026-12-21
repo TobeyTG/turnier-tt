@@ -63,6 +63,27 @@ async fn endrunde_and_trostrunde_take_the_group_places() {
         .unwrap()
         .name;
     assert!(name.ends_with("– Endrunde"), "{name}");
+
+    // The two of each Vorrunde group met already: that match is taken over, not played again.
+    GroupStageService::setup(&db, endrunde, 1, 2).await.unwrap();
+    GroupStageService::draw(&db, endrunde, &mut StdRng::seed_from_u64(1))
+        .await
+        .unwrap();
+    let matches = r#match::Entity::find()
+        .filter(r#match::Column::DivisionId.eq(endrunde))
+        .all(&db)
+        .await
+        .unwrap();
+    assert_eq!(matches.len(), 6);
+    let carried: Vec<_> = matches
+        .iter()
+        .filter(|m| m.carried_from.is_some())
+        .collect();
+    assert_eq!(carried.len(), 2);
+    for m in carried {
+        assert!(m.done && m.winner.is_some());
+        assert_eq!(sets_of(&db, m.id).await.len(), 3);
+    }
 }
 
 #[tokio::test]

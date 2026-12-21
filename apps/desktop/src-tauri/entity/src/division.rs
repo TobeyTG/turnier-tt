@@ -40,6 +40,9 @@ pub struct Model {
     pub match_minutes: Option<i32>,
     #[serde(default)]
     pub certificates_printed: bool,
+    /// An Endrunde's Vorrunde: players who met there do not play again, the match is taken over.
+    #[serde(default)]
+    pub carry_over_from: Option<i32>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

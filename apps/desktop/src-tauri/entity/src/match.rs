@@ -38,6 +38,9 @@ pub struct Model {
     /// Zeitplan: local `YYYY-MM-DDTHH:MM` and table number.
     pub planned_at: Option<String>,
     pub planned_table: Option<i32>,
+    /// Taken over from this Vorrunde match; click-TT already has it.
+    #[serde(default)]
+    pub carried_from: Option<i32>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

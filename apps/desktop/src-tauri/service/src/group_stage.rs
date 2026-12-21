@@ -1,5 +1,5 @@
 use crate::{GroupPlayerService, Participant, PlayerDivisionService, entry_ttr};
-use ::entity::{division, group, group_player, r#match, player, player_division};
+use ::entity::{division, group, group_player, r#match, player, player_division, set};
 use domain::draw::{self, Entrant};
 use rand::Rng;
 use sea_orm::*;
@@ -240,7 +240,8 @@ async fn remove_from_group(
 }
 
 /// Adds the matches missing for a full round robin of the group's current players.
-/// Existing matches, played or called to a table, stay as they are.
+/// Existing matches, played or called to a table, stay as they are. In an Endrunde, players who
+/// already met in its Vorrunde get that match, sets and all.
 async fn sync_matches(txn: &DatabaseTransaction, group: &group::Model) -> Result<(), DbErr> {
     let existing: HashSet<(i32, i32)> = r#match::Entity::find()
         .filter(r#match::Column::GroupId.eq(group.id))
@@ -272,10 +273,91 @@ async fn sync_matches(txn: &DatabaseTransaction, group: &group::Model) -> Result
             ..Default::default()
         })
         .collect();
-    if !missing.is_empty() {
-        r#match::Entity::insert_many(missing).exec(txn).await?;
+    let source = division::Entity::find_by_id(group.division_id)
+        .one(txn)
+        .await?
+        .and_then(|d| d.carry_over_from);
+    let mut fresh = Vec::new();
+    for m in missing {
+        let played = match source {
+            Some(source) => {
+                earlier_match(
+                    txn,
+                    source,
+                    m.player1.clone().unwrap(),
+                    m.player2.clone().unwrap(),
+                )
+                .await?
+            }
+            None => None,
+        };
+        let Some(played) = played else {
+            fresh.push(m);
+            continue;
+        };
+        let carried = r#match::ActiveModel {
+            player1: Set(played.player1),
+            player2: Set(played.player2),
+            winner: Set(played.winner),
+            done: Set(true),
+            walkover: Set(played.walkover),
+            finished_at: Set(played.finished_at),
+            carried_from: Set(Some(played.id)),
+            ..m
+        }
+        .insert(txn)
+        .await?;
+        let sets: Vec<set::ActiveModel> = set::Entity::find()
+            .filter(set::Column::MatchId.eq(played.id))
+            .all(txn)
+            .await?
+            .into_iter()
+            .map(|s| set::ActiveModel {
+                match_id: Set(carried.id),
+                set_number: Set(s.set_number),
+                player1_score: Set(s.player1_score),
+                player2_score: Set(s.player2_score),
+                ..Default::default()
+            })
+            .collect();
+        if !sets.is_empty() {
+            set::Entity::insert_many(sets).exec(txn).await?;
+        }
+    }
+    if !fresh.is_empty() {
+        r#match::Entity::insert_many(fresh).exec(txn).await?;
     }
     Ok(())
+}
+
+async fn earlier_match(
+    txn: &DatabaseTransaction,
+    division_id: i32,
+    a: Option<i32>,
+    b: Option<i32>,
+) -> Result<Option<r#match::Model>, DbErr> {
+    let (Some(a), Some(b)) = (a, b) else {
+        return Ok(None);
+    };
+    r#match::Entity::find()
+        .filter(r#match::Column::DivisionId.eq(division_id))
+        .filter(r#match::Column::MatchType.eq("group"))
+        .filter(r#match::Column::Done.eq(true))
+        .filter(
+            Condition::any()
+                .add(
+                    Condition::all()
+                        .add(r#match::Column::Player1.eq(a))
+                        .add(r#match::Column::Player2.eq(b)),
+                )
+                .add(
+                    Condition::all()
+                        .add(r#match::Column::Player1.eq(b))
+                        .add(r#match::Column::Player2.eq(a)),
+                ),
+        )
+        .one(txn)
+        .await
 }
 
 fn pair(a: i32, b: i32) -> (i32, i32) {

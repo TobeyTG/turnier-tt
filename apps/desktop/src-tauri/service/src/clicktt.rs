@@ -498,11 +498,10 @@ pub async fn export(db: &DatabaseConnection) -> Result<Option<ClickTtExport>, Db
         return Ok(None);
     };
     let file = parse(text.as_bytes()).map_err(DbErr::Custom)?;
-    let divisions: HashMap<String, i32> = division::Entity::find()
-        .all(db)
-        .await?
-        .into_iter()
-        .map(|d| (d.name, d.id))
+    let all_divisions = division::Entity::find().all(db).await?;
+    let divisions: HashMap<&str, i32> = all_divisions
+        .iter()
+        .map(|d| (d.name.as_str(), d.id))
         .collect();
     let players: HashMap<(String, String, i32), i32> = player::Entity::find()
         .all(db)
@@ -531,9 +530,18 @@ pub async fn export(db: &DatabaseConnection) -> Result<Option<ClickTtExport>, Db
     };
     let mut inserts = Vec::new();
     for competition in &file.competitions {
-        let Some(&division_id) = divisions.get(&competition.name) else {
+        let Some(&division_id) = divisions.get(competition.name.as_str()) else {
             continue;
         };
+        // The Endrunde and Trostrunde play on in classes of their own; click-TT knows one.
+        let mut stages = HashMap::from([(division_id, String::new())]);
+        while let Some(d) = all_divisions.iter().find(|d| {
+            !stages.contains_key(&d.id)
+                && d.carry_over_from.is_some_and(|f| stages.contains_key(&f))
+        }) {
+            let stage = d.name.rsplit_once(" – ").map_or("Endrunde", |(_, s)| s);
+            stages.insert(d.id, format!("{stage} "));
+        }
         let ids: HashMap<i32, &str> = competition
             .entries
             .iter()
@@ -549,9 +557,10 @@ pub async fn export(db: &DatabaseConnection) -> Result<Option<ClickTtExport>, Db
             })
             .collect();
         let matches = r#match::Entity::find()
-            .filter(r#match::Column::DivisionId.eq(division_id))
+            .filter(r#match::Column::DivisionId.is_in(stages.keys().copied()))
             .filter(r#match::Column::Done.eq(true))
             .filter(r#match::Column::Walkover.eq(false))
+            .filter(r#match::Column::CarriedFrom.is_null())
             .order_by_asc(r#match::Column::Id)
             .all(db)
             .await?;
@@ -575,7 +584,11 @@ pub async fn export(db: &DatabaseConnection) -> Result<Option<ClickTtExport>, Db
             summary.matches += 1;
             elements.push_str(&match_element(
                 summary.matches as usize,
-                &round_name(&m, &groups),
+                &format!(
+                    "{}{}",
+                    m.division_id.map_or("", |d| stages[&d].as_str()),
+                    round_name(&m, &groups)
+                ),
                 a,
                 b,
                 &sets,

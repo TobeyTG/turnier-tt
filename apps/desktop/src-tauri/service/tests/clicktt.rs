@@ -1,6 +1,6 @@
 mod common;
 
-use ::entity::{division, player, player_division, tournament};
+use ::entity::{division, r#match, player, player_division, tournament};
 use sea_orm::*;
 use service::PlayerService;
 use service::clicktt::{import, parse};
@@ -276,6 +276,36 @@ async fn writes_the_results_back_into_the_click_tt_file() {
     assert_eq!((attr("sets-a"), attr("sets-b")), ("3", "2"));
     assert_eq!((attr("matches-a"), attr("matches-b")), ("1", "0"));
     assert_eq!(attr("games-a"), (9 + 11 + 12 + 11 + 11).to_string());
+
+    // The Endrunde is a class of its own; its matches belong to the competition, carried-over
+    // ones only once.
+    let endrunde = division::ActiveModel {
+        name: Set(format!("{} – Endrunde", division.name)),
+        carry_over_from: Set(Some(division.id)),
+        ..Default::default()
+    }
+    .insert(&db)
+    .await
+    .unwrap()
+    .id;
+    let carried = common::add_match(&db, endrunde, "ko", (Some(anna), Some(joerg)), None).await;
+    let fresh = common::add_match(&db, endrunde, "ko", (Some(joerg), Some(anna)), None).await;
+    for m in [carried, fresh] {
+        service::ResultService::enter_result(&db, m, "1 1 1")
+            .await
+            .unwrap();
+    }
+    r#match::ActiveModel {
+        id: Unchanged(carried),
+        carried_from: Set(Some(played)),
+        ..Default::default()
+    }
+    .update(&db)
+    .await
+    .unwrap();
+    let export = service::clicktt::export(&db).await.unwrap().unwrap();
+    assert_eq!(export.matches, 2);
+    assert!(export.xml.contains(r#"group="Endrunde KO Runde 0""#));
 }
 
 #[tokio::test]
