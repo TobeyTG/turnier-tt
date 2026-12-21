@@ -117,6 +117,7 @@ function PlayersPage() {
         </Button>
       </PageHeader>
       <DataTable
+        id="players"
         columns={numbered ? [startNumberColumn, ...columns] : columns}
         data={visible}
         searchText={(p) =>

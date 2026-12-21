@@ -145,6 +145,7 @@ function Participants() {
 
   return (
     <DataTable
+      id="division-players"
       columns={columns}
       data={participants}
       searchText={(p) =>

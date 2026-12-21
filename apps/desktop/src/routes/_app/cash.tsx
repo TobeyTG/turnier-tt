@@ -98,6 +98,7 @@ function CashPage() {
         description={`${euro.format(sum(rows.filter((r) => r.player.paid)))} von ${euro.format(sum(rows))} kassiert`}
       />
       <DataTable
+        id="cash"
         columns={columns}
         data={visible}
         searchText={(r) => `${r.player.first_name} ${r.player.last_name} ${r.player.club ?? ""}`}

@@ -48,6 +48,7 @@ function DivisionsPage() {
         </Button>
       </PageHeader>
       <DataTable
+        id="divisions"
         columns={columns}
         data={divisions}
         searchText={(d) => d.name}

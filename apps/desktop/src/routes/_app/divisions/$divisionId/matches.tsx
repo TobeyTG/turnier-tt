@@ -36,6 +36,7 @@ function DivisionMatches() {
   return (
     <>
       <DataTable
+        id="division-matches"
         columns={columns}
         data={matches}
         searchText={matchSearchText}

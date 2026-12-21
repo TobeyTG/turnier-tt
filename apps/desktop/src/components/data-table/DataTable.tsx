@@ -1,14 +1,24 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useMemo } from "react";
 import { flexRender, type RowData, useTable } from "@tanstack/react-table";
 import { matchesSearch } from "@/utils/search";
 import { type DataColumn, type Features, features } from "./columns";
-import { ArrowDown, ArrowUp, ArrowUpDown, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useStored } from "@/hooks/useStored";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/utils/cn";
 
 interface DataTableProps<T extends RowData> {
+  /** Names the table for the columns this computer shows. */
+  id: string;
   columns: DataColumn<T>[];
   data: T[];
   /** Search text; pass it from a search param so it survives navigation. */
@@ -25,6 +35,7 @@ interface DataTableProps<T extends RowData> {
 }
 
 export function DataTable<T extends RowData>({
+  id,
   columns,
   data,
   search,
@@ -38,17 +49,27 @@ export function DataTable<T extends RowData>({
   getRowId,
 }: DataTableProps<T>) {
   const query = search?.trim();
+  const [stored, setStored] = useStored(`columns-${id}`);
+  const columnVisibility = useMemo(() => (stored ? (JSON.parse(stored) as Record<string, boolean>) : {}), [stored]);
   const table = useTable<Features, T>({
     features,
+    state: { columnVisibility },
+    onColumnVisibilityChange: (updater) => {
+      const next = typeof updater === "function" ? updater(columnVisibility) : updater;
+      setStored(Object.values(next).some((visible) => !visible) ? JSON.stringify(next) : null);
+    },
     data: query && searchText ? data.filter((row) => matchesSearch(searchText(row), query)) : data,
     columns,
     getRowId: getRowId && ((row) => getRowId(row)),
   });
   const rows = table.getRowModel().rows;
+  const hideable = table
+    .getAllLeafColumns()
+    .filter((column) => column.getCanHide() && typeof column.columnDef.header === "string" && column.columnDef.header);
 
   return (
     <div className="flex min-h-0 flex-col gap-3">
-      {(onSearchChange || toolbar) && (
+      {(onSearchChange || toolbar || hideable.length > 1) && (
         <div className="flex flex-wrap items-center gap-2">
           {onSearchChange && (
             <InputGroup className="w-64">
@@ -63,6 +84,25 @@ export function DataTable<T extends RowData>({
             </InputGroup>
           )}
           {toolbar}
+          {hideable.length > 1 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<Button variant="ghost" className={cn(!toolbar && "ml-auto")} />}>
+                <Columns3 />
+                Spalten
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {hideable.map((column) => (
+                  <DropdownMenuCheckboxItem
+                    key={column.id}
+                    checked={column.getIsVisible()}
+                    onCheckedChange={(checked) => column.toggleVisibility(!!checked)}
+                  >
+                    {column.columnDef.header as string}
+                  </DropdownMenuCheckboxItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
       )}
       <div className="min-h-0 overflow-auto rounded-xl border">

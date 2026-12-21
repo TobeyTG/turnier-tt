@@ -43,6 +43,7 @@ function ResultsPage() {
         <ExportClickTtButton />
       </PageHeader>
       <DataTable
+        id="results"
         columns={columns}
         data={results}
         searchText={matchSearchText}
