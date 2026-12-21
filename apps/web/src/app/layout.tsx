@@ -1,25 +1,13 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 import "./globals.css";
 import ReactQueryProvider from "@/providers/ReactQueryProvider";
 import Header from "@/components/Header";
 import Websocket from "@/providers/WebsocketProvider";
 
-const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
-  weight: "100 900",
-});
-const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
-  weight: "100 900",
-});
-
 export const metadata: Metadata = {
-  title: "TurnierTT-Live",
+  title: "Turnier-TT Live",
   description:
-    "TurnierTT-Live ist eine Plattform zur Anzeige von laufenden Tischtennis-Turnieren. Für den Einsatz wird die Turnier-TT-Software benötigt.",
+    "Live-Ergebnisse von Tischtennis-Turnieren, die mit Turnier-TT gespielt werden: Gruppen, KO-Baum und Teilnehmer.",
   icons: [
     {
       url: "/favicon.ico",
@@ -34,12 +22,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="de" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body className="bg-gray-50 text-black antialiased">
+    <html lang="de">
+      <body>
         <Header />
         <ReactQueryProvider>
           <Websocket />
-          {children}
+          <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
         </ReactQueryProvider>
       </body>
     </html>

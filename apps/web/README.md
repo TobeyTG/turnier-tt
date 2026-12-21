@@ -10,7 +10,7 @@ Runs at [turnier-tt.tobeytg.de](https://turnier-tt.tobeytg.de/).
 ## Stack
 
 Next.js 16 (App Router, React Compiler, standalone output), React 19, TanStack Query, Drizzle ORM on
-PostgreSQL, Tailwind 4, motion.
+PostgreSQL, Tailwind 4. Styled like the desktop app: its light theme, Figtree and Bricolage Grotesque.
 
 ## Development
 

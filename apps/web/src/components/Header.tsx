@@ -1,20 +1,17 @@
-"use client";
-import { motion } from "motion/react";
 import Link from "next/link";
 
 export default function Header() {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className="relative z-40 flex w-full items-center justify-between bg-gray-50 p-4 shadow-md backdrop:p-4"
-    >
-      <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="flex items-center space-x-2">
-        <Link href="/">
-          <motion.img src="/logo.svg" alt="TurnierTT Logo" className="w-52" />
+    <header className="border-b">
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
+        <Link href="/" aria-label="Startseite">
+          <img src="/logo-live.svg" alt="Turnier-TT Live" className="h-7" />
         </Link>
-      </motion.div>
-    </motion.div>
+        <span className="flex items-center gap-2 text-xs text-muted-foreground">
+          <span className="size-2 animate-pulse rounded-full bg-primary" aria-hidden="true" />
+          Ergebnisse live
+        </span>
+      </div>
+    </header>
   );
 }
