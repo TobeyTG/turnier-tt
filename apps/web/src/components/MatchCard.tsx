@@ -1,5 +1,4 @@
 "use client";
-import { useMemo } from "react";
 import { cn } from "@/lib/utils";
 import type { Match, MatchSet, Player } from "@/types/server";
 import { calcuateWinLossRatioSet } from "@/utils/matchUtils";
@@ -12,23 +11,7 @@ interface MatchCardProps {
 }
 
 export default function MatchCard({ match, player1, player2, sets }: MatchCardProps) {
-  const winLossSet = useMemo(() => {
-    if (player1 && player2) {
-      return calcuateWinLossRatioSet(
-        [
-          {
-            match: match,
-            sets: sets,
-            player1: player1,
-            player2: player2,
-            group: null,
-          },
-        ],
-        player1.id,
-      );
-    }
-    return [0, 0];
-  }, [match, player1, player2, sets]);
+  const winLossSet = player1 ? calcuateWinLossRatioSet([{ match, player1, player2, sets }], player1.id) : [0, 0];
 
   const rows = [
     { player: player1, sets: winLossSet[0] },

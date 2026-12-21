@@ -2,6 +2,7 @@ import {
   calcuateWinLossRatioGame,
   calcuateWinLossRatioScore,
   calcuateWinLossRatioSet,
+  setNotation,
   sortPlayers,
 } from "@/utils/matchUtils";
 import { calculateAverageTTR } from "@/utils/tournament";
@@ -79,6 +80,49 @@ export default function Group({ players, group, matches }: GroupProps) {
           </tbody>
         </table>
       )}
+      {matches.length > 0 && <MatchList matches={matches} />}
     </section>
+  );
+}
+
+const lastName = (player?: Player | null) => player?.last_name ?? "offen";
+
+/** The group's matches: results with sets, running ones with their table. */
+function MatchList({ matches }: { matches: GroupProps["matches"] }) {
+  const ordered = matches.toSorted((a, b) => (a.match.round ?? 0) - (b.match.round ?? 0));
+  return (
+    <details className="group mt-2 text-sm">
+      <summary className="cursor-pointer list-none py-1 text-xs text-muted-foreground hover:text-foreground">
+        <span className="inline-block transition-transform group-open:rotate-90">›</span> Spiele
+      </summary>
+      <ul className="tabular-nums">
+        {ordered.map(({ match, player1, player2, sets }) => {
+          const won = sets.filter((x) => x.player1_score > x.player2_score).length;
+          return (
+            <li key={match.id} className="flex items-baseline justify-between gap-3 border-b py-1 last:border-0">
+              <span className="min-w-0 truncate">
+                <span className={match.winner === player1?.id ? "font-medium" : undefined}>{lastName(player1)}</span>
+                {" – "}
+                <span className={match.winner === player2?.id ? "font-medium" : undefined}>{lastName(player2)}</span>
+              </span>
+              {match.done ? (
+                <span className="shrink-0 text-right">
+                  <span className="font-medium">
+                    {won}:{sets.length - won}
+                  </span>{" "}
+                  <span className="text-xs text-muted-foreground">
+                    {match.walkover ? "kampflos" : `(${setNotation(sets)})`}
+                  </span>
+                </span>
+              ) : (
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {match.table_name ? `läuft an Tisch ${match.table_name}` : "offen"}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </details>
   );
 }
