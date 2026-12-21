@@ -28,9 +28,15 @@ export const participantsQuery = (divisionId: number) =>
     queryFn: () => commands.getParticipants(divisionId),
   });
 
+/** Everyone with an entry, teams of team classes included (they pay their entry fee). */
 export const playersQuery = queryOptions({
   queryKey: ["players"],
   queryFn: () => commands.getPlayers(),
+});
+
+export const individualPlayersQuery = queryOptions({
+  ...playersQuery,
+  select: (players: Awaited<ReturnType<typeof commands.getPlayers>>) => players.filter((p) => !p.team),
 });
 
 export const groupsQuery = (divisionId: number) =>

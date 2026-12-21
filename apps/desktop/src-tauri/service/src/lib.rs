@@ -14,6 +14,7 @@ mod player;
 mod player_division;
 pub mod result;
 mod standings;
+pub mod team;
 mod tournament;
 
 pub use cup::*;

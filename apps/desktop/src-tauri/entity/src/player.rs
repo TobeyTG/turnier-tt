@@ -27,6 +27,9 @@ pub struct Model {
     /// Came from click-TT: name and birth year stay as they are, the export finds them by those.
     #[serde(default)]
     pub clicktt: bool,
+    /// A team in a team class; its players are its `team_member`s.
+    #[serde(default)]
+    pub team: bool,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

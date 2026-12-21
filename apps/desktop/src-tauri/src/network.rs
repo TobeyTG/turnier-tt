@@ -508,6 +508,13 @@ async fn dispatch(app: &AppHandle, name: &str, args: Value) -> AppResult<Value> 
         player::import_clicktt(file: Vec<u8>);
         player::export_clicktt();
         player::leave_division(player_id: i32, division_id: i32);
+        team::get_team_systems();
+        team::get_teams(division_id: i32);
+        team::save_team(division_id: i32, id: Option<i32>, name: String, club: Option<String>, player_ids: Vec<i32>);
+        team::get_team_match(match_id: i32);
+        team::set_team_lineup(match_id: i32, side: i32, lineup: service::team::Lineup);
+        team::enter_team_game(match_id: i32, number: i32, input: String);
+        team::clear_team_game(match_id: i32, number: i32);
         player::get_candidates(division_id: i32);
         player::enroll_players(division_id: i32, player_ids: Vec<i32>);
         player::assign_start_numbers();

@@ -19,6 +19,16 @@ export const commands = {
 	exportClicktt: (options?: InvokeOptions) => __TAURI_INVOKE<ClickTtExport | null>("export_clicktt", undefined, options),
 	/** Takes a single or a pair out of a Spielklasse that has no matches for them in a bracket. */
 	leaveDivision: (playerId: number, divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("leave_division", { playerId, divisionId }, options),
+	/** The team systems of the Wettspielordnung (WO E 6). */
+	getTeamSystems: (options?: InvokeOptions) => __TAURI_INVOKE<TeamSystem[]>("get_team_systems", undefined, options),
+	getTeams: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Team_Serialize[]>("get_teams", { divisionId }, options),
+	/** Creates (`id` None) or updates a team of the class with its players in lineup order. */
+	saveTeam: (divisionId: number, id: number | null, name: string, club: string | null, playerIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<number>("save_team", { divisionId, id, name, club, playerIds }, options),
+	getTeamMatch: (matchId: number, options?: InvokeOptions) => __TAURI_INVOKE<TeamMatch_Serialize>("get_team_match", { matchId }, options),
+	/** The lineup of one side of a team match: 1 home, 2 away. */
+	setTeamLineup: (matchId: number, side: number, lineup: Lineup, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_team_lineup", { matchId, side, lineup }, options),
+	enterTeamGame: (matchId: number, number: number, input: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("enter_team_game", { matchId, number, input }, options),
+	clearTeamGame: (matchId: number, number: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("clear_team_game", { matchId, number }, options),
 	/** Players who are not in the Spielklasse yet, with the reason if they may not join. */
 	getCandidates: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Candidate_Serialize[]>("get_candidates", { divisionId }, options),
 	enrollPlayers: (divisionId: number, playerIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<number>("enroll_players", { divisionId, playerIds }, options),
@@ -258,6 +268,10 @@ export type Division_Deserialize = {
 	certificates_printed?: boolean,
 	/**  An Endrunde's Vorrunde: players who met there do not play again, the match is taken over. */
 	carry_over_from?: number | null,
+	/**  Team classes (`division_type` `team`): the system of `domain::team`. */
+	team_system?: string | null,
+	/**  Team matches play every game, also after the win point. */
+	play_all?: boolean,
 };
 
 export type Division_Serialize = {
@@ -290,6 +304,10 @@ export type Division_Serialize = {
 	certificates_printed: boolean,
 	/**  An Endrunde's Vorrunde: players who met there do not play again, the match is taken over. */
 	carry_over_from: number | null,
+	/**  Team classes (`division_type` `team`): the system of `domain::team`. */
+	team_system: string | null,
+	/**  Team matches play every game, also after the win point. */
+	play_all: boolean,
 };
 
 export type Group = Group_Serialize | Group_Deserialize;
@@ -344,6 +362,11 @@ export type KoEntrant_Serialize = {
 	partner: Player_Serialize | null,
 	group: string | null,
 	place: number,
+};
+
+export type Lineup = {
+	singles: number[],
+	doubles: ([number, number])[],
 };
 
 export type Match = Match_Serialize | Match_Deserialize;
@@ -564,6 +587,8 @@ export type PlayerImport_Serialize = {
 export type PlayerRecord = {
 	matches_won: number,
 	matches_lost: number,
+	/**  Team matches can end even (8:8); singles never do. */
+	matches_drawn: number,
 	sets_won: number,
 	sets_lost: number,
 	balls_won: number,
@@ -583,6 +608,8 @@ export type Player_Deserialize = {
 	pin?: string | null,
 	/**  Came from click-TT: name and birth year stay as they are, the export finds them by those. */
 	clicktt?: boolean,
+	/**  A team in a team class; its players are its `team_member`s. */
+	team?: boolean,
 };
 
 export type Player_Serialize = {
@@ -599,6 +626,8 @@ export type Player_Serialize = {
 	pin: string | null,
 	/**  Came from click-TT: name and birth year stay as they are, the export finds them by those. */
 	clicktt: boolean,
+	/**  A team in a team class; its players are its `team_member`s. */
+	team: boolean,
 };
 
 export type PrinterInfo = PrinterInfo_Serialize | PrinterInfo_Deserialize;
@@ -653,6 +682,112 @@ export type SetScore = {
 };
 
 export type Side = "player1" | "player2";
+
+/**  One game of a team match. Numbers are the place in the lineup (1 = A1/B1) or the double. */
+export type Slot = { kind: "single"; home: number; away: number } | { kind: "double"; home: number; away: number };
+
+export type Team = Team_Serialize | Team_Deserialize;
+
+export type TeamGameView = TeamGameView_Serialize | TeamGameView_Deserialize;
+
+export type TeamGameView_Deserialize = {
+	number: number,
+	slot: Slot,
+	home: Player_Deserialize[],
+	away: Player_Deserialize[],
+	sets?: string | null,
+	winner?: Side | null,
+};
+
+export type TeamGameView_Serialize = {
+	number: number,
+	slot: Slot,
+	home: Player_Serialize[],
+	away: Player_Serialize[],
+	sets: string | null,
+	winner: Side | null,
+};
+
+export type TeamMatch = TeamMatch_Serialize | TeamMatch_Deserialize;
+
+export type TeamMatch_Deserialize = {
+	system: TeamSystem,
+	play_all: boolean,
+	home: TeamSide_Deserialize,
+	away: TeamSide_Deserialize,
+	games: TeamGameView_Deserialize[],
+	score: TeamScore_Deserialize,
+	done: boolean,
+};
+
+export type TeamMatch_Serialize = {
+	system: TeamSystem,
+	play_all: boolean,
+	home: TeamSide_Serialize,
+	away: TeamSide_Serialize,
+	games: TeamGameView_Serialize[],
+	score: TeamScore_Serialize,
+	done: boolean,
+};
+
+export type TeamScore = TeamScore_Serialize | TeamScore_Deserialize;
+
+export type TeamScore_Deserialize = {
+	home: number,
+	away: number,
+	/**  Decided: a team has the win point, or every game is played (`play_all` waits for that). */
+	done: boolean,
+	/**  `None` for a draw or while open. */
+	winner?: Side | null,
+};
+
+export type TeamScore_Serialize = {
+	home: number,
+	away: number,
+	/**  Decided: a team has the win point, or every game is played (`play_all` waits for that). */
+	done: boolean,
+	/**  `None` for a draw or while open. */
+	winner: Side | null,
+};
+
+export type TeamSide = TeamSide_Serialize | TeamSide_Deserialize;
+
+export type TeamSide_Deserialize = {
+	team: Player_Deserialize,
+	members: Player_Deserialize[],
+	/**  Player ids at places 1, 2, …; empty until the lineup is given. */
+	singles: number[],
+	doubles: ([number, number])[],
+};
+
+export type TeamSide_Serialize = {
+	team: Player_Serialize,
+	members: Player_Serialize[],
+	/**  Player ids at places 1, 2, …; empty until the lineup is given. */
+	singles: number[],
+	doubles: ([number, number])[],
+};
+
+export type TeamSystem = {
+	key: string,
+	label: string,
+	/**  Sollstärke: players in a full team. */
+	players: number,
+	/**  Mindeststärke: fewer and the team cannot play. */
+	min_players: number,
+	/**  Different doubles a team sets up. */
+	doubles: number,
+};
+
+export type Team_Deserialize = {
+	team: Player_Deserialize,
+	members: Player_Deserialize[],
+};
+
+export type Team_Serialize = {
+	team: Player_Serialize,
+	members: Player_Serialize[],
+};
 
 export type Tournament = Tournament_Serialize | Tournament_Deserialize;
 

@@ -8,6 +8,7 @@ pub mod player;
 pub mod player_division;
 pub mod print;
 pub mod splashscreen;
+pub mod team;
 pub mod tournament;
 pub mod window;
 
@@ -25,6 +26,13 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             player::import_clicktt,
             player::export_clicktt,
             player::leave_division,
+            team::get_team_systems,
+            team::get_teams,
+            team::save_team,
+            team::get_team_match,
+            team::set_team_lineup,
+            team::enter_team_game,
+            team::clear_team_game,
             player::get_candidates,
             player::enroll_players,
             player::assign_start_numbers,

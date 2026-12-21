@@ -13,7 +13,7 @@ import { MenuButton } from "@/components/ActionMenu";
 import { useImportClickTt } from "@/features/players/importClickTt";
 import { useImportCsv } from "@/features/players/importCsv";
 import { PlayerSheet } from "@/features/players/PlayerSheet";
-import { divisionsQuery, participantsQuery, playersQuery, tournamentQuery } from "@/queries";
+import { divisionsQuery, participantsQuery, playersQuery, individualPlayersQuery, tournamentQuery } from "@/queries";
 import type { Player } from "@/types/db";
 
 export const Route = createFileRoute("/_app/players")({
@@ -56,7 +56,7 @@ function PlayersPage() {
   const { q, division, player } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const { data: tournament } = useSuspenseQuery(tournamentQuery);
-  const { data: players } = useSuspenseQuery(playersQuery);
+  const { data: players } = useSuspenseQuery(individualPlayersQuery);
   const { data: divisions } = useSuspenseQuery(divisionsQuery);
   const registered = useSuspenseQueries({
     queries: divisions.map((d) => ({

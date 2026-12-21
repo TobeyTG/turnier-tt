@@ -43,6 +43,12 @@ pub struct Model {
     /// An Endrunde's Vorrunde: players who met there do not play again, the match is taken over.
     #[serde(default)]
     pub carry_over_from: Option<i32>,
+    /// Team classes (`division_type` `team`): the system of `domain::team`.
+    #[serde(default)]
+    pub team_system: Option<String>,
+    /// Team matches play every game, also after the win point.
+    #[serde(default)]
+    pub play_all: bool,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

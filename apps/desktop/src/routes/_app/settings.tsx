@@ -18,7 +18,13 @@ import { sheetFormatLabels, useSheetFormat } from "@/features/print/sheetFormat"
 import { hideablePages, useHiddenPages, type HideablePage } from "@/features/settings/pages";
 import { TournamentForm } from "@/features/settings/TournamentForm";
 import { impactOf } from "@/features/matches/impact";
-import { divisionsQuery, finishedMatchesQuery, openMatchesQuery, playersQuery, tournamentQuery } from "@/queries";
+import {
+  divisionsQuery,
+  finishedMatchesQuery,
+  individualPlayersQuery,
+  openMatchesQuery,
+  tournamentQuery,
+} from "@/queries";
 
 export const Route = createFileRoute("/_app/settings")({
   staticData: { title: "Einstellungen" },
@@ -28,7 +34,7 @@ export const Route = createFileRoute("/_app/settings")({
 function SettingsPage() {
   const { data: tournament } = useSuspenseQuery(tournamentQuery);
   const [{ data: players }, { data: divisions }, { data: waiting }, { data: finished }] = useSuspenseQueries({
-    queries: [playersQuery, divisionsQuery, openMatchesQuery, finishedMatchesQuery],
+    queries: [individualPlayersQuery, divisionsQuery, openMatchesQuery, finishedMatchesQuery],
   });
   const impact = impactOf([...waiting, ...finished]);
   const inventory = `${players.length} Spieler, ${divisions.length} Spielklassen und ${impact.matches} Spiele (${impact.played} mit Ergebnis, ${impact.running} laufend am Tisch)`;

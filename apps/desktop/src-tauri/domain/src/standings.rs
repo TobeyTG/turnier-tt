@@ -14,6 +14,8 @@ pub struct PlayedMatch {
 pub struct PlayerRecord {
     pub matches_won: u32,
     pub matches_lost: u32,
+    /// Team matches can end even (8:8); singles never do.
+    pub matches_drawn: u32,
     pub sets_won: u32,
     pub sets_lost: u32,
     pub balls_won: u32,
@@ -54,6 +56,7 @@ impl PlayedMatch {
         Some(PlayerRecord {
             matches_won: u32::from(sets_won > sets_lost),
             matches_lost: u32::from(sets_lost > sets_won),
+            matches_drawn: u32::from(sets_won == sets_lost && sets_won > 0),
             sets_won,
             sets_lost,
             balls_won: points.iter().map(|(own, _)| own).sum(),
@@ -66,6 +69,7 @@ impl PlayerRecord {
     fn add(mut self, other: PlayerRecord) -> PlayerRecord {
         self.matches_won += other.matches_won;
         self.matches_lost += other.matches_lost;
+        self.matches_drawn += other.matches_drawn;
         self.sets_won += other.sets_won;
         self.sets_lost += other.sets_lost;
         self.balls_won += other.balls_won;
@@ -268,6 +272,7 @@ mod tests {
             PlayerRecord {
                 matches_won: 1,
                 matches_lost: 0,
+                matches_drawn: 0,
                 sets_won: 2,
                 sets_lost: 1,
                 balls_won: 9 + 11 + 12,

@@ -25,7 +25,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Kbd } from "@/components/ui/kbd";
-import { divisionsQuery, playersQuery } from "@/queries";
+import { divisionsQuery, individualPlayersQuery } from "@/queries";
 
 const pages = [
   { to: "/", label: "Übersicht", icon: LayoutDashboard },
@@ -42,7 +42,7 @@ export function CommandMenu() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const { data: divisions = [] } = useQuery({ ...divisionsQuery, enabled: open });
-  const { data: players = [] } = useQuery({ ...playersQuery, enabled: open });
+  const { data: players = [] } = useQuery({ ...individualPlayersQuery, enabled: open });
 
   const formatHotkey = useFormatForDisplay();
   useHotkey("Mod+K", () => setOpen((value) => !value), { ignoreInputs: false });

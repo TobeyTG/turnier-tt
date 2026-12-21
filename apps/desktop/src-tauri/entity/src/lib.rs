@@ -11,4 +11,7 @@ pub mod r#match;
 pub mod player;
 pub mod player_division;
 pub mod set;
+pub mod team_game;
+pub mod team_lineup;
+pub mod team_member;
 pub mod tournament;

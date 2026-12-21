@@ -206,7 +206,7 @@ impl PlayerService {
             .all(db)
             .await?
             .into_iter()
-            .filter(|player| !entered.contains(&player.id))
+            .filter(|player| !player.team && !entered.contains(&player.id))
             .map(|player| Candidate {
                 reason: outside_limits(&division, &player),
                 player,

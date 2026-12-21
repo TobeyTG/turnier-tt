@@ -4,7 +4,7 @@ import { Printer } from "lucide-react";
 import { renderSVG } from "uqr";
 import { commands } from "@/bindings";
 import { Button } from "@/components/ui/button";
-import { playersQuery, tournamentQuery } from "@/queries";
+import { individualPlayersQuery, tournamentQuery } from "@/queries";
 
 export const Route = createFileRoute("/pins-print")({
   component: PrintPins,
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/pins-print")({
 
 function PrintPins() {
   const { data: tournament } = useSuspenseQuery(tournamentQuery);
-  const { data: players } = useSuspenseQuery(playersQuery);
+  const { data: players } = useSuspenseQuery(individualPlayersQuery);
   const { data: url } = useSuspenseQuery({ queryKey: ["report-url"], queryFn: () => commands.reportUrl() });
   const sorted = players.toSorted((a, b) => a.last_name.localeCompare(b.last_name, "de"));
 

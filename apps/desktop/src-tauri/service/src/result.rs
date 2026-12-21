@@ -15,6 +15,8 @@ pub enum ResultError {
     NotRegistered,
     #[error("Das Folgespiel ist bereits gespielt, das Ergebnis kann nicht mehr geändert werden")]
     NextMatchPlayed,
+    #[error("Ein Mannschaftskampf wird Spiel für Spiel im Spielbericht eingetragen")]
+    TeamMatch,
 }
 
 #[derive(Debug, Serialize, specta::Type)]
@@ -60,8 +62,16 @@ impl ResultService {
     ) -> Result<(), ResultError> {
         let txn = db.begin().await?;
         let m = find_match(&txn, match_id).await?;
+        if let Some(id) = m.division_id
+            && division::Entity::find_by_id(id)
+                .one(&txn)
+                .await?
+                .is_some_and(|d| d.team_system.is_some())
+        {
+            return Err(ResultError::TeamMatch);
+        }
         let (sets, winner) = score::parse_result(input, win_sets_for(&txn, &m).await?)?;
-        finish(&txn, m, &sets, winner, false).await?;
+        finish(&txn, m, &sets, Some(winner), false).await?;
         txn.commit().await?;
         Ok(())
     }
@@ -91,7 +101,7 @@ impl ResultService {
         let txn = db.begin().await?;
         let m = find_match(&txn, match_id).await?;
         let sets = walkover_sets(&txn, &m, winner).await?;
-        finish(&txn, m, &sets, winner, true).await?;
+        finish(&txn, m, &sets, Some(winner), true).await?;
         txn.commit().await?;
         Ok(())
     }
@@ -150,6 +160,26 @@ async fn walkover_sets(
             player2: 11,
         },
     };
+    let division = match m.division_id {
+        Some(id) => division::Entity::find_by_id(id).one(db).await?,
+        None => None,
+    };
+    // A team match given up counts with every game the system can give the winner (WO E 3.2).
+    if let Some(system) = division.as_ref().and_then(|d| d.team_system.as_deref()) {
+        let games = domain::team::slots(system, 4, 4).len();
+        let sets = i32::from(win_sets_for(db, m).await?);
+        let game = match winner {
+            Side::Player1 => SetScore {
+                player1: sets,
+                player2: 0,
+            },
+            Side::Player2 => SetScore {
+                player1: 0,
+                player2: sets,
+            },
+        };
+        return Ok(vec![game; domain::team::win_point(games) as usize]);
+    }
     Ok(vec![won; usize::from(win_sets_for(db, m).await?)])
 }
 
@@ -176,25 +206,26 @@ pub(crate) async fn walkover_if_withdrawn(
         _ => return Ok(()),
     };
     let sets = walkover_sets(txn, &m, winner).await?;
-    Box::pin(finish(txn, m, &sets, winner, true)).await
+    Box::pin(finish(txn, m, &sets, Some(winner), true)).await
 }
 
 /// Saves the sets, finishes the match, moves the KO winner on and ends the group phase.
-async fn finish(
+/// `winner` is `None` only for a drawn team match in a group.
+pub(crate) async fn finish(
     txn: &DatabaseTransaction,
     m: r#match::Model,
     sets: &[SetScore],
-    winner: Side,
+    winner: Option<Side>,
     walkover: bool,
 ) -> Result<(), ResultError> {
     let match_id = m.id;
     let (Some(player1), Some(player2)) = (m.player1, m.player2) else {
         return Err(ResultError::MissingPlayers);
     };
-    let winner_id = match winner {
+    let winner_id = winner.map(|side| match side {
         Side::Player1 => player1,
         Side::Player2 => player2,
-    };
+    });
 
     set::Entity::delete_many()
         .filter(set::Column::MatchId.eq(match_id))
@@ -212,7 +243,7 @@ async fn finish(
 
     let mut finished: r#match::ActiveModel = m.clone().into();
     finished.done = Set(true);
-    finished.winner = Set(Some(winner_id));
+    finished.winner = Set(winner_id);
     finished.walkover = Set(walkover);
     // Nobody played a walkover, so it starts no rest.
     finished.finished_at = Set((!walkover).then(|| {
@@ -222,6 +253,14 @@ async fn finish(
     }));
     finished.update(txn).await?;
 
+    let Some(winner_id) = winner_id else {
+        if m.match_type == "group"
+            && let Some(division_id) = m.division_id
+        {
+            end_group_phase_if_done(txn, division_id).await?;
+        }
+        return Ok(());
+    };
     let is_final = m.bracket.as_deref() == Some("final");
     if is_final {
         reset_rematch(txn, &m).await?;
@@ -252,14 +291,20 @@ async fn finish(
     Ok(())
 }
 
-async fn find_match(db: &impl ConnectionTrait, match_id: i32) -> Result<r#match::Model, DbErr> {
+pub(crate) async fn find_match(
+    db: &impl ConnectionTrait,
+    match_id: i32,
+) -> Result<r#match::Model, DbErr> {
     r#match::Entity::find_by_id(match_id)
         .one(db)
         .await?
         .ok_or_else(|| DbErr::RecordNotFound(format!("No match found with id: {match_id}")))
 }
 
-async fn win_sets_for(db: &impl ConnectionTrait, m: &r#match::Model) -> Result<u8, DbErr> {
+pub(crate) async fn win_sets_for(
+    db: &impl ConnectionTrait,
+    m: &r#match::Model,
+) -> Result<u8, DbErr> {
     let setting = match m.division_id {
         Some(id) => division::Entity::find_by_id(id)
             .one(db)

@@ -149,6 +149,7 @@ async fn takes_over_classes_players_and_pairs_from_click_tt() {
             paid: false,
             pin: None,
             clicktt: false,
+            team: false,
         },
         vec![first.id],
     )
