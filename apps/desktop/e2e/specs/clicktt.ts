@@ -44,4 +44,12 @@ describe("click-TT import", () => {
     await goTo("/results");
     await expect($("button=click-TT-Export")).toBeDisplayed();
   });
+
+  it("names who withdrew in click-TT since the last import", async () => {
+    const later = xml.replace(/<player type="single" id="P2">.*<\/player>\n/, "");
+    const summary = await invoke<{ withdrawn: { name: string; drawn: boolean }[] }>("import_clicktt", {
+      file: Array.from(new TextEncoder().encode(later)),
+    });
+    expect(summary.withdrawn).toEqual([expect.objectContaining({ name: "Ben Arndt", drawn: true })]);
+  });
 });

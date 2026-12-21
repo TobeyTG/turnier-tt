@@ -69,6 +69,18 @@ pub async fn export_clicktt(
     Ok(service::clicktt::export(&state.db).await?)
 }
 
+/// Takes a single or a pair out of a Spielklasse that has no matches for them in a bracket.
+#[tauri::command]
+pub async fn leave_division(
+    state: State<'_, AppState>,
+    player_id: i32,
+    division_id: i32,
+) -> AppResult<()> {
+    PlayerService::leave_division(&state.db, player_id, division_id).await?;
+    state.changed();
+    Ok(())
+}
+
 /// The cash desk: players paid, or their payment is cancelled.
 #[tauri::command]
 pub async fn set_paid(

@@ -30,6 +30,8 @@ Wer auf der Warteliste steht, wird nicht gemeldet. Turnier-TT nennt diese Spiele
 
 Kamen Nachmeldungen dazu, lies die neue Datei einfach noch einmal ein. Vorhandene Spielklassen, Spieler und Meldungen bleiben, nur Neues kommt dazu. Spieler erkennt Turnier-TT an Vorname, Nachname und Jahrgang; ihr TTR und Verein werden dabei aktualisiert.
 
+Hat sich jemand in click-TT abgemeldet, zeigt Turnier-TT nach dem Import die Liste **In click-TT abgemeldet**. Hake ab, wen du behalten willst, und trage den Rest mit einem Klick aus. In einer Spielklasse, die schon ausgelost ist, wird der Spieler dabei zurückgezogen: Seine offenen Spiele gehen kampflos an die Gegner. Spieler, die du selbst angelegt hast, tauchen in der Liste nie auf.
+
 ## Viele Spieler auf einmal: CSV-Import
 
 Mit `CSV importieren` liest du eine Meldeliste ein, zum Beispiel aus einer Tabellenkalkulation. Die Datei hat eine Zeile pro Spieler, ohne Überschrift, Spalten getrennt mit Semikolon, in dieser Reihenfolge:

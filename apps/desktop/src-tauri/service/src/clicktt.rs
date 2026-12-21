@@ -53,6 +53,19 @@ pub struct ClickTtImport {
     pub entries: u32,
     /// "Name (Spielklasse)" of everyone on a waiting list; they are not entered.
     pub waiting_list: Vec<String>,
+    /// Entries from an earlier import that are no longer in the file. Left in place: the desk
+    /// decides.
+    pub withdrawn: Vec<Withdrawal>,
+}
+
+#[derive(Serialize, specta::Type, Debug, PartialEq)]
+pub struct Withdrawal {
+    pub division_id: i32,
+    pub division: String,
+    pub player_id: i32,
+    pub name: String,
+    /// The class has matches already: taking the entry out means withdrawing, by walkover.
+    pub drawn: bool,
 }
 
 /// click-TT writes ISO-8859-1; anything that is not valid UTF-8 is read as that.
@@ -229,6 +242,7 @@ pub async fn import(db: &DatabaseConnection, file: ClickTtFile) -> Result<ClickT
         players_created: 0,
         entries: 0,
         waiting_list: Vec::new(),
+        withdrawn: Vec::new(),
     };
 
     if let Some(current) = tournament::Entity::find().one(&txn).await? {
@@ -293,13 +307,15 @@ pub async fn import(db: &DatabaseConnection, file: ClickTtFile) -> Result<ClickT
                 created.id
             }
         };
-        let entered: Vec<(i32, Option<i32>)> = player_division::Entity::find()
+        let entries = player_division::Entity::find()
             .filter(player_division::Column::DivisionId.eq(division_id))
             .all(&txn)
-            .await?
-            .into_iter()
+            .await?;
+        let entered: Vec<(i32, Option<i32>)> = entries
+            .iter()
             .map(|e| (e.player_id, e.partner_id))
             .collect();
+        let mut in_file = Vec::new();
 
         for persons in competition.entries {
             let mut ids = Vec::new();
@@ -342,6 +358,7 @@ pub async fn import(db: &DatabaseConnection, file: ClickTtFile) -> Result<ClickT
                 };
                 ids.push(id);
             }
+            in_file.extend(&ids);
             let (player_id, partner_id) = (ids[0], ids.get(1).copied());
             let already = entered.iter().any(|&(p, partner)| {
                 [Some(p), partner].contains(&Some(player_id))
@@ -361,6 +378,45 @@ pub async fn import(db: &DatabaseConnection, file: ClickTtFile) -> Result<ClickT
             summary.entries += 1;
         }
         summary.waiting_list.extend(competition.waiting_list);
+
+        let gone: Vec<_> = entries
+            .into_iter()
+            .filter(|e| !e.withdrawn && !in_file.contains(&e.player_id))
+            .collect();
+        if gone.is_empty() {
+            continue;
+        }
+        let drawn = r#match::Entity::find()
+            .filter(r#match::Column::DivisionId.eq(division_id))
+            .one(&txn)
+            .await?
+            .is_some();
+        for entry in gone {
+            let ids: Vec<i32> = [Some(entry.player_id), entry.partner_id]
+                .into_iter()
+                .flatten()
+                .collect();
+            let people = player::Entity::find()
+                .filter(player::Column::Id.is_in(ids.clone()))
+                .all(&txn)
+                .await?;
+            if !people.iter().any(|p| p.clicktt) {
+                continue;
+            }
+            let name = ids
+                .iter()
+                .filter_map(|id| people.iter().find(|p| p.id == *id))
+                .map(|p| format!("{} {}", p.first_name, p.last_name))
+                .collect::<Vec<_>>()
+                .join(" / ");
+            summary.withdrawn.push(Withdrawal {
+                division_id,
+                division: competition.name.clone(),
+                player_id: entry.player_id,
+                name,
+                drawn,
+            });
+        }
     }
     txn.commit().await?;
     Ok(summary)

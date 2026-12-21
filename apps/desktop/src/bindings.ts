@@ -17,6 +17,8 @@ export const commands = {
 	 * before a click-TT import.
 	 */
 	exportClicktt: (options?: InvokeOptions) => __TAURI_INVOKE<ClickTtExport | null>("export_clicktt", undefined, options),
+	/** Takes a single or a pair out of a Spielklasse that has no matches for them in a bracket. */
+	leaveDivision: (playerId: number, divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("leave_division", { playerId, divisionId }, options),
 	/** Players who are not in the Spielklasse yet, with the reason if they may not join. */
 	getCandidates: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Candidate_Serialize[]>("get_candidates", { divisionId }, options),
 	enrollPlayers: (divisionId: number, playerIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<number>("enroll_players", { divisionId, playerIds }, options),
@@ -176,6 +178,11 @@ export type ClickTtImport = {
 	entries: number,
 	/**  "Name (Spielklasse)" of everyone on a waiting list; they are not entered. */
 	waiting_list: string[],
+	/**
+	 *  Entries from an earlier import that are no longer in the file. Left in place: the desk
+	 *  decides.
+	 */
+	withdrawn: Withdrawal[],
 };
 
 export type CupRow = CupRow_Serialize | CupRow_Deserialize;
@@ -668,6 +675,15 @@ export type Tournament_Serialize = {
 	sync_token: string,
 	/**  Players report their results on Turnier-TT Live with their PIN. */
 	self_scoring: boolean,
+};
+
+export type Withdrawal = {
+	division_id: number,
+	division: string,
+	player_id: number,
+	name: string,
+	/**  The class has matches already: taking the entry out means withdrawing, by walkover. */
+	drawn: boolean,
 };
 
 /* Tauri Specta runtime */

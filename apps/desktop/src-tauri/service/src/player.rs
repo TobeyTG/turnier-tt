@@ -104,6 +104,23 @@ impl PlayerService {
         Ok(player)
     }
 
+    /// Takes an entry (a single or a pair) out of a division, with its group matches.
+    pub async fn leave_division(
+        db: &DatabaseConnection,
+        player_id: i32,
+        division_id: i32,
+    ) -> Result<(), DbErr> {
+        let txn = db.begin().await?;
+        ensure_not_in_bracket(&txn, player_id, Some(&[division_id])).await?;
+        leave_groups(&txn, player_id, &[division_id]).await?;
+        player_division::Entity::delete_many()
+            .filter(player_division::Column::PlayerId.eq(player_id))
+            .filter(player_division::Column::DivisionId.eq(division_id))
+            .exec(&txn)
+            .await?;
+        txn.commit().await
+    }
+
     /// Numbers every player without a start number, by name, after the highest number given.
     pub async fn assign_start_numbers(db: &DatabaseConnection) -> Result<usize, DbErr> {
         let txn = db.begin().await?;

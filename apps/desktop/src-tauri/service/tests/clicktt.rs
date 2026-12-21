@@ -2,12 +2,22 @@ mod common;
 
 use ::entity::{division, player, player_division, tournament};
 use sea_orm::*;
+use service::PlayerService;
 use service::clicktt::{import, parse};
 
 /// A participant file as click-TT writes it: ISO-8859-1, DTD, two Herren classes split by TTR,
 /// a doubles class and a waiting list.
 fn file() -> Vec<u8> {
-    let xml = r#"<?xml version="1.0" encoding="ISO-8859-1"?>
+    latin1(XML)
+}
+
+fn latin1(xml: &str) -> Vec<u8> {
+    xml.chars()
+        .map(|c| u8::try_from(u32::from(c)).unwrap())
+        .collect()
+}
+
+const XML: &str = r#"<?xml version="1.0" encoding="ISO-8859-1"?>
 <!DOCTYPE tournament SYSTEM "http://www.datenautomaten.nu/dtd/nuLiga/TournamentPortal.dtd">
 <tournament name="Herbstturnier Wöllstadt" start-date="2026-10-03" winning-sets="3" table-count="12">
   <tournament-location name="Sporthalle Nord" city="Wöllstadt"/>
@@ -32,10 +42,6 @@ fn file() -> Vec<u8> {
     </players>
   </competition>
 </tournament>"#;
-    xml.chars()
-        .map(|c| u8::try_from(u32::from(c)).unwrap())
-        .collect()
-}
 
 #[tokio::test]
 async fn takes_over_classes_players_and_pairs_from_click_tt() {
@@ -125,6 +131,55 @@ async fn takes_over_classes_players_and_pairs_from_click_tt() {
         ),
         (0, 0, 0)
     );
+    assert!(again.withdrawn.is_empty());
+
+    // Anna and the pair withdrew in click-TT; a player the desk added stays out of it.
+    let walk_in = PlayerService::save(
+        &db,
+        None,
+        player::Model {
+            id: 0,
+            first_name: "Vor".into(),
+            last_name: "Ort".into(),
+            club: None,
+            birth_year: 2000,
+            ttr: 1200,
+            gender: "men".into(),
+            start_number: None,
+            paid: false,
+            pin: None,
+            clicktt: false,
+        },
+        vec![first.id],
+    )
+    .await
+    .unwrap();
+    let later = XML
+        .replace(
+            r#"<player type="single" id="P2"><person firstname="Anna" lastname="Groß" birthyear="1999" sex="2" club-name="TSV Süd" ttr="1290"/></player>"#,
+            "",
+        )
+        .replace("type=\"double\" id=\"P5\"", "type=\"double\" id=\"P5\" waiting-list-player=\"true\"");
+    let withdrawn = import(&db, parse(&latin1(&later)).unwrap())
+        .await
+        .unwrap()
+        .withdrawn;
+    let names: Vec<&str> = withdrawn.iter().map(|w| w.name.as_str()).collect();
+    assert_eq!(names, ["Anna Groß", "Jörg Bäcker / Kai Neu"]);
+    assert!(withdrawn.iter().all(|w| !w.drawn));
+
+    PlayerService::leave_division(&db, anna.id, first.id)
+        .await
+        .unwrap();
+    let left: Vec<i32> = player_division::Entity::find()
+        .filter(player_division::Column::DivisionId.eq(first.id))
+        .all(&db)
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|e| e.player_id)
+        .collect();
+    assert_eq!(left, [joerg.id, walk_in.id]);
 }
 
 #[test]
