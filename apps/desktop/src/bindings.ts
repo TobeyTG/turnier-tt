@@ -79,6 +79,8 @@ export const commands = {
 	restoreDatabase: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("restore_database", { path }, options),
 	createOrUpdateTournament: (tournament: Tournament_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("create_or_update_tournament", { tournament }, options),
 	getTournament: (options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("get_tournament", undefined, options),
+	/** Where players report their results on Turnier-TT Live, without the PIN; None without a Live server. */
+	reportUrl: (options?: InvokeOptions) => __TAURI_INVOKE<string | null>("report_url", undefined, options),
 	createWindow: (url: string, label: string, title: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("create_window", { url, label, title }, options),
 	getPrinters: (options?: InvokeOptions) => __TAURI_INVOKE<Printers_Serialize>("get_printers", undefined, options),
 	/** Prints the match's A6 score sheet without a dialog. In the network mode on the host. */
@@ -549,6 +551,8 @@ export type Player_Deserialize = {
 	gender: string,
 	start_number?: number | null,
 	paid?: boolean,
+	/**  Six digits the player reports their own results with on Turnier-TT Live. */
+	pin?: string | null,
 };
 
 export type Player_Serialize = {
@@ -561,6 +565,8 @@ export type Player_Serialize = {
 	gender: string,
 	start_number: number | null,
 	paid: boolean,
+	/**  Six digits the player reports their own results with on Turnier-TT Live. */
+	pin: string | null,
 };
 
 export type PrinterInfo = PrinterInfo_Serialize | PrinterInfo_Deserialize;
@@ -628,6 +634,8 @@ export type Tournament_Deserialize = {
 	table_number: number,
 	/**  Bearer token for Turnier-TT Live. Never part of the synced data. */
 	sync_token: string,
+	/**  Players report their results on Turnier-TT Live with their PIN. */
+	self_scoring?: boolean,
 };
 
 export type Tournament_Serialize = {
@@ -641,6 +649,8 @@ export type Tournament_Serialize = {
 	table_number: number,
 	/**  Bearer token for Turnier-TT Live. Never part of the synced data. */
 	sync_token: string,
+	/**  Players report their results on Turnier-TT Live with their PIN. */
+	self_scoring: boolean,
 };
 
 /* Tauri Specta runtime */

@@ -49,6 +49,7 @@ async fn main() {
     };
 
     sync::spawn_sync_worker(&app_state);
+    sync::spawn_report_worker(&app_state);
 
     app.manage(app_state);
     network::init(app.handle());
@@ -110,6 +111,7 @@ async fn setup_db(app: &App) -> (DatabaseConnection, bool) {
                 printer: "".to_string(),
                 table_number: 10,
                 sync_token: String::new(),
+                self_scoring: false,
             },
         )
         .await

@@ -16,6 +16,7 @@ fn data(name: &str) -> player::Model {
         gender: "men".into(),
         start_number: None,
         paid: false,
+        pin: None,
     }
 }
 

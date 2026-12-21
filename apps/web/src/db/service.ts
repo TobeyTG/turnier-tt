@@ -18,7 +18,9 @@ import {
   matchSetTable,
   matchTable,
   playerDivisionTable,
+  playerPinTable,
   playerTable,
+  reportTable,
   tournamentTable,
 } from "./schema";
 import { and, eq, isNull } from "drizzle-orm";
@@ -42,6 +44,14 @@ enum DestinationTable {
   SET = "set",
 }
 
+async function savePin(player_id: string, tournament_id: string, pin: string | null | undefined) {
+  if (!pin) return;
+  await db
+    .insert(playerPinTable)
+    .values({ player_id, tournament_id, pin })
+    .onConflictDoUpdate({ target: playerPinTable.player_id, set: { pin } });
+}
+
 export async function saveToDb(data: SyncType) {
   try {
     switch (data.event.method) {
@@ -63,18 +73,20 @@ export async function saveToDb(data: SyncType) {
             });
             break;
           case DestinationTable.PLAYER:
-            const player = data.event.data as Player;
+            const { pin, ...player } = data.event.data as Player;
             await db.insert(playerTable).values({
               ...player,
               id: player.id + data.tournament.uuid,
               tournament_id: data.tournament.uuid,
               gender: player.gender || "",
             });
+            await savePin(player.id + data.tournament.uuid, data.tournament.uuid, pin);
             break;
           case DestinationTable.PLAYER_DIVISION:
             const player_division = data.event.data as PlayerDivision;
             await db.insert(playerDivisionTable).values({
               ...player_division,
+              partner_id: player_division.partner_id ? player_division.partner_id + data.tournament.uuid : null,
               player_id: player_division.player_id + data.tournament.uuid,
               division_id: player_division.division_id + data.tournament.uuid,
               tournament_id: data.tournament.uuid,
@@ -140,13 +152,16 @@ export async function saveToDb(data: SyncType) {
             break;
           case DestinationTable.TOURNAMENT:
             const tournament = data.event.data as Tournament;
-            await db.update(tournamentTable).set({
-              ...tournament,
-            });
+            await db
+              .update(tournamentTable)
+              .set({
+                ...tournament,
+              })
+              .where(eq(tournamentTable.uuid, tournament.uuid));
             break;
 
           case DestinationTable.PLAYER:
-            const player = data.event.data as Player;
+            const { pin, ...player } = data.event.data as Player;
             await db
               .update(playerTable)
               .set({
@@ -155,6 +170,7 @@ export async function saveToDb(data: SyncType) {
                 id: player.id + data.tournament.uuid,
               })
               .where(eq(playerTable.id, player.id + data.tournament.uuid));
+            await savePin(player.id + data.tournament.uuid, data.tournament.uuid, pin);
             break;
           case DestinationTable.PLAYER_DIVISION:
             const player_division = data.event.data as PlayerDivision;
@@ -162,6 +178,7 @@ export async function saveToDb(data: SyncType) {
               .update(playerDivisionTable)
               .set({
                 ...player_division,
+                partner_id: player_division.partner_id ? player_division.partner_id + data.tournament.uuid : null,
                 tournament_id: data.tournament.uuid,
                 player_id: player_division.player_id + data.tournament.uuid,
                 division_id: player_division.division_id + data.tournament.uuid,
@@ -231,6 +248,8 @@ export async function saveToDb(data: SyncType) {
                     : isNull(matchTable.group_id),
                 ),
               );
+            if (match.done)
+              await db.delete(reportTable).where(eq(reportTable.match_id, match.id + data.tournament.uuid));
             break;
           case DestinationTable.SET:
             const set = data.event.data as MatchSet;

@@ -265,3 +265,44 @@ async fn a_withdrawn_player_loses_open_matches_and_later_ones_by_walkover() {
     assert!(final_.done && final_.walkover);
     assert_eq!(final_.winner, Some(c));
 }
+
+#[tokio::test]
+async fn a_self_reported_result_is_entered_only_while_the_match_is_open() {
+    let db = db().await;
+    let division = add_division(&db, Some(3)).await;
+    let (a, b) = (add_player(&db, "A").await, add_player(&db, "B").await);
+    let m = add_match(&db, division, "group", (Some(a), Some(b)), None).await;
+
+    let entered = ResultService::enter_open_result(&db, m, "11:7 9:11 11:4 11:8")
+        .await
+        .unwrap();
+    assert!(entered);
+    assert_eq!(get_match(&db, m).await.winner, Some(a));
+    assert_eq!(sets_of(&db, m).await[1], (9, 11));
+
+    let again = ResultService::enter_open_result(&db, m, "3:11 3:11 3:11")
+        .await
+        .unwrap();
+    assert!(!again, "the result already entered stays");
+    assert_eq!(get_match(&db, m).await.winner, Some(a));
+}
+
+#[tokio::test]
+async fn every_player_gets_a_pin_of_their_own() {
+    use sea_orm::EntityTrait;
+    let db = db().await;
+    let (a, b) = (add_player(&db, "A").await, add_player(&db, "B").await);
+    let pins: Vec<String> = entity::player::Entity::find()
+        .all(&db)
+        .await
+        .unwrap()
+        .into_iter()
+        .filter(|p| [a, b].contains(&p.id))
+        .map(|p| p.pin.unwrap())
+        .collect();
+    assert!(
+        pins.iter()
+            .all(|pin| pin.len() == 6 && pin.parse::<u32>().is_ok())
+    );
+    assert_ne!(pins[0], pins[1]);
+}

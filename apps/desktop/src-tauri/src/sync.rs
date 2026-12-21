@@ -3,6 +3,7 @@ use entity::{event, tournament};
 use reqwest::Client;
 use sea_orm::DatabaseConnection;
 use sea_orm::DbErr;
+use serde::Deserialize;
 use serde_json::json;
 use service::EventConsumerService;
 use service::EventService;
@@ -38,6 +39,12 @@ fn endpoint(name: &str, built_in: Option<&str>) -> Result<String, SyncError> {
         .ok()
         .or(built_in.map(String::from))
         .ok_or(SyncError::MissingSyncUrl)
+}
+
+/// The address of Turnier-TT Live, e.g. `https://live.example.de`.
+pub fn live_base() -> Option<String> {
+    let url = endpoint("LIVE_SYNC_URL", option_env!("LIVE_SYNC_URL")).ok()?;
+    Some(url.trim_end_matches("/api/sync").to_string())
 }
 
 /// The token entered in the settings; LIVE_SYNC_TOKEN from the environment only as a development fallback.
@@ -92,6 +99,75 @@ pub fn spawn_sync_worker(state: &AppState) {
             }
         }
     });
+}
+
+#[derive(Deserialize)]
+struct Report {
+    match_id: i32,
+    result: String,
+}
+
+/// Self-scoring: takes over every result players confirmed on Turnier-TT Live, every few seconds.
+/// A match the desk already finished keeps its result; either way the report is done.
+pub fn spawn_report_worker(state: &AppState) {
+    let state = state.clone();
+    tauri::async_runtime::spawn(async move {
+        let client = Client::new();
+        loop {
+            time::sleep(Duration::from_secs(3)).await;
+            if !state.sync_running.load(Ordering::Relaxed) {
+                continue;
+            }
+            match take_over_reports(&state.db, &client).await {
+                Ok(0) => {}
+                Ok(_) => state.changed(),
+                Err(err) => eprintln!("Error fetching reports: {err:?}"),
+            }
+        }
+    });
+}
+
+async fn take_over_reports(db: &DatabaseConnection, client: &Client) -> Result<usize, SyncError> {
+    let Some(tournament) = TournamentService::get_tournament(db).await? else {
+        return Ok(0);
+    };
+    if !tournament.self_scoring {
+        return Ok(0);
+    }
+    let token = sync_token(Some(&tournament))?;
+    let uuid = tournament.uuid.map(|u| u.to_string()).unwrap_or_default();
+    let url = endpoint("LIVE_SYNC_URL", option_env!("LIVE_SYNC_URL"))?
+        .replace("/api/sync", "/api/reports");
+    let reports: Vec<Report> = client
+        .get(format!("{url}?tournament={uuid}"))
+        .bearer_auth(&token)
+        .send()
+        .await?
+        .error_for_status()?
+        .json()
+        .await?;
+    let mut entered = 0;
+    for report in &reports {
+        match service::ResultService::enter_open_result(db, report.match_id, &report.result).await {
+            Ok(true) => entered += 1,
+            Ok(false) => {}
+            Err(err) => eprintln!(
+                "Reported result for match {} not taken: {err}",
+                report.match_id
+            ),
+        }
+    }
+    if !reports.is_empty() {
+        let match_ids: Vec<i32> = reports.iter().map(|r| r.match_id).collect();
+        client
+            .delete(&url)
+            .bearer_auth(&token)
+            .json(&json!({ "tournament": uuid, "match_ids": match_ids }))
+            .send()
+            .await?
+            .error_for_status()?;
+    }
+    Ok(entered)
 }
 
 pub async fn send_event_data(

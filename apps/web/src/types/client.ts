@@ -40,6 +40,7 @@ export interface Player {
   divisions?: Record<string, boolean>;
   divisionName?: string;
   gender?: "men" | "woman";
+  pin?: string | null;
 }
 
 export interface Tournament {
@@ -49,12 +50,14 @@ export interface Tournament {
   print_on_shout: boolean;
   printer?: string;
   sync_data: boolean;
+  self_scoring?: boolean;
   uuid: string;
 }
 
 export interface PlayerDivision {
   player_id: number;
   division_id: number;
+  partner_id?: number | null;
 }
 
 export interface Group {

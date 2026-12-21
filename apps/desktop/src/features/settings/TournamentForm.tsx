@@ -9,7 +9,7 @@ import { InputField, SwitchField } from "@/components/form/fields";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { printTestPage } from "@/features/hall/print";
 import { printersQuery } from "@/queries";
 import type { Tournament } from "@/types/db";
@@ -24,6 +24,11 @@ const schema = z
     printer: z.string(),
     sync_data: z.boolean(),
     sync_token: z.string().trim().max(200, "Höchstens 200 Zeichen"),
+    self_scoring: z.boolean(),
+  })
+  .refine((values) => !values.self_scoring || values.sync_data, {
+    path: ["self_scoring"],
+    message: "Die Ergebnismeldung läuft über Turnier-TT Live: schalte die Übertragung mit ein",
   })
   .refine((values) => !values.sync_data || values.sync_token !== "", {
     path: ["sync_token"],
@@ -50,6 +55,7 @@ export function TournamentForm({ tournament }: { tournament: Tournament }) {
       printer: tournament.printer,
       sync_data: tournament.sync_data,
       sync_token: tournament.sync_token,
+      self_scoring: tournament.self_scoring,
     },
   });
   const testPrint = useMutation({
@@ -105,6 +111,13 @@ export function TournamentForm({ tournament }: { tournament: Tournament }) {
               error={errors.sync_token}
               {...register("sync_token")}
             />
+            <SwitchField control={control} name="self_scoring" label="Spieler melden Ergebnisse selbst" />
+            <FieldDescription className="-mt-2">
+              Jeder Spieler bekommt eine PIN (Spieler → PIN-Zettel). Nach dem Spiel trägt er die Sätze auf Turnier-TT
+              Live ein, der Gegner bestätigt mit seiner PIN, und das Ergebnis landet von selbst hier. Braucht die
+              Live-Übertragung.
+            </FieldDescription>
+            <FieldError errors={[errors.self_scoring]} />
           </FieldGroup>
         </CardContent>
       </Card>

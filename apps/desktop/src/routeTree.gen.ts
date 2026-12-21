@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as DisplayRouteImport } from './routes/display'
+import { Route as PinsPrintRouteImport } from './routes/pins-print'
 import { Route as PrintPreviewRouteImport } from './routes/print-preview'
 import { Route as SchedulePrintRouteImport } from './routes/schedule-print'
 import { Route as SheetsRouteImport } from './routes/sheets'
@@ -43,6 +44,11 @@ const AppRoute = AppRouteImport.update({
 const DisplayRoute = DisplayRouteImport.update({
   id: '/display',
   path: '/display',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PinsPrintRoute = PinsPrintRouteImport.update({
+  id: '/pins-print',
+  path: '/pins-print',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrintPreviewRoute = PrintPreviewRouteImport.update({
@@ -176,6 +182,7 @@ const AppDivisionsDivisionIdSettingsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/display': typeof DisplayRoute
+  '/pins-print': typeof PinsPrintRoute
   '/print-preview': typeof PrintPreviewRoute
   '/schedule-print': typeof SchedulePrintRoute
   '/sheets': typeof SheetsRoute
@@ -202,6 +209,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/display': typeof DisplayRoute
+  '/pins-print': typeof PinsPrintRoute
   '/print-preview': typeof PrintPreviewRoute
   '/schedule-print': typeof SchedulePrintRoute
   '/sheets': typeof SheetsRoute
@@ -229,6 +237,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/display': typeof DisplayRoute
+  '/pins-print': typeof PinsPrintRoute
   '/print-preview': typeof PrintPreviewRoute
   '/schedule-print': typeof SchedulePrintRoute
   '/sheets': typeof SheetsRoute
@@ -259,6 +268,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/display'
+    | '/pins-print'
     | '/print-preview'
     | '/schedule-print'
     | '/sheets'
@@ -285,6 +295,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/display'
+    | '/pins-print'
     | '/print-preview'
     | '/schedule-print'
     | '/sheets'
@@ -311,6 +322,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/display'
+    | '/pins-print'
     | '/print-preview'
     | '/schedule-print'
     | '/sheets'
@@ -340,6 +352,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   DisplayRoute: typeof DisplayRoute
+  PinsPrintRoute: typeof PinsPrintRoute
   PrintPreviewRoute: typeof PrintPreviewRoute
   SchedulePrintRoute: typeof SchedulePrintRoute
   SheetsRoute: typeof SheetsRoute
@@ -361,6 +374,13 @@ declare module '@tanstack/react-router' {
       path: '/display'
       fullPath: '/display'
       preLoaderRoute: typeof DisplayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pins-print': {
+      id: '/pins-print'
+      path: '/pins-print'
+      fullPath: '/pins-print'
+      preLoaderRoute: typeof PinsPrintRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/print-preview': {
@@ -605,6 +625,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   DisplayRoute: DisplayRoute,
+  PinsPrintRoute: PinsPrintRoute,
   PrintPreviewRoute: PrintPreviewRoute,
   SchedulePrintRoute: SchedulePrintRoute,
   SheetsRoute: SheetsRoute,

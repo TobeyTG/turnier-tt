@@ -39,6 +39,7 @@ impl GeneralService {
                 printer: "".to_string(),
                 table_number: 10,
                 sync_token: String::new(),
+                self_scoring: false,
             },
         )
         .await?;

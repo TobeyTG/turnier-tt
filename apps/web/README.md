@@ -37,19 +37,25 @@ bun run dev                          # web on http://localhost:3001
 POST /api/sync     { tournament, event: { method, destination_table, data } }   one outbox event from the desktop app
 POST /api/delete   { id }                                                       remove a tournament and everything in it
 GET  /api/events                                                                server-sent events: `refetch` after new data
+GET  /api/reports?tournament=…                                                  results players confirmed (self-scoring)
+DELETE /api/reports { tournament, match_ids }                                   the app took these over
 ```
 
 `src/db/service.ts` applies each event to PostgreSQL, ids are namespaced by tournament, then `src/backend/live.ts`
 tells every open page over `/api/events` to refetch (one message per burst within 300 ms). This needs one server
 process; behind nginx the response's `X-Accel-Buffering: no` keeps the stream unbuffered.
 
-Both endpoints answer 401 unless the request carries `Authorization: Bearer $LIVE_SYNC_TOKEN`. The admin page's
+Self-scoring: players open `/tournament/[slug]/melden`, enter their PIN (synced into `player_pin`, a table no public
+query reads), report the sets, and the opponent confirms with their own PIN. The desktop app polls `/api/reports`
+every few seconds and enters each confirmed result. The PIN checks live in `src/backend/report.ts`.
+
+The sync and report endpoints answer 401 unless the request carries `Authorization: Bearer $LIVE_SYNC_TOKEN`. The admin page's
 "delete all data" server function checks the `/admin` login itself, because Next.js makes server functions
 callable from any page.
 
 ```
 src/
-  app/          routes: /, /tournament/[slug], /division/[slug]/{players,groups,ko}, /admin, /api/*
+  app/          routes: /, /tournament/[slug], /tournament/[slug]/melden, /division/[slug]/{players,groups,ko}, /admin, /api/*
   backend/      server functions the pages query
   components/   page components and ui/
   db/           Drizzle schema and the sync event handler

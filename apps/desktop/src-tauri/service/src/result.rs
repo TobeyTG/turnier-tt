@@ -66,6 +66,22 @@ impl ResultService {
         Ok(())
     }
 
+    /// A result reported from outside (self-scoring): entered only while the match is still open,
+    /// so the desk's own entry wins. Returns whether it was entered.
+    pub async fn enter_open_result(
+        db: &DatabaseConnection,
+        match_id: i32,
+        input: &str,
+    ) -> Result<bool, ResultError> {
+        match r#match::Entity::find_by_id(match_id).one(db).await? {
+            Some(m) if !m.done => {
+                Self::enter_result(db, match_id, input).await?;
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
+    }
+
     /// The other player did not play: the match counts as won with the minimum sets at 11:0.
     pub async fn enter_walkover(
         db: &DatabaseConnection,

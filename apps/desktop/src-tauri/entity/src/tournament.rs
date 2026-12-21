@@ -20,6 +20,9 @@ pub struct Model {
     pub table_number: i32,
     /// Bearer token for Turnier-TT Live. Never part of the synced data.
     pub sync_token: String,
+    /// Players report their results on Turnier-TT Live with their PIN.
+    #[serde(default)]
+    pub self_scoring: bool,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

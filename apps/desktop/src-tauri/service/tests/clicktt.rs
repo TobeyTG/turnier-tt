@@ -49,6 +49,7 @@ async fn takes_over_classes_players_and_pairs_from_click_tt() {
         print_on_shout: Set(false),
         printer: Set(String::new()),
         sync_token: Set(String::new()),
+        self_scoring: Set(false),
         ..Default::default()
     }
     .insert(&db)

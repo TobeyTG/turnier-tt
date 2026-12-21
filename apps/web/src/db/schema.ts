@@ -1,4 +1,4 @@
-import { pgTable, varchar, serial, integer, boolean } from "drizzle-orm/pg-core";
+import { pgTable, varchar, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
 
 export const divisionTable = pgTable("division", {
   id: varchar("id").primaryKey(),
@@ -32,6 +32,7 @@ export const tournamentTable = pgTable("tournament", {
   place: varchar("place", { length: 255 }).notNull(),
   print_on_shout: boolean("print_on_shout").notNull(),
   sync_data: boolean("sync_data").notNull(),
+  self_scoring: boolean("self_scoring").notNull().default(false),
 });
 
 export const playerTable = pgTable("player", {
@@ -57,6 +58,7 @@ export const playerDivisionTable = pgTable("player_division", {
   tournament_id: varchar("tournament_id")
     .notNull()
     .references(() => tournamentTable.uuid, { onDelete: "cascade" }),
+  partner_id: varchar("partner_id"),
   is_present: boolean("is_present"),
   set_position: integer("set_position"),
 });
@@ -108,4 +110,33 @@ export const matchSetTable = pgTable("match_set", {
   set_number: integer("set_number").notNull(),
   player1_score: integer("player1_score").notNull(),
   player2_score: integer("player2_score").notNull(),
+});
+
+/** Kept apart from `player` so no public query can hand a PIN to the browser. */
+export const playerPinTable = pgTable("player_pin", {
+  player_id: varchar("player_id")
+    .primaryKey()
+    .references(() => playerTable.id, { onDelete: "cascade" }),
+  tournament_id: varchar("tournament_id")
+    .notNull()
+    .references(() => tournamentTable.uuid, { onDelete: "cascade" }),
+  pin: varchar("pin", { length: 6 }).notNull(),
+});
+
+/** A result a player reported; the desktop app takes it over once the opponent confirmed it. */
+export const reportTable = pgTable("report", {
+  match_id: varchar("match_id")
+    .primaryKey()
+    .references(() => matchTable.id, { onDelete: "cascade" }),
+  tournament_id: varchar("tournament_id")
+    .notNull()
+    .references(() => tournamentTable.uuid, { onDelete: "cascade" }),
+  /** The match's id in the desktop app. */
+  local_id: integer("local_id").notNull(),
+  /** Sets as player1:player2, e.g. `11:7 9:11 11:4`. */
+  result: varchar("result", { length: 100 }).notNull(),
+  /** 1 or 2: the side that reported; the other side confirms. */
+  side: integer("side").notNull(),
+  confirmed: boolean("confirmed").notNull().default(false),
+  created_at: timestamp("created_at").notNull().defaultNow(),
 });

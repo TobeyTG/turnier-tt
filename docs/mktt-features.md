@@ -140,4 +140,5 @@ More detail on MKTT functions will be added as it comes in.
 - No MySQL server, ODBC driver or licence activation; a single installer.
 - Runs on Windows, macOS and Linux, printing without a dialog on all three.
 - Live results on the internet (Turnier-TT Live) instead of only in the local network.
+- Self-scoring: players report their result on their phone with a personal PIN, the opponent confirms with theirs, and the desktop app takes it over by itself.
 - Offline-first: works without internet and syncs later.

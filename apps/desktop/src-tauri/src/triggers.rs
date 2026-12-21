@@ -156,6 +156,9 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
     .to_string();
 
     let player_trigger = "
+        DROP TRIGGER IF EXISTS log_player_insert;
+        DROP TRIGGER IF EXISTS log_player_update;
+        DROP TRIGGER IF EXISTS log_player_delete;
         CREATE TRIGGER IF NOT EXISTS log_player_insert
         AFTER INSERT ON \"player\"
         BEGIN
@@ -170,7 +173,8 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
                     'club', NEW.club,
                     'birth_year', NEW.birth_year,
                     'ttr', NEW.ttr,
-                    'gender', NEW.gender
+                    'gender', NEW.gender,
+                    'pin', NEW.pin
                 )
             );
         END;
@@ -189,7 +193,8 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
                     'club', NEW.club,
                     'birth_year', NEW.birth_year,
                     'ttr', NEW.ttr,
-                    'gender', NEW.gender
+                    'gender', NEW.gender,
+                    'pin', NEW.pin
                 )
             );
         END;
@@ -216,6 +221,9 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
     .to_string();
 
     let player_division_trigger = "
+        DROP TRIGGER IF EXISTS log_player_division_insert;
+        DROP TRIGGER IF EXISTS log_player_division_update;
+        DROP TRIGGER IF EXISTS log_player_division_delete;
         CREATE TRIGGER IF NOT EXISTS log_player_division_insert
         AFTER INSERT ON \"player_division\"
         BEGIN
@@ -225,7 +233,8 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
                 'INSERT',
                 json_object(
                     'player_id', NEW.player_id,
-                    'division_id', NEW.division_id
+                    'division_id', NEW.division_id,
+                    'partner_id', NEW.partner_id
                 )
             );
         END;
@@ -239,7 +248,8 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
                 'UPDATE',
                 json_object(
                     'player_id', NEW.player_id,
-                    'division_id', NEW.division_id
+                    'division_id', NEW.division_id,
+                    'partner_id', NEW.partner_id
                 )
             );
         END;
@@ -443,7 +453,10 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
     .to_string();
 
     let tournament_trigger = "
-    CREATE TRIGGER IF NOT EXISTS log_tournament_insert
+    DROP TRIGGER IF EXISTS log_tournament_insert;
+        DROP TRIGGER IF EXISTS log_tournament_update;
+        DROP TRIGGER IF EXISTS log_tournament_delete;
+        CREATE TRIGGER IF NOT EXISTS log_tournament_insert
     AFTER INSERT ON \"tournament\"
     BEGIN
     INSERT INTO event (destination_table, method, data)
@@ -461,7 +474,8 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
             'place', NEW.place,
             'print_on_shout', NEW.print_on_shout,
             'sync_data', NEW.sync_data,
-            'printer', NEW.printer
+            'printer', NEW.printer,
+            'self_scoring', NEW.self_scoring
         )
     );
     END;
@@ -484,7 +498,8 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
             'place', NEW.place,
             'print_on_shout', NEW.print_on_shout,
             'sync_data', NEW.sync_data,
-            'printer', NEW.printer
+            'printer', NEW.printer,
+            'self_scoring', NEW.self_scoring
         )
     );
     END;

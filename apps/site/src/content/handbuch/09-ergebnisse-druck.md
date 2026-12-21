@@ -45,3 +45,19 @@ Im Zettelfenster lässt sich das Format auch direkt oben neben `Drucken` umstell
 ## Live-Ergebnisse
 
 Mit **Turnier-TT Live** erscheinen Gruppen, KO-Bäume und Ergebnisse auf einer Webseite, dazu oben auf der Turnierseite, wer gerade an welchem Tisch spielt. Schalte in den Einstellungen `Ergebnisse live übertragen` ein und trage den **Zugangsschlüssel** ein, den du für dein Turnier bekommen hast. Ohne Schlüssel lehnt der Server die Übertragung ab. Ab dann geht jede Änderung automatisch raus. Unten in der Seitenleiste steht, ob die Übertragung läuft.
+
+## Spieler melden Ergebnisse selbst
+
+Statt Zettel zum Turniertisch zu bringen, tragen die Spieler ihr Ergebnis auf dem Handy ein. Das Ergebnis ist Sekunden nach dem letzten Ball in der Halle, und der Tisch ist sofort wieder frei. Der Turniertisch kümmert sich nur noch um Streitfälle.
+
+1. Schalte in den Einstellungen `Ergebnisse live übertragen` und `Spieler melden Ergebnisse selbst` ein.
+2. Jeder Spieler hat eine sechsstellige **PIN**. Unter `Spieler` druckst du mit `PIN-Zettel` einen Zettel pro Spieler, mit PIN und einem Code zum Scannen. Teile die Zettel bei der Anmeldung aus. Vergisst jemand seine PIN, steht sie beim Spieler unter `Spieler bearbeiten`.
+3. Nach dem Spiel scannt ein Spieler seinen Code oder öffnet auf der Turnierseite von Turnier-TT Live `Ergebnis melden` und gibt seine PIN ein. Sein laufendes Spiel steht schon da. Er trägt die Sätze ein.
+4. Der Gegner bestätigt: entweder auf seinem eigenen Handy mit seiner PIN, oder gleich auf demselben Handy, indem er dort seine PIN eintippt. Erst dann gilt das Ergebnis.
+5. Turnier-TT übernimmt das bestätigte Ergebnis innerhalb weniger Sekunden, genau so, als wäre es am Turniertisch eingetragen worden.
+
+Sagt der Gegner `Stimmt nicht`, wird die Meldung gelöscht. Die beiden einigen sich und melden neu, oder sie kommen zum Turniertisch. Trägt der Turniertisch selbst ein Ergebnis ein, gilt immer dieses: Eine Meldung, die danach noch bestätigt würde, wird verworfen.
+
+Wer kein Handy hat, gibt seinen Zettel wie immer am Turniertisch ab. Beides geht nebeneinander.
+
+> **Hinweis** Wer in kurzer Zeit sehr viele falsche PINs ausprobiert, wird von Turnier-TT Live für zehn Minuten gesperrt. Eine fremde PIN zu erraten ist damit aussichtslos.

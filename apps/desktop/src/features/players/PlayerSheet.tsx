@@ -7,7 +7,14 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLastDefined } from "@/hooks/useLastDefined";
 import { impactOf, impactText, involving } from "@/features/matches/impact";
-import { divisionsQuery, finishedMatchesQuery, openMatchesQuery, participantsQuery, playersQuery } from "@/queries";
+import {
+  divisionsQuery,
+  finishedMatchesQuery,
+  openMatchesQuery,
+  participantsQuery,
+  playersQuery,
+  tournamentQuery,
+} from "@/queries";
 import { confirm } from "@/utils/confirm";
 import { PlayerForm } from "./PlayerForm";
 import { formValuesOf } from "./schema";
@@ -53,6 +60,7 @@ function NewPlayer({ onSaved }: { onSaved: () => void }) {
 }
 
 function EditPlayer({ playerId, onSaved }: { playerId: number; onSaved: () => void }) {
+  const { data: tournament } = useSuspenseQuery(tournamentQuery);
   const { data: player } = useSuspenseQuery({
     ...playersQuery,
     select: (players) => players.find((p) => p.id === playerId),
@@ -81,6 +89,11 @@ function EditPlayer({ playerId, onSaved }: { playerId: number; onSaved: () => vo
 
   return (
     <>
+      {tournament.self_scoring && player.pin && (
+        <p className="text-sm text-muted-foreground">
+          PIN für die Ergebnismeldung: <span className="font-mono font-medium text-foreground">{player.pin}</span>
+        </p>
+      )}
       <PlayerForm
         defaultValues={formValuesOf(player, divisionIds)}
         submitLabel="Speichern"

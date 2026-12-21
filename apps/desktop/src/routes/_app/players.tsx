@@ -1,6 +1,6 @@
 import { useMutation, useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Hash, Plus } from "lucide-react";
+import { Hash, KeyRound, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { commands, type Participant_Serialize as Participant } from "@/bindings";
 import { z } from "zod";
@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { ImportClickTtButton } from "@/features/players/ImportClickTtButton";
 import { ImportPlayersButton } from "@/features/players/ImportPlayersButton";
 import { PlayerSheet } from "@/features/players/PlayerSheet";
-import { divisionsQuery, participantsQuery, playersQuery } from "@/queries";
+import { divisionsQuery, participantsQuery, playersQuery, tournamentQuery } from "@/queries";
 import type { Player } from "@/types/db";
 
 export const Route = createFileRoute("/_app/players")({
@@ -54,6 +54,7 @@ const columns = [
 function PlayersPage() {
   const { q, division, player } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
+  const { data: tournament } = useSuspenseQuery(tournamentQuery);
   const { data: players } = useSuspenseQuery(playersQuery);
   const { data: divisions } = useSuspenseQuery(divisionsQuery);
   const registered = useSuspenseQueries({
@@ -87,6 +88,12 @@ function PlayersPage() {
       <PageHeader title="Spieler" description={`${players.length} Spieler im Turnier`}>
         <ImportClickTtButton />
         <ImportPlayersButton />
+        {tournament.self_scoring && (
+          <Button variant="outline" onClick={() => commands.createWindow("/pins-print", "print-pins", "PIN-Zettel")}>
+            <KeyRound />
+            PIN-Zettel
+          </Button>
+        )}
         <Button variant="outline" disabled={numberStarts.isPending} onClick={() => numberStarts.mutate()}>
           <Hash />
           Startnummern vergeben
