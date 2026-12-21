@@ -27,6 +27,7 @@ import {
   SidebarMenuSubItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
+import { useHiddenPages } from "@/features/settings/pages";
 import { divisionsQuery, openMatchesQuery, tournamentQuery } from "@/queries";
 
 const sections = [
@@ -41,6 +42,7 @@ export function AppSidebar() {
   const { data: tournament } = useSuspenseQuery(tournamentQuery);
   const { data: divisions } = useSuspenseQuery(divisionsQuery);
   const { data: openMatches } = useSuspenseQuery(openMatchesQuery);
+  const [hidden] = useHiddenPages();
   const running = new Set(openMatches.filter((m) => m.match.table_name).map((m) => m.match.division_id));
 
   return (
@@ -66,56 +68,62 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarGroup>
           <SidebarMenu>
-            {sections.map(({ to, label, icon: Icon }) => (
-              <SidebarMenuItem key={to}>
+            {sections
+              .filter(({ to }) => !hidden.has(to))
+              .map(({ to, label, icon: Icon }) => (
+                <SidebarMenuItem key={to}>
+                  <SidebarMenuButton
+                    tooltip={label}
+                    render={<Link to={to} activeOptions={{ exact: to === "/" }} activeProps={{ "data-active": "" }} />}
+                  >
+                    <Icon />
+                    <span>{label}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            {!hidden.has("/divisions") && (
+              <SidebarMenuItem>
                 <SidebarMenuButton
-                  tooltip={label}
-                  render={<Link to={to} activeOptions={{ exact: to === "/" }} activeProps={{ "data-active": "" }} />}
+                  tooltip="Spielklassen"
+                  render={<Link to="/divisions" activeOptions={{ exact: true }} activeProps={{ "data-active": "" }} />}
                 >
-                  <Icon />
-                  <span>{label}</span>
+                  <Trophy />
+                  <span>Spielklassen</span>
+                </SidebarMenuButton>
+                <SidebarMenuBadge>{divisions.length}</SidebarMenuBadge>
+                <SidebarMenuSub>
+                  {divisions.map((division) => (
+                    <SidebarMenuSubItem key={division.id}>
+                      <SidebarMenuSubButton
+                        render={
+                          <Link
+                            to="/divisions/$divisionId"
+                            params={{ divisionId: division.id }}
+                            activeProps={{ "data-active": "" }}
+                          />
+                        }
+                      >
+                        <span className="truncate">{division.name}</span>
+                        {running.has(division.id) && (
+                          <span className="ml-auto size-2 shrink-0 rounded-full bg-primary" aria-label="läuft" />
+                        )}
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  ))}
+                </SidebarMenuSub>
+              </SidebarMenuItem>
+            )}
+            {!hidden.has("/results") && (
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  tooltip="Ergebnisse"
+                  render={<Link to="/results" activeProps={{ "data-active": "" }} />}
+                >
+                  <ListChecks />
+                  <span>Ergebnisse</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-            ))}
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                tooltip="Spielklassen"
-                render={<Link to="/divisions" activeOptions={{ exact: true }} activeProps={{ "data-active": "" }} />}
-              >
-                <Trophy />
-                <span>Spielklassen</span>
-              </SidebarMenuButton>
-              <SidebarMenuBadge>{divisions.length}</SidebarMenuBadge>
-              <SidebarMenuSub>
-                {divisions.map((division) => (
-                  <SidebarMenuSubItem key={division.id}>
-                    <SidebarMenuSubButton
-                      render={
-                        <Link
-                          to="/divisions/$divisionId"
-                          params={{ divisionId: division.id }}
-                          activeProps={{ "data-active": "" }}
-                        />
-                      }
-                    >
-                      <span className="truncate">{division.name}</span>
-                      {running.has(division.id) && (
-                        <span className="ml-auto size-2 shrink-0 rounded-full bg-primary" aria-label="läuft" />
-                      )}
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                ))}
-              </SidebarMenuSub>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                tooltip="Ergebnisse"
-                render={<Link to="/results" activeProps={{ "data-active": "" }} />}
-              >
-                <ListChecks />
-                <span>Ergebnisse</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            )}
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>

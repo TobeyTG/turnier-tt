@@ -8,11 +8,14 @@ import { ConfirmButton } from "@/components/ConfirmButton";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Switch } from "@/components/ui/switch";
 import { version } from "@/features/changelog/version";
 import { DisplayCard } from "@/features/settings/DisplayCard";
 import { NetworkCard } from "@/features/settings/NetworkCard";
 import { OptionSelect } from "@/components/OptionSelect";
 import { sheetFormatLabels, useSheetFormat } from "@/features/print/sheetFormat";
+import { hideablePages, useHiddenPages, type HideablePage } from "@/features/settings/pages";
 import { TournamentForm } from "@/features/settings/TournamentForm";
 import { impactOf } from "@/features/matches/impact";
 import { divisionsQuery, finishedMatchesQuery, openMatchesQuery, playersQuery, tournamentQuery } from "@/queries";
@@ -59,6 +62,7 @@ function SettingsPage() {
       <TournamentForm key={tournament.uuid} tournament={tournament} />
       <DisplayCard />
       <PrintCard />
+      <PagesCard />
       <NetworkCard />
       <Card>
         <CardHeader>
@@ -136,3 +140,32 @@ function PrintCard() {
 }
 
 const sqliteFilter = { name: "Turnier-TT-Sicherung", extensions: ["sqlite"] };
+
+function PagesCard() {
+  const [hidden, toggle] = useHiddenPages();
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Seiten in der Leiste</CardTitle>
+        <CardDescription>
+          Was dieser Rechner links zeigt, etwa an der Kasse nur Spieler und Kasse. Ausgeblendete Seiten findest du
+          weiter über die Suche (Strg+K).
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-3 sm:grid-cols-2">
+        {Object.entries(hideablePages).map(([page, label]) => (
+          <Field key={page} orientation="horizontal">
+            <Switch
+              id={`page-${page}`}
+              checked={!hidden.has(page)}
+              onCheckedChange={(checked) => toggle(page as HideablePage, !checked)}
+            />
+            <FieldLabel htmlFor={`page-${page}`} className="font-normal">
+              {label}
+            </FieldLabel>
+          </Field>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
