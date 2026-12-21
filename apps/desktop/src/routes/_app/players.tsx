@@ -1,6 +1,6 @@
 import { useMutation, useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Hash, KeyRound, Plus } from "lucide-react";
+import { FileDown, MoreHorizontal, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { commands, type Participant_Serialize as Participant } from "@/bindings";
 import { z } from "zod";
@@ -9,8 +9,9 @@ import { DataTable } from "@/components/data-table/DataTable";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
-import { ImportClickTtButton } from "@/features/players/ImportClickTtButton";
-import { ImportPlayersButton } from "@/features/players/ImportPlayersButton";
+import { MenuButton } from "@/components/ActionMenu";
+import { useImportClickTt } from "@/features/players/importClickTt";
+import { useImportCsv } from "@/features/players/importCsv";
 import { PlayerSheet } from "@/features/players/PlayerSheet";
 import { divisionsQuery, participantsQuery, playersQuery, tournamentQuery } from "@/queries";
 import type { Player } from "@/types/db";
@@ -71,6 +72,8 @@ function PlayersPage() {
         ? (id: number) => !!registered[divisions.findIndex((d) => d.id === division)]?.has(id)
         : undefined;
   const numbered = players.some((p) => p.start_number !== null);
+  const clicktt = useImportClickTt();
+  const csv = useImportCsv();
   const numberStarts = useMutation({
     mutationFn: () => commands.assignStartNumbers(),
     onSuccess: (count) =>
@@ -86,18 +89,28 @@ function PlayersPage() {
   return (
     <>
       <PageHeader title="Spieler" description={`${players.length} Spieler im Turnier`}>
-        <ImportClickTtButton />
-        <ImportPlayersButton />
-        {tournament.self_scoring && (
-          <Button variant="outline" onClick={() => commands.createWindow("/pins-print", "print-pins", "PIN-Zettel")}>
-            <KeyRound />
-            PIN-Zettel
-          </Button>
-        )}
-        <Button variant="outline" disabled={numberStarts.isPending} onClick={() => numberStarts.mutate()}>
-          <Hash />
-          Startnummern vergeben
-        </Button>
+        <MenuButton
+          actions={[
+            { label: "click-TT-Teilnehmerdatei …", onSelect: clicktt.run, disabled: clicktt.pending },
+            { label: "CSV-Datei …", onSelect: () => csv.mutate(), disabled: csv.isPending },
+          ]}
+        >
+          <FileDown />
+          Importieren
+        </MenuButton>
+        {clicktt.dialog}
+        <MenuButton
+          label="Weitere Aktionen"
+          actions={[
+            { label: "Startnummern vergeben", onSelect: () => numberStarts.mutate(), disabled: numberStarts.isPending },
+            tournament.self_scoring && {
+              label: "PIN-Zettel drucken",
+              onSelect: () => commands.createWindow("/pins-print", "print-pins", "PIN-Zettel"),
+            },
+          ]}
+        >
+          <MoreHorizontal />
+        </MenuButton>
         <Button onClick={() => navigate({ search: (s) => ({ ...s, player: "new" }) })}>
           <Plus />
           Neuer Spieler

@@ -72,3 +72,35 @@ export function MoreActions({ actions, label, className }: { actions: Actions; l
     </DropdownMenu>
   );
 }
+
+export function MenuButton({
+  actions,
+  children,
+  variant = "outline",
+  label,
+}: {
+  actions: Actions;
+  children: ReactNode;
+  variant?: React.ComponentProps<typeof Button>["variant"];
+  label?: string;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant={variant} size={label ? "icon" : "default"} aria-label={label} />}>
+        {children}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {usable(actions).map((action) => (
+          <DropdownMenuItem
+            key={action.label}
+            variant={action.destructive ? "destructive" : "default"}
+            disabled={action.disabled}
+            onClick={action.onSelect}
+          >
+            {action.label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

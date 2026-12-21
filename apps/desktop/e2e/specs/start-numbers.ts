@@ -6,7 +6,8 @@ describe("start numbers", () => {
     await goTo("/players");
     await expect($("th*=Nr.")).not.toBeExisting();
 
-    await $("button=Startnummern vergeben").click();
+    await $('button[aria-label="Weitere Aktionen"]').click();
+    await $("div=Startnummern vergeben").click();
     await expect($("th*=Nr.")).toBeDisplayed();
     await expect($("//tr[td[normalize-space()='Nr2']]/td[1]")).toHaveText("2");
 

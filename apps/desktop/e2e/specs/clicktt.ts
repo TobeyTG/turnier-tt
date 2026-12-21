@@ -20,7 +20,7 @@ describe("click-TT import", () => {
     await goTo("/divisions");
     await expect($("td=Jugend 15 Einzel")).toBeDisplayed();
     await goTo("/players");
-    await expect($("button=click-TT importieren")).toBeDisplayed();
+    await expect($("button=Importieren")).toBeDisplayed();
     await expect($("td*=Köhler")).toBeDisplayed();
 
     const players = await invoke<{ id: number; last_name: string }[]>("get_players");

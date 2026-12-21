@@ -10,7 +10,7 @@ lead: "Alles, was nach außen geht: an die Wand, aufs Papier und ins Netz."
 
 ## Ergebnisse an click-TT
 
-Hast du die Teilnehmer mit `click-TT importieren` übernommen, schickst du die Ergebnisse auf demselben Weg zurück. Unter `Ergebnisse` speichert `click-TT-Export` eine Datei mit jedem gespielten Spiel. Lade sie in click-TT beim Turnier als Ergebnisse hoch. Bei einem Turnier über mehrere Tage geht das nach jedem Tag. Jeder Export enthält alles bisher Gespielte.
+Hast du die Teilnehmer aus click-TT importiert, schickst du die Ergebnisse auf demselben Weg zurück. Unter `Ergebnisse` speichert `click-TT-Export` eine Datei mit jedem gespielten Spiel. Lade sie in click-TT beim Turnier als Ergebnisse hoch. Bei einem Turnier über mehrere Tage geht das nach jedem Tag. Jeder Export enthält alles bisher Gespielte.
 
 - Spiele mit einem Spieler, den du am Turniertisch angelegt hast, fehlen. click-TT kennt ihn nicht. Turnier-TT sagt dir, wie viele es sind.
 - Kampflose Spiele (w.o.) fehlen auch. Sie zählen nicht für den TTR-Wert.
@@ -27,13 +27,13 @@ Hast du die Teilnehmer mit `click-TT importieren` übernommen, schickst du die E
 
 ## Drucken
 
-In jeder Spielklasse stehen oben rechts drei Druckknöpfe:
+In jeder Spielklasse öffnet `Drucken` oben rechts ein Menü mit drei Einträgen:
 
-| Knopf      | Was                                                                                                                                                                                           |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Drucken`  | Die ganze Klasse auf Papier: Teilnehmer, Gruppentabellen mit Spielplan und Ergebnissen, KO-Baum und Platzierungen. Zum Aushängen. Gruppen ab 10 Spielern kommen auf eine Seite im Querformat. |
-| `Urkunden` | Eine Urkunde für jeden Platz auf dem Podest, bei Doppeln für beide Partner. Solange eine fertige Klasse keine gedruckten Urkunden hat, steht in der Übersicht „Urkunden fehlen“.              |
-| `Zettel`   | Schiedsrichterzettel für alle offenen Spiele der Klasse. Was schon gedruckt wurde, wird beim nächsten Mal weggelassen, außer du hakst „Auch schon gedruckte“ an.                              |
+| Eintrag                | Was                                                                                                                                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Gruppen und KO-Baum`  | Die ganze Klasse auf Papier: Teilnehmer, Gruppentabellen mit Spielplan und Ergebnissen, KO-Baum und Platzierungen. Zum Aushängen. Gruppen ab 10 Spielern kommen auf eine Seite im Querformat. |
+| `Urkunden`             | Eine Urkunde für jeden Platz auf dem Podest, bei Doppeln für beide Partner. Solange eine fertige Klasse keine gedruckten Urkunden hat, steht in der Übersicht „Urkunden fehlen“.              |
+| `Schiedsrichterzettel` | Schiedsrichterzettel für alle offenen Spiele der Klasse. Was schon gedruckt wurde, wird beim nächsten Mal weggelassen, außer du hakst „Auch schon gedruckte“ an.                              |
 
 ### Zettelformat und Druckvorschau
 
@@ -60,7 +60,7 @@ Mit **Turnier-TT Live** erscheinen Gruppen, KO-Bäume und Ergebnisse auf einer W
 Statt Zettel zum Turniertisch zu bringen, tragen die Spieler ihr Ergebnis auf dem Handy ein. Das Ergebnis ist Sekunden nach dem letzten Ball in der Halle, und der Tisch ist sofort wieder frei. Der Turniertisch kümmert sich nur noch um Streitfälle.
 
 1. Schalte in den Einstellungen `Ergebnisse live übertragen` und `Spieler melden Ergebnisse selbst` ein.
-2. Jeder Spieler hat eine sechsstellige **PIN**. Unter `Spieler` druckst du mit `PIN-Zettel` einen Zettel pro Spieler, mit PIN und einem Code zum Scannen. Teile die Zettel bei der Anmeldung aus. Vergisst jemand seine PIN, steht sie beim Spieler unter `Spieler bearbeiten`.
+2. Jeder Spieler hat eine sechsstellige **PIN**. Unter `Spieler` druckst du im Menü `…` mit `PIN-Zettel drucken` einen Zettel pro Spieler, mit PIN und einem Code zum Scannen. Teile die Zettel bei der Anmeldung aus. Vergisst jemand seine PIN, steht sie beim Spieler unter `Spieler bearbeiten`.
 3. Nach dem Spiel scannt ein Spieler seinen Code oder öffnet auf der Turnierseite von Turnier-TT Live `Ergebnis melden` und gibt seine PIN ein. Sein laufendes Spiel steht schon da. Er trägt die Sätze ein.
 4. Der Gegner bestätigt: entweder auf seinem eigenen Handy mit seiner PIN, oder gleich auf demselben Handy, indem er dort seine PIN eintippt. Erst dann gilt das Ergebnis.
 5. Turnier-TT übernimmt das bestätigte Ergebnis innerhalb weniger Sekunden, genau so, als wäre es am Turniertisch eingetragen worden.

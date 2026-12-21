@@ -1,7 +1,4 @@
 import { useMutation } from "@tanstack/react-query";
-import { open } from "@tauri-apps/plugin-dialog";
-import { readFile } from "@tauri-apps/plugin-fs";
-import { FileDown } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { commands, type Withdrawal } from "@/bindings";
@@ -20,40 +17,7 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 
 const key = (w: Withdrawal) => `${w.division_id}-${w.player_id}`;
 
-export function ImportClickTtButton() {
-  const [withdrawn, setWithdrawn] = useState<Withdrawal[]>([]);
-  const importFile = useMutation({
-    mutationFn: async () => {
-      const path = await open({ filters: [{ name: "click-TT-Teilnehmer", extensions: ["xml"] }] });
-      if (typeof path !== "string") return undefined;
-      return commands.importClicktt(Array.from(await readFile(path)));
-    },
-    onSuccess: (summary) => {
-      if (!summary) return;
-      toast.success(
-        `${summary.entries} Meldungen übernommen, ${summary.players_created} neue Spieler, ${summary.divisions_created} neue Spielklassen`,
-        {
-          description: summary.waiting_list.length
-            ? `Auf der Warteliste, nicht gemeldet: ${summary.waiting_list.join(", ")}`
-            : undefined,
-          duration: summary.waiting_list.length ? 20_000 : undefined,
-        },
-      );
-      setWithdrawn(summary.withdrawn);
-    },
-  });
-  return (
-    <>
-      <Button variant="outline" onClick={() => importFile.mutate()} disabled={importFile.isPending}>
-        <FileDown />
-        click-TT importieren
-      </Button>
-      {withdrawn.length > 0 && <WithdrawnDialog withdrawn={withdrawn} onClose={() => setWithdrawn([])} />}
-    </>
-  );
-}
-
-function WithdrawnDialog({ withdrawn, onClose }: { withdrawn: Withdrawal[]; onClose: () => void }) {
+export function WithdrawnDialog({ withdrawn, onClose }: { withdrawn: Withdrawal[]; onClose: () => void }) {
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
   const chosen = withdrawn.filter((w) => !skipped.has(key(w)));
   const remove = useMutation({

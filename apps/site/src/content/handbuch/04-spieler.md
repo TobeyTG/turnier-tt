@@ -20,7 +20,7 @@ Passt ein Spieler nicht in eine Klasse, etwa weil sein TTR zu hoch ist oder sein
 
 ## Meldungen aus click-TT übernehmen
 
-Wurde das Turnier in click-TT ausgeschrieben, lade dort die Teilnehmerdatei herunter (`Turnierteilnehmer.xml`, im Turnierbereich des Verbands) und lies sie mit `click-TT importieren` ein. Turnier-TT übernimmt:
+Wurde das Turnier in click-TT ausgeschrieben, lade dort die Teilnehmerdatei herunter (`Turnierteilnehmer.xml`, im Turnierbereich des Verbands) und lies sie unter `Importieren` mit `click-TT-Teilnehmerdatei` ein. Turnier-TT übernimmt:
 
 - jede Konkurrenz als Spielklasse, zum Beispiel „Herren Einzel bis 1400“, mit Datum, Beginn, TTR-Grenzen, Startgeld und Gewinnsätzen,
 - jeden gemeldeten Spieler mit Verein, TTR, Jahrgang und Geschlecht, Doppel als Paar,
@@ -34,7 +34,7 @@ Hat sich jemand in click-TT abgemeldet, zeigt Turnier-TT nach dem Import die Lis
 
 ## Viele Spieler auf einmal: CSV-Import
 
-Mit `CSV importieren` liest du eine Meldeliste ein, zum Beispiel aus einer Tabellenkalkulation. Die Datei hat eine Zeile pro Spieler, ohne Überschrift, Spalten getrennt mit Semikolon, in dieser Reihenfolge:
+Mit `Importieren` und `CSV-Datei` liest du eine Meldeliste ein, zum Beispiel aus einer Tabellenkalkulation. Die Datei hat eine Zeile pro Spieler, ohne Überschrift, Spalten getrennt mit Semikolon, in dieser Reihenfolge:
 
 | Nachname | Vorname | Verein   | Spielklasse | Jahrgang | TTR  | Geschlecht |
 | -------- | ------- | -------- | ----------- | -------- | ---- | ---------- |
@@ -45,4 +45,4 @@ Die Zeile sieht in der Datei also so aus: <code class="raw">Boll;Timo;TTC Nord;H
 
 ## Startnummern und Filter
 
-`Startnummern vergeben` nummeriert alle Spieler ohne Nummer alphabetisch durch. Über das Auswahlfeld neben der Suche siehst du nur die Spieler einer Klasse, oder mit „Ohne Spielklasse“ alle, die noch nirgends gemeldet sind. Das ist vor der Auslosung ein guter letzter Blick.
+`Startnummern vergeben` im Menü `…` oben rechts nummeriert alle Spieler ohne Nummer alphabetisch durch. Über das Auswahlfeld neben der Suche siehst du nur die Spieler einer Klasse, oder mit „Ohne Spielklasse“ alle, die noch nirgends gemeldet sind. Das ist vor der Auslosung ein guter letzter Blick.

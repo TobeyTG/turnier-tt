@@ -1,10 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { Award, FileText, Printer } from "lucide-react";
+import { Printer } from "lucide-react";
+import { MenuButton } from "@/components/ActionMenu";
 import { z } from "zod";
 import { commands } from "@/bindings";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Button } from "@/components/ui/button";
 import { DivisionTabs } from "@/features/divisions/DivisionTabs";
 import { divisionTypes, labelOf, phases } from "@/features/divisions/labels";
 import { divisionQuery, participantsQuery } from "@/queries";
@@ -34,37 +34,36 @@ function DivisionLayout() {
   return (
     <>
       <PageHeader title={division.name} description={meta.filter(Boolean).join(" · ")}>
-        <Button
-          variant="outline"
-          onClick={() =>
-            commands.createWindow(`/print/${divisionId}`, `print-${divisionId}`, `Druck – ${division.name}`)
-          }
+        <MenuButton
+          actions={[
+            {
+              label: "Gruppen und KO-Baum",
+              onSelect: () =>
+                commands.createWindow(`/print/${divisionId}`, `print-${divisionId}`, `Druck – ${division.name}`),
+            },
+            {
+              label: "Schiedsrichterzettel",
+              onSelect: () =>
+                commands.createWindow(
+                  `/sheets?division=${divisionId}`,
+                  `sheets-${divisionId}`,
+                  `Zettel – ${division.name}`,
+                ),
+            },
+            {
+              label: "Urkunden",
+              onSelect: () =>
+                commands.createWindow(
+                  `/certificates/${divisionId}`,
+                  `certificates-${divisionId}`,
+                  `Urkunden – ${division.name}`,
+                ),
+            },
+          ]}
         >
           <Printer />
           Drucken
-        </Button>
-        <Button
-          variant="outline"
-          onClick={() =>
-            commands.createWindow(
-              `/certificates/${divisionId}`,
-              `certificates-${divisionId}`,
-              `Urkunden – ${division.name}`,
-            )
-          }
-        >
-          <Award />
-          Urkunden
-        </Button>
-        <Button
-          variant="outline"
-          onClick={() =>
-            commands.createWindow(`/sheets?division=${divisionId}`, `sheets-${divisionId}`, `Zettel – ${division.name}`)
-          }
-        >
-          <FileText />
-          Zettel
-        </Button>
+        </MenuButton>
       </PageHeader>
       <DivisionTabs divisionId={divisionId} system={division.system} />
       <Outlet />

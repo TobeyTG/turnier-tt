@@ -56,8 +56,10 @@ describe("self-scoring", () => {
   it("shows each player's PIN and offers the PIN slips", async () => {
     const [player] = await invoke<{ id: number; pin: string }[]>("get_players");
     expect(player.pin).toMatch(/^\d{6}$/);
+    await goTo("/players");
+    await $('button[aria-label="Weitere Aktionen"]').click();
+    await expect($("div=PIN-Zettel drucken")).toBeDisplayed();
     await goTo(`/players?player=${player.id}`);
     await expect($(`span=${player.pin}`)).toBeDisplayed();
-    await expect($("button=PIN-Zettel")).toBeExisting();
   });
 });
