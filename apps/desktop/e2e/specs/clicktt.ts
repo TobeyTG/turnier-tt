@@ -1,0 +1,26 @@
+import { goTo, invoke } from "../helpers.ts";
+
+const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<tournament name="Vereinsmeisterschaft" table-count="8">
+  <competition competition-id="C1" age-group="Jugend 15" type="Einzel" start-date="2026-12-20 10:00">
+    <players>
+      <player type="single" id="P1"><person firstname="Lina" lastname="Köhler" birthyear="2012" sex="2" club-name="TTC Süd" ttr="980"/></player>
+      <player type="single" id="P2"><person firstname="Ben" lastname="Arndt" birthyear="2011" sex="1" club-name="TTC Süd" ttr="1040"/></player>
+    </players>
+  </competition>
+</tournament>`;
+
+describe("click-TT import", () => {
+  it("creates the classes and enters the players", async () => {
+    const summary = await invoke<{ entries: number }>("import_clicktt", {
+      file: Array.from(new TextEncoder().encode(xml)),
+    });
+    expect(summary.entries).toBe(2);
+
+    await goTo("/divisions");
+    await expect($("td=Jugend 15 Einzel")).toBeDisplayed();
+    await goTo("/players");
+    await expect($("button=click-TT importieren")).toBeDisplayed();
+    await expect($("td*=Köhler")).toBeDisplayed();
+  });
+});

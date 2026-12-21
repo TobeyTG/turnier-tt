@@ -4833,6 +4833,7 @@ dependencies = [
  "printpdf",
  "rand 0.10.5",
  "reqwest",
+ "roxmltree",
  "sea-orm",
  "serde",
  "serde_json",

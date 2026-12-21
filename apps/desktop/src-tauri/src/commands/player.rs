@@ -1,5 +1,5 @@
 use crate::app_state::AppState;
-use crate::error::AppResult;
+use crate::error::{AppError, AppResult};
 use ::entity::player;
 use service::{Candidate, PlayerDivisionService, PlayerImport, PlayerService};
 use tauri::State;
@@ -46,6 +46,18 @@ pub async fn import_players(state: State<'_, AppState>, rows: Vec<PlayerImport>)
     let count = PlayerService::import(&state.db, rows).await?;
     state.changed();
     Ok(count as u32)
+}
+
+/// Takes over the participant file from click-TT (`Turnierteilnehmer.xml`), as its raw bytes.
+#[tauri::command]
+pub async fn import_clicktt(
+    state: State<'_, AppState>,
+    file: Vec<u8>,
+) -> AppResult<service::clicktt::ClickTtImport> {
+    let parsed = service::clicktt::parse(&file).map_err(AppError::Invalid)?;
+    let summary = service::clicktt::import(&state.db, parsed).await?;
+    state.changed();
+    Ok(summary)
 }
 
 /// The cash desk: players paid, or their payment is cancelled.

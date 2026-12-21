@@ -1,6 +1,6 @@
 ---
 title: Spieler
-summary: Anlegen, Vereine, CSV-Import, Startnummern
+summary: Anlegen, click-TT- und CSV-Import, Startnummern
 lead: Spieler gibt es einmal pro Turnier. Für welche Klassen sie spielen, legst du beim Anlegen fest.
 ---
 
@@ -17,6 +17,18 @@ lead: Spieler gibt es einmal pro Turnier. Für welche Klassen sie spielen, legst
 4. Hake die Spielklassen an, in denen der Spieler mitspielt, und klicke auf `Spieler anlegen`.
 
 Passt ein Spieler nicht in eine Klasse, etwa weil sein TTR zu hoch ist oder sein Jahrgang nicht passt, lehnt Turnier-TT die Meldung ab und sagt warum. Ein Klick auf eine Zeile öffnet den Spieler zum Bearbeiten oder Löschen.
+
+## Meldungen aus click-TT übernehmen
+
+Wurde das Turnier in click-TT ausgeschrieben, lade dort die Teilnehmerdatei herunter (`Turnierteilnehmer.xml`, im Turnierbereich des Verbands) und lies sie mit `click-TT importieren` ein. Turnier-TT übernimmt:
+
+- jede Konkurrenz als Spielklasse, zum Beispiel „Herren Einzel bis 1400“, mit Datum, Beginn, TTR-Grenzen, Startgeld und Gewinnsätzen,
+- jeden gemeldeten Spieler mit Verein, TTR, Jahrgang und Geschlecht, Doppel als Paar,
+- Name, Ort und Tischzahl des Turniers, wenn du sie noch nicht eingetragen hast.
+
+Wer auf der Warteliste steht, wird nicht gemeldet. Turnier-TT nennt diese Spieler nach dem Import, damit du sie bei freien Plätzen von Hand dazunimmst.
+
+Kamen Nachmeldungen dazu, lies die neue Datei einfach noch einmal ein. Vorhandene Spielklassen, Spieler und Meldungen bleiben, nur Neues kommt dazu. Spieler erkennt Turnier-TT an Vorname, Nachname und Jahrgang; ihr TTR und Verein werden dabei aktualisiert.
 
 ## Viele Spieler auf einmal: CSV-Import
 

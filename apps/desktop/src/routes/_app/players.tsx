@@ -9,6 +9,7 @@ import { DataTable } from "@/components/data-table/DataTable";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
+import { ImportClickTtButton } from "@/features/players/ImportClickTtButton";
 import { ImportPlayersButton } from "@/features/players/ImportPlayersButton";
 import { PlayerSheet } from "@/features/players/PlayerSheet";
 import { divisionsQuery, participantsQuery, playersQuery } from "@/queries";
@@ -84,6 +85,7 @@ function PlayersPage() {
   return (
     <>
       <PageHeader title="Spieler" description={`${players.length} Spieler im Turnier`}>
+        <ImportClickTtButton />
         <ImportPlayersButton />
         <Button variant="outline" disabled={numberStarts.isPending} onClick={() => numberStarts.mutate()}>
           <Hash />

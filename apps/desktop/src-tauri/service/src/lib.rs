@@ -1,3 +1,4 @@
+pub mod clicktt;
 mod cup;
 mod division;
 mod event;

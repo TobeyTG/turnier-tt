@@ -10,6 +10,8 @@ export const commands = {
 	getPlayers: (options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize[]>("get_players", undefined, options),
 	savePlayer: (id: number | null, player: Player_Deserialize, divisionIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize>("save_player", { id, player, divisionIds }, options),
 	importPlayers: (rows: PlayerImport_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<number>("import_players", { rows }, options),
+	/** Takes over the participant file from click-TT (`Turnierteilnehmer.xml`), as its raw bytes. */
+	importClicktt: (file: number[], options?: InvokeOptions) => __TAURI_INVOKE<ClickTtImport>("import_clicktt", { file }, options),
 	/** Players who are not in the Spielklasse yet, with the reason if they may not join. */
 	getCandidates: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Candidate_Serialize[]>("get_candidates", { divisionId }, options),
 	enrollPlayers: (divisionId: number, playerIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<number>("enroll_players", { divisionId, playerIds }, options),
@@ -153,6 +155,14 @@ export type Candidate_Serialize = {
 };
 
 export type Changed = null;
+
+export type ClickTtImport = {
+	divisions_created: number,
+	players_created: number,
+	entries: number,
+	/**  "Name (Spielklasse)" of everyone on a waiting list; they are not entered. */
+	waiting_list: string[],
+};
 
 export type CupRow = CupRow_Serialize | CupRow_Deserialize;
 
