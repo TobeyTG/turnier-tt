@@ -3,7 +3,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { DatePickerField, InputField, SelectField, SwitchField } from "@/components/form/fields";
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldLegend, FieldSet } from "@/components/ui/field";
-import { divisionTypes, genders, systems, winSetsOptions } from "./labels";
+import { divisionTypes, genders, systems, teamSystems, winSetsOptions } from "./labels";
 import { divisionSchema, type DivisionFormValues } from "./schema";
 
 interface DivisionFormProps {
@@ -21,6 +21,7 @@ export function DivisionForm({ defaultValues, submitLabel, onSubmit }: DivisionF
   } = useForm<DivisionFormValues>({ resolver: zodResolver(divisionSchema), defaultValues, mode: "onTouched" });
   const number = { valueAsNumber: true } as const;
   const system = useWatch({ control, name: "system" });
+  const type = useWatch({ control, name: "division_type" });
 
   return (
     <form noValidate className="flex max-w-3xl flex-col gap-8" onSubmit={handleSubmit(onSubmit)}>
@@ -73,6 +74,9 @@ export function DivisionForm({ defaultValues, submitLabel, onSubmit }: DivisionF
         <FieldLegend>Spielmodus</FieldLegend>
         <FieldGroup className="grid gap-4 sm:grid-cols-3">
           <SelectField control={control} name="system" label="Spielsystem" options={systems} />
+          {type === "team" && (
+            <SelectField control={control} name="team_system" label="Mannschaftssystem" options={teamSystems} />
+          )}
           <SelectField control={control} name="win_sets" label="Gewinnsätze" options={winSetsOptions} />
           <InputField
             label="Punkte pro Satz"
@@ -91,6 +95,16 @@ export function DivisionForm({ defaultValues, submitLabel, onSubmit }: DivisionF
             })}
           />
         </FieldGroup>
+        {type === "team" && (
+          <FieldGroup className="gap-3">
+            <SwitchField
+              control={control}
+              name="play_all"
+              label="Alle Spiele austragen"
+              description="Sonst endet ein Mannschaftskampf, sobald eine Mannschaft den Siegpunkt hat."
+            />
+          </FieldGroup>
+        )}
         {(system === "groups_ko" || system === "ko") && (
           <FieldGroup className="gap-3">
             <SwitchField control={control} name="play_out_third_place" label="Platz 3 ausspielen" />

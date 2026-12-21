@@ -31,7 +31,7 @@ More detail on MKTT functions will be added as it comes in.
 | MKTT                                                                                         | Turnier-TT | Notes                                                                                     |
 | -------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------- |
 | Spielklassen with age and TTR limits, start fee                                              | ✅         | Limits enforced on new registrations (form and CSV); fee stored                           |
-| Einzel, Doppel, Mixed, Mannschaft                                                            | 🟡         | Einzel, Doppel and Mixed work; Mannschaft not yet                                         |
+| Einzel, Doppel, Mixed, Mannschaft                                                            | ✅         | Einzel, Doppel, Mixed and Mannschaft                                                      |
 | "Active" Spielklassen (only started classes show up)                                         | 🟡         | The hall queue (and "Freie Tische füllen") can be limited to one class                    |
 | Create/edit/delete players manually, late entries                                            | ✅         |                                                                                           |
 | Players listed once per Spielklasse, filter by class, "without class", singles/doubles/mixed | 🟡         | Filter by class and "Ohne Spielklasse"; doubles partners count                            |
@@ -39,7 +39,7 @@ More detail on MKTT functions will be added as it comes in.
 | Seeding position ("Spieler setzen")                                                          | ✅         |                                                                                           |
 | Start numbers                                                                                | ✅         | "Startnummern vergeben" numbers new players by name, after the highest number; searchable |
 | Pair doubles/mixed (gender-aware), find players without partner                              | ✅         | Pairs seeded by summed TTR; the draw waits for every partner                              |
-| Assign players to teams                                                                      | ❌         |                                                                                           |
+| Assign players to teams                                                                      | ✅         | "Neue Mannschaft" in a team class: players in lineup order, one team per class per player |
 | Hide club column (e.g. while seeding)                                                        | ✅         | Participants page                                                                         |
 | Participant count per class (registered / present)                                           | ✅         | Overview cards                                                                            |
 
@@ -73,7 +73,7 @@ More detail on MKTT functions will be added as it comes in.
 | 5–8 players: automatic round robin instead of Cup-System                                                                    | ✅         | The Cup tab offers "Als Gruppe spielen": one group, everyone against everyone                                                                   |
 | Checks before draw: 5–16 players, ≥ 2 clubs, < 50 % of players from one club                                                | 🟡         | 9–16 players enforced; club rules and 5–8 players shown as warnings                                                                             |
 | Deactivate a player (injury), irreversible, remaining matches lost by walkover                                              | ✅         | "Zurückziehen" on the participants page; KO matches they would reach resolve too                                                                |
-| Team tournaments                                                                                                            | ❌         |                                                                                                                                                 |
+| Team tournaments                                                                                                            | ✅         | All six systems of WO E 6, a Spielbericht per team match with lineup checks, win point or all games, draws                                      |
 
 ## Group ranking
 

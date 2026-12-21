@@ -14,7 +14,9 @@ import { Toggle } from "@/components/ui/toggle";
 import { EyeOff } from "lucide-react";
 import { PartnerCell } from "@/features/doubles/PartnerCell";
 import { AddPlayersDialog } from "@/features/players/AddPlayersDialog";
-import { divisionQuery, participantsQuery } from "@/queries";
+import { TeamSheet } from "@/features/teams/TeamSheet";
+import { divisionQuery, participantsQuery, teamsQuery } from "@/queries";
+import { Plus } from "lucide-react";
 import { playerName } from "@/utils/format";
 
 export const Route = createFileRoute("/_app/divisions/$divisionId/players")({
@@ -140,46 +142,80 @@ function Participants() {
     ...(division.system === "groups_ko" ? [directKoColumn(divisionId)] : []),
     withdrawColumn(divisionId),
   ];
+  const isTeam = division.division_type === "team";
+  const { data: teams } = useSuspenseQuery({ ...teamsQuery(divisionId), select: (t) => (isTeam ? t : []) });
+  const [editing, setEditing] = useState<number | "new">();
+  const membersColumn = column.display({
+    id: "members",
+    header: "Spieler",
+    cell: (info) =>
+      teams
+        .find((t) => t.team.id === info.row.original.player.id)
+        ?.members.map((p) => p.last_name)
+        .join(", "),
+  });
+  if (isTeam) columns.splice(2, 0, membersColumn);
   const [seedCount, setSeedCount] = useState<keyof typeof seedCounts>("4");
   const seed = useMutation({ mutationFn: () => commands.setBestPlayers(divisionId, Number(seedCount)) });
 
   return (
-    <DataTable
-      id="division-players"
-      columns={columns}
-      data={participants}
-      searchText={(p) =>
-        [p.player, p.partner].map((x) => (x ? `${x.first_name} ${x.last_name} ${x.club ?? ""}` : "")).join(" ")
-      }
-      getRowId={(p) => String(p.player.id)}
-      search={q}
-      onSearchChange={(value) => navigate({ search: (s) => ({ ...s, q: value || undefined }), replace: true })}
-      emptyText="Noch keine Teilnehmer – über „Spieler hinzufügen“ melden"
-      toolbar={
-        <div className="ml-auto flex items-center gap-2">
-          {unpaired.length > 0 && <Badge variant="outline">{unpaired.length} ohne Partner</Badge>}
-          <Toggle
-            variant="outline"
-            pressed={!!hideClubs}
-            onPressedChange={(pressed) =>
-              navigate({ search: (s) => ({ ...s, hideClubs: pressed || undefined }), replace: true })
-            }
-          >
-            <EyeOff />
-            Vereine ausblenden
-          </Toggle>
-          <OptionSelect
-            options={seedCounts}
-            value={seedCount}
-            onValueChange={setSeedCount}
-            aria-label="Anzahl Setzplätze"
-          />
-          <Button variant="outline" onClick={() => seed.mutate()} disabled={seed.isPending}>
-            Nach TTR setzen
-          </Button>
-          <AddPlayersDialog divisionId={divisionId} divisionName={division.name} />
-        </div>
-      }
-    />
+    <>
+      <DataTable
+        id="division-players"
+        columns={columns}
+        data={participants}
+        searchText={(p) =>
+          [p.player, p.partner].map((x) => (x ? `${x.first_name} ${x.last_name} ${x.club ?? ""}` : "")).join(" ")
+        }
+        getRowId={(p) => String(p.player.id)}
+        search={q}
+        onSearchChange={(value) => navigate({ search: (s) => ({ ...s, q: value || undefined }), replace: true })}
+        emptyText={
+          isTeam
+            ? "Noch keine Mannschaften – über „Neue Mannschaft“ anlegen"
+            : "Noch keine Teilnehmer – über „Spieler hinzufügen“ melden"
+        }
+        onRowClick={isTeam ? (p) => setEditing(p.player.id) : undefined}
+        toolbar={
+          <div className="ml-auto flex items-center gap-2">
+            {unpaired.length > 0 && <Badge variant="outline">{unpaired.length} ohne Partner</Badge>}
+            <Toggle
+              variant="outline"
+              pressed={!!hideClubs}
+              onPressedChange={(pressed) =>
+                navigate({ search: (s) => ({ ...s, hideClubs: pressed || undefined }), replace: true })
+              }
+            >
+              <EyeOff />
+              Vereine ausblenden
+            </Toggle>
+            <OptionSelect
+              options={seedCounts}
+              value={seedCount}
+              onValueChange={setSeedCount}
+              aria-label="Anzahl Setzplätze"
+            />
+            <Button variant="outline" onClick={() => seed.mutate()} disabled={seed.isPending}>
+              Nach TTR setzen
+            </Button>
+            {isTeam ? (
+              <Button onClick={() => setEditing("new")}>
+                <Plus />
+                Neue Mannschaft
+              </Button>
+            ) : (
+              <AddPlayersDialog divisionId={divisionId} divisionName={division.name} />
+            )}
+          </div>
+        }
+      />
+      {isTeam && (
+        <TeamSheet
+          divisionId={divisionId}
+          team={editing === "new" ? "new" : teams.find((t) => t.team.id === editing)}
+          onClose={() => setEditing(undefined)}
+        />
+      )}
+    </>
   );
 }

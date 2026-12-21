@@ -68,7 +68,12 @@ export function SelectField<T extends FieldValues>({
   );
 }
 
-export function SwitchField<T extends FieldValues>({ control, name, label }: ControlledProps<T>) {
+export function SwitchField<T extends FieldValues>({
+  control,
+  name,
+  label,
+  description,
+}: ControlledProps<T> & { description?: ReactNode }) {
   const id = useId();
   return (
     <Controller
@@ -77,7 +82,10 @@ export function SwitchField<T extends FieldValues>({ control, name, label }: Con
       render={({ field }) => (
         <Field orientation="horizontal">
           <Switch id={id} checked={field.value} onCheckedChange={field.onChange} />
-          <FieldLabel htmlFor={id}>{label}</FieldLabel>
+          <div className="flex flex-col gap-1">
+            <FieldLabel htmlFor={id}>{label}</FieldLabel>
+            {description && <FieldDescription>{description}</FieldDescription>}
+          </div>
         </Field>
       )}
     />

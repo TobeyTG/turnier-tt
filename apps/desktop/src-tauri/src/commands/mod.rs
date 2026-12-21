@@ -26,7 +26,6 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             player::import_clicktt,
             player::export_clicktt,
             player::leave_division,
-            team::get_team_systems,
             team::get_teams,
             team::save_team,
             team::get_team_match,

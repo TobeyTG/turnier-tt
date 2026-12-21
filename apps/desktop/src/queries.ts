@@ -39,6 +39,18 @@ export const individualPlayersQuery = queryOptions({
   select: (players: Awaited<ReturnType<typeof commands.getPlayers>>) => players.filter((p) => !p.team),
 });
 
+export const teamsQuery = (divisionId: number) =>
+  queryOptions({
+    queryKey: ["divisions", divisionId, "teams"],
+    queryFn: () => commands.getTeams(divisionId),
+  });
+
+export const teamMatchQuery = (matchId: number) =>
+  queryOptions({
+    queryKey: ["team-match", matchId],
+    queryFn: () => commands.getTeamMatch(matchId),
+  });
+
 export const groupsQuery = (divisionId: number) =>
   queryOptions({
     queryKey: ["divisions", divisionId, "groups"],

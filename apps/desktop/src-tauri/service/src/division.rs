@@ -31,6 +31,8 @@ impl DivisionService {
             system: Set(form_data.system.clone()),
             final_rematch: Set(form_data.final_rematch),
             match_minutes: Set(form_data.match_minutes),
+            team_system: Set(form_data.team_system),
+            play_all: Set(form_data.play_all),
             phase: Set(Some(first_phase(&form_data.system).into())),
             ..Default::default()
         }
@@ -186,6 +188,8 @@ impl DivisionService {
             division_active_model.system = Set(form_data.system.clone());
             division_active_model.final_rematch = Set(form_data.final_rematch);
             division_active_model.match_minutes = Set(form_data.match_minutes);
+            division_active_model.team_system = Set(form_data.team_system);
+            division_active_model.play_all = Set(form_data.play_all);
             division_active_model.gender = Set(form_data.gender);
             division_active_model.birth_year_from = Set(form_data.birth_year_from);
             division_active_model.birth_year_till = Set(form_data.birth_year_till);

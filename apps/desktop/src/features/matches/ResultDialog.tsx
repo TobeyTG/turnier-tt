@@ -26,6 +26,7 @@ import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
 import { playerName } from "@/utils/format";
 import { notationOf, stageLabel } from "./status";
+import { TeamMatchForm } from "@/features/teams/TeamMatchForm";
 
 interface ResultDialogProps {
   matchId: number | undefined;
@@ -42,8 +43,14 @@ export function ResultDialog({ matchId, onClose }: ResultDialogProps) {
   });
   return (
     <Dialog open={matchId !== undefined} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-lg">
-        {match && match.match.id === shownId && <ResultForm key={match.match.id} match={match} onSaved={onClose} />}
+      <DialogContent className={cn(match?.division?.team_system ? "sm:max-w-3xl" : "sm:max-w-lg")}>
+        {match &&
+          match.match.id === shownId &&
+          (match.division?.team_system ? (
+            <TeamMatchForm key={match.match.id} match={match} onDone={onClose} />
+          ) : (
+            <ResultForm key={match.match.id} match={match} onSaved={onClose} />
+          ))}
       </DialogContent>
     </Dialog>
   );

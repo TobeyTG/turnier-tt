@@ -40,3 +40,30 @@ Oben in der Klasse stehen nur die Reiter, die zum System passen: `Übersicht`, `
 > **Achtung**
 >
 > Wer das Spielsystem einer laufenden Klasse ändert, verliert ihre Gruppen, den KO-Baum und alle Spiele, weil die Systeme nicht zusammenpassen. Nur zwischen „Gruppen, dann KO“ und „Nur Gruppen“ bleiben die Gruppen mit ihren Spielen erhalten, nur der KO-Baum geht. Turnier-TT fragt vorher nach und zählt auf, was zurückgenommen wird.
+
+## Mannschaftsturniere
+
+Stell die **Art** auf `Mannschaft`. Dann wählst du das **Mannschaftssystem** aus der Wettspielordnung (WO E 6):
+
+| System                       | Spieler  | Spiele                                                       | Siegpunkt |
+| ---------------------------- | -------- | ------------------------------------------------------------ | --------- |
+| Bundessystem                 | 4        | 2 Doppel, 8 Einzel                                           | 6         |
+| Werner-Scheffler             | 4        | 2 Doppel, 12 Einzel                                          | 8         |
+| Sechser-Paarkreuz            | 6        | 3 Doppel (Doppel 1 spielt zweimal), 12 Einzel                | 9         |
+| Braunschweiger System        | 3 oder 4 | 10 Spiele, je nachdem, ob mit drei oder vier angetreten wird | 6         |
+| Modifizierter Swaythling-Cup | 3        | 1 Doppel, 6 Einzel                                           | 4         |
+| Corbillon-Cup                | 2        | 1 Doppel, 4 Einzel                                           | 3         |
+
+Ein Mannschaftskampf endet, sobald eine Mannschaft den Siegpunkt hat. Mit `Alle Spiele austragen` wird weitergespielt, dann kann er auch unentschieden enden.
+
+Unter `Teilnehmer` legst du mit `Neue Mannschaft` jede Mannschaft an: Name, Verein und die Spieler in der Reihenfolge der Mannschaftsmeldung, der stärkste zuerst. Name und Verein schlägt Turnier-TT nach dem ersten Spieler vor. Ein Spieler spielt in einer Klasse nur für eine Mannschaft. Danach geht alles wie bei Einzeln: Gruppen auslosen, KO, Tische in der Halle.
+
+### Der Spielbericht
+
+Ein Klick auf einen Mannschaftskampf öffnet den **Spielbericht**. Zuerst tragen beide Mannschaften ihre Aufstellung ein: Einzel nach Plätzen (A1, A2 … und B1, B2 …) und die Doppel. Turnier-TT prüft dabei die Regeln der WO: Einzel in der Reihenfolge der Meldung (außer Swaythling und Corbillon), kein Spieler in zwei Doppeln, im Paarkreuz Doppel 2 mit der kleineren Platzziffer.
+
+Dann stehen alle Spiele in der Reihenfolge des Systems untereinander, mit den richtigen Spielern. Trag jedes Ergebnis ein wie sonst auch, etwa `7 -9 5 8`, und drück Enter. Oben steht der Spielstand. Ist der Siegpunkt erreicht, ist der Mannschaftskampf beendet, und der Sieger rückt weiter wie bei Einzeln.
+
+Tritt eine Mannschaft nicht an, wähl `Kampflos`. Der Gegner gewinnt dann mit dem Siegpunkt.
+
+In der Gruppentabelle stehen bei Mannschaften Punkte (2:0 für einen Sieg, 1:1 für ein Unentschieden), Spiele und Sätze.

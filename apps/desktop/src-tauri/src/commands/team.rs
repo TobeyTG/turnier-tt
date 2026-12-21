@@ -1,13 +1,7 @@
 use crate::app_state::AppState;
 use crate::error::AppResult;
-use service::team::{Lineup, SYSTEMS, Team, TeamMatch, TeamService, TeamSystem};
+use service::team::{Lineup, Team, TeamMatch, TeamService};
 use tauri::State;
-
-/// The team systems of the Wettspielordnung (WO E 6).
-#[tauri::command]
-pub async fn get_team_systems(_state: State<'_, AppState>) -> AppResult<Vec<TeamSystem>> {
-    Ok(SYSTEMS.to_vec())
-}
 
 #[tauri::command]
 pub async fn get_teams(state: State<'_, AppState>, division_id: i32) -> AppResult<Vec<Team>> {

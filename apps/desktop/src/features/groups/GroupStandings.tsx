@@ -3,7 +3,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { commands } from "@/bindings";
 import { ContextActions, MoreActions } from "@/components/ActionMenu";
 import { impactOf, impactText, involving } from "@/features/matches/impact";
-import { divisionMatchesQuery, standingsQuery } from "@/queries";
+import { divisionMatchesQuery, divisionQuery, standingsQuery } from "@/queries";
 import { confirm } from "@/utils/confirm";
 import type { Group } from "@/types/db";
 import { cn } from "@/utils/cn";
@@ -20,6 +20,11 @@ interface GroupStandingsProps {
 
 export function GroupStandings({ group, qualifying = 0, editable = false, size = "m" }: GroupStandingsProps) {
   const { data: standings } = useSuspenseQuery(standingsQuery(group.id));
+  // Team tables: points 2:0 per win, 1:1 per draw; a "set" of a team match is one game.
+  const { data: team } = useSuspenseQuery({
+    ...divisionQuery(group.division_id),
+    select: (division) => !!division?.team_system,
+  });
   const { setNodeRef, isOver } = useDroppable({ id: `group-${group.id}`, disabled: !editable });
   const queryClient = useQueryClient();
   const remove = useMutation({
@@ -51,7 +56,7 @@ export function GroupStandings({ group, qualifying = 0, editable = false, size =
       <header className="flex items-baseline justify-between gap-3 border-b pb-1.5">
         <h3 className={cn("font-heading font-semibold", s.title)}>{groupLabel(group.name)}</h3>
         <span className="text-xs text-muted-foreground tabular-nums">
-          {standings.length} Spieler · Ø {averageTtr}
+          {standings.length} {team ? "Mannschaften" : "Spieler"} · Ø {averageTtr}
         </span>
       </header>
       {standings.length === 0 ? (
@@ -69,10 +74,10 @@ export function GroupStandings({ group, qualifying = 0, editable = false, size =
           <thead className="text-xs text-muted-foreground">
             <tr>
               <th className="py-1 text-left font-normal">#</th>
-              <th className="py-1 text-left font-normal">Spieler</th>
-              <th className="py-1 text-right font-normal">Sp.</th>
-              <th className="py-1 text-right font-normal">Sätze</th>
-              <th className="py-1 text-right font-normal">Bälle</th>
+              <th className="py-1 text-left font-normal">{team ? "Mannschaft" : "Spieler"}</th>
+              <th className="py-1 text-right font-normal">{team ? "Pkt." : "Sp."}</th>
+              <th className="py-1 text-right font-normal">{team ? "Spiele" : "Sätze"}</th>
+              <th className="py-1 text-right font-normal">{team ? "Sätze" : "Bälle"}</th>
               {editable && <th />}
             </tr>
           </thead>
@@ -111,7 +116,9 @@ export function GroupStandings({ group, qualifying = 0, editable = false, size =
                     )}
                   </td>
                   <td className={cn(s.row, "text-right font-medium")}>
-                    {record.matches_won}:{record.matches_lost}
+                    {team
+                      ? `${record.matches_won * 2 + record.matches_drawn}:${record.matches_lost * 2 + record.matches_drawn}`
+                      : `${record.matches_won}:${record.matches_lost}`}
                   </td>
                   <td className={cn(s.row, "text-right")}>
                     {record.sets_won}:{record.sets_lost}

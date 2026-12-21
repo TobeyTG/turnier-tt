@@ -19,8 +19,6 @@ export const commands = {
 	exportClicktt: (options?: InvokeOptions) => __TAURI_INVOKE<ClickTtExport | null>("export_clicktt", undefined, options),
 	/** Takes a single or a pair out of a Spielklasse that has no matches for them in a bracket. */
 	leaveDivision: (playerId: number, divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("leave_division", { playerId, divisionId }, options),
-	/** The team systems of the Wettspielordnung (WO E 6). */
-	getTeamSystems: (options?: InvokeOptions) => __TAURI_INVOKE<TeamSystem[]>("get_team_systems", undefined, options),
 	getTeams: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Team_Serialize[]>("get_teams", { divisionId }, options),
 	/** Creates (`id` None) or updates a team of the class with its players in lineup order. */
 	saveTeam: (divisionId: number, id: number | null, name: string, club: string | null, playerIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<number>("save_team", { divisionId, id, name, club, playerIds }, options),

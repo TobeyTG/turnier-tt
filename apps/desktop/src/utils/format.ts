@@ -15,7 +15,8 @@ type Rated = { club: string | null; ttr: number };
 /** "Boll, Timo"; a doubles pair is "Boll / Ovtcharov". */
 export function playerName(player: Named, partner?: Named): string {
   if (!player) return "offen";
-  return partner ? `${player.last_name} / ${partner.last_name}` : `${player.last_name}, ${player.first_name}`;
+  if (partner) return `${player.last_name} / ${partner.last_name}`;
+  return player.first_name ? `${player.last_name}, ${player.first_name}` : player.last_name;
 }
 
 /** Club and TTR line of a player or pair; pairs count both TTRs. */

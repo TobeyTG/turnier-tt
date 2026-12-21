@@ -25,6 +25,8 @@ export const divisionSchema = z
     system: z.enum(["groups_ko", "groups", "ko", "double_ko", "cup"]),
     final_rematch: z.boolean(),
     match_minutes: intIn(5, 180).nullable(),
+    team_system: z.enum(["bundessystem", "werner_scheffler", "paarkreuz", "braunschweiger", "swaythling", "corbillon"]),
+    play_all: z.boolean(),
   })
   .refine((d) => d.birth_year_from <= d.birth_year_till, {
     path: ["birth_year_till"],
@@ -57,9 +59,16 @@ export function formValuesOf(division?: Division): DivisionFormValues {
     system: (division?.system as DivisionFormValues["system"]) ?? "groups_ko",
     final_rematch: division?.final_rematch ?? false,
     match_minutes: division?.match_minutes ?? null,
+    team_system: (division?.team_system as DivisionFormValues["team_system"]) ?? "bundessystem",
+    play_all: division?.play_all ?? false,
   };
 }
 
 export function toDivision(values: DivisionFormValues): Division_Deserialize {
-  return { ...values, win_sets: Number(values.win_sets), date: new Date(values.date).toISOString() };
+  return {
+    ...values,
+    win_sets: Number(values.win_sets),
+    date: new Date(values.date).toISOString(),
+    team_system: values.division_type === "team" ? values.team_system : null,
+  };
 }
