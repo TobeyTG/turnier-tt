@@ -28,8 +28,9 @@ impl DivisionService {
             play_out_all_ko_places: Set(form_data.play_out_all_ko_places),
             ko_troust_round: Set(form_data.ko_troust_round),
             qualifying_places: Set(form_data.qualifying_places),
-            cup_system: Set(form_data.cup_system),
-            phase: Set(Some("group".to_string())),
+            system: Set(form_data.system.clone()),
+            final_rematch: Set(form_data.final_rematch),
+            phase: Set(Some(first_phase(&form_data.system).into())),
             ..Default::default()
         }
         .save(db)
@@ -171,12 +172,17 @@ impl DivisionService {
             .one(&txn)
             .await?
         {
-            // Groups, KO and Cup do not mix: switching the system takes every match back.
-            let switches = division.cup_system != form_data.cup_system;
+            // Systems do not mix: switching takes every match back, except that groups stay
+            // between "groups with KO" and "groups only"; only the KO goes.
+            let with_groups = |system: &str| matches!(system, "groups_ko" | "groups");
+            let keeps_groups = with_groups(&division.system) && with_groups(&form_data.system);
+            let switches = division.system != form_data.system && !keeps_groups;
+            let drops_ko = division.system != form_data.system && keeps_groups;
             let mut division_active_model: division::ActiveModel = division.into();
             division_active_model.name = Set(form_data.name);
             division_active_model.division_type = Set(form_data.division_type);
-            division_active_model.cup_system = Set(form_data.cup_system);
+            division_active_model.system = Set(form_data.system.clone());
+            division_active_model.final_rematch = Set(form_data.final_rematch);
             division_active_model.gender = Set(form_data.gender);
             division_active_model.birth_year_from = Set(form_data.birth_year_from);
             division_active_model.birth_year_till = Set(form_data.birth_year_till);
@@ -201,7 +207,14 @@ impl DivisionService {
                     .filter(group::Column::DivisionId.eq(id))
                     .exec(&txn)
                     .await?;
-                division_active_model.phase = Set(Some("group".into()));
+                division_active_model.phase = Set(Some(first_phase(&form_data.system).into()));
+            }
+            if drops_ko {
+                r#match::Entity::delete_many()
+                    .filter(r#match::Column::DivisionId.eq(id))
+                    .filter(r#match::Column::MatchType.eq("ko"))
+                    .exec(&txn)
+                    .await?;
             }
             let saved = division_active_model.save(&txn).await?;
             txn.commit().await?;
@@ -209,5 +222,13 @@ impl DivisionService {
         } else {
             Err(DbErr::RecordNotFound(String::from("Division not found")))
         }
+    }
+}
+
+fn first_phase(system: &str) -> &'static str {
+    match system {
+        "ko" | "double_ko" => "ko",
+        "cup" => "cup",
+        _ => "group",
     }
 }

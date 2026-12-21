@@ -21,13 +21,14 @@ function DivisionOverview() {
   const total = openMatches.length + finishedMatches.length;
   const running = openMatches.filter((m) => m.match.table_name).length;
   const present = participants.filter((p) => p.is_present).length;
-  const next = division.cup_system
-    ? { to: "/divisions/$divisionId/cup", label: "Zum Cup" }
-    : division.phase === "ko"
-      ? { to: "/divisions/$divisionId/ko", label: "Zum KO-Baum" }
-      : division.phase === "group"
-        ? { to: "/divisions/$divisionId/groups", label: "Zu den Gruppen" }
-        : { to: "/divisions/$divisionId/groups", label: "Gruppen einrichten" };
+  const next =
+    division.system === "cup"
+      ? { to: "/divisions/$divisionId/cup", label: "Zum Cup" }
+      : division.system === "ko" || division.system === "double_ko" || division.phase === "ko"
+        ? { to: "/divisions/$divisionId/ko", label: "Zum KO-Baum" }
+        : division.phase === "group"
+          ? { to: "/divisions/$divisionId/groups", label: "Zu den Gruppen" }
+          : { to: "/divisions/$divisionId/groups", label: "Gruppen einrichten" };
 
   return (
     <div className="grid gap-4 md:grid-cols-3">

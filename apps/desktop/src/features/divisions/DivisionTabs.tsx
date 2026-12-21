@@ -1,5 +1,6 @@
 import { Link, useMatches } from "@tanstack/react-router";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { withGroups, withKo } from "./labels";
 
 const tabs = [
   { to: "/divisions/$divisionId", label: "Übersicht" },
@@ -11,10 +12,12 @@ const tabs = [
   { to: "/divisions/$divisionId/settings", label: "Einstellungen" },
 ] as const;
 
-export function DivisionTabs({ divisionId, cup }: { divisionId: number; cup: boolean }) {
-  const stages: string[] = cup
-    ? ["/divisions/$divisionId/groups", "/divisions/$divisionId/ko"]
-    : ["/divisions/$divisionId/cup"];
+export function DivisionTabs({ divisionId, system }: { divisionId: number; system: string }) {
+  const stages: string[] = [
+    ...(system === "cup" ? [] : ["/divisions/$divisionId/cup"]),
+    ...(withGroups(system) ? [] : ["/divisions/$divisionId/groups"]),
+    ...(withKo(system) ? [] : ["/divisions/$divisionId/ko"]),
+  ];
   const active = useMatches({ select: (matches) => matches[matches.length - 1].fullPath.replace(/\/$/, "") });
   return (
     <Tabs value={active} className="mb-6">

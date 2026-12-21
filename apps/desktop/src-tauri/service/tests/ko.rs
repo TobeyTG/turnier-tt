@@ -374,3 +374,134 @@ async fn all_places_are_played_out_even_with_byes() {
     players.dedup();
     assert_eq!(players.len(), 6);
 }
+
+async fn double_ko(db: &DatabaseConnection, players: i32, rematch: bool) -> i32 {
+    let division = add_division(db, None).await;
+    let mut active: division::ActiveModel = division::Entity::find_by_id(division)
+        .one(db)
+        .await
+        .unwrap()
+        .unwrap()
+        .into();
+    active.system = Set("double_ko".into());
+    active.final_rematch = Set(rematch);
+    active.update(db).await.unwrap();
+    for i in 0..players {
+        let p = add_player_with_club(db, &format!("P{i}"), &format!("C{i}"), 1000 + i * 100).await;
+        enroll(db, p, division).await;
+    }
+    KoService::draw(
+        db,
+        division,
+        KoDrawMode::Seeded,
+        &mut StdRng::seed_from_u64(7),
+    )
+    .await
+    .unwrap();
+    division
+}
+
+/// Plays every playable match: the first slot wins, except in the final.
+async fn play_out(db: &DatabaseConnection, division: i32, final_result: &str) {
+    loop {
+        let Some(m) = ko_matches(db, division)
+            .await
+            .into_iter()
+            .find(|m| !m.done && m.player1.is_some() && m.player2.is_some())
+        else {
+            return;
+        };
+        let result = if m.bracket.as_deref() == Some("final") {
+            final_result
+        } else {
+            "1 2 3"
+        };
+        ResultService::enter_result(db, m.id, result).await.unwrap();
+    }
+}
+
+fn losses(matches: &[r#match::Model]) -> std::collections::HashMap<i32, u32> {
+    let mut losses = std::collections::HashMap::new();
+    for m in matches.iter().filter(|m| m.done) {
+        if let (Some(p1), Some(p2), Some(winner)) = (m.player1, m.player2, m.winner) {
+            *losses
+                .entry(if winner == p1 { p2 } else { p1 })
+                .or_insert(0) += 1;
+        }
+    }
+    losses
+}
+
+#[tokio::test]
+async fn double_ko_eliminates_after_two_losses_and_plays_the_rematch() {
+    let db = db().await;
+    let division = double_ko(&db, 6, true).await;
+    play_out(&db, division, "-1 -2 -3").await;
+
+    let matches = ko_matches(&db, division).await;
+    assert!(matches.iter().all(|m| m.done), "every match is decided");
+    let rematch = matches
+        .iter()
+        .find(|m| m.bracket.as_deref() == Some("rematch"))
+        .unwrap();
+    assert!(
+        rematch.player1.is_some() && rematch.player2.is_some(),
+        "the rematch was needed"
+    );
+    let champion = rematch.winner.unwrap();
+    let losses = losses(&matches);
+    assert_eq!(losses.get(&champion), Some(&1));
+    assert_eq!(losses.len(), 6);
+    assert!(
+        losses
+            .iter()
+            .filter(|(p, _)| **p != champion)
+            .all(|(_, n)| *n == 2)
+    );
+}
+
+#[tokio::test]
+async fn double_ko_final_once_and_a_corrected_final_reopens_the_rematch() {
+    let db = db().await;
+    let once = double_ko(&db, 5, false).await;
+    play_out(&db, once, "-1 -2 -3").await;
+    let matches = ko_matches(&db, once).await;
+    assert!(matches.iter().all(|m| m.done));
+    assert!(
+        !matches
+            .iter()
+            .any(|m| m.bracket.as_deref() == Some("rematch"))
+    );
+    let final_match = matches
+        .iter()
+        .find(|m| m.bracket.as_deref() == Some("final"))
+        .unwrap();
+    assert_eq!(losses(&matches).get(&final_match.winner.unwrap()), Some(&1));
+
+    let division = double_ko(&db, 8, true).await;
+    play_out(&db, division, "1 2 3").await;
+    let matches = ko_matches(&db, division).await;
+    let final_match = matches
+        .iter()
+        .find(|m| m.bracket.as_deref() == Some("final"))
+        .unwrap();
+    let rematch = matches
+        .iter()
+        .find(|m| m.bracket.as_deref() == Some("rematch"))
+        .unwrap();
+    assert!(
+        rematch.done && rematch.player2.is_none(),
+        "no rematch when the unbeaten player wins"
+    );
+    assert_eq!(rematch.winner, final_match.player1);
+
+    ResultService::enter_result(&db, final_match.id, "-1 -2 -3")
+        .await
+        .unwrap();
+    let rematch = get_match(&db, rematch.id).await;
+    assert!(!rematch.done);
+    assert_eq!(
+        (rematch.player1, rematch.player2),
+        (final_match.player2, final_match.player1)
+    );
+}

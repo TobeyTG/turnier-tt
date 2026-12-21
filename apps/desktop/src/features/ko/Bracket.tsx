@@ -22,11 +22,13 @@ export function Bracket({ divisionId, onMatchClick }: BracketProps) {
             <GitBranch />
           </EmptyMedia>
           <EmptyTitle>Noch kein KO-Baum</EmptyTitle>
-          <EmptyDescription>Nach der Gruppenphase oben auslosen.</EmptyDescription>
+          <EmptyDescription>Oben auslosen, bei einer Gruppenphase sobald sie gespielt ist.</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
   }
+
+  if (matches.some((m) => m.match.bracket)) return <DoubleBracket matches={matches} onMatchClick={onMatchClick} />;
 
   // Every bracket's final has no parent: the main one (place 1), then one per placement bracket.
   const roots = matches.filter((m) => m.match.parent_match_id === null).toSorted((a, b) => placeOf(a) - placeOf(b));
@@ -59,6 +61,69 @@ export function Bracket({ divisionId, onMatchClick }: BracketProps) {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function DoubleBracket({
+  matches,
+  onMatchClick,
+}: {
+  matches: MatchDetails[];
+  onMatchClick?: (matchId: number) => void;
+}) {
+  const final = matches.find((m) => m.match.bracket === "final")!;
+  const rematch = matches.find((m) => m.match.bracket === "rematch");
+  const winners = matches.find((m) => !m.match.bracket && m.match.parent_match_id === final.match.id)!;
+  const losers = new Map<number, MatchDetails[]>();
+  for (const m of matches.filter((m) => m.match.bracket === "losers").toSorted((a, b) => a.match.id - b.match.id)) {
+    const round = m.match.round ?? 0;
+    losers.set(round, [...(losers.get(round) ?? []), m]);
+  }
+  const rounds = [...losers.keys()].toSorted((a, b) => a - b);
+  const finals = [
+    { label: "Finale", match: final },
+    // Not needed when the unbeaten player won the final.
+    ...(rematch && !(rematch.match.done && !rematch.player2)
+      ? [
+          {
+            label: rematch.match.done || rematch.player2 ? "Finale, Rückspiel" : "Rückspiel, falls nötig",
+            match: rematch,
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <div className="flex flex-col gap-10 overflow-x-auto pb-2">
+      <Tree
+        root={winners}
+        matches={matches}
+        label={(index, count) => `Hauptrunde · ${roundLabel(index + 1, count)}`}
+        onMatchClick={onMatchClick}
+      />
+      <div className="flex min-w-max gap-8">
+        {rounds.map((round, index) => (
+          <div key={round} className="flex w-60 flex-col">
+            <h3 className="mb-3 text-sm font-medium text-muted-foreground">
+              {index === rounds.length - 1 ? "Verliererrunde · Finale" : `Verliererrunde · Runde ${index + 1}`}
+            </h3>
+            <div className="flex flex-1 flex-col justify-around gap-3">
+              {losers.get(round)!.map((match) => (
+                <BracketMatch key={match.match.id} match={match} onClick={onMatchClick} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="flex min-w-max gap-8">
+        {finals.map(({ label, match }) => (
+          <div key={match.match.id} className="flex w-60 flex-col">
+            <h3 className="mb-3 text-sm font-medium text-muted-foreground">{label}</h3>
+            <BracketMatch match={match} onClick={onMatchClick} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

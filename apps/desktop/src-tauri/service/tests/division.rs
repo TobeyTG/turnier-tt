@@ -97,7 +97,17 @@ async fn switching_to_the_cup_takes_every_match_back() {
         "a plain edit keeps the matches"
     );
 
-    form.cup_system = true;
+    form.system = "groups".into();
+    DivisionService::update_by_id(&db, division, form.clone())
+        .await
+        .unwrap();
+    assert_eq!(
+        matches().await.unwrap(),
+        6,
+        "groups only keeps the group matches"
+    );
+
+    form.system = "cup".into();
     DivisionService::update_by_id(&db, division, form)
         .await
         .unwrap();

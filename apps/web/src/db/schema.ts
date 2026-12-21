@@ -95,6 +95,8 @@ export const matchTable = pgTable("match", {
   match_type: varchar("match_type", { length: 10 }).notNull(),
   /** Best place of the (placement) bracket the match is in; 1 or null for the main bracket. */
   place: integer("place"),
+  /** Double KO: "losers", "final" or "rematch"; null in the winners bracket. */
+  bracket: varchar("bracket", { length: 10 }),
   walkover: boolean("walkover").notNull().default(false),
 });
 

@@ -6,6 +6,7 @@ import { ConfirmButton } from "@/components/ConfirmButton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { DivisionForm } from "@/features/divisions/DivisionForm";
+import { labelOf, systems, withGroups } from "@/features/divisions/labels";
 import { formValuesOf, toDivision } from "@/features/divisions/schema";
 import { impactOf, impactText } from "@/features/matches/impact";
 import { divisionMatchesQuery, divisionQuery, groupsQuery } from "@/queries";
@@ -38,13 +39,18 @@ function DivisionSettings() {
         defaultValues={formValuesOf(division)}
         submitLabel="Änderungen speichern"
         onSubmit={async (values) => {
-          const switches = values.cup_system !== division.cup_system;
+          const switches = values.system !== division.system;
+          const keepsGroups = withGroups(values.system) && withGroups(division.system);
+          const ko = matches.filter((m) => m.match.match_type === "ko");
+          const lost = keepsGroups ? ko : matches;
           if (
             switches &&
-            (matches.length > 0 || groups.length > 0) &&
+            (lost.length > 0 || (!keepsGroups && groups.length > 0)) &&
             !(await confirm({
-              title: values.cup_system ? "Auf Cup-System umstellen?" : "Cup-System verlassen?",
-              description: `Gruppen, KO-Baum und Cup passen nicht zusammen: alle Spiele und Gruppen dieser Klasse werden zurückgenommen. ${impact}`,
+              title: `Auf „${labelOf(systems, values.system)}“ umstellen?`,
+              description: keepsGroups
+                ? `Die Gruppen bleiben, der KO-Baum wird gelöscht. ${impactText(impactOf(ko))}`
+                : `Die Spielsysteme passen nicht zusammen: alle Spiele und Gruppen dieser Klasse werden zurückgenommen. ${impact}`,
               confirmLabel: "Umstellen",
             }))
           )

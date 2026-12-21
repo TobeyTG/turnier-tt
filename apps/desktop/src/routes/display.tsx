@@ -59,7 +59,8 @@ function Display() {
 
   const slides: Slide[] = divisions.flatMap((division, index): Slide[] => {
     const groups = groupsPerDivision[index].data;
-    if (division.cup_system || division.phase === "ko") return [{ division }];
+    if (division.system !== "groups_ko" && division.system !== "groups") return [{ division }];
+    if (division.system === "groups_ko" && division.phase === "ko") return [{ division }];
     return Array.from({ length: Math.ceil(groups.length / GROUPS_PER_SLIDE) }, (_, page) => ({
       division,
       groups: groups.slice(page * GROUPS_PER_SLIDE, (page + 1) * GROUPS_PER_SLIDE),
@@ -104,7 +105,7 @@ function Display() {
               </div>
               <NextMatches divisionId={division.id} />
             </>
-          ) : division.cup_system ? (
+          ) : division.system === "cup" ? (
             <CupSlide divisionId={division.id} />
           ) : (
             <Bracket divisionId={division.id} />

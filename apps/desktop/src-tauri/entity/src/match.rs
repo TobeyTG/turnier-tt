@@ -33,6 +33,8 @@ pub struct Model {
     pub loser_match_id: Option<i32>,
     /// Best place of the (placement) bracket the match is in: its final's winner gets it.
     pub place: Option<i32>,
+    /// Double KO: `losers` bracket, `final` or `rematch`; `None` in the winners bracket.
+    pub bracket: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

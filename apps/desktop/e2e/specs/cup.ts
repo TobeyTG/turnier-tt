@@ -4,7 +4,7 @@ type CupState = { round: number; round_open: boolean; standings: { standing: { w
 
 describe("Cup-System", () => {
   it("draws six rounds, one after the other, and ranks by wins and Buchholz", async () => {
-    const divisionId = await seedDivisionWithPlayers("Cup U13", 9, { settings: { cup_system: true } });
+    const divisionId = await seedDivisionWithPlayers("Cup U13", 9, { settings: { system: "cup" } });
     await goTo(`/divisions/${divisionId}/cup`);
     await expect($("a=Gruppen")).not.toBeExisting();
     await expect($('[role="note"]')).not.toBeExisting();
@@ -44,7 +44,7 @@ describe("Cup-System", () => {
   });
 
   it("plays 5-8 players as one group instead", async () => {
-    const divisionId = await seedDivisionWithPlayers("Cup klein", 6, { settings: { cup_system: true } });
+    const divisionId = await seedDivisionWithPlayers("Cup klein", 6, { settings: { system: "cup" } });
     await goTo(`/divisions/${divisionId}/cup`);
     await $("button*=Als Gruppe spielen").click();
     await expect(browser).toHaveUrl(expect.stringContaining(`/divisions/${divisionId}/groups`));

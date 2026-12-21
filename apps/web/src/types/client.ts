@@ -82,6 +82,7 @@ export interface Match {
   round?: number;
   match_type: "ko" | "group" | "cup";
   place?: number;
+  bracket?: string | null;
   walkover?: boolean;
 }
 

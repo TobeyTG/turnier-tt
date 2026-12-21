@@ -97,7 +97,7 @@ function PrintDivision() {
         </table>
       </section>
 
-      {division.cup_system && cup.round > 0 && (
+      {division.system === "cup" && cup.round > 0 && (
         <section className="mt-8 print:break-before-page">
           <h2 className="mb-2 font-heading text-lg font-semibold">
             Cup nach Runde {cup.round} von {cup.rounds}

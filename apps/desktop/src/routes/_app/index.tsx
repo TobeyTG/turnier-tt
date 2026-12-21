@@ -78,7 +78,9 @@ function Dashboard() {
           const [waiting, done] = [mine(open), mine(finished)];
           const running = waiting.filter((m) => m.match.table_name).length;
           const total = waiting.length + done.length;
-          const complete = done.some((m) => !m.group) && !open.some((m) => m.match.division_id === division.id);
+          const complete =
+            (division.system === "groups" ? done.length > 0 : done.some((m) => !m.group)) &&
+            !open.some((m) => m.match.division_id === division.id);
           return (
             <Link key={division.id} to="/divisions/$divisionId" params={{ divisionId: division.id }}>
               <Card className="h-full transition-shadow hover:ring-2 hover:ring-primary/40">

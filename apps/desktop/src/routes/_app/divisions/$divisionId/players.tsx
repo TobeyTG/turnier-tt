@@ -137,7 +137,7 @@ function Participants() {
   const columns = [
     ...baseColumns.filter((c) => !(hideClubs && c.id === "club")),
     ...(doubles ? [partnerColumn(divisionId, unpaired, division.division_type === "mixed")] : []),
-    ...(division.cup_system ? [] : [directKoColumn(divisionId)]),
+    ...(division.system === "groups_ko" ? [directKoColumn(divisionId)] : []),
     withdrawColumn(divisionId),
   ];
   const [seedCount, setSeedCount] = useState<keyof typeof seedCounts>("4");

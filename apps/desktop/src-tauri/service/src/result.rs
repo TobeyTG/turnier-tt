@@ -206,6 +206,10 @@ async fn finish(
     }));
     finished.update(txn).await?;
 
+    let is_final = m.bracket.as_deref() == Some("final");
+    if is_final {
+        reset_rematch(txn, &m).await?;
+    }
     if let Some(parent_id) = m.parent_match_id {
         advance_winner(txn, parent_id, match_id, winner_id).await?;
     }
@@ -214,7 +218,10 @@ async fn finish(
     } else {
         player1
     };
-    advance_loser(txn, &m, loser_id).await?;
+    // The winner of the winners bracket (first slot) has lost no match yet: no rematch needed.
+    if !(is_final && winner_id == player1) {
+        advance_loser(txn, &m, loser_id).await?;
+    }
     if m.match_type == "ko"
         && let Some(division_id) = m.division_id
     {
@@ -247,7 +254,32 @@ async fn win_sets_for(db: &impl ConnectionTrait, m: &r#match::Model) -> Result<u
     Ok(score::win_sets(setting, m.match_type == "ko"))
 }
 
-/// The winner of the lower-id child match takes the first slot of the next match.
+/// Which slot of `target` the winner (or loser) of `feeder` takes: winners before losers, each
+/// in id order. So the lower-id child of a bracket match fills the first slot, and in a double
+/// KO the winner coming up the losers bracket meets the loser dropping down from the winners.
+async fn first_slot(
+    txn: &DatabaseTransaction,
+    target_id: i32,
+    feeder_id: i32,
+    loser: bool,
+) -> Result<bool, DbErr> {
+    let feeders = r#match::Entity::find()
+        .filter(
+            Condition::any()
+                .add(r#match::Column::ParentMatchId.eq(target_id))
+                .add(r#match::Column::LoserMatchId.eq(target_id)),
+        )
+        .order_by_asc(r#match::Column::Id)
+        .all(txn)
+        .await?;
+    let first = feeders
+        .iter()
+        .find(|f| f.parent_match_id == Some(target_id))
+        .map(|f| (f.id, false))
+        .or_else(|| feeders.first().map(|f| (f.id, true)));
+    Ok(first == Some((feeder_id, loser)))
+}
+
 async fn advance_winner(
     txn: &DatabaseTransaction,
     parent_id: i32,
@@ -258,13 +290,9 @@ async fn advance_winner(
     if parent.done {
         return Err(ResultError::NextMatchPlayed);
     }
-    let first_child = r#match::Entity::find()
-        .filter(r#match::Column::ParentMatchId.eq(parent_id))
-        .order_by_asc(r#match::Column::Id)
-        .one(txn)
-        .await?;
+    let first = first_slot(txn, parent_id, match_id, false).await?;
     let mut next: r#match::ActiveModel = parent.into();
-    if first_child.is_some_and(|child| child.id == match_id) {
+    if first {
         next.player1 = Set(Some(winner_id));
     } else {
         next.player2 = Set(Some(winner_id));
@@ -273,8 +301,8 @@ async fn advance_winner(
     walkover_if_withdrawn(txn, next).await
 }
 
-/// The loser plays on for the places below, if the bracket has a match for them. The loser of
-/// the lower-id feeding match takes the first slot.
+/// The loser plays on, if the bracket has a match for them: for the places below, or in the
+/// losers bracket of a double KO.
 async fn advance_loser(
     txn: &DatabaseTransaction,
     m: &r#match::Model,
@@ -287,19 +315,42 @@ async fn advance_loser(
     if target.done {
         return Err(ResultError::NextMatchPlayed);
     }
-    let first_feeder = r#match::Entity::find()
-        .filter(r#match::Column::LoserMatchId.eq(target_id))
-        .order_by_asc(r#match::Column::Id)
-        .one(txn)
-        .await?;
+    let first = first_slot(txn, target_id, m.id, true).await?;
     let mut next: r#match::ActiveModel = target.into();
-    if first_feeder.is_some_and(|feeder| feeder.id == m.id) {
+    if first {
         next.player1 = Set(Some(loser_id));
     } else {
         next.player2 = Set(Some(loser_id));
     }
     let next = next.update(txn).await?;
     walkover_if_withdrawn(txn, next).await
+}
+
+/// The double KO's rematch waits empty until the final is decided, also when the final is
+/// corrected; once the rematch has a result, the final stays as it is.
+async fn reset_rematch(
+    txn: &DatabaseTransaction,
+    final_match: &r#match::Model,
+) -> Result<(), ResultError> {
+    let Some(rematch_id) = final_match.parent_match_id else {
+        return Ok(());
+    };
+    let rematch = find_match(txn, rematch_id).await?;
+    let played = set::Entity::find()
+        .filter(set::Column::MatchId.eq(rematch_id))
+        .count(txn)
+        .await?
+        > 0;
+    if played {
+        return Err(ResultError::NextMatchPlayed);
+    }
+    let mut empty: r#match::ActiveModel = rematch.into();
+    empty.player1 = Set(None);
+    empty.player2 = Set(None);
+    empty.winner = Set(None);
+    empty.done = Set(false);
+    empty.update(txn).await?;
+    Ok(())
 }
 
 /// Settles KO matches that can no longer get two players: once every match feeding one is done
@@ -347,6 +398,7 @@ async fn end_group_phase_if_done(txn: &DatabaseTransaction, division_id: i32) ->
         .await?;
     if open == 0
         && let Some(division) = division::Entity::find_by_id(division_id).one(txn).await?
+        && division.system != "groups"
     {
         let mut active: division::ActiveModel = division.into();
         active.phase = Set(Some("ko".into()));

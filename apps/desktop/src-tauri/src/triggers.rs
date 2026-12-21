@@ -287,7 +287,8 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
                     'round', NEW.round,
                     'done', NEW.done,
                     'place', NEW.place,
-                    'walkover', NEW.walkover
+                    'walkover', NEW.walkover,
+                    'bracket', NEW.bracket
                 )
             );
         END;
@@ -313,7 +314,8 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
                     'round', NEW.round,
                     'done', NEW.done,
                     'place', NEW.place,
-                    'walkover', NEW.walkover
+                    'walkover', NEW.walkover,
+                    'bracket', NEW.bracket
                 )
             );
         END;
@@ -339,7 +341,8 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
                     'round', OLD.round,
                     'done', OLD.done,
                     'place', OLD.place,
-                    'walkover', OLD.walkover
+                    'walkover', OLD.walkover,
+                    'bracket', OLD.bracket
                 )
             );
         END;

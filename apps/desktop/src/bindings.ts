@@ -226,7 +226,10 @@ export type Division_Deserialize = {
 	ko_troust_round?: boolean | null,
 	qualifying_places?: number | null,
 	phase?: string | null,
-	cup_system?: boolean,
+	/**  groups_ko, groups, ko, double_ko or cup. */
+	system?: string,
+	/**  Double KO: if the winner of the losers bracket wins the final, it is played again. */
+	final_rematch?: boolean,
 	certificates_printed?: boolean,
 };
 
@@ -251,7 +254,10 @@ export type Division_Serialize = {
 	ko_troust_round: boolean | null,
 	qualifying_places: number | null,
 	phase: string | null,
-	cup_system: boolean,
+	/**  groups_ko, groups, ko, double_ko or cup. */
+	system: string,
+	/**  Double KO: if the winner of the losers bracket wins the final, it is played again. */
+	final_rematch: boolean,
 	certificates_printed: boolean,
 };
 
@@ -377,6 +383,8 @@ export type Match_Deserialize = {
 	loser_match_id?: number | null,
 	/**  Best place of the (placement) bracket the match is in: its final's winner gets it. */
 	place?: number | null,
+	/**  Double KO: `losers` bracket, `final` or `rematch`; `None` in the winners bracket. */
+	bracket?: string | null,
 };
 
 export type Match_Serialize = {
@@ -403,6 +411,8 @@ export type Match_Serialize = {
 	loser_match_id: number | null,
 	/**  Best place of the (placement) bracket the match is in: its final's winner gets it. */
 	place: number | null,
+	/**  Double KO: `losers` bracket, `final` or `rematch`; `None` in the winners bracket. */
+	bracket: string | null,
 };
 
 export type NetworkStatus = NetworkStatus_Serialize | NetworkStatus_Deserialize;

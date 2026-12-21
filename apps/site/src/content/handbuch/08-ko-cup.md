@@ -1,6 +1,6 @@
 ---
 title: KO-Runde und Cup-System
-summary: Auslosen, Platzierungsspiele, Folgeklassen
+summary: Auslosen, Platzierungsspiele, Doppel-KO, Folgeklassen
 lead: Nach den Gruppen geht es im KO weiter. Kleine Felder können stattdessen im Cup-System spielen.
 ---
 
@@ -17,6 +17,20 @@ Im Reiter `KO` stehen rechts die qualifizierten Spieler mit ihrer Setzung: Grupp
 </figure>
 
 Die KO-Spiele erscheinen in der Warteschlange, sobald beide Spieler feststehen. Der Sieger rückt nach dem Ergebnis automatisch in die nächste Runde. Unter dem Baum stehen am Ende die **Platzierungen**.
+
+Bei „Nur KO“ gibt es keine Gruppen: Im Reiter `KO` stehen gleich alle Teilnehmer, gesetzt nach Setzung und TTR.
+
+## Doppel-KO
+
+Im Doppel-KO scheidet ein Spieler erst nach der zweiten Niederlage aus. Wähle in den Einstellungen der Klasse das Spielsystem **Doppel-KO** und lose im Reiter `KO` aus wie gewohnt. Turnier-TT baut drei Teile:
+
+- Die **Hauptrunde** ist ein normaler KO-Baum.
+- Wer dort verliert, fällt in die **Verliererrunde**. Dort spielen die Verlierer erst untereinander, dann gegen die Verlierer der nächsten Hauptrunde, die über Kreuz dazukommen, damit sich zwei Spieler nicht gleich wieder treffen. Wer hier verliert, ist raus.
+- Im **Finale** trifft der Sieger der Hauptrunde auf den Sieger der Verliererrunde.
+
+Gewinnt der Sieger der Verliererrunde das Finale, hat jeder der beiden einmal verloren. Mit **Rückspiel im Finale** in den Einstellungen gibt es dann ein zweites Finale, das entscheidet. Ohne diese Einstellung gewinnt, wer das Finale gewinnt. Die Einstellung gilt beim Auslosen; wer sie später ändert, lost neu aus.
+
+Die Platzierungen: 1. und 2. aus dem entscheidenden Finale, 3. der Verlierer im Finale der Verliererrunde, 4. der aus der Runde davor. Wer in derselben früheren Runde der Verliererrunde ausscheidet, teilt sich den Platz. Ein Doppel-KO braucht mindestens drei Spieler.
 
 ## Endrunde und Trostrunde
 

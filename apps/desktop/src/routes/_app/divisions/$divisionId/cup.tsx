@@ -39,7 +39,7 @@ function CupPage() {
   // 5–8 players play everyone against everyone: one group instead of the Cup.
   const roundRobin = useMutation({
     mutationFn: async () => {
-      await commands.updateDivisionById(divisionId, { ...division, cup_system: false });
+      await commands.updateDivisionById(divisionId, { ...division, system: "groups" });
       await commands.setupGroups(divisionId, 1, participants.length);
       await commands.drawGroups(divisionId);
     },

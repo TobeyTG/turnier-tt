@@ -29,6 +29,8 @@ pub enum KoError {
     GroupStageOpen,
     #[error("Für ein KO-System werden mindestens zwei Spieler gebraucht")]
     TooFewPlayers,
+    #[error("Für ein Doppel-KO werden mindestens drei Spieler gebraucht")]
+    TooFewForDoubleKo,
     #[error(transparent)]
     Result(#[from] crate::ResultError),
 }
@@ -133,8 +135,13 @@ impl KoService {
         }
 
         let entrants = Self::entrants(&txn, division_id).await?;
+        let division = division::Entity::find_by_id(division_id).one(&txn).await?;
+        let double = division.as_ref().is_some_and(|d| d.system == "double_ko");
         if entrants.len() < 2 {
             return Err(KoError::TooFewPlayers);
+        }
+        if double && entrants.len() < 3 {
+            return Err(KoError::TooFewForDoubleKo);
         }
         let mut group_names: Vec<&str> =
             entrants.iter().filter_map(|e| e.group.as_deref()).collect();
@@ -158,11 +165,13 @@ impl KoService {
         };
 
         delete_bracket(&txn, division_id).await?;
-        let division = division::Entity::find_by_id(division_id).one(&txn).await?;
         let levels = create_tree(&txn, division_id, slots.len(), 1).await?;
         let all_places = division.as_ref().and_then(|d| d.play_out_all_ko_places) == Some(true);
         let third_place = division.as_ref().and_then(|d| d.play_out_third_place) == Some(true);
-        if all_places || third_place {
+        if double {
+            let rematch = division.as_ref().is_some_and(|d| d.final_rematch);
+            create_losers_bracket(&txn, division_id, &levels, rematch).await?;
+        } else if all_places || third_place {
             create_placements(&txn, division_id, &levels, 1, all_places).await?;
         }
         for (index, m) in levels[0].iter().enumerate() {
@@ -229,6 +238,84 @@ async fn create_tree(
         levels.insert(0, next);
     }
     Ok(levels)
+}
+
+/// Turns the bracket into a double KO: the losers of the winners bracket (`levels`) play on in
+/// a losers bracket, whose winner meets the winners bracket's winner in the final. In the
+/// losers bracket, a round among its own players alternates with a round against the losers
+/// dropping down; those come in reverse order, so two players rarely meet again at once.
+async fn create_losers_bracket(
+    txn: &DatabaseTransaction,
+    division_id: i32,
+    levels: &[Vec<r#match::Model>],
+    rematch: bool,
+) -> Result<(), DbErr> {
+    let rounds = levels.len() as i32;
+    let new_match = |bracket: &str, round: i32| r#match::ActiveModel {
+        division_id: Set(Some(division_id)),
+        match_type: Set("ko".into()),
+        round: Set(Some(round)),
+        bracket: Set(Some(bracket.into())),
+        done: Set(false),
+        ..Default::default()
+    };
+    let link = |m: &r#match::Model, parent: Option<i32>, loser: Option<i32>| {
+        let mut active: r#match::ActiveModel = m.clone().into();
+        if parent.is_some() {
+            active.parent_match_id = Set(parent);
+        }
+        if loser.is_some() {
+            active.loser_match_id = Set(loser);
+        }
+        active.update(txn)
+    };
+
+    let rematch = match rematch {
+        true => Some(new_match("rematch", rounds + 2).insert(txn).await?),
+        false => None,
+    };
+    let rematch_id = rematch.as_ref().map(|m| m.id);
+    let mut final_match = new_match("final", rounds + 1);
+    final_match.parent_match_id = Set(rematch_id);
+    final_match.loser_match_id = Set(rematch_id);
+    let final_match = final_match.insert(txn).await?;
+    link(&levels[rounds as usize - 1][0], Some(final_match.id), None).await?;
+
+    let mut round = 1;
+    let mut previous = Vec::new();
+    for (index, m) in levels[0].iter().enumerate() {
+        if index % 2 == 0 {
+            previous.push(new_match("losers", round).insert(txn).await?);
+        }
+        link(m, None, Some(previous[index / 2].id)).await?;
+    }
+    for level in &levels[1..] {
+        round += 1;
+        let mut drop_in = Vec::with_capacity(level.len());
+        for _ in 0..level.len() {
+            drop_in.push(new_match("losers", round).insert(txn).await?);
+        }
+        for (from, to) in previous.iter().zip(&drop_in) {
+            link(from, Some(to.id), None).await?;
+        }
+        for (index, m) in level.iter().enumerate() {
+            link(m, None, Some(drop_in[level.len() - 1 - index].id)).await?;
+        }
+        previous = drop_in;
+        if previous.len() > 1 {
+            round += 1;
+            let mut among = Vec::with_capacity(previous.len() / 2);
+            for _ in 0..previous.len() / 2 {
+                among.push(new_match("losers", round).insert(txn).await?);
+            }
+            for (index, from) in previous.iter().enumerate() {
+                link(from, Some(among[index / 2].id), None).await?;
+            }
+            previous = among;
+        }
+    }
+    link(&previous[0], Some(final_match.id), None).await?;
+    Ok(())
 }
 
 /// The losers of every round but the final play on in a bracket of their own for the places

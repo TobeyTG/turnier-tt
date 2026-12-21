@@ -1,9 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { DatePickerField, InputField, SelectField, SwitchField } from "@/components/form/fields";
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldLegend, FieldSet } from "@/components/ui/field";
-import { divisionTypes, genders, winSetsOptions } from "./labels";
+import { divisionTypes, genders, systems, winSetsOptions } from "./labels";
 import { divisionSchema, type DivisionFormValues } from "./schema";
 
 interface DivisionFormProps {
@@ -20,6 +20,7 @@ export function DivisionForm({ defaultValues, submitLabel, onSubmit }: DivisionF
     formState: { errors, isSubmitting },
   } = useForm<DivisionFormValues>({ resolver: zodResolver(divisionSchema), defaultValues, mode: "onTouched" });
   const number = { valueAsNumber: true } as const;
+  const system = useWatch({ control, name: "system" });
 
   return (
     <form noValidate className="flex max-w-3xl flex-col gap-8" onSubmit={handleSubmit(onSubmit)}>
@@ -71,6 +72,7 @@ export function DivisionForm({ defaultValues, submitLabel, onSubmit }: DivisionF
       <FieldSet>
         <FieldLegend>Spielmodus</FieldLegend>
         <FieldGroup className="grid gap-4 sm:grid-cols-3">
+          <SelectField control={control} name="system" label="Spielsystem" options={systems} />
           <SelectField control={control} name="win_sets" label="Gewinnsätze" options={winSetsOptions} />
           <InputField
             label="Punkte pro Satz"
@@ -78,14 +80,22 @@ export function DivisionForm({ defaultValues, submitLabel, onSubmit }: DivisionF
             error={errors.winning_points}
             {...register("winning_points", number)}
           />
-          <InputField label="KO-Runden" type="number" error={errors.ko_rounds} {...register("ko_rounds", number)} />
         </FieldGroup>
-        <FieldGroup className="gap-3">
-          <SwitchField control={control} name="cup_system" label="Cup-System statt Gruppen und KO (9–16 Spieler)" />
-          <SwitchField control={control} name="play_out_third_place" label="Platz 3 ausspielen" />
-          <SwitchField control={control} name="play_out_all_ko_places" label="Im KO alle Plätze ausspielen" />
-          <SwitchField control={control} name="ko_troust_round" label="KO-Trostrunde" />
-        </FieldGroup>
+        {(system === "groups_ko" || system === "ko") && (
+          <FieldGroup className="gap-3">
+            <SwitchField control={control} name="play_out_third_place" label="Platz 3 ausspielen" />
+            <SwitchField control={control} name="play_out_all_ko_places" label="Im KO alle Plätze ausspielen" />
+          </FieldGroup>
+        )}
+        {system === "double_ko" && (
+          <FieldGroup className="gap-3">
+            <SwitchField
+              control={control}
+              name="final_rematch"
+              label="Rückspiel im Finale, wenn der Sieger der Verliererrunde gewinnt"
+            />
+          </FieldGroup>
+        )}
       </FieldSet>
       <div>
         <Button type="submit" disabled={isSubmitting}>

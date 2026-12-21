@@ -22,7 +22,8 @@ export const divisionSchema = z
     play_out_third_place: z.boolean(),
     play_out_all_ko_places: z.boolean(),
     ko_troust_round: z.boolean(),
-    cup_system: z.boolean(),
+    system: z.enum(["groups_ko", "groups", "ko", "double_ko", "cup"]),
+    final_rematch: z.boolean(),
   })
   .refine((d) => d.birth_year_from <= d.birth_year_till, {
     path: ["birth_year_till"],
@@ -52,7 +53,8 @@ export function formValuesOf(division?: Division): DivisionFormValues {
     play_out_third_place: division?.play_out_third_place ?? false,
     play_out_all_ko_places: division?.play_out_all_ko_places ?? false,
     ko_troust_round: division?.ko_troust_round ?? false,
-    cup_system: division?.cup_system ?? false,
+    system: (division?.system as DivisionFormValues["system"]) ?? "groups_ko",
+    final_rematch: division?.final_rematch ?? false,
   };
 }
 

@@ -29,8 +29,12 @@ pub struct Model {
     pub ko_troust_round: Option<bool>,
     pub qualifying_places: Option<i32>,
     pub phase: Option<String>,
+    /// groups_ko, groups, ko, double_ko or cup.
+    #[serde(default = "groups_ko")]
+    pub system: String,
+    /// Double KO: if the winner of the losers bracket wins the final, it is played again.
     #[serde(default)]
-    pub cup_system: bool,
+    pub final_rematch: bool,
     #[serde(default)]
     pub certificates_printed: bool,
 }
@@ -73,3 +77,7 @@ impl Related<super::player::Entity> for Entity {
 }
 
 impl ActiveModelBehavior for ActiveModel {}
+
+fn groups_ko() -> String {
+    "groups_ko".into()
+}

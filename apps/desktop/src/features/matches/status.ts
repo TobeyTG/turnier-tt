@@ -36,6 +36,9 @@ export function roundLabel(round: number, rounds: number): string {
 export function stageLabel(m: MatchDetails): string {
   if (m.group) return groupLabel(m.group.name);
   if (m.match.match_type === "cup") return `Cup · R${m.match.round ?? "?"}`;
+  if (m.match.bracket === "losers") return `Verliererrunde · R${m.match.round ?? "?"}`;
+  if (m.match.bracket === "final") return "Finale";
+  if (m.match.bracket === "rematch") return "Finale, Rückspiel";
   const place = m.match.place ?? (m.match.third_place ? 3 : 1);
   if (place === 1) return `KO · R${m.match.round ?? "?"}`;
   return m.match.parent_match_id === null ? `Spiel um Platz ${place}` : `Platz ${place}+ · R${m.match.round ?? "?"}`;

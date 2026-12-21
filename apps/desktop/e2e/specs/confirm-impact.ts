@@ -1,4 +1,4 @@
-import { goTo, invoke, openMatches, seedDivisionWithPlayers } from "../helpers.ts";
+import { choose, goTo, invoke, openMatches, seedDivisionWithPlayers } from "../helpers.ts";
 
 type Match = { match: { id: number }; player1: { last_name: string }; player2: { last_name: string } };
 
@@ -20,7 +20,7 @@ describe("asking before data is destroyed", () => {
   it("explains what switching to the Cup-System takes back, and does it only when confirmed", async () => {
     const divisionId = await groupWithResultAndRunningMatch("Umstellen", "1");
     await goTo(`/divisions/${divisionId}/settings`);
-    await $("label*=Cup-System statt").click();
+    await choose($('[aria-label="Spielsystem"]'), "Cup-System");
     await $("button=Änderungen speichern").click();
     await expect(dialog()).toHaveText(
       expect.stringContaining(

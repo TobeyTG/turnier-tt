@@ -66,7 +66,7 @@ function DivisionLayout() {
           Zettel
         </Button>
       </PageHeader>
-      <DivisionTabs divisionId={divisionId} cup={division.cup_system} />
+      <DivisionTabs divisionId={divisionId} system={division.system} />
       <Outlet />
     </>
   );
