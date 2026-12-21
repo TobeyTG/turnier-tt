@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as DisplayRouteImport } from './routes/display'
 import { Route as PrintPreviewRouteImport } from './routes/print-preview'
+import { Route as SchedulePrintRouteImport } from './routes/schedule-print'
 import { Route as SheetsRouteImport } from './routes/sheets'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppCashRouteImport } from './routes/_app/cash'
@@ -20,6 +21,7 @@ import { Route as AppDivisionsRouteImport } from './routes/_app/divisions'
 import { Route as AppHallRouteImport } from './routes/_app/hall'
 import { Route as AppPlayersRouteImport } from './routes/_app/players'
 import { Route as AppResultsRouteImport } from './routes/_app/results'
+import { Route as AppScheduleRouteImport } from './routes/_app/schedule'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as CertificatesDivisionIdRouteImport } from './routes/certificates.$divisionId'
 import { Route as PrintDivisionIdRouteImport } from './routes/print.$divisionId'
@@ -46,6 +48,11 @@ const DisplayRoute = DisplayRouteImport.update({
 const PrintPreviewRoute = PrintPreviewRouteImport.update({
   id: '/print-preview',
   path: '/print-preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SchedulePrintRoute = SchedulePrintRouteImport.update({
+  id: '/schedule-print',
+  path: '/schedule-print',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SheetsRoute = SheetsRouteImport.update({
@@ -86,6 +93,11 @@ const AppPlayersRoute = AppPlayersRouteImport.update({
 const AppResultsRoute = AppResultsRouteImport.update({
   id: '/results',
   path: '/results',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppScheduleRoute = AppScheduleRouteImport.update({
+  id: '/schedule',
+  path: '/schedule',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
@@ -165,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/display': typeof DisplayRoute
   '/print-preview': typeof PrintPreviewRoute
+  '/schedule-print': typeof SchedulePrintRoute
   '/sheets': typeof SheetsRoute
   '/cash': typeof AppCashRoute
   '/changelog': typeof AppChangelogRoute
@@ -172,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/hall': typeof AppHallRoute
   '/players': typeof AppPlayersRoute
   '/results': typeof AppResultsRoute
+  '/schedule': typeof AppScheduleRoute
   '/settings': typeof AppSettingsRoute
   '/certificates/$divisionId': typeof CertificatesDivisionIdRoute
   '/print/$divisionId': typeof PrintDivisionIdRoute
@@ -189,12 +203,14 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/display': typeof DisplayRoute
   '/print-preview': typeof PrintPreviewRoute
+  '/schedule-print': typeof SchedulePrintRoute
   '/sheets': typeof SheetsRoute
   '/cash': typeof AppCashRoute
   '/changelog': typeof AppChangelogRoute
   '/hall': typeof AppHallRoute
   '/players': typeof AppPlayersRoute
   '/results': typeof AppResultsRoute
+  '/schedule': typeof AppScheduleRoute
   '/settings': typeof AppSettingsRoute
   '/certificates/$divisionId': typeof CertificatesDivisionIdRoute
   '/print/$divisionId': typeof PrintDivisionIdRoute
@@ -214,6 +230,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/display': typeof DisplayRoute
   '/print-preview': typeof PrintPreviewRoute
+  '/schedule-print': typeof SchedulePrintRoute
   '/sheets': typeof SheetsRoute
   '/_app/cash': typeof AppCashRoute
   '/_app/changelog': typeof AppChangelogRoute
@@ -221,6 +238,7 @@ export interface FileRoutesById {
   '/_app/hall': typeof AppHallRoute
   '/_app/players': typeof AppPlayersRoute
   '/_app/results': typeof AppResultsRoute
+  '/_app/schedule': typeof AppScheduleRoute
   '/_app/settings': typeof AppSettingsRoute
   '/certificates/$divisionId': typeof CertificatesDivisionIdRoute
   '/print/$divisionId': typeof PrintDivisionIdRoute
@@ -242,6 +260,7 @@ export interface FileRouteTypes {
     | '/'
     | '/display'
     | '/print-preview'
+    | '/schedule-print'
     | '/sheets'
     | '/cash'
     | '/changelog'
@@ -249,6 +268,7 @@ export interface FileRouteTypes {
     | '/hall'
     | '/players'
     | '/results'
+    | '/schedule'
     | '/settings'
     | '/certificates/$divisionId'
     | '/print/$divisionId'
@@ -266,12 +286,14 @@ export interface FileRouteTypes {
   to:
     | '/display'
     | '/print-preview'
+    | '/schedule-print'
     | '/sheets'
     | '/cash'
     | '/changelog'
     | '/hall'
     | '/players'
     | '/results'
+    | '/schedule'
     | '/settings'
     | '/certificates/$divisionId'
     | '/print/$divisionId'
@@ -290,6 +312,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/display'
     | '/print-preview'
+    | '/schedule-print'
     | '/sheets'
     | '/_app/cash'
     | '/_app/changelog'
@@ -297,6 +320,7 @@ export interface FileRouteTypes {
     | '/_app/hall'
     | '/_app/players'
     | '/_app/results'
+    | '/_app/schedule'
     | '/_app/settings'
     | '/certificates/$divisionId'
     | '/print/$divisionId'
@@ -317,6 +341,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   DisplayRoute: typeof DisplayRoute
   PrintPreviewRoute: typeof PrintPreviewRoute
+  SchedulePrintRoute: typeof SchedulePrintRoute
   SheetsRoute: typeof SheetsRoute
   CertificatesDivisionIdRoute: typeof CertificatesDivisionIdRoute
   PrintDivisionIdRoute: typeof PrintDivisionIdRoute
@@ -343,6 +368,13 @@ declare module '@tanstack/react-router' {
       path: '/print-preview'
       fullPath: '/print-preview'
       preLoaderRoute: typeof PrintPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/schedule-print': {
+      id: '/schedule-print'
+      path: '/schedule-print'
+      fullPath: '/schedule-print'
+      preLoaderRoute: typeof SchedulePrintRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sheets': {
@@ -399,6 +431,13 @@ declare module '@tanstack/react-router' {
       path: '/results'
       fullPath: '/results'
       preLoaderRoute: typeof AppResultsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/schedule': {
+      id: '/_app/schedule'
+      path: '/schedule'
+      fullPath: '/schedule'
+      preLoaderRoute: typeof AppScheduleRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings': {
@@ -544,6 +583,7 @@ interface AppRouteChildren {
   AppHallRoute: typeof AppHallRoute
   AppPlayersRoute: typeof AppPlayersRoute
   AppResultsRoute: typeof AppResultsRoute
+  AppScheduleRoute: typeof AppScheduleRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
 }
@@ -555,6 +595,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppHallRoute: AppHallRoute,
   AppPlayersRoute: AppPlayersRoute,
   AppResultsRoute: AppResultsRoute,
+  AppScheduleRoute: AppScheduleRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
 }
@@ -565,6 +606,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   DisplayRoute: DisplayRoute,
   PrintPreviewRoute: PrintPreviewRoute,
+  SchedulePrintRoute: SchedulePrintRoute,
   SheetsRoute: SheetsRoute,
   CertificatesDivisionIdRoute: CertificatesDivisionIdRoute,
   PrintDivisionIdRoute: PrintDivisionIdRoute,

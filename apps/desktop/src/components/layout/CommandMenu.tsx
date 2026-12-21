@@ -2,7 +2,18 @@ import { useState } from "react";
 import { useFormatForDisplay, useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { LayoutDashboard, ListChecks, Search, Settings, Table2, Trophy, User, Users, Wallet } from "lucide-react";
+import {
+  LayoutDashboard,
+  ListChecks,
+  Search,
+  Settings,
+  Table2,
+  Trophy,
+  User,
+  Users,
+  Wallet,
+  CalendarClock,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -19,6 +30,7 @@ import { divisionsQuery, playersQuery } from "@/queries";
 const pages = [
   { to: "/", label: "Übersicht", icon: LayoutDashboard },
   { to: "/hall", label: "Turnierhalle", icon: Table2 },
+  { to: "/schedule", label: "Zeitplan", icon: CalendarClock },
   { to: "/players", label: "Spieler", icon: Users },
   { to: "/cash", label: "Kasse", icon: Wallet },
   { to: "/divisions", label: "Spielklassen", icon: Trophy },

@@ -7,16 +7,19 @@ import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
 import { playerName } from "@/utils/format";
 import { stageLabel } from "@/features/matches/status";
+import { formatTime } from "@/features/schedule/useForecast";
+import type { Planned } from "@/features/schedule/forecast";
 import { isBusy, restMinutes } from "./fillTables";
 
 interface MatchQueueProps {
   matches: MatchDetails[];
   busyPlayers: Set<number>;
   lastPlayed: ReadonlyMap<number, number>;
+  planned: ReadonlyMap<number, Planned>;
   toolbar: React.ReactNode;
 }
 
-export function MatchQueue({ matches, busyPlayers, lastPlayed, toolbar }: MatchQueueProps) {
+export function MatchQueue({ matches, busyPlayers, lastPlayed, planned, toolbar }: MatchQueueProps) {
   const [now, setNow] = useState(() => Date.now() / 1000);
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now() / 1000), 30_000);
@@ -38,6 +41,7 @@ export function MatchQueue({ matches, busyPlayers, lastPlayed, toolbar }: MatchQ
                 match={match}
                 busy={isBusy(match, busyPlayers)}
                 rest={restMinutes(match, lastPlayed, now)}
+                planned={planned.get(match.match.id)}
               />
             ))}
             {matches.length === 0 && (
@@ -50,7 +54,17 @@ export function MatchQueue({ matches, busyPlayers, lastPlayed, toolbar }: MatchQ
   );
 }
 
-function QueueItem({ match, busy, rest }: { match: MatchDetails; busy: boolean; rest: number | undefined }) {
+function QueueItem({
+  match,
+  busy,
+  rest,
+  planned,
+}: {
+  match: MatchDetails;
+  busy: boolean;
+  rest: number | undefined;
+  planned: Planned | undefined;
+}) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `match-${match.match.id}`,
     disabled: busy,
@@ -80,8 +94,15 @@ function QueueItem({ match, busy, rest }: { match: MatchDetails; busy: boolean; 
           )}
         </div>
       </div>
-      <div className="mt-0.5 font-medium">
-        {playerName(match.player1, match.partner1)} – {playerName(match.player2, match.partner2)}
+      <div className="mt-0.5 flex items-baseline justify-between gap-2">
+        <span className="font-medium">
+          {playerName(match.player1, match.partner1)} – {playerName(match.player2, match.partner2)}
+        </span>
+        {planned && (
+          <span className="shrink-0 text-xs text-muted-foreground tabular-nums" title="Geplant laut Zeitplan">
+            ≈ {formatTime(planned.start)}
+          </span>
+        )}
       </div>
     </div>
   );

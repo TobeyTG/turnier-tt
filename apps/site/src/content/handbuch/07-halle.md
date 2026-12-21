@@ -1,6 +1,6 @@
 ---
 title: Die Turnierhalle
-summary: Spiele aufrufen, Ergebnisse eintragen, Zettel
+summary: Spiele aufrufen, Ergebnisse eintragen, Zeitplan, Zettel
 lead: Hier verbringst du den Turniertag. Links warten die Spiele, rechts stehen die Tische.
 ---
 
@@ -47,3 +47,18 @@ Tritt ein Spieler nicht an, klicke im Ergebnisdialog auf `Kampflos (w.o.)` und w
 | `Tisch sperren`                | Der Tisch bekommt keine Spiele mehr, etwa wenn er wackelt oder für ein Training gebraucht wird. `Tisch freigeben` hebt das auf. |
 
 `Leere Zettel` öffnet unbeschriebene Schiedsrichterzettel zum Ausdrucken, als Vorrat für die Tische.
+
+## Zeitplan
+
+Unter `Zeitplan` rechnet Turnier-TT aus, wann welches Spiel an welchem Tisch dran ist und wann jede Klasse voraussichtlich fertig wird. Dafür spielt es die offenen Spiele in der Reihenfolge der Warteschlange auf dem Papier durch und beachtet:
+
+- die Zahl der Tische aus den Einstellungen,
+- den Beginn jeder Klasse,
+- die Spieldauer der Klasse, siehe unten,
+- dass kein Spieler zwei Spiele zugleich hat,
+- dass ein KO-Spiel erst nach den Spielen kommt, aus denen seine Spieler kommen,
+- die Spiele, die gerade laufen.
+
+Ist das KO einer Klasse noch nicht ausgelost, rechnet Turnier-TT es aus Gruppenzahl und Qualifikationsplätzen dazu und schreibt „mit geschätztem KO“ dahinter. Nach jedem Ergebnis rechnet der Plan neu. In der Warteschlange der Halle steht bei jedem Spiel die geplante Uhrzeit, zum Beispiel „≈ 14:20“. Mit `Drucken` hängst du den Plan aus.
+
+Die **Spieldauer** stellst du je Spielklasse unter `Minuten pro Spiel` ein. Bleibt das Feld leer, rechnet Turnier-TT mit 15, 20 oder 30 Minuten bei 2, 3 oder 4 Gewinnsätzen. Laufen die Spiele bei euch schneller oder langsamer, passe den Wert an, dann stimmt der Plan.

@@ -230,6 +230,8 @@ export type Division_Deserialize = {
 	system?: string,
 	/**  Double KO: if the winner of the losers bracket wins the final, it is played again. */
 	final_rematch?: boolean,
+	/**  For the schedule; `None` means by the winning sets. */
+	match_minutes?: number | null,
 	certificates_printed?: boolean,
 };
 
@@ -258,6 +260,8 @@ export type Division_Serialize = {
 	system: string,
 	/**  Double KO: if the winner of the losers bracket wins the final, it is played again. */
 	final_rematch: boolean,
+	/**  For the schedule; `None` means by the winning sets. */
+	match_minutes: number | null,
 	certificates_printed: boolean,
 };
 

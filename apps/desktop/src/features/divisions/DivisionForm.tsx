@@ -80,6 +80,16 @@ export function DivisionForm({ defaultValues, submitLabel, onSubmit }: DivisionF
             error={errors.winning_points}
             {...register("winning_points", number)}
           />
+          <InputField
+            label="Minuten pro Spiel"
+            type="number"
+            placeholder="nach Gewinnsätzen"
+            description="Für den Zeitplan. Leer: 15, 20 oder 30 Minuten bei 2, 3 oder 4 Gewinnsätzen."
+            error={errors.match_minutes}
+            {...register("match_minutes", {
+              setValueAs: (value) => (value === "" || value === null ? null : Number(value)),
+            })}
+          />
         </FieldGroup>
         {(system === "groups_ko" || system === "ko") && (
           <FieldGroup className="gap-3">

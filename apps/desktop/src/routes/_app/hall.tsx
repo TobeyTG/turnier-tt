@@ -23,6 +23,7 @@ import { printMatchSheet } from "@/features/hall/print";
 import { TableCard } from "@/features/hall/TableCard";
 import { ResultDialog } from "@/features/matches/ResultDialog";
 import { divisionsQuery, finishedMatchesQuery, openMatchesQuery, tournamentQuery } from "@/queries";
+import { useForecast } from "@/features/schedule/useForecast";
 import { playerName } from "@/utils/format";
 
 export const Route = createFileRoute("/_app/hall")({
@@ -62,6 +63,7 @@ function HallPage() {
     (number) => !locked.has(number) && !onTable.some((m) => m.match.table_name === String(number)),
   );
   const plan = planFill(queue, freeTables, busyPlayers);
+  const schedule = useForecast();
   const fill = useMutation({
     mutationFn: async () => {
       for (const call of plan) {
@@ -102,6 +104,7 @@ function HallPage() {
           matches={queue}
           busyPlayers={busyPlayers}
           lastPlayed={lastPlayed}
+          planned={schedule.matches}
           toolbar={
             <OptionSelect
               options={divisionOptions}

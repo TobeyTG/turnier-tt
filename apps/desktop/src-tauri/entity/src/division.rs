@@ -35,6 +35,9 @@ pub struct Model {
     /// Double KO: if the winner of the losers bracket wins the final, it is played again.
     #[serde(default)]
     pub final_rematch: bool,
+    /// For the schedule; `None` means by the winning sets.
+    #[serde(default)]
+    pub match_minutes: Option<i32>,
     #[serde(default)]
     pub certificates_printed: bool,
 }
