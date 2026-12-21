@@ -17,4 +17,13 @@ describe("print", () => {
     await expect($("button=Drucken")).toBeDisplayed();
     await expect($("nav")).not.toBeExisting();
   });
+
+  it("prints a group of ten or more on a landscape page", async () => {
+    const divisionId = await seedDivisionWithPlayers("Herren A", 10);
+    await invoke("setup_groups", { divisionId, groupCount: 1, qualifyingPlaces: 2 });
+    await invoke("draw_groups", { divisionId });
+
+    await goTo(`/print/${divisionId}`);
+    await expect($('section[data-landscape="true"]')).toExist();
+  });
 });

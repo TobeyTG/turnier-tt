@@ -20,11 +20,11 @@ lead: "Alles, was nach außen geht: an die Wand, aufs Papier und ins Netz."
 
 In jeder Spielklasse stehen oben rechts drei Druckknöpfe:
 
-| Knopf      | Was                                                                                                                                                                              |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Drucken`  | Die ganze Klasse auf Papier: Teilnehmer, Gruppentabellen mit Spielplan und Ergebnissen, KO-Baum und Platzierungen. Zum Aushängen.                                                |
-| `Urkunden` | Eine Urkunde für jeden Platz auf dem Podest, bei Doppeln für beide Partner. Solange eine fertige Klasse keine gedruckten Urkunden hat, steht in der Übersicht „Urkunden fehlen“. |
-| `Zettel`   | Schiedsrichterzettel für alle offenen Spiele der Klasse. Was schon gedruckt wurde, wird beim nächsten Mal weggelassen, außer du hakst „Auch schon gedruckte“ an.                 |
+| Knopf      | Was                                                                                                                                                                                           |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Drucken`  | Die ganze Klasse auf Papier: Teilnehmer, Gruppentabellen mit Spielplan und Ergebnissen, KO-Baum und Platzierungen. Zum Aushängen. Gruppen ab 10 Spielern kommen auf eine Seite im Querformat. |
+| `Urkunden` | Eine Urkunde für jeden Platz auf dem Podest, bei Doppeln für beide Partner. Solange eine fertige Klasse keine gedruckten Urkunden hat, steht in der Übersicht „Urkunden fehlen“.              |
+| `Zettel`   | Schiedsrichterzettel für alle offenen Spiele der Klasse. Was schon gedruckt wurde, wird beim nächsten Mal weggelassen, außer du hakst „Auch schon gedruckte“ an.                              |
 
 ### Zettelformat und Druckvorschau
 

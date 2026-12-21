@@ -53,9 +53,12 @@ function PrintDivision() {
         cupQuery(divisionId),
       ],
     });
+  const standings = useSuspenseQueries({ queries: groups.map((group) => standingsQuery(group.id)) });
 
   return (
     <div className="mx-auto max-w-4xl p-8 text-sm print:max-w-none print:p-0">
+      {/* Like MKTT: a group of 10 or more gets a landscape page, its table is too wide otherwise. */}
+      <style>{"@page landscape { size: A4 landscape; }"}</style>
       <header className="mb-6 flex items-start justify-between gap-4">
         <div>
           <h1 className="font-heading text-2xl font-semibold">{division.name}</h1>
@@ -104,8 +107,12 @@ function PrintDivision() {
         </section>
       )}
 
-      {groups.map((group) => (
-        <section key={group.id} className="mt-8 break-inside-avoid print:break-before-page">
+      {groups.map((group, index) => (
+        <section
+          key={group.id}
+          data-landscape={standings[index].data.length >= 10 || undefined}
+          className="mt-8 break-inside-avoid data-landscape:[page:landscape] print:break-before-page"
+        >
           <GroupStandings group={group} qualifying={division.qualifying_places ?? 0} />
           <MatchPlan group={group} matches={matches.filter((m) => m.group?.id === group.id)} />
         </section>
