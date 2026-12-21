@@ -49,25 +49,30 @@ pub async fn get_printers(state: State<'_, AppState>) -> AppResult<Vec<String>> 
         .collect())
 }
 
-async fn print_pdf(state: &AppState, path: &str, printer: &str, paper: &str) -> AppResult<()> {
+/// Prints on the paper in the printer, unscaled: the A6 sheet lands in a corner of A4.
+async fn print_pdf(state: &AppState, path: &str, printer: &str) -> AppResult<()> {
     let target = if printer.is_empty() {
         vec!["-print-to-default".to_string()]
     } else {
         vec!["-print-to".to_string(), printer.to_string()]
     };
-    let settings = format!("1-1,paper={paper},simplex,noscale,portrait,1x");
     let command = state
         .app
         .shell()
         .command(crate::print::sumatra()?)
         .args(target)
-        .args(["-print-settings", &settings, "-silent", path]);
+        .args([
+            "-print-settings",
+            "1-1,simplex,noscale,portrait,1x",
+            "-silent",
+            path,
+        ]);
     let result = run(command).await;
     let _ = std::fs::remove_file(path);
     result.map(|_| ())
 }
 
-/// Prints the match's score sheet on A5 without a dialog. In the network mode on the host.
+/// Prints the match's A6 score sheet without a dialog. In the network mode on the host.
 #[tauri::command]
 pub async fn print_match_sheet(
     state: State<'_, AppState>,
@@ -77,12 +82,12 @@ pub async fn print_match_sheet(
     ensure_windows()?;
     let details = MatchService::get_match_by_id(&state.db, id).await?;
     let path = generate_match_pdf(details).map_err(|err| AppError::Print(err.to_string()))?;
-    print_pdf(&state, &path, &printer, "A5").await
+    print_pdf(&state, &path, &printer).await
 }
 
 #[tauri::command]
 pub async fn print_test_sheet(state: State<'_, AppState>, printer: String) -> AppResult<()> {
     ensure_windows()?;
     let path = generate_test_pdf().map_err(|err| AppError::Print(err.to_string()))?;
-    print_pdf(&state, &path, &printer, "A4").await
+    print_pdf(&state, &path, &printer).await
 }
