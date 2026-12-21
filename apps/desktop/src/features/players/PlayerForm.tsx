@@ -14,9 +14,11 @@ interface PlayerFormProps {
   defaultValues: PlayerFormValues;
   submitLabel: string;
   onSubmit: (values: PlayerFormValues) => Promise<unknown>;
+  /** From click-TT: name and birth year stay, the click-TT export finds the player by them. */
+  fromClickTt?: boolean;
 }
 
-export function PlayerForm({ defaultValues, submitLabel, onSubmit }: PlayerFormProps) {
+export function PlayerForm({ defaultValues, submitLabel, onSubmit, fromClickTt = false }: PlayerFormProps) {
   const { data: divisions } = useSuspenseQuery(divisionsQuery);
   const { data: clubs } = useSuspenseQuery({
     ...playersQuery,
@@ -36,8 +38,8 @@ export function PlayerForm({ defaultValues, submitLabel, onSubmit }: PlayerFormP
   return (
     <form noValidate className="flex flex-col gap-6" onSubmit={handleSubmit(onSubmit)}>
       <FieldGroup className="grid grid-cols-2 gap-4">
-        <InputField label="Vorname" error={errors.first_name} {...register("first_name")} />
-        <InputField label="Nachname" error={errors.last_name} {...register("last_name")} />
+        <InputField label="Vorname" readOnly={fromClickTt} error={errors.first_name} {...register("first_name")} />
+        <InputField label="Nachname" readOnly={fromClickTt} error={errors.last_name} {...register("last_name")} />
         <div className="col-span-2">
           <CreatableComboboxField
             control={control}
@@ -50,7 +52,14 @@ export function PlayerForm({ defaultValues, submitLabel, onSubmit }: PlayerFormP
         </div>
 
         <SelectField control={control} name="gender" label="Geschlecht" options={genders} />
-        <InputField label="Jahrgang" type="number" error={errors.birth_year} {...register("birth_year", number)} />
+        <InputField
+          label="Jahrgang"
+          type="number"
+          readOnly={fromClickTt}
+          description={fromClickTt ? "Name und Jahrgang kommen aus click-TT und bleiben für den Export so." : undefined}
+          error={errors.birth_year}
+          {...register("birth_year", number)}
+        />
         <InputField label="TTR" type="number" error={errors.ttr} {...register("ttr", number)} />
       </FieldGroup>
       <FieldSet>

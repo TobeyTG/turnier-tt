@@ -222,3 +222,47 @@ async fn writes_the_results_back_into_the_click_tt_file() {
     assert_eq!((attr("matches-a"), attr("matches-b")), ("1", "0"));
     assert_eq!(attr("games-a"), (9 + 11 + 12 + 11 + 11).to_string());
 }
+
+#[tokio::test]
+async fn players_from_click_tt_keep_name_and_birth_year() {
+    let db = common::db().await;
+    tournament::ActiveModel {
+        id: Set(1),
+        name: Set(String::new()),
+        place: Set(String::new()),
+        table_number: Set(10),
+        sync_data: Set(false),
+        print_on_shout: Set(false),
+        printer: Set(String::new()),
+        sync_token: Set(String::new()),
+        self_scoring: Set(false),
+        clicktt_file: Set(None),
+        ..Default::default()
+    }
+    .insert(&db)
+    .await
+    .unwrap();
+    import(&db, parse(&file()).unwrap()).await.unwrap();
+    let anna = player::Entity::find()
+        .filter(player::Column::FirstName.eq("Anna"))
+        .one(&db)
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(anna.clicktt);
+
+    let edited = player::Model {
+        first_name: "Hanna".into(),
+        birth_year: 2000,
+        ttr: 1400,
+        ..anna.clone()
+    };
+    let saved = service::PlayerService::save(&db, Some(anna.id), edited, vec![])
+        .await
+        .unwrap();
+    assert_eq!(
+        (saved.first_name.as_str(), saved.birth_year),
+        ("Anna", 1999)
+    );
+    assert_eq!(saved.ttr, 1400, "everything else can still change");
+}

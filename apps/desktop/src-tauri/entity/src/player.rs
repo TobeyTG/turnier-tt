@@ -24,6 +24,9 @@ pub struct Model {
     /// Six digits the player reports their own results with on Turnier-TT Live.
     #[serde(default)]
     pub pin: Option<String>,
+    /// Came from click-TT: name and birth year stay as they are, the export finds them by those.
+    #[serde(default)]
+    pub clicktt: bool,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

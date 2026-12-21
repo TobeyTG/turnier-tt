@@ -96,6 +96,7 @@ function EditPlayer({ playerId, onSaved }: { playerId: number; onSaved: () => vo
       )}
       <PlayerForm
         defaultValues={formValuesOf(player, divisionIds)}
+        fromClickTt={player.clicktt}
         submitLabel="Speichern"
         onSubmit={async ({ division_ids, ...values }) => {
           const left = divisions.filter((d) => divisionIds.includes(d.id) && !division_ids.includes(d.id));

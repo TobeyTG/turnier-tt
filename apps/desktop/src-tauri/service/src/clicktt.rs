@@ -315,6 +315,7 @@ pub async fn import(db: &DatabaseConnection, file: ClickTtFile) -> Result<ClickT
                             id: Unchanged(id),
                             ttr: Set(person.ttr),
                             club: Set(person.club),
+                            clicktt: Set(true),
                             ..Default::default()
                         }
                         .update(&txn)
@@ -329,6 +330,7 @@ pub async fn import(db: &DatabaseConnection, file: ClickTtFile) -> Result<ClickT
                             gender: Set(person.gender),
                             club: Set(person.club),
                             ttr: Set(person.ttr),
+                            clicktt: Set(true),
                             ..Default::default()
                         }
                         .insert(&txn)

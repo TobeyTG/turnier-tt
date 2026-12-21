@@ -14,6 +14,7 @@ Hast du die Teilnehmer mit `click-TT importieren` übernommen, schickst du die E
 
 - Spiele mit einem Spieler, den du am Turniertisch angelegt hast, fehlen. click-TT kennt ihn nicht. Turnier-TT sagt dir, wie viele es sind.
 - Kampflose Spiele (w.o.) fehlen auch. Sie zählen nicht für den TTR-Wert.
+- Name und Jahrgang eines Spielers aus click-TT lassen sich nicht ändern, sonst fände der Export ihn nicht mehr. TTR, Verein und Spielklassen schon.
 - Turnier-TT erkennt die Spielklassen am Namen, den der Import vergeben hat. Benenne eine importierte Klasse deshalb nicht um, sonst fehlen ihre Spiele im Export.
 
 ## Hallenanzeige

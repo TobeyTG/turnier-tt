@@ -566,6 +566,8 @@ export type Player_Deserialize = {
 	paid?: boolean,
 	/**  Six digits the player reports their own results with on Turnier-TT Live. */
 	pin?: string | null,
+	/**  Came from click-TT: name and birth year stay as they are, the export finds them by those. */
+	clicktt?: boolean,
 };
 
 export type Player_Serialize = {
@@ -580,6 +582,8 @@ export type Player_Serialize = {
 	paid: boolean,
 	/**  Six digits the player reports their own results with on Turnier-TT Live. */
 	pin: string | null,
+	/**  Came from click-TT: name and birth year stay as they are, the export finds them by those. */
+	clicktt: boolean,
 };
 
 export type PrinterInfo = PrinterInfo_Serialize | PrinterInfo_Deserialize;

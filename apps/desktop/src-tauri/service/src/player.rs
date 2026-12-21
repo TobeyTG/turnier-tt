@@ -69,10 +69,12 @@ impl PlayerService {
                 .into_active_model(),
             None => player::ActiveModel::new(),
         };
-        active.first_name = Set(data.first_name);
-        active.last_name = Set(data.last_name);
+        if !matches!(active.clicktt, Unchanged(true)) {
+            active.first_name = Set(data.first_name);
+            active.last_name = Set(data.last_name);
+            active.birth_year = Set(data.birth_year);
+        }
         active.club = Set(data.club);
-        active.birth_year = Set(data.birth_year);
         active.ttr = Set(data.ttr);
         active.gender = Set(data.gender);
         let player = active.save(&txn).await?.try_into_model()?;

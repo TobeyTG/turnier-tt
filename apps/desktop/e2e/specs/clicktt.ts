@@ -22,6 +22,11 @@ describe("click-TT import", () => {
     await goTo("/players");
     await expect($("button=click-TT importieren")).toBeDisplayed();
     await expect($("td*=Köhler")).toBeDisplayed();
+
+    const players = await invoke<{ id: number; last_name: string }[]>("get_players");
+    await goTo(`/players?player=${players.find((p) => p.last_name === "Köhler")!.id}`);
+    await expect($("p*=bleiben für den Export so")).toBeDisplayed();
+    await expect($('input[name="last_name"]')).toHaveAttribute("readonly");
   });
 
   it("writes the results back for click-TT", async () => {

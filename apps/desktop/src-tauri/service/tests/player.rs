@@ -17,6 +17,7 @@ fn data(name: &str) -> player::Model {
         start_number: None,
         paid: false,
         pin: None,
+        clicktt: false,
     }
 }
 
