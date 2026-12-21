@@ -67,6 +67,21 @@ describe("network", () => {
     expect((await invoke<Tournament>("get_tournament")).sync_token).toBe("geheim-123");
   });
 
+  it("goes back to its own data when the host stops", async () => {
+    await invoke("connect_host", { address: "127.0.0.1", code });
+    await expect($("span=Verbunden mit 127.0.0.1")).toBeDisplayed();
+    await goTo("/divisions");
+
+    await invoke("set_hosting", { hosting: false });
+    await expect($("div*=hat den Netzbetrieb beendet")).toBeDisplayed();
+    await expect(browser).toHaveUrl(expect.stringMatching(/\/$/));
+    await expect($("span=Verbunden mit 127.0.0.1")).not.toBeDisplayed();
+
+    await invoke("set_hosting", { hosting: true });
+    await goTo("/settings");
+    await expect($('[aria-label="Beitritts-Code"]')).toHaveText(code);
+  });
+
   it("keeps the code when hosting is switched off and on", async () => {
     const hosting = $("label=Andere Rechner verbinden lassen (Hauptrechner)");
     await hosting.click();

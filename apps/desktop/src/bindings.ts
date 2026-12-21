@@ -94,6 +94,7 @@ export const commands = {
 /** Events */
 export const events = {
 	changed: makeEvent<Changed, Changed>("changed"),
+	hostStopped: makeEvent<HostStopped, HostStopped>("host-stopped"),
 };
 
 /** Built-in Tauri events */
@@ -272,6 +273,11 @@ export type Group_Serialize = {
 	id: number,
 	name: string,
 	division_id: number,
+};
+
+/**  The host switched the network mode off: this computer works on its own data again. */
+export type HostStopped = {
+	host: string,
 };
 
 export type KoDrawMode = 

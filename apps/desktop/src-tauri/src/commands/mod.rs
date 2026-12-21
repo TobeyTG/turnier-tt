@@ -13,7 +13,10 @@ pub mod window;
 
 pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
     tauri_specta::Builder::new()
-        .events(tauri_specta::collect_events![crate::app_state::Changed])
+        .events(tauri_specta::collect_events![
+            crate::app_state::Changed,
+            crate::network::HostStopped
+        ])
         .commands(tauri_specta::collect_commands![
             player::delete_player_by_id,
             player::get_players,

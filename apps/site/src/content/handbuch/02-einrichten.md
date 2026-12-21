@@ -42,4 +42,6 @@ Oben rechts steht dann `Verbunden mit …`. Jede Änderung erscheint sofort auf 
 
 Drucken und Fenster wie die Anzeige bleiben am jeweiligen Rechner. Sichern, Wiederherstellen, Alle Daten löschen und der automatische Zetteldruck beim Aufruf gehen nur am Hauptrechner.
 
+Schaltet der Hauptrechner den Netzbetrieb aus, sagen die anderen Rechner Bescheid und gehen zurück zur Übersicht. Sie arbeiten dann wieder mit ihren eigenen Daten.
+
 Steht oben rot `Keine Verbindung zu …`, ist der Hauptrechner aus oder nicht erreichbar. Sobald er wieder da ist, verbindet sich der Rechner von selbst. Hallen-WLANs für Gäste lassen Geräte oft nicht miteinander sprechen. Nimm dann einen eigenen Router, einen Handy-Hotspot oder ein Netzwerkkabel.

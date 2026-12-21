@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { toast } from "sonner";
+import { events } from "@/bindings";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { CommandMenu } from "@/components/layout/CommandMenu";
@@ -36,8 +37,24 @@ function useUpdateNotice() {
   }, [navigate]);
 }
 
+/** The host switched the network mode off: back to this computer's own tournament, from the start. */
+function useHostStopped() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const unlisten = events.hostStopped.listen(({ payload }) => {
+      toast.info(`Der Hauptrechner ${payload.host} hat den Netzbetrieb beendet`, {
+        description: "Du arbeitest wieder mit den Daten dieses Rechners.",
+        duration: 15_000,
+      });
+      void navigate({ to: "/" });
+    });
+    return () => void unlisten.then((stop) => stop());
+  }, [navigate]);
+}
+
 function AppLayout() {
   useUpdateNotice();
+  useHostStopped();
   return (
     <TooltipProvider>
       <SidebarProvider>

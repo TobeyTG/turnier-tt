@@ -33,7 +33,7 @@ use tauri::ipc::{Invoke, InvokeBody, InvokeError};
 use tauri::{AppHandle, Manager, State};
 use tauri_specta::Event;
 use tokio::net::{TcpListener, TcpStream};
-use tokio::sync::mpsc;
+use tokio::sync::{mpsc, watch};
 use tokio_rustls::TlsAcceptor;
 use tokio_rustls::server::TlsStream;
 
@@ -85,7 +85,13 @@ struct Client {
 
 struct Hosting {
     tasks: [JoinHandle<()>; 2],
-    stopped: Arc<AtomicBool>,
+    stopped: watch::Sender<bool>,
+}
+
+/// The host switched the network mode off: this computer works on its own data again.
+#[derive(Serialize, Clone, specta::Type, tauri_specta::Event)]
+pub struct HostStopped {
+    pub host: String,
 }
 
 #[derive(Default)]
@@ -243,7 +249,7 @@ pub fn init(app: &AppHandle) {
 struct Server {
     app: AppHandle,
     code: Arc<String>,
-    stopped: Arc<AtomicBool>,
+    stopped: watch::Receiver<bool>,
     lockout: Arc<Lockout>,
 }
 
@@ -251,8 +257,11 @@ impl Server {
     fn authorize(&self, peer: &Peer, headers: &HeaderMap) -> Result<(), StatusCode> {
         let expected = format!("Bearer {}", self.code);
         let given = headers.get("authorization").and_then(|v| v.to_str().ok());
-        let right = !self.stopped.load(Ordering::Relaxed) && given == Some(expected.as_str());
-        self.lockout.admit(peer.0.ip(), right)
+        if *self.stopped.borrow() {
+            return Err(StatusCode::GONE);
+        }
+        self.lockout
+            .admit(peer.0.ip(), given == Some(expected.as_str()))
     }
 }
 
@@ -363,7 +372,7 @@ fn serve(app: &AppHandle, config: &Config) -> AppResult<Hosting> {
         }
     });
 
-    let stopped = Arc::new(AtomicBool::new(false));
+    let (stopped, stop_signal) = watch::channel(false);
     let router = Router::new()
         .route("/ping", get(ping))
         .route("/changes", get(changes))
@@ -371,7 +380,7 @@ fn serve(app: &AppHandle, config: &Config) -> AppResult<Hosting> {
         .with_state(Server {
             app: app.clone(),
             code: Arc::new(config.code.clone()),
-            stopped: Arc::clone(&stopped),
+            stopped: stop_signal,
             lockout: Arc::default(),
         });
     let serving = async_runtime::spawn(async move {
@@ -410,8 +419,13 @@ async fn changes(
 ) -> Result<Json<u64>, StatusCode> {
     server.authorize(&peer, &headers)?;
     let mut changes = server.app.state::<AppState>().changes.subscribe();
+    let mut stopped = server.stopped.clone();
     if *changes.borrow_and_update() == since {
-        let _ = tokio::time::timeout(Duration::from_secs(25), changes.changed()).await;
+        tokio::select! {
+            _ = changes.changed() => {}
+            _ = stopped.wait_for(|stopped| *stopped) => return Err(StatusCode::GONE),
+            _ = tokio::time::sleep(Duration::from_secs(25)) => {}
+        }
     }
     let current = *changes.borrow();
     Ok(Json(current))
@@ -692,6 +706,9 @@ async fn request<T: serde::de::DeserializeOwned>(
         reqwest::StatusCode::UNAUTHORIZED => Err(AppError::Invalid(
             "Der Hauptrechner nimmt diesen Code nicht an.".into(),
         )),
+        reqwest::StatusCode::GONE => Err(AppError::NotFound(
+            "Der Hauptrechner hat den Netzbetrieb beendet.".into(),
+        )),
         reqwest::StatusCode::TOO_MANY_REQUESTS => Err(AppError::Invalid(
             "Zu viele falsche Codes. Bitte in einer Minute noch einmal versuchen.".into(),
         )),
@@ -729,6 +746,15 @@ fn follow(app: &AppHandle, remote: Remote) -> AppResult<Client> {
                         let _ = Changed.emit(&app);
                     }
                 }
+                Err(AppError::NotFound(_)) => {
+                    if forget_host(&app, Some(&stop)) {
+                        let _ = HostStopped {
+                            host: remote.address.clone(),
+                        }
+                        .emit(&app);
+                    }
+                    break;
+                }
                 Err(err) => {
                     eprintln!("{err}");
                     if connected.swap(false, Ordering::Relaxed) {
@@ -759,7 +785,7 @@ pub async fn set_hosting(
     {
         let mut inner = network.inner.lock().unwrap();
         if let Some(old) = inner.hosting.take() {
-            old.stopped.store(true, Ordering::Relaxed);
+            old.stopped.send_replace(true);
             old.tasks.iter().for_each(JoinHandle::abort);
         }
         if inner.config.code.is_empty() {
@@ -772,6 +798,7 @@ pub async fn set_hosting(
         inner.config.hosting = hosting;
     }
     network.save(&app);
+    let _ = Changed.emit(&app);
     Ok(network.status())
 }
 
@@ -815,16 +842,27 @@ pub async fn disconnect_host(
     app: AppHandle,
     network: State<'_, Network>,
 ) -> AppResult<NetworkStatus> {
+    forget_host(&app, None);
+    Ok(network.status())
+}
+
+/// Stops following the host, or only if `only` is still the current connection. True if it stopped one.
+fn forget_host(app: &AppHandle, only: Option<&Arc<AtomicBool>>) -> bool {
+    let network = app.state::<Network>();
     {
         let mut inner = network.inner.lock().unwrap();
+        let current = inner.client.as_ref().map(|c| &c.stop);
+        if only.is_some_and(|only| current.is_none_or(|c| !Arc::ptr_eq(c, only))) {
+            return false;
+        }
         if let Some(old) = inner.client.take() {
             old.stop.store(true, Ordering::Relaxed);
         }
         inner.config.host = None;
     }
-    network.save(&app);
-    let _ = Changed.emit(&app);
-    Ok(network.status())
+    network.save(app);
+    let _ = Changed.emit(app);
+    true
 }
 
 #[cfg(test)]
