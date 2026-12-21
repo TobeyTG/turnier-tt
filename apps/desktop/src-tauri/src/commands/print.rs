@@ -17,7 +17,7 @@ async fn run(command: Command) -> AppResult<String> {
         Ok(String::from_utf8_lossy(&output.stdout).into_owned())
     } else {
         Err(AppError::Print(
-            String::from_utf8_lossy(&output.stderr).into_owned(),
+            String::from_utf8_lossy(&output.stderr).trim().to_string(),
         ))
     }
 }
@@ -58,21 +58,28 @@ fn parse_printers(json: &str) -> AppResult<Vec<PrinterInfo>> {
     }
 }
 
-/// `lpstat -p -d` in the C locale: `printer NAME is idle.`, `printer NAME disabled since …`,
+/// `destinations` from `lpstat -e`: every printer, also the ones CUPS found on the network by itself.
+/// `status` from `lpstat -p -d` in the C locale: `printer NAME disabled since …`,
 /// `system default destination: NAME`. CUPS names have no spaces.
-fn parse_lpstat(text: &str) -> Vec<PrinterInfo> {
-    let default = text
+fn parse_lpstat(destinations: &str, status: &str) -> Vec<PrinterInfo> {
+    let default = status
         .lines()
         .find_map(|line| line.strip_prefix("system default destination: "))
         .map(str::trim);
-    text.lines()
-        .filter_map(|line| {
-            let (name, state) = line.strip_prefix("printer ")?.split_once(' ')?;
-            Some(PrinterInfo {
-                name: name.to_string(),
-                default: default == Some(name),
-                offline: state.starts_with("disabled"),
-            })
+    let disabled: Vec<&str> = status
+        .lines()
+        .filter_map(|line| line.strip_prefix("printer ")?.split_once(' '))
+        .filter(|(_, state)| state.starts_with("disabled"))
+        .map(|(name, _)| name)
+        .collect();
+    destinations
+        .lines()
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+        .map(|name| PrinterInfo {
+            name: name.to_string(),
+            default: default == Some(name),
+            offline: disabled.contains(&name),
         })
         .collect()
 }
@@ -88,15 +95,21 @@ pub async fn get_printers(state: State<'_, AppState>) -> AppResult<Printers> {
         parse_printers(&run(command).await?)?
     } else {
         // No printers or no running CUPS server is a failing lpstat too: that is an empty list.
-        let command = state
-            .app
-            .shell()
-            .command("lpstat")
-            .args(["-p", "-d"])
-            .env("LC_ALL", "C");
-        match command.output().await {
-            Ok(output) => parse_lpstat(&String::from_utf8_lossy(&output.stdout)),
-            Err(_) => {
+        let lpstat = |args: &'static [&'static str]| {
+            state
+                .app
+                .shell()
+                .command("lpstat")
+                .args(args)
+                .env("LC_ALL", "C")
+                .output()
+        };
+        match (lpstat(&["-e"]).await, lpstat(&["-p", "-d"]).await) {
+            (Ok(destinations), Ok(status)) => parse_lpstat(
+                &String::from_utf8_lossy(&destinations.stdout),
+                &String::from_utf8_lossy(&status.stdout),
+            ),
+            _ => {
                 return Ok(Printers {
                     supported: false,
                     printers: Vec::new(),
@@ -206,25 +219,16 @@ mod tests {
 
     #[test]
     fn reads_the_cups_printers() {
-        let text = "printer Brother_HL is idle.  enabled since Sat Dec 20 10:00:00 2026\n\
-                    printer Buero disabled since Sat Dec 20 09:00:00 2026 -\n\
-                    \tPaused\n\
-                    system default destination: Brother_HL\n";
-        assert_eq!(
-            parse_lpstat(text),
-            [
-                PrinterInfo {
-                    name: "Brother_HL".into(),
-                    default: true,
-                    offline: false
-                },
-                PrinterInfo {
-                    name: "Buero".into(),
-                    default: false,
-                    offline: true
-                },
-            ]
-        );
-        assert!(parse_lpstat("lpstat: No destinations added.\n").is_empty());
+        let destinations = "Brother_HL\nBuero\nNetzwerkdrucker\n";
+        let status = "printer Brother_HL is idle.  enabled since Sat Dec 20 10:00:00 2026\n\
+                      printer Buero disabled since Sat Dec 20 09:00:00 2026 -\n\
+                      \tPaused\n\
+                      system default destination: Brother_HL\n";
+        let printers = parse_lpstat(destinations, status);
+        assert_eq!(printers.len(), 3);
+        assert!(printers[0].default && !printers[0].offline);
+        assert!(printers[1].offline);
+        assert!(!printers[2].default && !printers[2].offline);
+        assert!(parse_lpstat("", "lpstat: No destinations added.\n").is_empty());
     }
 }
