@@ -85,7 +85,7 @@ export function TournamentForm({ tournament }: { tournament: Tournament }) {
       <Card>
         <CardHeader>
           <CardTitle>Drucken</CardTitle>
-          <CardDescription>Schiedsrichterzettel ohne Druckdialog, nur unter Windows.</CardDescription>
+          <CardDescription>Schiedsrichterzettel ohne Druckdialog.</CardDescription>
         </CardHeader>
         <PrinterSettings control={control} testPrint={() => testPrint.mutate()} testing={testPrint.isPending} />
       </Card>
@@ -132,7 +132,8 @@ function PrinterSettings({
     return (
       <CardContent>
         <p className="text-sm text-muted-foreground">
-          Auf diesem System öffnen sich Schiedsrichterzettel im Druckdialog. Direkt drucken geht nur unter Windows.
+          Auf diesem Rechner ist kein Drucksystem (CUPS) installiert. Schiedsrichterzettel öffnen sich deshalb im
+          Druckdialog.
         </p>
       </CardContent>
     );

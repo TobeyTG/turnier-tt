@@ -20,7 +20,7 @@ interface TableCardProps {
 export function TableCard({ number, match, locked, printer, onToggleLock, onOpen }: TableCardProps) {
   const { setNodeRef, isOver } = useDroppable({ id: `table-${number}`, disabled: locked || !!match });
   const release = useMutation({ mutationFn: (matchId: number) => commands.assignTable(matchId, null) });
-  // Without a printer set up (it is Windows only), the sheet opens to print through the system dialog.
+  // Without a printer set up, the sheet opens to print through the system dialog.
   const reprint = useMutation({
     mutationFn: (matchId: number) =>
       printer

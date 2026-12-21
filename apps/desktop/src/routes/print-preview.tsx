@@ -53,8 +53,8 @@ function PrintPreview() {
       <section className="mb-12">
         <h2 className="mb-1 font-heading text-lg font-semibold">Schiedsrichterzettel</h2>
         <p className="mb-4 text-sm text-muted-foreground">
-          Das Format gilt für diesen Rechner. Der Druck bei Aufruf am Tisch (Windows) nutzt immer einen eigenen
-          A6-Zettel; den zeigt der Testdruck in den Einstellungen.
+          Das Format gilt für diesen Rechner. Der Druck bei Aufruf am Tisch nutzt immer einen eigenen A6-Zettel; den
+          zeigt der Testdruck in den Einstellungen.
         </p>
         <div className="flex flex-wrap items-start gap-8">
           {(Object.keys(sheetFormats) as SheetFormat[]).map((key) => {

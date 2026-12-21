@@ -17,9 +17,9 @@ lead: "Einmal vor dem Turnier: Name, Ort und wie viele Tische in der Halle stehe
 
 ### Drucken
 
-Unter Windows druckt Turnier-TT Schiedsrichterzettel direkt auf einen Drucker, ohne Druckdialog. Wähle den **Drucker** aus und prüfe ihn mit `Testseite drucken`. Der Windows-Standarddrucker steht oben und ist mit „(Standard)“ markiert.
+Turnier-TT druckt Schiedsrichterzettel direkt auf einen Drucker, ohne Druckdialog, unter Windows, macOS und Linux. Wähle den **Drucker** aus und prüfe ihn mit `Testseite drucken`. Der Standarddrucker des Systems steht oben und ist mit „(Standard)“ markiert.
 
-Hast du gerade einen Drucker eingeschaltet oder eingesteckt, hole ihn mit dem Pfeil neben der Liste dazu. Ist der gewählte Drucker offline oder nicht mehr installiert, steht das rot darunter. Auf macOS und Linux öffnen sich Zettel immer im Druckdialog.
+Hast du gerade einen Drucker eingeschaltet oder eingesteckt, hole ihn mit dem Pfeil neben der Liste dazu. Ist der gewählte Drucker offline oder nicht mehr installiert, steht das rot darunter. Unter Linux braucht der direkte Druck das Drucksystem CUPS, das fast jede Distribution mitbringt. Fehlt es, steht das in den Einstellungen, und Zettel öffnen sich im Druckdialog.
 
 Ist `Zettel beim Aufruf an den Tisch drucken` eingeschaltet, kommt der Zettel automatisch, sobald du ein Spiel an einen Tisch ziehst. Auf anderen Systemen druckst du Zettel über die Druckansicht. Das Zettelformat und eine Druckvorschau mit allen Ausdrucken findest du unter **Druck** (siehe Kapitel 9).
 

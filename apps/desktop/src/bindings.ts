@@ -79,7 +79,6 @@ export const commands = {
 	createOrUpdateTournament: (tournament: Tournament_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("create_or_update_tournament", { tournament }, options),
 	getTournament: (options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("get_tournament", undefined, options),
 	createWindow: (url: string, label: string, title: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("create_window", { url, label, title }, options),
-	/** The printers Windows knows, the default one first. */
 	getPrinters: (options?: InvokeOptions) => __TAURI_INVOKE<Printers_Serialize>("get_printers", undefined, options),
 	/** Prints the match's A6 score sheet without a dialog. In the network mode on the host. */
 	printMatchSheet: (id: number, printer: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("print_match_sheet", { id, printer }, options),
@@ -545,13 +544,13 @@ export type PrinterInfo_Serialize = {
 export type Printers = Printers_Serialize | Printers_Deserialize;
 
 export type Printers_Deserialize = {
-	/**  Printing without a dialog works here (Windows only). */
+	/**  Printing without a dialog works here: always on Windows, elsewhere with CUPS installed. */
 	supported: boolean,
 	printers: PrinterInfo_Deserialize[],
 };
 
 export type Printers_Serialize = {
-	/**  Printing without a dialog works here (Windows only). */
+	/**  Printing without a dialog works here: always on Windows, elsewhere with CUPS installed. */
 	supported: boolean,
 	printers: PrinterInfo_Serialize[],
 };

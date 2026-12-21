@@ -1,7 +1,7 @@
 use crate::error::{AppError, AppResult};
 use std::path::PathBuf;
 
-/// SumatraPDF 3.4.6 (GPLv3, see licenses/SumatraPDF) prints a PDF without a dialog. Windows only.
+/// SumatraPDF 3.4.6 (GPLv3, see licenses/SumatraPDF) prints a PDF without a dialog on Windows.
 #[cfg(windows)]
 const SUMATRA: &[u8] = include_bytes!("bin/sm");
 #[cfg(not(windows))]

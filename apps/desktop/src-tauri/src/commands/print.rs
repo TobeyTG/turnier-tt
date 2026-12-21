@@ -7,16 +7,6 @@ use tauri::State;
 use tauri_plugin_shell::ShellExt;
 use tauri_plugin_shell::process::Command;
 
-fn ensure_windows() -> AppResult<()> {
-    if cfg!(windows) {
-        Ok(())
-    } else {
-        Err(AppError::Print(
-            "Direkt drucken geht nur unter Windows".into(),
-        ))
-    }
-}
-
 /// Runs a program directly, without a shell in between, so names with spaces or quotes stay whole.
 async fn run(command: Command) -> AppResult<String> {
     let output = command
@@ -34,7 +24,7 @@ async fn run(command: Command) -> AppResult<String> {
 
 #[derive(Serialize, specta::Type)]
 pub struct Printers {
-    /// Printing without a dialog works here (Windows only).
+    /// Printing without a dialog works here: always on Windows, elsewhere with CUPS installed.
     supported: bool,
     printers: Vec<PrinterInfo>,
 }
@@ -68,21 +58,52 @@ fn parse_printers(json: &str) -> AppResult<Vec<PrinterInfo>> {
     }
 }
 
-/// The printers Windows knows, the default one first.
+/// `lpstat -p -d` in the C locale: `printer NAME is idle.`, `printer NAME disabled since …`,
+/// `system default destination: NAME`. CUPS names have no spaces.
+fn parse_lpstat(text: &str) -> Vec<PrinterInfo> {
+    let default = text
+        .lines()
+        .find_map(|line| line.strip_prefix("system default destination: "))
+        .map(str::trim);
+    text.lines()
+        .filter_map(|line| {
+            let (name, state) = line.strip_prefix("printer ")?.split_once(' ')?;
+            Some(PrinterInfo {
+                name: name.to_string(),
+                default: default == Some(name),
+                offline: state.starts_with("disabled"),
+            })
+        })
+        .collect()
+}
+
 #[tauri::command]
 pub async fn get_printers(state: State<'_, AppState>) -> AppResult<Printers> {
-    if !cfg!(windows) {
-        return Ok(Printers {
-            supported: false,
-            printers: Vec::new(),
-        });
-    }
-    let command = state.app.shell().command("powershell").args([
-        "-NoProfile",
-        "-Command",
-        "ConvertTo-Json -Compress -InputObject @(Get-CimInstance Win32_Printer | Select-Object Name, Default, WorkOffline)",
-    ]);
-    let mut printers = parse_printers(&run(command).await?)?;
+    let mut printers = if cfg!(windows) {
+        let command = state.app.shell().command("powershell").args([
+            "-NoProfile",
+            "-Command",
+            "ConvertTo-Json -Compress -InputObject @(Get-CimInstance Win32_Printer | Select-Object Name, Default, WorkOffline)",
+        ]);
+        parse_printers(&run(command).await?)?
+    } else {
+        // No printers or no running CUPS server is a failing lpstat too: that is an empty list.
+        let command = state
+            .app
+            .shell()
+            .command("lpstat")
+            .args(["-p", "-d"])
+            .env("LC_ALL", "C");
+        match command.output().await {
+            Ok(output) => parse_lpstat(&String::from_utf8_lossy(&output.stdout)),
+            Err(_) => {
+                return Ok(Printers {
+                    supported: false,
+                    printers: Vec::new(),
+                });
+            }
+        }
+    };
     printers.sort_by(|a, b| b.default.cmp(&a.default).then_with(|| a.name.cmp(&b.name)));
     Ok(Printers {
         supported: true,
@@ -90,8 +111,45 @@ pub async fn get_printers(state: State<'_, AppState>) -> AppResult<Printers> {
     })
 }
 
-/// Prints on the paper in the printer, unscaled: the A6 sheet lands in a corner of A4.
+/// Prints on the paper in the printer, unscaled: the A6 sheet lands on A4 as it is.
 async fn print_pdf(state: &AppState, path: &str, printer: &str) -> AppResult<()> {
+    let result = if cfg!(windows) {
+        print_with_sumatra(state, path, printer).await
+    } else {
+        print_with_cups(state, path, printer).await
+    };
+    let _ = std::fs::remove_file(path);
+    result
+}
+
+/// `lp` hands the file to the spooler before it returns, so it may be deleted right after.
+async fn print_with_cups(state: &AppState, path: &str, printer: &str) -> AppResult<()> {
+    let mut args = Vec::new();
+    if !printer.is_empty() {
+        args.extend(["-d", printer]);
+    }
+    args.extend([
+        "-n",
+        "1",
+        "-o",
+        "print-scaling=none",
+        "-o",
+        "sides=one-sided",
+        "-o",
+        "orientation-requested=3",
+        "--",
+        path,
+    ]);
+    let command = state
+        .app
+        .shell()
+        .command("lp")
+        .args(args)
+        .env("LC_ALL", "C");
+    run(command).await.map(|_| ())
+}
+
+async fn print_with_sumatra(state: &AppState, path: &str, printer: &str) -> AppResult<()> {
     let target = if printer.is_empty() {
         vec!["-print-to-default".to_string()]
     } else {
@@ -108,9 +166,7 @@ async fn print_pdf(state: &AppState, path: &str, printer: &str) -> AppResult<()>
             "-silent",
             path,
         ]);
-    let result = run(command).await;
-    let _ = std::fs::remove_file(path);
-    result.map(|_| ())
+    run(command).await.map(|_| ())
 }
 
 /// Prints the match's A6 score sheet without a dialog. In the network mode on the host.
@@ -120,7 +176,6 @@ pub async fn print_match_sheet(
     id: i32,
     printer: String,
 ) -> AppResult<()> {
-    ensure_windows()?;
     let details = MatchService::get_match_by_id(&state.db, id).await?;
     let path = generate_match_pdf(details).map_err(|err| AppError::Print(err.to_string()))?;
     print_pdf(&state, &path, &printer).await
@@ -128,7 +183,6 @@ pub async fn print_match_sheet(
 
 #[tauri::command]
 pub async fn print_test_sheet(state: State<'_, AppState>, printer: String) -> AppResult<()> {
-    ensure_windows()?;
     let path = generate_test_pdf().map_err(|err| AppError::Print(err.to_string()))?;
     print_pdf(&state, &path, &printer).await
 }
@@ -148,5 +202,29 @@ mod tests {
         assert_eq!(parse_printers(one).unwrap()[0].name, "Brother HL");
         assert!(parse_printers("").unwrap().is_empty());
         assert!(parse_printers("Get-CimInstance : Zugriff verweigert").is_err());
+    }
+
+    #[test]
+    fn reads_the_cups_printers() {
+        let text = "printer Brother_HL is idle.  enabled since Sat Dec 20 10:00:00 2026\n\
+                    printer Buero disabled since Sat Dec 20 09:00:00 2026 -\n\
+                    \tPaused\n\
+                    system default destination: Brother_HL\n";
+        assert_eq!(
+            parse_lpstat(text),
+            [
+                PrinterInfo {
+                    name: "Brother_HL".into(),
+                    default: true,
+                    offline: false
+                },
+                PrinterInfo {
+                    name: "Buero".into(),
+                    default: false,
+                    offline: true
+                },
+            ]
+        );
+        assert!(parse_lpstat("lpstat: No destinations added.\n").is_empty());
     }
 }
