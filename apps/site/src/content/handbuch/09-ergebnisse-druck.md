@@ -44,4 +44,4 @@ Im Zettelfenster lässt sich das Format auch direkt oben neben `Drucken` umstell
 
 ## Live-Ergebnisse
 
-Mit **Turnier-TT Live** erscheinen Gruppen, KO-Bäume und Ergebnisse auf einer Webseite. Schalte in den Einstellungen `Ergebnisse live übertragen` ein und trage den **Zugangsschlüssel** ein, den du für dein Turnier bekommen hast. Ohne Schlüssel lehnt der Server die Übertragung ab. Ab dann geht jede Änderung automatisch raus. Unten in der Seitenleiste steht, ob die Übertragung läuft.
+Mit **Turnier-TT Live** erscheinen Gruppen, KO-Bäume und Ergebnisse auf einer Webseite, dazu oben auf der Turnierseite, wer gerade an welchem Tisch spielt. Schalte in den Einstellungen `Ergebnisse live übertragen` ein und trage den **Zugangsschlüssel** ein, den du für dein Turnier bekommen hast. Ohne Schlüssel lehnt der Server die Übertragung ab. Ab dann geht jede Änderung automatisch raus. Unten in der Seitenleiste steht, ob die Übertragung läuft.

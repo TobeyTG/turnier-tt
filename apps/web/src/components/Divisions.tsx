@@ -3,6 +3,7 @@
 import { fetchDivisions, getTournament } from "@/backend/server";
 import { useQuery } from "@tanstack/react-query";
 import { Empty, LinkList, Loading, NotFound, PageHeader } from "@/components/Page";
+import RunningMatches from "@/components/RunningMatches";
 
 export default function Divisions({ id }: { id: string }) {
   const divisionsQuery = useQuery({
@@ -22,6 +23,8 @@ export default function Divisions({ id }: { id: string }) {
   return (
     <>
       <PageHeader title={tournament.name} description={tournament.place} />
+      <RunningMatches tournamentId={id} />
+      <h2 className="mb-3 font-heading text-lg font-semibold">Spielklassen</h2>
       {divisions.length ? (
         <LinkList
           items={divisions.map((division) => ({

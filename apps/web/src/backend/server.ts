@@ -10,7 +10,7 @@ import {
   playerTable,
   tournamentTable,
 } from "@/db/schema";
-import { eq, and } from "drizzle-orm";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
 const db = drizzle(process.env.DATABASE_URL!);
 
 export async function fetchDivisions(tournament_id: string) {
@@ -152,4 +152,26 @@ export async function getKoMatchesByDivisionID(division_id: string) {
   );
 
   return matchData;
+}
+
+/** Matches being played right now: called to a table and not finished, with players and class. */
+export async function getRunningMatches(tournament_id: string) {
+  const rows = await db
+    .select({ match: matchTable, division: divisionTable })
+    .from(matchTable)
+    .innerJoin(divisionTable, eq(matchTable.division_id, divisionTable.id))
+    .where(
+      and(eq(divisionTable.tournament_id, tournament_id), eq(matchTable.done, false), isNotNull(matchTable.table_name)),
+    );
+  const ids = rows.flatMap(({ match }) => [match.player1, match.player2]).filter((id): id is string => !!id);
+  const players = ids.length ? await db.select().from(playerTable).where(inArray(playerTable.id, ids)) : [];
+  const byId = new Map(players.map((player) => [player.id, player]));
+  return rows
+    .map(({ match, division }) => ({
+      table: match.table_name!,
+      division: division.name,
+      player1: match.player1 ? byId.get(match.player1) : undefined,
+      player2: match.player2 ? byId.get(match.player2) : undefined,
+    }))
+    .toSorted((a, b) => a.table.localeCompare(b.table, "de", { numeric: true }));
 }
