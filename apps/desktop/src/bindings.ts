@@ -10,6 +10,9 @@ export const commands = {
 	getPlayers: (options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize[]>("get_players", undefined, options),
 	savePlayer: (id: number | null, player: Player_Deserialize, divisionIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize>("save_player", { id, player, divisionIds }, options),
 	importPlayers: (rows: PlayerImport_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<number>("import_players", { rows }, options),
+	/** Players who are not in the Spielklasse yet, with the reason if they may not join. */
+	getCandidates: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Candidate_Serialize[]>("get_candidates", { divisionId }, options),
+	enrollPlayers: (divisionId: number, playerIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<number>("enroll_players", { divisionId, playerIds }, options),
 	/** Numbers the players without a start number; returns how many got one. */
 	assignStartNumbers: (options?: InvokeOptions) => __TAURI_INVOKE<number>("assign_start_numbers", undefined, options),
 	/** The cash desk: players paid, or their payment is cancelled. */
@@ -124,6 +127,21 @@ export const tauriEvents = {
 
 /* Types */
 export type AppError = { kind: "NotFound"; message: string } | { kind: "Database"; message: string } | { kind: "Print"; message: string } | { kind: "Invalid"; message: string };
+
+/**  A player not yet in a Spielklasse; `reason` says why they may not join, if they may not. */
+export type Candidate = Candidate_Serialize | Candidate_Deserialize;
+
+/**  A player not yet in a Spielklasse; `reason` says why they may not join, if they may not. */
+export type Candidate_Deserialize = {
+	player: Player_Deserialize,
+	reason?: string | null,
+};
+
+/**  A player not yet in a Spielklasse; `reason` says why they may not join, if they may not. */
+export type Candidate_Serialize = {
+	player: Player_Serialize,
+	reason: string | null,
+};
 
 export type Changed = null;
 

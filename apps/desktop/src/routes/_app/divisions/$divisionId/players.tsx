@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Toggle } from "@/components/ui/toggle";
 import { EyeOff } from "lucide-react";
 import { PartnerCell } from "@/features/doubles/PartnerCell";
+import { AddPlayersDialog } from "@/features/players/AddPlayersDialog";
 import { divisionQuery, participantsQuery } from "@/queries";
 import { playerName } from "@/utils/format";
 
@@ -152,7 +153,7 @@ function Participants() {
       getRowId={(p) => String(p.player.id)}
       search={q}
       onSearchChange={(value) => navigate({ search: (s) => ({ ...s, q: value || undefined }), replace: true })}
-      emptyText="Noch keine Teilnehmer – Spieler unter „Spieler“ dieser Klasse zuordnen"
+      emptyText="Noch keine Teilnehmer – über „Spieler hinzufügen“ melden"
       toolbar={
         <div className="ml-auto flex items-center gap-2">
           {unpaired.length > 0 && <Badge variant="outline">{unpaired.length} ohne Partner</Badge>}
@@ -175,6 +176,7 @@ function Participants() {
           <Button variant="outline" onClick={() => seed.mutate()} disabled={seed.isPending}>
             Nach TTR setzen
           </Button>
+          <AddPlayersDialog divisionId={divisionId} divisionName={division.name} />
         </div>
       }
     />

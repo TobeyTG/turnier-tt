@@ -16,6 +16,15 @@ Die Kasse listet jede Meldung mit dem Startgeld ihrer Klasse. Oben steht, wie vi
 
 Im Reiter `Teilnehmer` einer Spielklasse bereitest du die Auslosung vor.
 
+Um schon angelegte Spieler auf einmal zu melden, klicke auf `Spieler hinzufügen`:
+
+1. Suche nach Name oder Verein und hake die Spieler an. `Alle passenden` hakt alle angezeigten an, die in die Klasse passen.
+2. Klicke auf `Hinzufügen`. Der Knopf zeigt, wie viele es sind.
+
+Wer schon gemeldet ist, steht nicht in der Liste. Wer nicht passt, ist ausgegraut, mit dem Grund, zum Beispiel „TTR 1800 (höchstens 1500)“.
+
+> **Hinweis** Sind die Gruppen schon ausgelost, stehen neue Spieler in keiner Gruppe, bis du sie einer zuordnest. Der Dialog weist darauf hin.
+
 | Spalte, Knopf      | Wofür                                                                                                                                               |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Anwesend           | Nur anwesende Spieler kommen in die Auslosung. Wer kassiert wurde, ist schon angehakt.                                                              |

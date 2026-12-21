@@ -1,7 +1,7 @@
 use crate::app_state::AppState;
 use crate::error::AppResult;
 use ::entity::player;
-use service::{PlayerDivisionService, PlayerImport, PlayerService};
+use service::{Candidate, PlayerDivisionService, PlayerImport, PlayerService};
 use tauri::State;
 
 #[tauri::command]
@@ -19,6 +19,26 @@ pub async fn save_player(
     let player = PlayerService::save(&state.db, id, player, division_ids).await?;
     state.changed();
     Ok(player)
+}
+
+/// Players who are not in the Spielklasse yet, with the reason if they may not join.
+#[tauri::command]
+pub async fn get_candidates(
+    state: State<'_, AppState>,
+    division_id: i32,
+) -> AppResult<Vec<Candidate>> {
+    Ok(PlayerService::candidates(&state.db, division_id).await?)
+}
+
+#[tauri::command]
+pub async fn enroll_players(
+    state: State<'_, AppState>,
+    division_id: i32,
+    player_ids: Vec<i32>,
+) -> AppResult<u32> {
+    let count = PlayerService::enroll_all(&state.db, division_id, player_ids).await?;
+    state.changed();
+    Ok(count as u32)
 }
 
 #[tauri::command]

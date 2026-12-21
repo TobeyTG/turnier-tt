@@ -19,6 +19,8 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             player::get_players,
             player::save_player,
             player::import_players,
+            player::get_candidates,
+            player::enroll_players,
             player::assign_start_numbers,
             player::set_paid,
             player::get_players_by_division_id,

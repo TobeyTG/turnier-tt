@@ -105,7 +105,7 @@ More detail on MKTT functions will be added as it comes in.
 
 | MKTT                                                                          | Turnier-TT | Notes                                                                                |
 | ----------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------ |
-| Score sheet on call, several formats                                          | 🟡         | One format, Windows only                                                             |
+| Score sheet on call, several formats                                          | 🟡         | 2× A5, 4× A6 or 1× A6 per computer; printing on call Windows only, fixed A6          |
 | Print score sheets in advance: per group, per round, all unprinted (KO)       | 🟡         | "Zettel" per Spielklasse: open matches not printed yet, or all                       |
 | Mark printed sheets, reprint from context menu                                | ✅         | Printing marks them; tables reprint from their menu                                  |
 | Group table printout (portrait ≤ 9 players, landscape ≥ 10), group match plan | 🟡         | "Drucken" per Spielklasse: tables with match plan and results; no orientation switch |

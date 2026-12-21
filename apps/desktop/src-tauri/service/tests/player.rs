@@ -316,3 +316,61 @@ async fn a_player_in_the_ko_cannot_be_deleted_or_unregistered() {
     );
     assert_eq!(entries(&db, ids[0]).await.len(), 1);
 }
+
+#[tokio::test]
+async fn several_players_join_a_class_at_once_and_misfits_say_why() {
+    let db = db().await;
+    let division = add_division(&db, None).await;
+    let mut limits: ::entity::division::ActiveModel =
+        ::entity::division::Entity::find_by_id(division)
+            .one(&db)
+            .await
+            .unwrap()
+            .unwrap()
+            .into();
+    limits.ttr_until = Set(Some(1600));
+    limits.update(&db).await.unwrap();
+
+    let entered = PlayerService::save(&db, None, data("Anna"), vec![division])
+        .await
+        .unwrap();
+    let ben = PlayerService::save(&db, None, data("Ben"), vec![])
+        .await
+        .unwrap();
+    let cleo = PlayerService::save(&db, None, data("Cleo"), vec![])
+        .await
+        .unwrap();
+    let strong = player::Model {
+        ttr: 1900,
+        ..data("Dora")
+    };
+    let dora = PlayerService::save(&db, None, strong, vec![])
+        .await
+        .unwrap();
+
+    let candidates = PlayerService::candidates(&db, division).await.unwrap();
+    let names: Vec<_> = candidates
+        .iter()
+        .map(|c| c.player.first_name.as_str())
+        .collect();
+    assert_eq!(names, ["Ben", "Cleo", "Dora"], "Anna is in already");
+    assert_eq!(candidates[0].reason, None);
+    assert_eq!(
+        candidates[2].reason.as_deref(),
+        Some("TTR 1900 (höchstens 1600)")
+    );
+
+    // One misfit fails the whole batch.
+    let err = PlayerService::enroll_all(&db, division, vec![ben.id, dora.id])
+        .await
+        .unwrap_err();
+    assert!(err.to_string().contains("passt nicht"), "{err}");
+    assert!(entries(&db, ben.id).await.is_empty());
+
+    let added = PlayerService::enroll_all(&db, division, vec![ben.id, cleo.id])
+        .await
+        .unwrap();
+    assert_eq!(added, 2);
+    assert_eq!(entries(&db, cleo.id).await.len(), 1);
+    assert_eq!(entries(&db, entered.id).await.len(), 1);
+}

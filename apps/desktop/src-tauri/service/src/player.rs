@@ -1,12 +1,19 @@
 use ::entity::{division, group, group_player, r#match, player, player_division};
 use sea_orm::*;
-use serde::Deserialize;
-use std::collections::HashMap;
+use serde::{Deserialize, Serialize};
+use std::collections::{HashMap, HashSet};
 
 #[derive(Clone, Debug, Deserialize, specta::Type)]
 pub struct PlayerImport {
     pub player: player::Model,
     pub division: String,
+}
+
+/// A player not yet in a Spielklasse; `reason` says why they may not join, if they may not.
+#[derive(Clone, Debug, Serialize, specta::Type)]
+pub struct Candidate {
+    pub player: player::Model,
+    pub reason: Option<String>,
 }
 
 pub struct PlayerService;
@@ -153,6 +160,57 @@ impl PlayerService {
         }
         txn.commit().await?;
         Ok(count)
+    }
+
+    /// Everyone who could still be added to the Spielklasse, by name; partners count as entered.
+    pub async fn candidates(
+        db: &DatabaseConnection,
+        division_id: i32,
+    ) -> Result<Vec<Candidate>, DbErr> {
+        let division = division::Entity::find_by_id(division_id)
+            .one(db)
+            .await?
+            .ok_or_else(|| {
+                DbErr::RecordNotFound(format!("No division found with id: {division_id}"))
+            })?;
+        let entered: HashSet<i32> = player_division::Entity::find()
+            .filter(player_division::Column::DivisionId.eq(division_id))
+            .all(db)
+            .await?
+            .into_iter()
+            .flat_map(|entry| [Some(entry.player_id), entry.partner_id])
+            .flatten()
+            .collect();
+        Ok(player::Entity::find()
+            .order_by_asc(player::Column::LastName)
+            .order_by_asc(player::Column::FirstName)
+            .all(db)
+            .await?
+            .into_iter()
+            .filter(|player| !entered.contains(&player.id))
+            .map(|player| Candidate {
+                reason: outside_limits(&division, &player),
+                player,
+            })
+            .collect())
+    }
+
+    /// Registers several players for one Spielklasse; all or none.
+    pub async fn enroll_all(
+        db: &DatabaseConnection,
+        division_id: i32,
+        player_ids: Vec<i32>,
+    ) -> Result<usize, DbErr> {
+        let txn = db.begin().await?;
+        for id in &player_ids {
+            let player = player::Entity::find_by_id(*id)
+                .one(&txn)
+                .await?
+                .ok_or_else(|| DbErr::RecordNotFound(format!("No player found with id: {id}")))?;
+            enroll(&txn, &player, division_id).await?;
+        }
+        txn.commit().await?;
+        Ok(player_ids.len())
     }
 
     /// The cash desk: a player paid (or the payment is cancelled). Paying marks them present in
