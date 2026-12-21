@@ -31,9 +31,12 @@ Klicke zum Schluss auf `Speichern`.
 
 Mehrere Rechner im selben Netz können an einem Turnier arbeiten, z. B. die Turnierleitung und ein zweiter Platz für die Ergebniseingabe. Die Daten liegen auf einem Rechner, dem **Hauptrechner**. Die anderen zeigen und ändern dessen Turnier.
 
-1. Am Hauptrechner unter **Netzbetrieb** `Andere Rechner verbinden lassen` einschalten. Darunter stehen **Adresse** und **Code**.
-2. Windows fragt beim ersten Mal, ob Turnier-TT im Netzwerk erreichbar sein darf. Erlaube es für **private Netzwerke**.
+1. Am Hauptrechner unter **Netzbetrieb** `Andere Rechner verbinden lassen` einschalten. Darunter stehen **Adresse**, **Code** und **Prüfzeichen**.
+2. Windows fragt beim ersten Mal, ob Turnier-TT im Netzwerk erreichbar sein darf. Erlaube es nur für **private Netzwerke**.
 3. Am anderen Rechner unter **Netzbetrieb** Adresse und Code eingeben und `Verbinden` klicken.
+4. Vergleiche das Prüfzeichen auf beiden Rechnern. Steht dort etwas anderes, hat sich ein fremdes Gerät dazwischengeschaltet: `Verbindung trennen` und Bescheid geben.
+
+Die Verbindung ist verschlüsselt. Der verbundene Rechner merkt sich den Hauptrechner und spricht danach nur noch mit genau diesem. Wer fünfmal einen falschen Code eingibt, muss eine Minute warten. Rechner aus dem Internet lässt der Hauptrechner gar nicht herein. Der Zugangsschlüssel für Turnier-TT Live bleibt auf dem Hauptrechner, die anderen sehen nur Punkte.
 
 Oben rechts steht dann `Verbunden mit …`. Jede Änderung erscheint sofort auf allen Rechnern. Beide Einstellungen bleiben nach einem Neustart erhalten.
 

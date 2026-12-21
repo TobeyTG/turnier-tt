@@ -1,6 +1,8 @@
 import { goTo, invoke } from "../helpers.ts";
 
-const host = "http://127.0.0.1:7373";
+// The host's certificate is its own, not signed by an authority.
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+const host = "https://127.0.0.1:7373";
 const call = (path: string, code: string, body?: unknown) =>
   fetch(`${host}${path}`, {
     method: body === undefined ? "GET" : "POST",
@@ -19,6 +21,8 @@ describe("network", () => {
 
     expect((await call("/ping", "falsch")).status).toBe(401);
     expect((await call("/ping", code)).status).toBe(200);
+    // Nothing travels unencrypted.
+    await expect(fetch("http://127.0.0.1:7373/ping")).rejects.toThrow();
   });
 
   it("runs another computer's commands and shows the change at once", async () => {
@@ -37,9 +41,22 @@ describe("network", () => {
     await expect(invoke("connect_host", { address: "127.0.0.1", code: "falsch" })).rejects.toThrow(
       "Der Hauptrechner nimmt diesen Code nicht an.",
     );
+    type Tournament = { sync_token: string };
+    const own = await invoke<Tournament>("get_tournament");
+    await invoke("create_or_update_tournament", { tournament: { ...own, sync_token: "geheim-123" } });
+    await goTo("/settings");
+    const fingerprint = await $('[aria-label="Prüfzeichen"]').getText();
+    expect(fingerprint).toMatch(/^[0-9A-F]{4}( [0-9A-F]{4}){3}$/);
+
     // This computer is its own host here: its commands go out over the network and come back.
     await invoke("connect_host", { address: "127.0.0.1", code });
     await expect($("span=Verbunden mit 127.0.0.1")).toBeDisplayed();
+    await expect($(`span=${fingerprint}`)).toBeDisplayed();
+
+    // The live sync key stays at the host, and saving the settings there keeps it.
+    const seen = await invoke<Tournament>("get_tournament");
+    expect(seen.sync_token).toBe("••••••••");
+    await invoke("create_or_update_tournament", { tournament: seen });
     await expect(invoke("truncate_all_tables")).rejects.toThrow("Das geht nur am Hauptrechner selbst.");
     await goTo("/divisions");
     await expect($("td=Netz Herren")).toBeDisplayed();
@@ -47,6 +64,7 @@ describe("network", () => {
     await goTo("/settings");
     await $("button=Verbindung trennen").click();
     await expect($("span=Verbunden mit 127.0.0.1")).not.toBeDisplayed();
+    expect((await invoke<Tournament>("get_tournament")).sync_token).toBe("geheim-123");
   });
 
   it("keeps the code when hosting is switched off and on", async () => {
@@ -56,6 +74,10 @@ describe("network", () => {
     await expect(call("/ping", code)).rejects.toThrow();
     await hosting.click();
     await expect($('[aria-label="Beitritts-Code"]')).toHaveText(code);
-    await hosting.click();
+  });
+
+  it("locks an address out after five wrong codes", async () => {
+    for (let i = 0; i < 5; i++) expect((await call("/ping", `falsch-${i}`)).status).toBe(401);
+    expect((await call("/ping", code)).status).toBe(429);
   });
 });

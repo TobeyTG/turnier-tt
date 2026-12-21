@@ -43,6 +43,10 @@ export function NetworkCard() {
               Dieser Rechner arbeitet am Turnier des Hauptrechners <strong>{network.host}</strong>
               {network.connected ? "." : " – die Verbindung ist gerade unterbrochen."}
             </p>
+            <p className="text-sm text-muted-foreground">
+              Prüfzeichen <span className="font-mono text-foreground">{network.fingerprint}</span> – muss am
+              Hauptrechner genauso stehen.
+            </p>
             <div>
               <Button variant="outline" onClick={() => disconnect.mutate()} disabled={disconnect.isPending}>
                 Verbindung trennen
@@ -67,6 +71,10 @@ export function NetworkCard() {
                 <dt className="text-muted-foreground">Code</dt>
                 <dd className="font-mono" aria-label="Beitritts-Code">
                   {network.code}
+                </dd>
+                <dt className="text-muted-foreground">Prüfzeichen</dt>
+                <dd className="font-mono" aria-label="Prüfzeichen">
+                  {network.fingerprint}
                 </dd>
               </dl>
             )}

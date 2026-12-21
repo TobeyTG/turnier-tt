@@ -403,6 +403,8 @@ export type NetworkStatus_Deserialize = {
 	host?: string | null,
 	/**  The host answered the last request. */
 	connected: boolean,
+	/**  The start of the certificate's fingerprint, the same on host and connected computer. */
+	fingerprint?: string | null,
 };
 
 export type NetworkStatus_Serialize = {
@@ -416,6 +418,8 @@ export type NetworkStatus_Serialize = {
 	host: string | null,
 	/**  The host answered the last request. */
 	connected: boolean,
+	/**  The start of the certificate's fingerprint, the same on host and connected computer. */
+	fingerprint: string | null,
 };
 
 export type Participant = Participant_Serialize | Participant_Deserialize;

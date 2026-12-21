@@ -1,26 +1,47 @@
 //! Several computers run one tournament over the local network. The host keeps the database
-//! and answers over HTTP; a connected computer forwards every command to it and reloads
+//! and answers over HTTPS; a connected computer forwards every command to it and reloads
 //! whenever the host reports a change.
+//!
+//! The host's certificate is its own. A connected computer trusts the certificate it saw when
+//! it connected and no other afterwards, and both show its fingerprint to compare. The code
+//! travels encrypted only; five wrong codes from one address lock that address out for a minute.
 
 use crate::app_state::{AppState, Changed};
 use crate::commands;
 use crate::error::{AppError, AppResult};
-use axum::extract::{Path, Query, State as Axum};
+use axum::extract::connect_info::Connected;
+use axum::extract::{ConnectInfo, Path, Query, State as Axum};
 use axum::http::{HeaderMap, StatusCode};
 use axum::routing::{get, post};
+use axum::serve::{IncomingStream, Listener};
 use axum::{Json, Router};
+use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
+use rustls::crypto::CryptoProvider;
+use rustls::pki_types::{CertificateDer, PrivateKeyDer, ServerName, UnixTime};
+use rustls::{DigitallySignedStruct, SignatureScheme};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use std::collections::HashMap;
+use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, LazyLock, Mutex};
-use std::time::Duration;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 use tauri::async_runtime::{self, JoinHandle};
 use tauri::ipc::{Invoke, InvokeBody, InvokeError};
 use tauri::{AppHandle, Manager, State};
 use tauri_specta::Event;
+use tokio::net::{TcpListener, TcpStream};
+use tokio::sync::mpsc;
+use tokio_rustls::TlsAcceptor;
+use tokio_rustls::server::TlsStream;
 
 pub const PORT: u16 = 7373;
+const ATTEMPTS: u32 = 5;
+const LOCKOUT: Duration = Duration::from_secs(60);
+/// Stands for the live sync key, which never leaves the host.
+const HIDDEN_KEY: &str = "••••••••";
 
 /// What a connected computer still does itself: printing, its windows and these settings.
 const LOCAL: &[&str] = &[
@@ -35,12 +56,14 @@ const LOCAL: &[&str] = &[
     "disconnect_host",
 ];
 
-static HTTP: LazyLock<reqwest::Client> = LazyLock::new(reqwest::Client::new);
-
 #[derive(Serialize, Deserialize, Default, Clone)]
+#[serde(default)]
 struct Config {
     hosting: bool,
     code: String,
+    /// The host's certificate and key, made once.
+    cert: Vec<u8>,
+    key: Vec<u8>,
     host: Option<Remote>,
 }
 
@@ -48,16 +71,20 @@ struct Config {
 struct Remote {
     address: String,
     code: String,
+    /// Fingerprint of the host's certificate, seen when connecting.
+    #[serde(default)]
+    pin: String,
 }
 
 struct Client {
     remote: Remote,
+    http: reqwest::Client,
     connected: Arc<AtomicBool>,
     stop: Arc<AtomicBool>,
 }
 
 struct Hosting {
-    task: JoinHandle<()>,
+    tasks: [JoinHandle<()>; 2],
     stopped: Arc<AtomicBool>,
 }
 
@@ -85,16 +112,26 @@ pub struct NetworkStatus {
     host: Option<String>,
     /// The host answered the last request.
     connected: bool,
+    /// The start of the certificate's fingerprint, the same on host and connected computer.
+    fingerprint: Option<String>,
 }
 
 impl Network {
-    fn remote(&self) -> Option<Remote> {
+    fn remote(&self) -> Option<(Remote, reqwest::Client)> {
         let inner = self.inner.lock().unwrap();
-        inner.client.as_ref().map(|c| c.remote.clone())
+        inner
+            .client
+            .as_ref()
+            .map(|c| (c.remote.clone(), c.http.clone()))
     }
 
     fn status(&self) -> NetworkStatus {
         let inner = self.inner.lock().unwrap();
+        let fingerprint = match (&inner.client, &inner.hosting) {
+            (Some(client), _) => Some(short(&client.remote.pin)),
+            (None, Some(_)) => Some(short(&fingerprint(&inner.config.cert))),
+            (None, None) => None,
+        };
         NetworkStatus {
             hosting: inner.hosting.is_some(),
             code: inner.config.code.clone(),
@@ -104,6 +141,7 @@ impl Network {
                 .client
                 .as_ref()
                 .is_some_and(|c| c.connected.load(Ordering::Relaxed)),
+            fingerprint,
         }
     }
 
@@ -129,17 +167,54 @@ fn local_address() -> Option<String> {
 fn base_url(address: &str) -> String {
     let address = address
         .trim()
+        .trim_start_matches("https://")
         .trim_start_matches("http://")
         .trim_end_matches('/');
     if address.contains(':') {
-        format!("http://{address}")
+        format!("https://{address}")
     } else {
-        format!("http://{address}:{PORT}")
+        format!("https://{address}:{PORT}")
     }
 }
 
 fn new_code() -> String {
     format!("{:08}", rand::random_range(0..100_000_000u32))
+}
+
+fn fingerprint(der: &[u8]) -> String {
+    Sha256::digest(der)
+        .iter()
+        .map(|b| format!("{b:02X}"))
+        .collect()
+}
+
+/// The first 16 characters in groups of four, short enough to compare by eye.
+fn short(fingerprint: &str) -> String {
+    let start: Vec<char> = fingerprint.chars().take(16).collect();
+    start
+        .chunks(4)
+        .map(|c| c.iter().collect::<String>())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Only computers of a local network may connect, never one from the internet.
+fn is_local(ip: IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(ip) => ip.is_private() || ip.is_loopback() || ip.is_link_local(),
+        IpAddr::V6(ip) => match ip.to_ipv4_mapped() {
+            Some(ip) => ip.is_private() || ip.is_loopback() || ip.is_link_local(),
+            None => ip.is_loopback() || ip.is_unicast_link_local() || ip.is_unique_local(),
+        },
+    }
+}
+
+fn provider() -> Arc<CryptoProvider> {
+    Arc::new(rustls::crypto::aws_lc_rs::default_provider())
+}
+
+fn tls_error(err: impl std::fmt::Display) -> AppError {
+    AppError::Invalid(format!("Verschlüsselung: {err}"))
 }
 
 /// Restores hosting and the connection from the last run.
@@ -152,10 +227,10 @@ pub fn init(app: &AppHandle) {
     {
         let mut inner = network.inner.lock().unwrap();
         if config.hosting {
-            inner.hosting = serve(app, &config.code).ok();
+            inner.hosting = serve(app, &config).ok();
         }
-        if let Some(remote) = &config.host {
-            inner.client = Some(follow(app, remote.clone()));
+        if let Some(remote) = config.host.clone().filter(|r| !r.pin.is_empty()) {
+            inner.client = follow(app, remote).ok();
         }
         inner.config = config;
     }
@@ -169,23 +244,125 @@ struct Server {
     app: AppHandle,
     code: Arc<String>,
     stopped: Arc<AtomicBool>,
+    lockout: Arc<Lockout>,
 }
 
 impl Server {
-    fn authorize(&self, headers: &HeaderMap) -> Result<(), StatusCode> {
+    fn authorize(&self, peer: &Peer, headers: &HeaderMap) -> Result<(), StatusCode> {
         let expected = format!("Bearer {}", self.code);
         let given = headers.get("authorization").and_then(|v| v.to_str().ok());
-        if self.stopped.load(Ordering::Relaxed) || given != Some(expected.as_str()) {
+        let right = !self.stopped.load(Ordering::Relaxed) && given == Some(expected.as_str());
+        self.lockout.admit(peer.0.ip(), right)
+    }
+}
+
+/// Wrong codes per address: after five, one more try per minute.
+#[derive(Default)]
+struct Lockout(Mutex<HashMap<IpAddr, (u32, Instant)>>);
+
+impl Lockout {
+    fn admit(&self, ip: IpAddr, right_code: bool) -> Result<(), StatusCode> {
+        let mut failures = self.0.lock().unwrap();
+        if let Some((count, last)) = failures.get(&ip)
+            && *count >= ATTEMPTS
+            && last.elapsed() < LOCKOUT
+        {
+            return Err(StatusCode::TOO_MANY_REQUESTS);
+        }
+        if !right_code {
+            let count = failures.get(&ip).map_or(0, |f| f.0);
+            failures.insert(ip, (count + 1, Instant::now()));
             return Err(StatusCode::UNAUTHORIZED);
         }
+        failures.remove(&ip);
         Ok(())
     }
 }
 
-fn serve(app: &AppHandle, code: &str) -> AppResult<Hosting> {
-    let listener = std::net::TcpListener::bind(("0.0.0.0", PORT))
+/// The address of the computer on the other end.
+#[derive(Clone)]
+struct Peer(SocketAddr);
+
+/// Hands axum the connections whose TLS handshake is done.
+struct TlsListener {
+    connections: mpsc::Receiver<(TlsStream<TcpStream>, SocketAddr)>,
+    local: SocketAddr,
+}
+
+impl Listener for TlsListener {
+    type Io = TlsStream<TcpStream>;
+    type Addr = SocketAddr;
+
+    async fn accept(&mut self) -> (Self::Io, Self::Addr) {
+        match self.connections.recv().await {
+            Some(connection) => connection,
+            None => std::future::pending().await,
+        }
+    }
+
+    fn local_addr(&self) -> std::io::Result<Self::Addr> {
+        Ok(self.local)
+    }
+}
+
+impl Connected<IncomingStream<'_, TlsListener>> for Peer {
+    fn connect_info(stream: IncomingStream<'_, TlsListener>) -> Self {
+        Peer(*stream.remote_addr())
+    }
+}
+
+/// Makes the host's certificate the first time it hosts.
+fn ensure_certificate(config: &mut Config) -> AppResult<()> {
+    if config.cert.is_empty() || config.key.is_empty() {
+        let made = rcgen::generate_simple_self_signed(vec!["turnier-tt".to_string()])
+            .map_err(tls_error)?;
+        config.cert = made.cert.der().to_vec();
+        config.key = made.signing_key.serialize_der();
+    }
+    Ok(())
+}
+
+fn serve(app: &AppHandle, config: &Config) -> AppResult<Hosting> {
+    let tls = rustls::ServerConfig::builder_with_provider(provider())
+        .with_safe_default_protocol_versions()
+        .map_err(tls_error)?
+        .with_no_client_auth()
+        .with_single_cert(
+            vec![CertificateDer::from(config.cert.clone())],
+            PrivateKeyDer::Pkcs8(config.key.clone().into()),
+        )
+        .map_err(tls_error)?;
+    let acceptor = TlsAcceptor::from(Arc::new(tls));
+
+    let tcp = std::net::TcpListener::bind(("0.0.0.0", PORT))
         .and_then(|l| l.set_nonblocking(true).map(|_| l))
         .map_err(|err| AppError::Invalid(format!("Port {PORT} ist nicht frei: {err}")))?;
+    let local = tcp.local_addr().map_err(tls_error)?;
+    let (sender, connections) = mpsc::channel(16);
+
+    let accepting = async_runtime::spawn(async move {
+        let Ok(tcp) = TcpListener::from_std(tcp) else {
+            return;
+        };
+        loop {
+            let Ok((stream, peer)) = tcp.accept().await else {
+                tokio::time::sleep(Duration::from_millis(100)).await;
+                continue;
+            };
+            if !is_local(peer.ip()) {
+                continue;
+            }
+            let (acceptor, sender) = (acceptor.clone(), sender.clone());
+            async_runtime::spawn(async move {
+                let handshake =
+                    tokio::time::timeout(Duration::from_secs(10), acceptor.accept(stream));
+                if let Ok(Ok(stream)) = handshake.await {
+                    let _ = sender.send((stream, peer)).await;
+                }
+            });
+        }
+    });
+
     let stopped = Arc::new(AtomicBool::new(false));
     let router = Router::new()
         .route("/ping", get(ping))
@@ -193,25 +370,30 @@ fn serve(app: &AppHandle, code: &str) -> AppResult<Hosting> {
         .route("/cmd/{name}", post(command))
         .with_state(Server {
             app: app.clone(),
-            code: Arc::new(code.to_string()),
+            code: Arc::new(config.code.clone()),
             stopped: Arc::clone(&stopped),
+            lockout: Arc::default(),
         });
-    let task = async_runtime::spawn(async move {
-        match tokio::net::TcpListener::from_std(listener) {
-            Ok(listener) => {
-                if let Err(err) = axum::serve(listener, router).await {
-                    eprintln!("Network server stopped: {err}");
-                }
-            }
-            Err(err) => eprintln!("Network server could not start: {err}"),
+    let serving = async_runtime::spawn(async move {
+        let listener = TlsListener { connections, local };
+        let service = router.into_make_service_with_connect_info::<Peer>();
+        if let Err(err) = axum::serve(listener, service).await {
+            eprintln!("Network server stopped: {err}");
         }
     });
-    Ok(Hosting { task, stopped })
+    Ok(Hosting {
+        tasks: [accepting, serving],
+        stopped,
+    })
 }
 
-async fn ping(Axum(server): Axum<Server>, headers: HeaderMap) -> Result<&'static str, StatusCode> {
-    server.authorize(&headers)?;
-    Ok("Turnier-TT")
+async fn ping(
+    Axum(server): Axum<Server>,
+    ConnectInfo(peer): ConnectInfo<Peer>,
+    headers: HeaderMap,
+) -> Result<Json<&'static str>, StatusCode> {
+    server.authorize(&peer, &headers)?;
+    Ok(Json("Turnier-TT"))
 }
 
 #[derive(Deserialize)]
@@ -222,10 +404,11 @@ struct Since {
 /// Answers as soon as something changed after `since`, at the latest after 25 seconds.
 async fn changes(
     Axum(server): Axum<Server>,
+    ConnectInfo(peer): ConnectInfo<Peer>,
     headers: HeaderMap,
     Query(Since { since }): Query<Since>,
 ) -> Result<Json<u64>, StatusCode> {
-    server.authorize(&headers)?;
+    server.authorize(&peer, &headers)?;
     let mut changes = server.app.state::<AppState>().changes.subscribe();
     if *changes.borrow_and_update() == since {
         let _ = tokio::time::timeout(Duration::from_secs(25), changes.changed()).await;
@@ -236,11 +419,12 @@ async fn changes(
 
 async fn command(
     Axum(server): Axum<Server>,
+    ConnectInfo(peer): ConnectInfo<Peer>,
     headers: HeaderMap,
     Path(name): Path<String>,
     Json(args): Json<Value>,
 ) -> Result<Json<Value>, StatusCode> {
-    server.authorize(&headers)?;
+    server.authorize(&peer, &headers)?;
     let args = if args.is_null() { json!({}) } else { args };
     Ok(Json(match dispatch(&server.app, &name, args).await {
         Ok(value) => json!({ "ok": value }),
@@ -268,11 +452,45 @@ macro_rules! dispatch {
     };
 }
 
+fn to_value(value: impl Serialize) -> AppResult<Value> {
+    serde_json::to_value(value).map_err(|err| AppError::Invalid(err.to_string()))
+}
+
+/// The live sync key stays at the host: others see a placeholder, and saving the placeholder keeps it.
+fn hide_key(mut tournament: ::entity::tournament::Model) -> ::entity::tournament::Model {
+    if !tournament.sync_token.is_empty() {
+        tournament.sync_token = HIDDEN_KEY.into();
+    }
+    tournament
+}
+
 /// Every command but those that touch this computer's files, printers or windows:
 /// backup, restore, deleting everything and the PDF for direct printing stay at the host.
 async fn dispatch(app: &AppHandle, name: &str, args: Value) -> AppResult<Value> {
     use ::entity::{division, player, tournament};
     use service::{KoDrawMode, PlayerImport, Side};
+    match name {
+        "get_tournament" => {
+            let tournament = commands::tournament::get_tournament(app.state()).await?;
+            return to_value(hide_key(tournament));
+        }
+        "create_or_update_tournament" => {
+            #[derive(Deserialize)]
+            struct Args {
+                tournament: tournament::Model,
+            }
+            let Args { mut tournament } =
+                serde_json::from_value(args).map_err(|err| AppError::Invalid(err.to_string()))?;
+            if tournament.sync_token == HIDDEN_KEY {
+                let saved = commands::tournament::get_tournament(app.state()).await?;
+                tournament.sync_token = saved.sync_token;
+            }
+            let saved =
+                commands::tournament::create_or_update_tournament(app.state(), tournament).await?;
+            return to_value(hide_key(saved));
+        }
+        _ => {}
+    }
     dispatch! { app, name, args;
         player::delete_player_by_id(id: i32);
         player::get_players();
@@ -326,12 +544,95 @@ async fn dispatch(app: &AppHandle, name: &str, args: Value) -> AppResult<Value> 
         r#match::mark_sheets_printed(match_ids: Vec<i32>);
         r#match::set_direct_ko(division_id: i32, player_id: i32, direct_ko: bool);
         r#match::mark_certificates_printed(division_id: i32);
-        tournament::create_or_update_tournament(tournament: tournament::Model);
-        tournament::get_tournament();
     }
 }
 
 // A connected computer
+
+/// Trusts the host's certificate by its fingerprint: on connecting any, afterwards only that one.
+#[derive(Debug)]
+struct Pinned {
+    pin: Option<String>,
+    seen: Arc<Mutex<Option<String>>>,
+    provider: Arc<CryptoProvider>,
+}
+
+impl ServerCertVerifier for Pinned {
+    fn verify_server_cert(
+        &self,
+        end_entity: &CertificateDer<'_>,
+        _intermediates: &[CertificateDer<'_>],
+        _server_name: &ServerName<'_>,
+        _ocsp_response: &[u8],
+        _now: UnixTime,
+    ) -> Result<ServerCertVerified, rustls::Error> {
+        let seen = fingerprint(end_entity);
+        if self.pin.as_ref().is_some_and(|pin| *pin != seen) {
+            return Err(rustls::Error::General(
+                "Der Hauptrechner hat ein anderes Zertifikat als beim Verbinden".into(),
+            ));
+        }
+        *self.seen.lock().unwrap() = Some(seen);
+        Ok(ServerCertVerified::assertion())
+    }
+
+    fn verify_tls12_signature(
+        &self,
+        message: &[u8],
+        cert: &CertificateDer<'_>,
+        dss: &DigitallySignedStruct,
+    ) -> Result<HandshakeSignatureValid, rustls::Error> {
+        rustls::crypto::verify_tls12_signature(
+            message,
+            cert,
+            dss,
+            &self.provider.signature_verification_algorithms,
+        )
+    }
+
+    fn verify_tls13_signature(
+        &self,
+        message: &[u8],
+        cert: &CertificateDer<'_>,
+        dss: &DigitallySignedStruct,
+    ) -> Result<HandshakeSignatureValid, rustls::Error> {
+        rustls::crypto::verify_tls13_signature(
+            message,
+            cert,
+            dss,
+            &self.provider.signature_verification_algorithms,
+        )
+    }
+
+    fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
+        self.provider
+            .signature_verification_algorithms
+            .supported_schemes()
+    }
+}
+
+fn http_client(
+    pin: Option<String>,
+    seen: Arc<Mutex<Option<String>>>,
+) -> AppResult<reqwest::Client> {
+    let provider = provider();
+    let verifier = Pinned {
+        pin,
+        seen,
+        provider: Arc::clone(&provider),
+    };
+    let tls = rustls::ClientConfig::builder_with_provider(provider)
+        .with_safe_default_protocol_versions()
+        .map_err(tls_error)?
+        .dangerous()
+        .with_custom_certificate_verifier(Arc::new(verifier))
+        .with_no_client_auth();
+    reqwest::Client::builder()
+        .tls_backend_preconfigured(tls)
+        .connect_timeout(Duration::from_secs(5))
+        .build()
+        .map_err(tls_error)
+}
 
 /// Sends the command to the host if this computer is connected, else runs it here.
 pub fn forward(invoke: Invoke, run_here: &impl Fn(Invoke) -> bool) -> bool {
@@ -343,7 +644,7 @@ pub fn forward(invoke: Invoke, run_here: &impl Fn(Invoke) -> bool) -> bool {
         Some(network) => network.remote(),
         None => None,
     };
-    let Some(remote) = remote else {
+    let Some((remote, http)) = remote else {
         return run_here(invoke);
     };
     let url = format!("{}/cmd/{command}", base_url(&remote.address));
@@ -352,7 +653,7 @@ pub fn forward(invoke: Invoke, run_here: &impl Fn(Invoke) -> bool) -> bool {
         InvokeBody::Raw(_) => Value::Null,
     };
     invoke.resolver.respond_async(async move {
-        let reply: Value = request(HTTP.post(&url).json(&args), &remote).await?;
+        let reply: Value = request(http.post(&url).json(&args), &remote).await?;
         match reply {
             Value::Object(mut reply) => match reply.remove("err") {
                 Some(err) => Err(InvokeError(err)),
@@ -371,8 +672,13 @@ async fn request<T: serde::de::DeserializeOwned>(
     remote: &Remote,
 ) -> Result<T, AppError> {
     let unreachable = |err: reqwest::Error| {
+        // The innermost cause says what went wrong, e.g. "Connection refused".
+        let mut cause: &dyn std::error::Error = &err;
+        while let Some(source) = cause.source() {
+            cause = source;
+        }
         AppError::Invalid(format!(
-            "Der Hauptrechner {} antwortet nicht ({err}).",
+            "Der Hauptrechner {} antwortet nicht ({cause}).",
             remote.address
         ))
     };
@@ -382,25 +688,30 @@ async fn request<T: serde::de::DeserializeOwned>(
         .send()
         .await
         .map_err(unreachable)?;
-    if response.status() == reqwest::StatusCode::UNAUTHORIZED {
-        return Err(AppError::Invalid(
+    match response.status() {
+        reqwest::StatusCode::UNAUTHORIZED => Err(AppError::Invalid(
             "Der Hauptrechner nimmt diesen Code nicht an.".into(),
-        ));
+        )),
+        reqwest::StatusCode::TOO_MANY_REQUESTS => Err(AppError::Invalid(
+            "Zu viele falsche Codes. Bitte in einer Minute noch einmal versuchen.".into(),
+        )),
+        _ => response
+            .error_for_status()
+            .map_err(unreachable)?
+            .json()
+            .await
+            .map_err(unreachable),
     }
-    response
-        .error_for_status()
-        .map_err(unreachable)?
-        .json()
-        .await
-        .map_err(unreachable)
 }
 
 /// Waits for the host's changes and reloads this computer's windows on each one.
-fn follow(app: &AppHandle, remote: Remote) -> Client {
+fn follow(app: &AppHandle, remote: Remote) -> AppResult<Client> {
+    let http = http_client(Some(remote.pin.clone()), Arc::default())?;
     let connected = Arc::new(AtomicBool::new(false));
     let stop = Arc::new(AtomicBool::new(false));
     let client = Client {
         remote: remote.clone(),
+        http: http.clone(),
         connected: Arc::clone(&connected),
         stop: Arc::clone(&stop),
     };
@@ -410,7 +721,7 @@ fn follow(app: &AppHandle, remote: Remote) -> Client {
         let mut seen = None;
         while !stop.load(Ordering::Relaxed) {
             let since = seen.unwrap_or(u64::MAX);
-            match request::<u64>(HTTP.get(format!("{url}{since}")), &remote).await {
+            match request::<u64>(http.get(format!("{url}{since}")), &remote).await {
                 Ok(current) => {
                     let was_connected = connected.swap(true, Ordering::Relaxed);
                     if Some(current) != seen || !was_connected {
@@ -428,7 +739,7 @@ fn follow(app: &AppHandle, remote: Remote) -> Client {
             }
         }
     });
-    client
+    Ok(client)
 }
 
 // Commands
@@ -449,13 +760,14 @@ pub async fn set_hosting(
         let mut inner = network.inner.lock().unwrap();
         if let Some(old) = inner.hosting.take() {
             old.stopped.store(true, Ordering::Relaxed);
-            old.task.abort();
+            old.tasks.iter().for_each(JoinHandle::abort);
         }
         if inner.config.code.is_empty() {
             inner.config.code = new_code();
         }
+        ensure_certificate(&mut inner.config)?;
         if hosting {
-            inner.hosting = Some(serve(&app, &inner.config.code)?);
+            inner.hosting = Some(serve(&app, &inner.config)?);
         }
         inner.config.hosting = hosting;
     }
@@ -471,29 +783,26 @@ pub async fn connect_host(
     address: String,
     code: String,
 ) -> AppResult<NetworkStatus> {
-    let remote = Remote {
+    let mut remote = Remote {
         address: address.trim().to_string(),
         code: code.trim().to_string(),
+        pin: String::new(),
     };
+    let seen = Arc::new(Mutex::new(None));
+    let http = http_client(None, Arc::clone(&seen))?;
     let url = format!("{}/ping", base_url(&remote.address));
-    let reply = HTTP
-        .get(&url)
-        .bearer_auth(&remote.code)
-        .timeout(Duration::from_secs(5));
-    let response = reply.send().await.map_err(|err| {
-        AppError::Invalid(format!("{} ist nicht erreichbar ({err}).", remote.address))
-    })?;
-    if !response.status().is_success() {
-        return Err(AppError::Invalid(
-            "Der Hauptrechner nimmt diesen Code nicht an.".into(),
-        ));
-    }
+    let _: String = request(http.get(&url), &remote).await?;
+    remote.pin = seen
+        .lock()
+        .unwrap()
+        .take()
+        .ok_or_else(|| tls_error("kein Zertifikat"))?;
     {
         let mut inner = network.inner.lock().unwrap();
         if let Some(old) = inner.client.take() {
             old.stop.store(true, Ordering::Relaxed);
         }
-        inner.client = Some(follow(&app, remote.clone()));
+        inner.client = Some(follow(&app, remote.clone())?);
         inner.config.host = Some(remote);
     }
     network.save(&app);
@@ -516,4 +825,67 @@ pub async fn disconnect_host(
     network.save(&app);
     let _ = Changed.emit(&app);
     Ok(network.status())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_local_networks_may_connect() {
+        for ip in [
+            "192.168.1.5",
+            "10.0.0.2",
+            "172.16.4.1",
+            "127.0.0.1",
+            "169.254.1.1",
+            "::1",
+            "fd00::1",
+        ] {
+            assert!(is_local(ip.parse().unwrap()), "{ip}");
+        }
+        for ip in ["8.8.8.8", "100.64.0.1", "2001:db8::1", "::ffff:8.8.8.8"] {
+            assert!(!is_local(ip.parse().unwrap()), "{ip}");
+        }
+    }
+
+    #[test]
+    fn five_wrong_codes_lock_the_address_out() {
+        let lockout = Lockout::default();
+        let (attacker, other) = (
+            "192.168.1.9".parse().unwrap(),
+            "192.168.1.10".parse().unwrap(),
+        );
+        for _ in 0..ATTEMPTS {
+            assert_eq!(
+                lockout.admit(attacker, false),
+                Err(StatusCode::UNAUTHORIZED)
+            );
+        }
+        assert_eq!(
+            lockout.admit(attacker, true),
+            Err(StatusCode::TOO_MANY_REQUESTS)
+        );
+        assert_eq!(lockout.admit(other, true), Ok(()));
+    }
+
+    #[test]
+    fn trusts_only_the_certificate_seen_when_connecting() {
+        let cert = |_| {
+            let made = rcgen::generate_simple_self_signed(vec!["turnier-tt".into()]).unwrap();
+            CertificateDer::from(made.cert.der().to_vec())
+        };
+        let (host, impostor) = (cert(1), cert(2));
+        let pinned = Pinned {
+            pin: Some(fingerprint(&host)),
+            seen: Arc::default(),
+            provider: provider(),
+        };
+        let verify = |cert: &CertificateDer| {
+            let name = ServerName::try_from("192.168.1.20").unwrap();
+            pinned.verify_server_cert(cert, &[], &name, &[], UnixTime::now())
+        };
+        assert!(verify(&host).is_ok());
+        assert!(verify(&impostor).is_err());
+    }
 }
