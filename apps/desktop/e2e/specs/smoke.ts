@@ -1,7 +1,7 @@
 describe("app start", () => {
   it("greets an empty tournament with the first step", async () => {
-    await expect($("div=Willkommen bei Turnier-TT")).toBeDisplayed();
-    await expect($("a*=Spielklasse erstellen")).toBeDisplayed();
+    await expect($("h1=Willkommen bei Turnier-TT")).toBeDisplayed();
+    await expect($("a*=Turnier benennen")).toBeDisplayed();
   });
 
   it("has the sidebar sections", async () => {

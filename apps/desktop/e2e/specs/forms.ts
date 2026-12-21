@@ -2,7 +2,7 @@ import { byLabel, goTo } from "../helpers.ts";
 
 describe("forms", () => {
   it("explains what is missing before it creates anything", async () => {
-    await $("a*=Spielklasse erstellen").click();
+    await $("a*=Spielklassen anlegen").click();
     await $("button=Spielklasse erstellen").click();
     await expect($("div=Bitte einen Namen eingeben")).toBeDisplayed();
     await (await byLabel("TTR bis")).setValue("100");

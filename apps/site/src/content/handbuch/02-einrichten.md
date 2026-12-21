@@ -4,6 +4,8 @@ summary: Name, Tische, Drucker
 lead: "Einmal vor dem Turnier: Name, Ort und wie viele Tische in der Halle stehen."
 ---
 
+Bei einem neuen Turnier zeigt die `Übersicht` die **Ersten Schritte**: Turnier benennen, Spielklassen anlegen, Spieler melden, erste Spielklasse auslosen. Erledigtes hakt Turnier-TT von selbst ab, ein Klick führt zum nächsten Schritt. Sobald die erste Klasse ausgelost ist, verschwindet die Liste.
+
 Öffne `Einstellungen` unten in der Seitenleiste.
 
 <figure>
