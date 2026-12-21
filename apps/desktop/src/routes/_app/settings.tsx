@@ -1,7 +1,7 @@
 import { useMutation, useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { Download, Upload } from "lucide-react";
+import { Download, Printer, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { commands } from "@/bindings";
 import { ConfirmButton } from "@/components/ConfirmButton";
@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { version } from "@/features/changelog/version";
 import { DisplayCard } from "@/features/settings/DisplayCard";
+import { OptionSelect } from "@/components/OptionSelect";
+import { sheetFormatLabels, useSheetFormat } from "@/features/print/sheetFormat";
 import { TournamentForm } from "@/features/settings/TournamentForm";
 import { impactOf } from "@/features/matches/impact";
 import { divisionsQuery, finishedMatchesQuery, openMatchesQuery, playersQuery, tournamentQuery } from "@/queries";
@@ -55,6 +57,7 @@ function SettingsPage() {
       <PageHeader title="Einstellungen" />
       <TournamentForm key={tournament.uuid} tournament={tournament} />
       <DisplayCard />
+      <PrintCard />
       <Card>
         <CardHeader>
           <CardTitle>Sicherung</CardTitle>
@@ -103,6 +106,30 @@ function SettingsPage() {
         </Link>
       </p>
     </div>
+  );
+}
+
+function PrintCard() {
+  const [format, setFormat] = useSheetFormat();
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Druck</CardTitle>
+        <CardDescription>
+          Format der Schiedsrichterzettel auf diesem Rechner. Die Druckvorschau zeigt alles, was Turnier-TT druckt.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-wrap gap-2">
+        <OptionSelect options={sheetFormatLabels} value={format} onValueChange={setFormat} aria-label="Zettelformat" />
+        <Button
+          variant="outline"
+          onClick={() => commands.createWindow("/print-preview", "print-preview", "Druckvorschau")}
+        >
+          <Printer />
+          Druckvorschau
+        </Button>
+      </CardContent>
+    </Card>
   );
 }
 

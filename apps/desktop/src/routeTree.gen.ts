@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as DisplayRouteImport } from './routes/display'
+import { Route as PrintPreviewRouteImport } from './routes/print-preview'
 import { Route as SheetsRouteImport } from './routes/sheets'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppCashRouteImport } from './routes/_app/cash'
@@ -40,6 +41,11 @@ const AppRoute = AppRouteImport.update({
 const DisplayRoute = DisplayRouteImport.update({
   id: '/display',
   path: '/display',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrintPreviewRoute = PrintPreviewRouteImport.update({
+  id: '/print-preview',
+  path: '/print-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SheetsRoute = SheetsRouteImport.update({
@@ -158,6 +164,7 @@ const AppDivisionsDivisionIdSettingsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/display': typeof DisplayRoute
+  '/print-preview': typeof PrintPreviewRoute
   '/sheets': typeof SheetsRoute
   '/cash': typeof AppCashRoute
   '/changelog': typeof AppChangelogRoute
@@ -181,6 +188,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/display': typeof DisplayRoute
+  '/print-preview': typeof PrintPreviewRoute
   '/sheets': typeof SheetsRoute
   '/cash': typeof AppCashRoute
   '/changelog': typeof AppChangelogRoute
@@ -205,6 +213,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/display': typeof DisplayRoute
+  '/print-preview': typeof PrintPreviewRoute
   '/sheets': typeof SheetsRoute
   '/_app/cash': typeof AppCashRoute
   '/_app/changelog': typeof AppChangelogRoute
@@ -232,6 +241,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/display'
+    | '/print-preview'
     | '/sheets'
     | '/cash'
     | '/changelog'
@@ -255,6 +265,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/display'
+    | '/print-preview'
     | '/sheets'
     | '/cash'
     | '/changelog'
@@ -278,6 +289,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/display'
+    | '/print-preview'
     | '/sheets'
     | '/_app/cash'
     | '/_app/changelog'
@@ -304,6 +316,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   DisplayRoute: typeof DisplayRoute
+  PrintPreviewRoute: typeof PrintPreviewRoute
   SheetsRoute: typeof SheetsRoute
   CertificatesDivisionIdRoute: typeof CertificatesDivisionIdRoute
   PrintDivisionIdRoute: typeof PrintDivisionIdRoute
@@ -323,6 +336,13 @@ declare module '@tanstack/react-router' {
       path: '/display'
       fullPath: '/display'
       preLoaderRoute: typeof DisplayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/print-preview': {
+      id: '/print-preview'
+      path: '/print-preview'
+      fullPath: '/print-preview'
+      preLoaderRoute: typeof PrintPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sheets': {
@@ -544,6 +564,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   DisplayRoute: DisplayRoute,
+  PrintPreviewRoute: PrintPreviewRoute,
   SheetsRoute: SheetsRoute,
   CertificatesDivisionIdRoute: CertificatesDivisionIdRoute,
   PrintDivisionIdRoute: PrintDivisionIdRoute,

@@ -26,6 +26,22 @@ In jeder Spielklasse stehen oben rechts drei Druckknöpfe:
 | `Urkunden` | Eine Urkunde für jeden Platz auf dem Podest, bei Doppeln für beide Partner. Solange eine fertige Klasse keine gedruckten Urkunden hat, steht in der Übersicht „Urkunden fehlen“. |
 | `Zettel`   | Schiedsrichterzettel für alle offenen Spiele der Klasse. Was schon gedruckt wurde, wird beim nächsten Mal weggelassen, außer du hakst „Auch schon gedruckte“ an.                 |
 
+### Zettelformat und Druckvorschau
+
+Wie die Schiedsrichterzettel aufs Papier kommen, stellst du in den Einstellungen unter **Druck** ein, und zwar für jeden Rechner einzeln:
+
+| Format              | Was                                                                 |
+| ------------------- | ------------------------------------------------------------------- |
+| `2× A5 auf A4`      | Zwei breite Zettel pro A4-Blatt, ein Satz pro Spalte. Der Standard. |
+| `4× A6 auf A4`      | Vier schmale Zettel pro A4-Blatt, ein Satz pro Zeile. Spart Papier. |
+| `1× A6 (A6-Papier)` | Ein schmaler Zettel pro Blatt, für Drucker mit A6-Papier.           |
+
+Im Zettelfenster lässt sich das Format auch direkt oben neben `Drucken` umstellen.
+
+`Druckvorschau` öffnet ein Fenster mit allem, was Turnier-TT druckt, gefüllt mit Beispieldaten: jedes Zettelformat, eine Urkunde und über `Aushang öffnen` den Aushang einer echten Spielklasse. So siehst du vor dem Turnier, wie alles aussieht.
+
+> **Hinweis** Der direkte Druck beim Aufruf an den Tisch (nur Windows) nutzt immer einen eigenen A6-Zettel. Wie der aussieht, zeigt `Testseite drucken`.
+
 ## Live-Ergebnisse
 
 Mit **Turnier-TT Live** erscheinen Gruppen, KO-Bäume und Ergebnisse auf einer Webseite. Schalte in den Einstellungen `Ergebnisse live übertragen` ein und trage den **Zugangsschlüssel** ein, den du für dein Turnier bekommen hast. Ohne Schlüssel lehnt der Server die Übertragung ab. Ab dann geht jede Änderung automatisch raus. Unten in der Seitenleiste steht, ob die Übertragung läuft.

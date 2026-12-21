@@ -19,7 +19,7 @@ lead: "Einmal vor dem Turnier: Name, Ort und wie viele Tische in der Halle stehe
 
 Unter Windows druckt Turnier-TT Schiedsrichterzettel direkt auf einen Drucker, ohne Druckdialog. Wähle den **Drucker** aus und prüfe ihn mit `Testseite drucken`.
 
-Ist `Zettel beim Aufruf an den Tisch drucken` eingeschaltet, kommt der Zettel automatisch, sobald du ein Spiel an einen Tisch ziehst. Auf anderen Systemen druckst du Zettel über die Druckansicht (siehe Kapitel 9).
+Ist `Zettel beim Aufruf an den Tisch drucken` eingeschaltet, kommt der Zettel automatisch, sobald du ein Spiel an einen Tisch ziehst. Auf anderen Systemen druckst du Zettel über die Druckansicht. Das Zettelformat und eine Druckvorschau mit allen Ausdrucken findest du unter **Druck** (siehe Kapitel 9).
 
 ### Turnier-TT Live
 
