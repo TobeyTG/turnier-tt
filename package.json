@@ -9,7 +9,7 @@
     "apps/desktop/e2e"
   ],
   "scripts": {
-    "dev": "turbo run dev --filter=@turnier-tt/web --filter=@turnier-tt/ws",
+    "dev": "turbo run dev --filter=@turnier-tt/web",
     "desktop": "bun run --cwd apps/desktop tauri dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",

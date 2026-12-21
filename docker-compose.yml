@@ -19,24 +19,13 @@ services:
       timeout: 5s
       retries: 10
 
-  ws:
-    profiles: [stack]
-    build:
-      context: .
-      dockerfile: apps/ws/Dockerfile
-    ports:
-      - "8080:8080"
-
   web:
     profiles: [stack]
     build:
       context: .
       dockerfile: apps/web/Dockerfile
-      args:
-        NEXT_PUBLIC_WEBSOCKET_URL: ws://localhost:8080/ws
     environment:
       DATABASE_URL: postgres://turnier:turnier@postgres:5432/turnier_live
-      WEBSOCKET_REST_URL: http://ws:8080
       LIVE_SYNC_TOKEN: ${LIVE_SYNC_TOKEN:-}
       INTERN_AUTH_USER: ${INTERN_AUTH_USER:-}
       INTERN_AUTH_PASS: ${INTERN_AUTH_PASS:-}
@@ -45,8 +34,6 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      ws:
-        condition: service_started
 
 volumes:
   postgres-data:

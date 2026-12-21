@@ -26,7 +26,6 @@ Started as a Bachelor's thesis in Media Informatics at the Berliner Hochschule f
 | ------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------- |
 | [`apps/desktop`](apps/desktop) | The tournament software, installed on the venue laptop | Tauri 2, Rust, SeaORM + SQLite, React 19, TanStack, shadcn/ui |
 | [`apps/web`](apps/web)         | Turnier-TT Live, the public results site               | Next.js 16, React 19, Drizzle + PostgreSQL, Tailwind 4        |
-| [`apps/ws`](apps/ws)           | Tells open browsers when new results arrived           | Bun (no dependencies)                                         |
 
 ```mermaid
 flowchart LR
@@ -36,15 +35,13 @@ flowchart LR
   subgraph Server
     Web["apps/web<br/>Next.js"]
     DB[("PostgreSQL")]
-    WS["apps/ws<br/>Bun WebSocket"]
   end
   Browser["Browsers"]
 
   Desktop -- "POST /api/sync<br/>(outbox, offline-safe)" --> Web
   Web --> DB
-  Web -- "GET /refetch" --> WS
-  WS -- "refetch" --> Browser
   Browser -- "pages + data" --> Web
+  Web -- "refetch (server-sent events)" --> Browser
 ```
 
 ## Getting started
@@ -71,7 +68,7 @@ bun run desktop          # tauri dev: Vite on :3003 and the native window
 docker compose up -d                 # PostgreSQL on :5432
 cp apps/web/.env.example apps/web/.env
 bun run --cwd apps/web db:push       # create the tables
-bun run dev                          # web on :3001, ws on :8080
+bun run dev                          # web on :3001
 ```
 
 To sync from a local desktop app, set `LIVE_SYNC_TOKEN` in `apps/web/.env`, start the app with
@@ -85,7 +82,7 @@ All scripts run from the repository root. Turbo runs the per-app tasks and cache
 | Script                      | What it does                                                                                 |
 | --------------------------- | -------------------------------------------------------------------------------------------- |
 | `bun run desktop`           | Start the desktop app in development                                                         |
-| `bun run dev`               | Start the live site (web + ws)                                                               |
+| `bun run dev`               | Start the live site                                                                          |
 | `bun run build`             | Build every app                                                                              |
 | `bun run typecheck`         | Type-check every app                                                                         |
 | `bun run test`              | Unit tests (desktop frontend; Rust: `cargo test` in `src-tauri`)                             |
@@ -101,7 +98,6 @@ Filter to one app with turbo's `--filter`, for example `bun run build --filter @
 apps/
   desktop/          Tauri app: React frontend in src/, Rust backend in src-tauri/, E2E tests in e2e/
   web/              Next.js live site
-  ws/               WebSocket refetch service
 docs/               architecture, roadmap, ADRs, MKTT feature inventory, UI concept
 scripts/release.sh  version bump + tag
 .github/workflows/  CI and releases
@@ -114,7 +110,7 @@ One version for the whole repository. `scripts/release.sh 0.1.0` bumps it, commi
 
 - writes the changelog section and the GitHub release ([`release.yml`](.github/workflows/release.yml)),
 - builds the desktop installers for macOS, Windows and Linux and attaches them ([`desktop-release.yml`](.github/workflows/desktop-release.yml)),
-- pushes `ghcr.io/tobeytg/turnier-tt-web` and `turnier-tt-ws` images ([`docker-release.yml`](.github/workflows/docker-release.yml)).
+- pushes the `ghcr.io/tobeytg/turnier-tt-web` image ([`docker-release.yml`](.github/workflows/docker-release.yml)).
 
 What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
@@ -122,4 +118,4 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 - [docs/](docs/README.md): architecture, roadmap, architecture decision records, MKTT feature inventory, UI concept
 - [CONTRIBUTING.md](CONTRIBUTING.md): workflow, commit conventions, checks
-- App READMEs: [desktop](apps/desktop/README.md), [web](apps/web/README.md), [ws](apps/ws/README.md)
+- App READMEs: [desktop](apps/desktop/README.md), [web](apps/web/README.md)

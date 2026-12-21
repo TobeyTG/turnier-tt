@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import ReactQueryProvider from "@/providers/ReactQueryProvider";
 import Header from "@/components/Header";
-import Websocket from "@/providers/WebsocketProvider";
+import LiveUpdates from "@/providers/LiveUpdates";
 
 export const metadata: Metadata = {
   title: "Turnier-TT Live",
@@ -26,7 +26,7 @@ export default function RootLayout({
       <body>
         <Header />
         <ReactQueryProvider>
-          <Websocket />
+          <LiveUpdates />
           <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
         </ReactQueryProvider>
       </body>

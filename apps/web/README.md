@@ -20,14 +20,12 @@ From the repository root:
 docker compose up -d                 # PostgreSQL
 cp apps/web/.env.example apps/web/.env
 bun run --cwd apps/web db:push       # apply src/db/schema.ts to the database
-bun run dev                          # web on http://localhost:3001 and ws on :8080
+bun run dev                          # web on http://localhost:3001
 ```
 
 | Variable                     | Used for                                                                   |
 | ---------------------------- | -------------------------------------------------------------------------- |
 | `DATABASE_URL`               | PostgreSQL connection string                                               |
-| `WEBSOCKET_REST_URL`         | Base URL of [apps/ws](../ws); pinged after every sync                      |
-| `NEXT_PUBLIC_WEBSOCKET_URL`  | Socket browsers connect to, e.g. `wss://…/ws`. Inlined at **build** time   |
 | `LIVE_SYNC_TOKEN`            | Secret the desktop app must send as Bearer token. Unset refuses every sync |
 | `INTERN_AUTH_USER` / `_PASS` | Basic auth for `/admin`. Unset means `/admin` stays locked                 |
 
@@ -38,10 +36,12 @@ bun run dev                          # web on http://localhost:3001 and ws on :8
 ```
 POST /api/sync     { tournament, event: { method, destination_table, data } }   one outbox event from the desktop app
 POST /api/delete   { id }                                                       remove a tournament and everything in it
+GET  /api/events                                                                server-sent events: `refetch` after new data
 ```
 
-`src/db/service.ts` applies each event to PostgreSQL, ids are namespaced by tournament, then pings the ws service
-so open pages refetch. A failed ping never fails the sync.
+`src/db/service.ts` applies each event to PostgreSQL, ids are namespaced by tournament, then `src/backend/live.ts`
+tells every open page over `/api/events` to refetch (one message per burst within 300 ms). This needs one server
+process; behind nginx the response's `X-Accel-Buffering: no` keeps the stream unbuffered.
 
 Both endpoints answer 401 unless the request carries `Authorization: Bearer $LIVE_SYNC_TOKEN`. The admin page's
 "delete all data" server function checks the `/admin` login itself, because Next.js makes server functions
@@ -59,8 +59,7 @@ src/
 ## Deployment
 
 Release tags publish `ghcr.io/tobeytg/turnier-tt-web` (see the root [README](../../README.md#releases)). The
-image listens on port 3005 and needs the variables above at runtime, except `NEXT_PUBLIC_WEBSOCKET_URL`, which
-comes from the GitHub variable of the same name at build time.
+image listens on port 3005 and needs the variables above at runtime.
 
 ```sh
 docker compose --profile stack up --build   # the whole live stack from a checkout, on :3005

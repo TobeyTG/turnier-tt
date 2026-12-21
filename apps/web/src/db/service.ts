@@ -1,3 +1,4 @@
+import { notifyClients } from "@/backend/live";
 import {
   Division,
   Group,
@@ -343,13 +344,6 @@ export async function saveToDb(data: SyncType) {
     console.error("Error saving to database:", error);
     throw new Error("Failed to save to database", { cause: error });
   } finally {
-    await notifyClients();
+    notifyClients();
   }
-}
-
-/** Tells open browsers to refetch. Best effort: a down ws service must not fail the sync. */
-export async function notifyClients() {
-  await fetch(`${process.env.WEBSOCKET_REST_URL}/refetch`).catch((error) =>
-    console.error("Could not notify the ws service:", error),
-  );
 }

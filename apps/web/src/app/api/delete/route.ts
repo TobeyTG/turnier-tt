@@ -1,5 +1,5 @@
 import { tournamentTable } from "@/db/schema";
-import { notifyClients } from "@/db/service";
+import { notifyClients } from "@/backend/live";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { NextRequest, NextResponse } from "next/server";
@@ -22,6 +22,6 @@ export async function POST(request: NextRequest) {
       status: 500,
     });
   } finally {
-    await notifyClients();
+    notifyClients();
   }
 }

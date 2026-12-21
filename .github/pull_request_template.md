@@ -7,7 +7,6 @@
 - [ ] `apps/desktop` (frontend)
 - [ ] `apps/desktop/src-tauri` (Rust backend)
 - [ ] `apps/web`
-- [ ] `apps/ws`
 - [ ] CI / tooling
 
 ## Checklist

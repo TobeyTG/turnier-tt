@@ -103,13 +103,6 @@
         "typescript": "^7.1.2",
       },
     },
-    "apps/ws": {
-      "name": "@turnier-tt/ws",
-      "devDependencies": {
-        "@types/bun": "^1.5.0",
-        "tsrs": "^7.1.0",
-      },
-    },
   },
   "packages": {
     "@alloc/quick-lru": ["@alloc/quick-lru@5.3.0", "", {}, "sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA=="],
@@ -807,8 +800,6 @@
     "@turnier-tt/site": ["@turnier-tt/site@workspace:apps/site"],
 
     "@turnier-tt/web": ["@turnier-tt/web@workspace:apps/web"],
-
-    "@turnier-tt/ws": ["@turnier-tt/ws@workspace:apps/ws"],
 
     "@tybys/wasm-util": ["@tybys/wasm-util@0.10.5", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA=="],
 

@@ -28,7 +28,7 @@ See [Getting started](README.md#getting-started). Use the editor integrations fo
 | `test`                       | Tests             | Tests only                                |
 | `build` `ci` `chore` `style` | not listed        | Dependencies, tooling, CI, formatting     |
 
-Scopes: `desktop`, `web`, `ws`, or none for changes across the repo. Breaking changes get a `!` after the type
+Scopes: `desktop`, `web`, or none for changes across the repo. Breaking changes get a `!` after the type
 and a `BREAKING CHANGE:` footer.
 
 ## Checks

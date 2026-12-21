@@ -3,15 +3,12 @@ FROM docker.io/oven/bun:1.5 AS install
 WORKDIR /repo
 COPY package.json bun.lock ./
 COPY apps/web/package.json apps/web/
-COPY apps/ws/package.json apps/ws/
 COPY apps/desktop/package.json apps/desktop/
 COPY apps/desktop/e2e/package.json apps/desktop/e2e/
 RUN bun install --frozen-lockfile --filter @turnier-tt/web
 
 FROM install AS build
-# Inlined into the client bundle, so it is fixed at build time.
-ARG NEXT_PUBLIC_WEBSOCKET_URL
-ENV NEXT_PUBLIC_WEBSOCKET_URL=$NEXT_PUBLIC_WEBSOCKET_URL NEXT_TELEMETRY_DISABLED=1
+ENV NEXT_TELEMETRY_DISABLED=1
 COPY tsconfig.base.json ./
 COPY apps/web apps/web
 RUN bun run --cwd apps/web build
