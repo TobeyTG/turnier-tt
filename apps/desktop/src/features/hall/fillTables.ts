@@ -27,16 +27,29 @@ export const isBusy = (match: MatchDetails, busy: ReadonlySet<number>) => player
 
 /**
  * Pairs free tables with the first matches of the queue whose players are all free, skipping a
- * match whose player is still at a table (or was just called) instead of waiting for it.
+ * match whose player is still at a table (or was just called) instead of waiting for it. A
+ * match from the Zeitplan goes to its planned table if that one is free.
  */
 export function planFill(queue: MatchDetails[], freeTables: number[], busy: ReadonlySet<number>) {
   const taken = new Set(busy);
+  const tables = new Set(freeTables);
   const plan: { matchId: number; table: number }[] = [];
   for (const match of queue) {
-    if (plan.length === freeTables.length) break;
+    if (tables.size === 0) break;
     if (isBusy(match, taken)) continue;
     playersOf(match).forEach((id) => taken.add(id));
-    plan.push({ matchId: match.match.id, table: freeTables[plan.length] });
+    const planned = match.match.planned_table;
+    const table = planned !== null && tables.has(planned) ? planned : tables.values().next().value!;
+    tables.delete(table);
+    plan.push({ matchId: match.match.id, table });
   }
   return plan;
+}
+
+/** The Zeitplan's matches first, by time and table; then the rest by round. */
+export function queueOrder(a: MatchDetails, b: MatchDetails) {
+  const [pa, pb] = [a.match.planned_at, b.match.planned_at];
+  if (pa && pb) return pa.localeCompare(pb) || (a.match.planned_table ?? 0) - (b.match.planned_table ?? 0);
+  if (pa || pb) return pa ? -1 : 1;
+  return (a.match.round ?? 0) - (b.match.round ?? 0) || a.match.id - b.match.id;
 }

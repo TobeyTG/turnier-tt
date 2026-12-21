@@ -38,6 +38,7 @@ export function divisionStart(division: Division) {
  * Plays the open matches through on paper, in the order of the hall's queue: each free table
  * takes the first match whose class has begun, whose players are free and whose earlier
  * matches (the KO feeders) are over. Running matches keep their table until they are due.
+ * Matches in the Zeitplan keep their table and time, the others fill the gaps around them.
  * A class still in its groups gets its KO estimated: one round after the other, after the groups.
  */
 export function forecast(
@@ -111,6 +112,18 @@ export function forecast(
     occupy(job, called, Math.max(called + job.minutes * MINUTE, now), table);
   }
 
+  const reserved = new Map<number, Planned[]>();
+  for (const m of relevant) {
+    const table = m.match.planned_table ?? 0;
+    if (matches.has(m.match.id) || !m.match.planned_at || !(table >= 1 && table <= tables.length)) continue;
+    const job = jobs.find((j) => j.id === m.match.id)!;
+    const start = Math.max(new Date(m.match.planned_at).getTime(), now);
+    const planned = { start, end: start + job.minutes * MINUTE, table };
+    matches.set(job.id, planned);
+    reserved.set(table, [...(reserved.get(table) ?? []), planned]);
+    ends.set(job.division, Math.max(ends.get(job.division) ?? 0, planned.end));
+  }
+
   const pending = jobs.filter((j) => !matches.has(j.id)).toSorted((a, b) => a.order - b.order || a.id - b.id);
   const readyAt = (job: Job) =>
     Math.max(
@@ -123,8 +136,14 @@ export function forecast(
     const at = tables[index];
     const next = pending.findIndex((job) => readyAt(job) <= at);
     if (next >= 0) {
+      const end = at + pending[next].minutes * MINUTE;
+      const clash = reserved.get(index + 1)?.find((r) => r.start < end && r.end > at);
+      if (clash) {
+        tables[index] = clash.end;
+        continue;
+      }
       const [job] = pending.splice(next, 1);
-      occupy(job, at, at + job.minutes * MINUTE, index + 1);
+      occupy(job, at, end, index + 1);
       continue;
     }
     const later = Math.min(...pending.map(readyAt).filter((time) => time > at));

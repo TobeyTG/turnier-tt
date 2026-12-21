@@ -59,6 +59,7 @@ export const commands = {
 	getMatchesByDivisionIdNotDone: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_matches_by_division_id_not_done", { divisionId }, options),
 	getMatchesByDivisionIdDone: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_matches_by_division_id_done", { divisionId }, options),
 	assignTable: (matchId: number, table: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("assign_table", { matchId, table }, options),
+	planMatches: (slots: PlanSlot_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<null>("plan_matches", { slots }, options),
 	getMatch: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize>("get_match", { id }, options),
 	getKoMatchesByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_ko_matches_by_division_id", { divisionId }, options),
 	previewResult: (matchId: number, input: string, options?: InvokeOptions) => __TAURI_INVOKE<ResultPreview_Serialize>("preview_result", { matchId, input }, options),
@@ -389,6 +390,9 @@ export type Match_Deserialize = {
 	place?: number | null,
 	/**  Double KO: `losers` bracket, `final` or `rematch`; `None` in the winners bracket. */
 	bracket?: string | null,
+	/**  Zeitplan: local `YYYY-MM-DDTHH:MM` and table number. */
+	planned_at?: string | null,
+	planned_table?: number | null,
 };
 
 export type Match_Serialize = {
@@ -417,6 +421,9 @@ export type Match_Serialize = {
 	place: number | null,
 	/**  Double KO: `losers` bracket, `final` or `rematch`; `None` in the winners bracket. */
 	bracket: string | null,
+	/**  Zeitplan: local `YYYY-MM-DDTHH:MM` and table number. */
+	planned_at: string | null,
+	planned_table: number | null,
 };
 
 export type NetworkStatus = NetworkStatus_Serialize | NetworkStatus_Deserialize;
@@ -469,6 +476,23 @@ export type Participant_Serialize = {
 	withdrawn: boolean,
 	/**  Directly qualified for the KO stage: not drawn into a group. */
 	direct_ko: boolean,
+};
+
+/**  A match put into (or, without time and table, taken out of) the Zeitplan. */
+export type PlanSlot = PlanSlot_Serialize | PlanSlot_Deserialize;
+
+/**  A match put into (or, without time and table, taken out of) the Zeitplan. */
+export type PlanSlot_Deserialize = {
+	match_id: number,
+	at?: string | null,
+	table?: number | null,
+};
+
+/**  A match put into (or, without time and table, taken out of) the Zeitplan. */
+export type PlanSlot_Serialize = {
+	match_id: number,
+	at: string | null,
+	table: number | null,
 };
 
 export type Player = Player_Serialize | Player_Deserialize;

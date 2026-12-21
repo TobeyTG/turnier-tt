@@ -63,6 +63,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             r#match::get_matches_by_division_id_not_done,
             r#match::get_matches_by_division_id_done,
             r#match::assign_table,
+            r#match::plan_matches,
             r#match::get_match,
             r#match::get_ko_matches_by_division_id,
             r#match::preview_result,

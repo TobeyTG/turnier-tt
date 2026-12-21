@@ -3,7 +3,8 @@ import { Printer } from "lucide-react";
 import { commands } from "@/bindings";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
-import { ScheduleView } from "@/features/schedule/Schedule";
+import { ClassSummary } from "@/features/schedule/Schedule";
+import { ScheduleGrid } from "@/features/schedule/ScheduleGrid";
 
 export const Route = createFileRoute("/_app/schedule")({
   staticData: { title: "Zeitplan" },
@@ -15,7 +16,7 @@ function SchedulePage() {
     <>
       <PageHeader
         title="Zeitplan"
-        description="Geschätzt aus Tischen, Spieldauer und Beginn der Klassen. Passt sich nach jedem Ergebnis an."
+        description="Spiele nach Uhrzeit und Tisch planen. Freie Tische füllen hält sich daran."
       >
         <Button
           variant="outline"
@@ -25,9 +26,10 @@ function SchedulePage() {
           Drucken
         </Button>
       </PageHeader>
-      <div className="max-w-5xl">
-        <ScheduleView />
+      <div className="mb-8 max-w-5xl">
+        <ClassSummary />
       </div>
+      <ScheduleGrid />
     </>
   );
 }

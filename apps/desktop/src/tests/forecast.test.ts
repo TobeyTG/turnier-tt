@@ -100,4 +100,14 @@ describe("forecast", () => {
     expect(at(result.ends.get(1)!)).toBe("10:40");
     expect(result.matches.size).toBe(4);
   });
+
+  it("keeps planned matches at their table and time and fills the gaps around them", () => {
+    const planned = match(1, [1, 2], { planned_at: "2026-12-21T10:30", planned_table: 1 });
+    const open = [planned, match(2, [3, 4]), match(3, [5, 6])];
+    expect(times(forecast(open, [], [division(1, { system: "groups" })], 1, NOW))).toEqual([
+      [1, "10:30", 1],
+      [2, "10:00", 1],
+      [3, "10:50", 1],
+    ]);
+  });
 });

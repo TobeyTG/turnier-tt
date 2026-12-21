@@ -27,6 +27,7 @@ mod m20261220_000012_add_placement_matches;
 mod m20261220_000013_add_paid;
 mod m20261221_000014_add_system;
 mod m20261221_000015_add_match_minutes;
+mod m20261221_000016_add_match_plan;
 
 pub struct Migrator;
 
@@ -59,6 +60,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261220_000013_add_paid::Migration),
             Box::new(m20261221_000014_add_system::Migration),
             Box::new(m20261221_000015_add_match_minutes::Migration),
+            Box::new(m20261221_000016_add_match_plan::Migration),
         ]
     }
 }

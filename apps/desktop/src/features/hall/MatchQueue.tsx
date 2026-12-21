@@ -98,10 +98,16 @@ function QueueItem({
         <span className="font-medium">
           {playerName(match.player1, match.partner1)} – {playerName(match.player2, match.partner2)}
         </span>
-        {planned && (
-          <span className="shrink-0 text-xs text-muted-foreground tabular-nums" title="Geplant laut Zeitplan">
-            ≈ {formatTime(planned.start)}
+        {match.match.planned_at ? (
+          <span className="shrink-0 text-xs font-medium text-primary tabular-nums" title="Laut Zeitplan">
+            {formatTime(new Date(match.match.planned_at).getTime())} · T{match.match.planned_table}
           </span>
+        ) : (
+          planned && (
+            <span className="shrink-0 text-xs text-muted-foreground tabular-nums" title="Geschätzt">
+              ≈ {formatTime(planned.start)}
+            </span>
+          )
         )}
       </div>
     </div>

@@ -20,6 +20,14 @@ describe("planFill", () => {
     ]);
   });
 
+  it("sends a match from the Zeitplan to its planned table when that one is free", () => {
+    const planned = { ...match(1, 1, 2), match: { id: 1, planned_table: 5 } } as unknown as MatchDetails;
+    expect(planFill([planned, match(2, 3, 4)], [2, 5], new Set())).toEqual([
+      { matchId: 1, table: 5 },
+      { matchId: 2, table: 2 },
+    ]);
+  });
+
   it("counts doubles partners as busy", () => {
     expect(planFill([match(1, 1, 2, 3), match(2, 3, 4)], [1, 2], new Set())).toEqual([{ matchId: 1, table: 1 }]);
   });

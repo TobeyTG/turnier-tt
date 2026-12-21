@@ -35,6 +35,9 @@ pub struct Model {
     pub place: Option<i32>,
     /// Double KO: `losers` bracket, `final` or `rematch`; `None` in the winners bracket.
     pub bracket: Option<String>,
+    /// Zeitplan: local `YYYY-MM-DDTHH:MM` and table number.
+    pub planned_at: Option<String>,
+    pub planned_table: Option<i32>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

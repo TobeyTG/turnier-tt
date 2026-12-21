@@ -5,8 +5,16 @@ use ::entity::player;
 use ::entity::set;
 use sea_orm::sea_query::Expr;
 use sea_orm::*;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+
+/// A match put into (or, without time and table, taken out of) the Zeitplan.
+#[derive(Clone, Debug, Deserialize, specta::Type)]
+pub struct PlanSlot {
+    pub match_id: i32,
+    pub at: Option<String>,
+    pub table: Option<i32>,
+}
 
 #[derive(Clone, Debug, Serialize, specta::Type)]
 pub struct MatchDetails {
@@ -190,6 +198,53 @@ impl MatchService {
             .add(r#match::Column::DivisionId.eq(division_id))
             .add(r#match::Column::Done.eq(true));
         Self::get_match_data(db, Some(filter)).await
+    }
+
+    /// Puts matches into the Zeitplan in one go. A match placed into a taken cell takes it over;
+    /// the one there before is no longer planned.
+    pub async fn plan(db: &DatabaseConnection, slots: Vec<PlanSlot>) -> Result<(), DbErr> {
+        let txn = db.begin().await?;
+        for slot in slots {
+            let cell = match (slot.at, slot.table) {
+                (Some(at), Some(table)) => {
+                    let valid = at.len() == 16
+                        && at.char_indices().all(|(i, c)| match i {
+                            4 | 7 => c == '-',
+                            10 => c == 'T',
+                            13 => c == ':',
+                            _ => c.is_ascii_digit(),
+                        });
+                    if !valid || table < 1 {
+                        return Err(DbErr::Custom(format!(
+                            "Ungültiger Platz im Zeitplan: {at}, Tisch {table}"
+                        )));
+                    }
+                    r#match::Entity::update_many()
+                        .col_expr(
+                            r#match::Column::PlannedAt,
+                            Expr::value(Option::<String>::None),
+                        )
+                        .col_expr(
+                            r#match::Column::PlannedTable,
+                            Expr::value(Option::<i32>::None),
+                        )
+                        .filter(r#match::Column::PlannedAt.eq(at.as_str()))
+                        .filter(r#match::Column::PlannedTable.eq(table))
+                        .filter(r#match::Column::Id.ne(slot.match_id))
+                        .exec(&txn)
+                        .await?;
+                    (Some(at), Some(table))
+                }
+                _ => (None, None),
+            };
+            r#match::Entity::update_many()
+                .col_expr(r#match::Column::PlannedAt, Expr::value(cell.0))
+                .col_expr(r#match::Column::PlannedTable, Expr::value(cell.1))
+                .filter(r#match::Column::Id.eq(slot.match_id))
+                .exec(&txn)
+                .await?;
+        }
+        txn.commit().await
     }
 
     /// Calls a match to a table (stamping the time) or takes it off again with `None`.

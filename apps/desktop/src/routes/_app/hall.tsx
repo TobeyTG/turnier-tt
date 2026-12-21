@@ -17,7 +17,7 @@ import { commands } from "@/bindings";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
-import { busyPlayersOf, lastPlayedOf, planFill } from "@/features/hall/fillTables";
+import { busyPlayersOf, lastPlayedOf, planFill, queueOrder } from "@/features/hall/fillTables";
 import { MatchQueue } from "@/features/hall/MatchQueue";
 import { printMatchSheet } from "@/features/hall/print";
 import { TableCard } from "@/features/hall/TableCard";
@@ -48,7 +48,7 @@ function HallPage() {
   const queue = openMatches
     .filter((m) => !m.match.table_name && m.player1 && m.player2)
     .filter((m) => division === undefined || m.match.division_id === division)
-    .toSorted((a, b) => (a.match.round ?? 0) - (b.match.round ?? 0) || a.match.id - b.match.id);
+    .toSorted(queueOrder);
   const tables = Array.from({ length: tournament.table_number || 10 }, (_, index) => index + 1);
   const draggedMatch = openMatches.find((m) => m.match.id === dragged);
 

@@ -1,6 +1,6 @@
 use crate::app_state::AppState;
 use crate::error::AppResult;
-use service::r#match::MatchService;
+use service::r#match::{MatchService, PlanSlot};
 use service::{MatchDetails, ResultPreview, ResultService};
 use tauri::State;
 
@@ -28,6 +28,13 @@ pub async fn get_matches_by_division_id_done(
     division_id: i32,
 ) -> AppResult<Vec<MatchDetails>> {
     Ok(MatchService::get_matches_by_division_id_done(&state.db, division_id).await?)
+}
+
+#[tauri::command]
+pub async fn plan_matches(state: State<'_, AppState>, slots: Vec<PlanSlot>) -> AppResult<()> {
+    MatchService::plan(&state.db, slots).await?;
+    state.changed();
+    Ok(())
 }
 
 #[tauri::command]

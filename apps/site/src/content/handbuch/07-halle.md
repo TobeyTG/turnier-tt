@@ -50,15 +50,25 @@ Tritt ein Spieler nicht an, klicke im Ergebnisdialog auf `Kampflos (w.o.)` und w
 
 ## Zeitplan
 
-Unter `Zeitplan` rechnet Turnier-TT aus, wann welches Spiel an welchem Tisch dran ist und wann jede Klasse voraussichtlich fertig wird. Dafür spielt es die offenen Spiele in der Reihenfolge der Warteschlange auf dem Papier durch und beachtet:
+Unter `Zeitplan` planst du wie in MKTT, welches Spiel wann an welchem Tisch läuft. Das Raster hat eine Zeile je Uhrzeit und eine Spalte je Tisch.
 
-- die Zahl der Tische aus den Einstellungen,
+1. Wähle oben die **Klasse**, deren Spiele du einplanen willst, oder lass „Alle Klassen“ stehen. Links stehen ihre Spiele, die noch nicht eingeplant sind.
+2. Lege mit `Uhrzeit hinzufügen` eine Zeile an. Vorgeschlagen wird die nächste Zeit nach der letzten Zeile.
+3. Zieh ein Spiel in ein Feld, oder klicke ein leeres Feld an und wähle das Spiel aus. Ein eingeplantes Spiel ziehst du in ein anderes Feld oder zurück nach links.
+4. **Schnell füllen:** Rechtsklick auf ein Feld und `Zeile ab hier vervollständigen`. Die freien Tische rechts davon bekommen die nächsten Spiele der Liste. Spiele, deren Spieler schon in der Zeile stehen, überspringt Turnier-TT.
+
+Mit `Vorschlag übernehmen` füllt Turnier-TT den Plan selbst. Es beachtet dabei:
+
+- die Tische,
 - den Beginn jeder Klasse,
-- die Spieldauer der Klasse, siehe unten,
+- die Spieldauer,
 - dass kein Spieler zwei Spiele zugleich hat,
-- dass ein KO-Spiel erst nach den Spielen kommt, aus denen seine Spieler kommen,
-- die Spiele, die gerade laufen.
+- dass KO-Spiele erst nach den Spielen kommen, aus denen ihre Spieler kommen.
 
-Ist das KO einer Klasse noch nicht ausgelost, rechnet Turnier-TT es aus Gruppenzahl und Qualifikationsplätzen dazu und schreibt „mit geschätztem KO“ dahinter. Nach jedem Ergebnis rechnet der Plan neu. In der Warteschlange der Halle steht bei jedem Spiel die geplante Uhrzeit, zum Beispiel „≈ 14:20“. Mit `Drucken` hängst du den Plan aus.
+Was du schon eingeplant hast, bleibt dabei an seinem Platz. Steht ein Spieler in einer Zeile doppelt, ist das Feld rot.
 
-Die **Spieldauer** stellst du je Spielklasse unter `Minuten pro Spiel` ein. Bleibt das Feld leer, rechnet Turnier-TT mit 15, 20 oder 30 Minuten bei 2, 3 oder 4 Gewinnsätzen. Laufen die Spiele bei euch schneller oder langsamer, passe den Wert an, dann stimmt der Plan.
+In der Halle steht bei eingeplanten Spielen Uhrzeit und Tisch, zum Beispiel „10:20 · T3“, und sie stehen in der Warteschlange vorne. `Freie Tische füllen` hält sich an den Plan: Ein Spiel kommt an seinen geplanten Tisch, wenn der frei ist. Nicht eingeplante Spiele zeigen eine geschätzte Uhrzeit, zum Beispiel „≈ 14:20“.
+
+Oben auf der Seite steht für jede Klasse, wann sie voraussichtlich fertig ist. Ist ihr KO noch nicht ausgelost, rechnet Turnier-TT es aus Gruppenzahl und Qualifikationsplätzen dazu. Mit `Drucken` hängst du den Plan im Querformat aus.
+
+Die **Spieldauer** stellst du je Spielklasse unter `Minuten pro Spiel` ein. Bleibt das Feld leer, rechnet Turnier-TT mit 15, 20 oder 30 Minuten bei 2, 3 oder 4 Gewinnsätzen.
