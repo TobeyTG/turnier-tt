@@ -82,6 +82,13 @@ export const commands = {
 	printPdf: (options: PrintOptions, _options?: InvokeOptions) => __TAURI_INVOKE<string>("print_pdf", { options }, _options),
 	generateMatchSheet: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<string>("generate_match_sheet", { id }, options),
 	generateTestSheet: (options?: InvokeOptions) => __TAURI_INVOKE<string>("generate_test_sheet", undefined, options),
+	getNetwork: (options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("get_network", undefined, options),
+	/** Lets other computers connect to this one, or stops that. */
+	setHosting: (hosting: boolean, options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("set_hosting", { hosting }, options),
+	/** Works on the host's tournament from now on, if it accepts the code. */
+	connectHost: (address: string, code: string, options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("connect_host", { address, code }, options),
+	/** Works on this computer's own tournament again. */
+	disconnectHost: (options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("disconnect_host", undefined, options),
 };
 
 /** Events */
@@ -381,6 +388,34 @@ export type Match_Serialize = {
 	loser_match_id: number | null,
 	/**  Best place of the (placement) bracket the match is in: its final's winner gets it. */
 	place: number | null,
+};
+
+export type NetworkStatus = NetworkStatus_Serialize | NetworkStatus_Deserialize;
+
+export type NetworkStatus_Deserialize = {
+	/**  Other computers may connect to this one. */
+	hosting: boolean,
+	/**  The code the others enter to connect. */
+	code: string,
+	/**  Where the others reach this computer, e.g. 192.168.1.20. */
+	address?: string | null,
+	/**  The host this computer works on. */
+	host?: string | null,
+	/**  The host answered the last request. */
+	connected: boolean,
+};
+
+export type NetworkStatus_Serialize = {
+	/**  Other computers may connect to this one. */
+	hosting: boolean,
+	/**  The code the others enter to connect. */
+	code: string,
+	/**  Where the others reach this computer, e.g. 192.168.1.20. */
+	address: string | null,
+	/**  The host this computer works on. */
+	host: string | null,
+	/**  The host answered the last request. */
+	connected: boolean,
 };
 
 export type Participant = Participant_Serialize | Participant_Deserialize;

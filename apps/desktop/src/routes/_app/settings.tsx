@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { version } from "@/features/changelog/version";
 import { DisplayCard } from "@/features/settings/DisplayCard";
+import { NetworkCard } from "@/features/settings/NetworkCard";
 import { OptionSelect } from "@/components/OptionSelect";
 import { sheetFormatLabels, useSheetFormat } from "@/features/print/sheetFormat";
 import { TournamentForm } from "@/features/settings/TournamentForm";
@@ -58,6 +59,7 @@ function SettingsPage() {
       <TournamentForm key={tournament.uuid} tournament={tournament} />
       <DisplayCard />
       <PrintCard />
+      <NetworkCard />
       <Card>
         <CardHeader>
           <CardTitle>Sicherung</CardTitle>

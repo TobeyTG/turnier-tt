@@ -6,9 +6,10 @@ import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { CommandMenu } from "@/components/layout/CommandMenu";
 import { Separator } from "@/components/ui/separator";
 import { version } from "@/features/changelog/version";
+import { NetworkBadge } from "@/features/settings/NetworkCard";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { divisionsQuery, openMatchesQuery, tournamentQuery } from "@/queries";
+import { divisionsQuery, networkQuery, openMatchesQuery, tournamentQuery } from "@/queries";
 
 export const Route = createFileRoute("/_app")({
   loader: ({ context: { queryClient } }) =>
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/_app")({
       queryClient.query(tournamentQuery),
       queryClient.query(divisionsQuery),
       queryClient.query(openMatchesQuery),
+      queryClient.query(networkQuery),
     ]),
   component: AppLayout,
 });
@@ -45,7 +47,8 @@ function AppLayout() {
             <SidebarTrigger className="-ml-1" />
             <Separator orientation="vertical" className="mr-2 h-4" />
             <Breadcrumbs />
-            <div className="ml-auto">
+            <div className="ml-auto flex items-center gap-4">
+              <NetworkBadge />
               <CommandMenu />
             </div>
           </header>

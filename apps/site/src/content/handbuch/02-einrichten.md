@@ -26,3 +26,17 @@ Ist `Zettel beim Aufruf an den Tisch drucken` eingeschaltet, kommt der Zettel au
 Überträgt Ergebnisse auf eine Webseite, die Spieler und Zuschauer am Handy verfolgen können. Details in Kapitel 9.
 
 Klicke zum Schluss auf `Speichern`.
+
+### Netzbetrieb: mehrere Rechner
+
+Mehrere Rechner im selben Netz können an einem Turnier arbeiten, z. B. die Turnierleitung und ein zweiter Platz für die Ergebniseingabe. Die Daten liegen auf einem Rechner, dem **Hauptrechner**. Die anderen zeigen und ändern dessen Turnier.
+
+1. Am Hauptrechner unter **Netzbetrieb** `Andere Rechner verbinden lassen` einschalten. Darunter stehen **Adresse** und **Code**.
+2. Windows fragt beim ersten Mal, ob Turnier-TT im Netzwerk erreichbar sein darf. Erlaube es für **private Netzwerke**.
+3. Am anderen Rechner unter **Netzbetrieb** Adresse und Code eingeben und `Verbinden` klicken.
+
+Oben rechts steht dann `Verbunden mit …`. Jede Änderung erscheint sofort auf allen Rechnern. Beide Einstellungen bleiben nach einem Neustart erhalten.
+
+Drucken und Fenster wie die Anzeige bleiben am jeweiligen Rechner. Sichern, Wiederherstellen, Alle Daten löschen und der automatische Zetteldruck beim Aufruf gehen nur am Hauptrechner.
+
+Steht oben rot `Keine Verbindung zu …`, ist der Hauptrechner aus oder nicht erreichbar. Sobald er wieder da ist, verbindet sich der Rechner von selbst. Hallen-WLANs für Gäste lassen Geräte oft nicht miteinander sprechen. Nimm dann einen eigenen Router, einen Handy-Hotspot oder ein Netzwerkkabel.

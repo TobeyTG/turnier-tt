@@ -78,6 +78,10 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             print::print_pdf,
             print::generate_match_sheet,
             print::generate_test_sheet,
+            crate::network::get_network,
+            crate::network::set_hosting,
+            crate::network::connect_host,
+            crate::network::disconnect_host,
         ])
 }
 

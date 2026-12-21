@@ -108,3 +108,8 @@ export const printersQuery = queryOptions({
   queryFn: async (): Promise<Printer[]> => JSON.parse(await commands.getPrinters()),
   staleTime: Infinity,
 });
+
+export const networkQuery = queryOptions({
+  queryKey: ["network"],
+  queryFn: () => commands.getNetwork(),
+});

@@ -5,6 +5,7 @@ mod app_state;
 mod backup;
 mod commands;
 mod error;
+mod network;
 mod print;
 mod sync;
 mod triggers;
@@ -31,7 +32,10 @@ async fn main() {
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
-        .invoke_handler(specta.invoke_handler())
+        .invoke_handler({
+            let handler = specta.invoke_handler();
+            move |invoke| network::forward(invoke, &handler)
+        })
         .setup(move |app| Ok(specta.mount_events(app)?))
         .build(tauri::generate_context!())
         .expect("Error building the app");
@@ -44,11 +48,13 @@ async fn main() {
         db: Arc::new(db),
         sync_running: Arc::new(AtomicBool::new(sync_running)),
         app: app.handle().clone(),
+        changes: Arc::new(tokio::sync::watch::channel(0).0),
     };
 
     sync::spawn_sync_worker(&app_state);
 
     app.manage(app_state);
+    network::init(app.handle());
 
     app.run(|_, _| {});
 }
