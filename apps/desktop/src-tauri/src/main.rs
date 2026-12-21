@@ -59,11 +59,20 @@ async fn main() {
     app.run(|_, _| {});
 }
 
+/// Where the database lives. TURNIER_TT_DATA_DIR gives a second copy on the same computer its own,
+/// e.g. to try the network mode.
+pub fn data_dir(app: &tauri::AppHandle) -> std::path::PathBuf {
+    std::env::var_os("TURNIER_TT_DATA_DIR")
+        .map(Into::into)
+        .unwrap_or_else(|| {
+            app.path()
+                .app_data_dir()
+                .expect("Could not get app_data_dir")
+        })
+}
+
 async fn setup_db(app: &App) -> (DatabaseConnection, bool) {
-    let mut path = app
-        .path()
-        .app_data_dir()
-        .expect("Could not get app_data_dir");
+    let mut path = data_dir(app.handle());
 
     if let Err(err) = std::fs::create_dir_all(&path) {
         panic!("Error creating directory: {}", err);

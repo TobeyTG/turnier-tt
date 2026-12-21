@@ -154,7 +154,7 @@ impl Network {
 }
 
 fn config_path(app: &AppHandle) -> Option<PathBuf> {
-    Some(app.path().app_data_dir().ok()?.join("network.json"))
+    Some(crate::data_dir(app).join("network.json"))
 }
 
 /// The address this computer has in the local network. Connecting a UDP socket sends nothing.

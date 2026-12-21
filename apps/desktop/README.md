@@ -57,6 +57,17 @@ Every request carries the access key from Settings → Turnier-TT Live as a Bear
 server's `LIVE_SYNC_TOKEN`. The key is never part of the synced data and is not compiled into the app, since
 anyone can read strings out of a public installer.
 
+### Network mode on one computer
+
+A second copy needs its own data folder, else both share one database:
+
+```sh
+bun run desktop                                                     # first copy, the host
+cd apps/desktop/src-tauri && TURNIER_TT_DATA_DIR=/tmp/turnier-tt-2 cargo run   # second copy
+```
+
+In the first, switch on **Einstellungen → Netzbetrieb**; in the second, connect to `127.0.0.1` with the code shown.
+
 ### Database migrations
 
 ```sh
