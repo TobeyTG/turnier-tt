@@ -22,4 +22,10 @@ describe("print preview", () => {
     await goTo("/print-preview");
     await expect($("span=Verwendet")).toBeDisplayed();
   });
+
+  it("says where sheets print on a system without direct printing", async () => {
+    await goTo("/settings");
+    await expect($("p*=Direkt drucken geht nur unter Windows")).toBeDisplayed();
+    await expect($("button=Testseite drucken")).not.toBeExisting();
+  });
 });

@@ -1,5 +1,6 @@
 use crate::AppState;
 use crate::error::{AppError, AppResult};
+use serde::{Deserialize, Serialize};
 use service::r#match::MatchService;
 use service::{generate_match_pdf, generate_test_pdf};
 use tauri::State;
@@ -31,22 +32,63 @@ async fn run(command: Command) -> AppResult<String> {
     }
 }
 
-/// The names of the printers Windows knows.
+#[derive(Serialize, specta::Type)]
+pub struct Printers {
+    /// Printing without a dialog works here (Windows only).
+    supported: bool,
+    printers: Vec<PrinterInfo>,
+}
+
+#[derive(Serialize, Deserialize, specta::Type, PartialEq, Debug)]
+#[serde(rename_all(deserialize = "PascalCase"))]
+pub struct PrinterInfo {
+    name: String,
+    /// Windows' default printer.
+    #[serde(default)]
+    default: bool,
+    /// Switched off, unplugged or set to work offline.
+    #[serde(default, rename(deserialize = "WorkOffline"))]
+    offline: bool,
+}
+
+/// PowerShell turns a list of one into a bare object; both mean a list here.
+fn parse_printers(json: &str) -> AppResult<Vec<PrinterInfo>> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum OneOrMany {
+        Many(Vec<PrinterInfo>),
+        One(PrinterInfo),
+    }
+    if json.trim().is_empty() {
+        return Ok(Vec::new());
+    }
+    match serde_json::from_str(json) {
+        Ok(OneOrMany::Many(printers)) => Ok(printers),
+        Ok(OneOrMany::One(printer)) => Ok(vec![printer]),
+        Err(err) => Err(AppError::Print(format!("Druckerliste unlesbar: {err}"))),
+    }
+}
+
+/// The printers Windows knows, the default one first.
 #[tauri::command]
-pub async fn get_printers(state: State<'_, AppState>) -> AppResult<Vec<String>> {
-    ensure_windows()?;
+pub async fn get_printers(state: State<'_, AppState>) -> AppResult<Printers> {
+    if !cfg!(windows) {
+        return Ok(Printers {
+            supported: false,
+            printers: Vec::new(),
+        });
+    }
     let command = state.app.shell().command("powershell").args([
         "-NoProfile",
         "-Command",
-        "Get-Printer | ForEach-Object Name",
+        "ConvertTo-Json -Compress -InputObject @(Get-CimInstance Win32_Printer | Select-Object Name, Default, WorkOffline)",
     ]);
-    let names = run(command).await?;
-    Ok(names
-        .lines()
-        .map(str::trim)
-        .filter(|name| !name.is_empty())
-        .map(String::from)
-        .collect())
+    let mut printers = parse_printers(&run(command).await?)?;
+    printers.sort_by(|a, b| b.default.cmp(&a.default).then_with(|| a.name.cmp(&b.name)));
+    Ok(Printers {
+        supported: true,
+        printers,
+    })
 }
 
 /// Prints on the paper in the printer, unscaled: the A6 sheet lands in a corner of A4.
@@ -90,4 +132,22 @@ pub async fn print_test_sheet(state: State<'_, AppState>, printer: String) -> Ap
     ensure_windows()?;
     let path = generate_test_pdf().map_err(|err| AppError::Print(err.to_string()))?;
     print_pdf(&state, &path, &printer).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_the_printer_list_of_any_length() {
+        let many = r#"[{"Name":"Brother HL","Default":true,"WorkOffline":false},{"Name":"Büro","Default":false,"WorkOffline":true}]"#;
+        let printers = parse_printers(many).unwrap();
+        assert_eq!(printers.len(), 2);
+        assert!(printers[0].default && printers[1].offline);
+
+        let one = r#"{"Name":"Brother HL","Default":true,"WorkOffline":false}"#;
+        assert_eq!(parse_printers(one).unwrap()[0].name, "Brother HL");
+        assert!(parse_printers("").unwrap().is_empty());
+        assert!(parse_printers("Get-CimInstance : Zugriff verweigert").is_err());
+    }
 }

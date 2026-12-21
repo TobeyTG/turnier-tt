@@ -104,7 +104,6 @@ export const resultPreviewQuery = (matchId: number, input: string) =>
 export const printersQuery = queryOptions({
   queryKey: ["printers"],
   queryFn: () => commands.getPrinters(),
-  staleTime: Infinity,
 });
 
 export const networkQuery = queryOptions({

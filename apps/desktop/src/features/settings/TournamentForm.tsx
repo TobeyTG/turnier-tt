@@ -1,13 +1,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
+import { RefreshCw } from "lucide-react";
+import { type Control, useController, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { commands } from "@/bindings";
-import { InputField, SelectField, SwitchField } from "@/components/form/fields";
+import { InputField, SwitchField } from "@/components/form/fields";
+import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { FieldGroup } from "@/components/ui/field";
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { printTestPage } from "@/features/hall/print";
 import { printersQuery } from "@/queries";
 import type { Tournament } from "@/types/db";
@@ -30,7 +32,6 @@ const schema = z
 type Values = z.infer<typeof schema>;
 
 export function TournamentForm({ tournament }: { tournament: Tournament }) {
-  const { data: printers = [] } = useQuery(printersQuery);
   const {
     register,
     control,
@@ -51,8 +52,10 @@ export function TournamentForm({ tournament }: { tournament: Tournament }) {
       sync_token: tournament.sync_token,
     },
   });
-  const testPrint = useMutation({ mutationFn: () => printTestPage(getValues("printer")) });
-  const printerOptions = Object.fromEntries(printers.map((name) => [name, name]));
+  const testPrint = useMutation({
+    mutationFn: () => printTestPage(getValues("printer")),
+    onSuccess: () => toast.success("Testseite gesendet"),
+  });
 
   const onSubmit = async (values: Values) => {
     await commands.createOrUpdateTournament({ ...values, uuid: tournament.uuid });
@@ -82,19 +85,9 @@ export function TournamentForm({ tournament }: { tournament: Tournament }) {
       <Card>
         <CardHeader>
           <CardTitle>Drucken</CardTitle>
-          <CardDescription>Schiedsrichterzettel, nur unter Windows.</CardDescription>
+          <CardDescription>Schiedsrichterzettel ohne Druckdialog, nur unter Windows.</CardDescription>
         </CardHeader>
-        <CardContent>
-          <FieldGroup className="gap-4">
-            <SelectField control={control} name="printer" label="Drucker" options={printerOptions} />
-            <SwitchField control={control} name="print_on_shout" label="Zettel beim Aufruf an den Tisch drucken" />
-          </FieldGroup>
-        </CardContent>
-        <CardFooter>
-          <Button type="button" variant="outline" onClick={() => testPrint.mutate()} disabled={testPrint.isPending}>
-            Testseite drucken
-          </Button>
-        </CardFooter>
+        <PrinterSettings control={control} testPrint={() => testPrint.mutate()} testing={testPrint.isPending} />
       </Card>
       <Card>
         <CardHeader>
@@ -121,5 +114,80 @@ export function TournamentForm({ tournament }: { tournament: Tournament }) {
         </Button>
       </div>
     </form>
+  );
+}
+
+/** Picks the printer for sheets without a dialog: default printer first, offline ones marked, list reloadable. */
+function PrinterSettings({
+  control,
+  testPrint,
+  testing,
+}: {
+  control: Control<Values>;
+  testPrint: () => void;
+  testing: boolean;
+}) {
+  const { data, isFetching, refetch } = useQuery(printersQuery);
+  const { field } = useController({ control, name: "printer" });
+  if (data && !data.supported)
+    return (
+      <CardContent>
+        <p className="text-sm text-muted-foreground">
+          Auf diesem System öffnen sich Schiedsrichterzettel im Druckdialog. Direkt drucken geht nur unter Windows.
+        </p>
+      </CardContent>
+    );
+
+  const printers = data?.printers ?? [];
+  const chosen = printers.find((p) => p.name === field.value);
+  const options = Object.fromEntries(
+    printers.map((p) => [p.name, `${p.name}${p.default ? " (Standard)" : ""}${p.offline ? " – offline" : ""}`]),
+  );
+  if (field.value && !chosen) options[field.value] = `${field.value} – nicht gefunden`;
+  const problem = !field.value
+    ? "Noch kein Drucker gewählt."
+    : !chosen
+      ? `„${field.value}“ ist auf diesem Rechner nicht installiert.`
+      : chosen.offline
+        ? `„${field.value}“ ist offline. Einschalten oder Kabel prüfen, dann neu suchen.`
+        : undefined;
+
+  return (
+    <>
+      <CardContent>
+        <FieldGroup className="gap-4">
+          <Field>
+            <FieldLabel>Drucker</FieldLabel>
+            <div className="flex gap-2">
+              <OptionSelect
+                options={options}
+                value={field.value || undefined}
+                onValueChange={field.onChange}
+                placeholder={printers.length ? "Drucker wählen" : "Kein Drucker gefunden"}
+                className="min-w-72"
+                aria-label="Drucker"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="Drucker neu suchen"
+                onClick={() => void refetch()}
+                disabled={isFetching}
+              >
+                <RefreshCw className={isFetching ? "animate-spin" : undefined} />
+              </Button>
+            </div>
+            {problem && <FieldDescription className="text-destructive">{problem}</FieldDescription>}
+          </Field>
+          <SwitchField control={control} name="print_on_shout" label="Zettel beim Aufruf an den Tisch drucken" />
+        </FieldGroup>
+      </CardContent>
+      <CardFooter>
+        <Button type="button" variant="outline" onClick={testPrint} disabled={testing || !chosen}>
+          Testseite drucken
+        </Button>
+      </CardFooter>
+    </>
   );
 }
