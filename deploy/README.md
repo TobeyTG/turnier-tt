@@ -7,13 +7,13 @@ Needs Docker with Compose and a reverse proxy for HTTPS (Caddy, nginx, Traefik) 
 With Caddy (it sets `X-Forwarded-For` and fetches the certificate by itself):
 
 ```
-live-tt.tobeytg.de {
+turnier-tt-live.tobeytg.de {
 	reverse_proxy 127.0.0.1:3005
 }
 
 # Live ran here until 0.1.0: links and QR codes from earlier tournaments keep working.
 turnier-tt.tobeytg.de {
-	redir /tournament/* https://live-tt.tobeytg.de{uri} permanent
+	redir /tournament/* https://turnier-tt-live.tobeytg.de{uri} permanent
 	# … the product website (apps/site/dist)
 }
 ```
