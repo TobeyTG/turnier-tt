@@ -18,11 +18,13 @@ for (const [table, key] of [
 }
 await client.end();
 
-// drizzle-kit exits 0 even when a statement fails or a question needs a terminal: judge by its output.
+// drizzle-kit exits 0 even when a statement fails or stops at a question it cannot ask without a
+// terminal: only its own success lines count.
 const push = Bun.spawn(["bun", "--bun", "drizzle-kit", "push"], { stdout: "pipe", stderr: "pipe", stdin: "ignore" });
 const output = (await new Response(push.stdout).text()) + (await new Response(push.stderr).text());
 console.log(output);
-if ((await push.exited) !== 0 || /\berror\b/i.test(output)) {
+const done = /Changes applied|No changes detected/.test(output) && !/\berror\b/i.test(output);
+if ((await push.exited) !== 0 || !done) {
   console.error("Schema update failed: the site must not start on this database.");
   process.exit(1);
 }
