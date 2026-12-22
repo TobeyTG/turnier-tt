@@ -22,6 +22,7 @@ pub fn auto_backup_dir(state: State<'_, AppState>) -> String {
 /// Replaces the whole tournament with the backup at `path`.
 #[tauri::command]
 pub async fn restore_database(state: State<'_, AppState>, path: String) -> AppResult<()> {
+    let _sync = state.sync_lock.lock().await;
     let before = service::TournamentService::get_tournament(&state.db).await?;
     crate::backup::restore(&state.db, path.as_ref()).await?;
     // Live shows the restored tournament only: drop what it has and send the backup's history again.
@@ -34,6 +35,7 @@ pub async fn restore_database(state: State<'_, AppState>, path: String) -> AppRe
 #[tauri::command]
 pub async fn truncate_all_tables(state: State<'_, AppState>) -> AppResult<()> {
     state.sync_running.store(false, Ordering::Relaxed);
+    let _sync = state.sync_lock.lock().await;
     let _ = sync::delete_all_data(&state.db).await;
     GeneralService::truncate_all_tables(&state.db).await?;
     state.changed();
@@ -43,6 +45,7 @@ pub async fn truncate_all_tables(state: State<'_, AppState>) -> AppResult<()> {
 /// Next year's edition: classes and settings stay. Last year's results stay on Live as they are.
 #[tauri::command]
 pub async fn start_next_tournament(state: State<'_, AppState>) -> AppResult<()> {
+    let _sync = state.sync_lock.lock().await;
     GeneralService::start_next(&state.db).await?;
     state.changed();
     Ok(())

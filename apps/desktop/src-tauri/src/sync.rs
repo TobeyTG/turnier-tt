@@ -58,9 +58,14 @@ fn sync_token(tournament: Option<&tournament::Model>) -> Result<String, SyncErro
 pub fn spawn_sync_worker(state: &AppState) {
     let db = Arc::clone(&state.db);
     let running = Arc::clone(&state.sync_running);
+    let lock = Arc::clone(&state.sync_lock);
 
     tauri::async_runtime::spawn(async move {
-        let client = Client::new();
+        // A Live that accepts but never answers must not hold the sync lock forever.
+        let client = Client::builder()
+            .timeout(Duration::from_secs(10))
+            .build()
+            .expect("HTTP client");
         let limit = 20;
 
         loop {
@@ -69,6 +74,7 @@ pub fn spawn_sync_worker(state: &AppState) {
                 continue;
             }
 
+            let guard = lock.lock().await;
             let last_event_id = match EventConsumerService::get_event_consumer(&db).await {
                 Ok(Some(ec)) => ec.latest_event_id.unwrap_or(0),
                 _ => 0,
@@ -78,12 +84,14 @@ pub fn spawn_sync_worker(state: &AppState) {
                 Ok(events) => events,
                 Err(err) => {
                     eprintln!("Error fetching events: {:?}", err);
+                    drop(guard);
                     time::sleep(Duration::from_secs(1)).await;
                     continue;
                 }
             };
 
             if events.is_empty() {
+                drop(guard);
                 time::sleep(Duration::from_secs(1)).await;
                 continue;
             }
@@ -98,6 +106,7 @@ pub fn spawn_sync_worker(state: &AppState) {
                 }
             }
 
+            drop(guard);
             if failed || events.len() < limit {
                 time::sleep(Duration::from_secs(1)).await;
             }
@@ -116,12 +125,18 @@ struct Report {
 pub fn spawn_report_worker(state: &AppState) {
     let state = state.clone();
     tauri::async_runtime::spawn(async move {
-        let client = Client::new();
+        // A Live that accepts but never answers must not hold the sync lock forever.
+        let client = Client::builder()
+            .timeout(Duration::from_secs(10))
+            .build()
+            .expect("HTTP client");
         loop {
             time::sleep(Duration::from_secs(3)).await;
             if !state.sync_running.load(Ordering::Relaxed) {
                 continue;
             }
+            // Not while a restore or the next edition swaps the tournament under it.
+            let _sync = state.sync_lock.lock().await;
             match take_over_reports(&state.db, &client).await {
                 Ok(0) => {}
                 Ok(_) => state.changed(),
@@ -211,7 +226,7 @@ pub async fn delete_all_data(db: &DatabaseConnection) -> Result<String, SyncErro
 }
 
 pub async fn delete_from_live(tournament: Option<tournament::Model>) -> Result<String, SyncError> {
-    let client = Client::new();
+    let client = Client::builder().timeout(Duration::from_secs(10)).build()?;
     let sync_url = endpoint("LIVE_DELETE_URL", option_env!("LIVE_DELETE_URL"))?;
     let token = sync_token(tournament.as_ref())?;
     let tournament_id = tournament.and_then(|t| t.uuid);

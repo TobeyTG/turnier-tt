@@ -3,7 +3,7 @@ use serde::Serialize;
 use std::sync::{Arc, atomic::AtomicBool};
 use tauri::AppHandle;
 use tauri_specta::Event;
-use tokio::sync::watch;
+use tokio::sync::{Mutex, watch};
 
 #[derive(Serialize, Clone, specta::Type, Event)]
 pub struct Changed;
@@ -12,6 +12,8 @@ pub struct Changed;
 pub struct AppState {
     pub db: Arc<DatabaseConnection>,
     pub sync_running: Arc<AtomicBool>,
+    /// Held by the sync worker for each batch, and by whatever replaces the event log meanwhile.
+    pub sync_lock: Arc<Mutex<()>>,
     pub app: AppHandle,
     pub changes: Arc<watch::Sender<u64>>,
 }

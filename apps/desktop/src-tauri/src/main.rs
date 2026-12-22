@@ -44,6 +44,7 @@ async fn main() {
     let app_state = AppState {
         db: Arc::new(db),
         sync_running: Arc::new(AtomicBool::new(sync_running)),
+        sync_lock: Default::default(),
         app: app.handle().clone(),
         changes: Arc::new(tokio::sync::watch::channel(0).0),
     };
