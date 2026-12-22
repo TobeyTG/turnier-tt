@@ -1,0 +1,33 @@
+# The end-to-end tests build the whole app in a container (about 10 minutes), so they run after a
+# merge to main and on demand (Actions → E2E → Run workflow), not on every pull request.
+name: E2E
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/desktop/**"
+      - "package.json"
+      - "bun.lock"
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: apps/desktop/e2e/run.sh
+        env:
+          CONTAINER_ENGINE: docker
+      - if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: e2e-screenshots
+          path: apps/desktop/e2e/results
