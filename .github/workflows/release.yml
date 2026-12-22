@@ -97,9 +97,8 @@ jobs:
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Compiled into the app (option_env!), installers carry no .env file.
-          LIVE_SYNC_URL: ${{ vars.LIVE_SYNC_URL }}
-          LIVE_DELETE_URL: ${{ vars.LIVE_DELETE_URL }}
+          # The default Live server, compiled into the app (option_env!); clubs can enter their own.
+          LIVE_URL: ${{ vars.LIVE_URL }}
         with:
           projectPath: apps/desktop
           releaseId: ${{ needs.notes.outputs.release-id }}

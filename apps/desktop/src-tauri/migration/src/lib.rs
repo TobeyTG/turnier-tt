@@ -36,6 +36,7 @@ mod m20261222_000021_add_teams;
 mod m20261222_000022_add_team_game_players;
 mod m20261222_000023_add_roster;
 mod m20261222_000024_add_payment;
+mod m20261222_000025_add_live_url;
 
 pub struct Migrator;
 
@@ -77,6 +78,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261222_000022_add_team_game_players::Migration),
             Box::new(m20261222_000023_add_roster::Migration),
             Box::new(m20261222_000024_add_payment::Migration),
+            Box::new(m20261222_000025_add_live_url::Migration),
         ]
     }
 }

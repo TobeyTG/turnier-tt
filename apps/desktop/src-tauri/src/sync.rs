@@ -33,18 +33,28 @@ impl From<DbErr> for SyncError {
     }
 }
 
-/// The runtime environment (or .env in development) wins over the value baked in at build time.
-fn endpoint(name: &str, built_in: Option<&str>) -> Result<String, SyncError> {
-    env::var(name)
-        .ok()
-        .or(built_in.map(String::from))
-        .ok_or(SyncError::MissingSyncUrl)
+/// The address of Turnier-TT Live, e.g. `https://live.example.de`: the one in the settings for a
+/// club's own server, else LIVE_URL from the environment (development), else the one built in.
+pub fn live_base(tournament: Option<&tournament::Model>) -> Option<String> {
+    tournament
+        .map(|t| t.live_url.trim().to_string())
+        .filter(|url| !url.is_empty())
+        .or_else(default_live_base)
+        .map(|url| url.trim_end_matches('/').to_string())
 }
 
-/// The address of Turnier-TT Live, e.g. `https://live.example.de`.
-pub fn live_base() -> Option<String> {
-    let url = endpoint("LIVE_SYNC_URL", option_env!("LIVE_SYNC_URL")).ok()?;
-    Some(url.trim_end_matches("/api/sync").to_string())
+/// The address built into this app, unless a club enters its own.
+pub fn default_live_base() -> Option<String> {
+    env::var("LIVE_URL")
+        .ok()
+        .or(option_env!("LIVE_URL").map(String::from))
+        .filter(|url| !url.trim().is_empty())
+}
+
+fn live(tournament: Option<&tournament::Model>, path: &str) -> Result<String, SyncError> {
+    live_base(tournament)
+        .map(|base| format!("{base}{path}"))
+        .ok_or(SyncError::MissingSyncUrl)
 }
 
 /// The token entered in the settings; LIVE_SYNC_TOKEN from the environment only as a development fallback.
@@ -155,8 +165,7 @@ async fn take_over_reports(db: &DatabaseConnection, client: &Client) -> Result<u
     }
     let token = sync_token(Some(&tournament))?;
     let uuid = tournament.uuid.map(|u| u.to_string()).unwrap_or_default();
-    let url = endpoint("LIVE_SYNC_URL", option_env!("LIVE_SYNC_URL"))?
-        .replace("/api/sync", "/api/reports");
+    let url = live(Some(&tournament), "/api/reports")?;
     let reports: Vec<Report> = client
         .get(format!("{url}?tournament={uuid}"))
         .bearer_auth(&token)
@@ -203,12 +212,13 @@ pub async fn send_event_data(
     let mut tournament_json = json!(tournament);
     if let Some(fields) = tournament_json.as_object_mut() {
         fields.remove("sync_token");
+        fields.remove("live_url");
     }
     let event_json = json!({
         "event": event,
         "tournament": tournament_json,
     });
-    let sync_url = endpoint("LIVE_SYNC_URL", option_env!("LIVE_SYNC_URL"))?;
+    let sync_url = live(tournament.as_ref(), "/api/sync")?;
     let res = client
         .post(&sync_url)
         .bearer_auth(token)
@@ -227,7 +237,7 @@ pub async fn delete_all_data(db: &DatabaseConnection) -> Result<String, SyncErro
 
 pub async fn delete_from_live(tournament: Option<tournament::Model>) -> Result<String, SyncError> {
     let client = Client::builder().timeout(Duration::from_secs(10)).build()?;
-    let sync_url = endpoint("LIVE_DELETE_URL", option_env!("LIVE_DELETE_URL"))?;
+    let sync_url = live(tournament.as_ref(), "/api/delete")?;
     let token = sync_token(tournament.as_ref())?;
     let tournament_id = tournament.and_then(|t| t.uuid);
     let res = client
@@ -242,5 +252,30 @@ pub async fn delete_from_live(tournament: Option<tournament::Model>) -> Result<S
     } else {
         println!("Failed to delete all data: {:?}", res.status());
         Err(SyncError::Reqwest)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn an_own_server_in_the_settings_wins() {
+        let tournament = entity::tournament::Model {
+            id: 1,
+            uuid: None,
+            name: String::new(),
+            place: String::new(),
+            print_on_shout: false,
+            sync_data: true,
+            printer: String::new(),
+            table_number: 8,
+            sync_token: String::new(),
+            live_url: " https://live.meinverein.de/ ".into(),
+            self_scoring: false,
+            clicktt_file: None,
+        };
+        assert_eq!(
+            super::live(Some(&tournament), "/api/sync").unwrap(),
+            "https://live.meinverein.de/api/sync"
+        );
     }
 }

@@ -73,8 +73,8 @@ bun run dev                          # web on :3001
 ```
 
 To sync from a local desktop app, set `LIVE_SYNC_TOKEN` in `apps/web/.env`, start the app with
-`LIVE_SYNC_URL=http://localhost:3001/api/sync` and `LIVE_DELETE_URL=http://localhost:3001/api/delete`, and enter the
-same token as Zugangsschlüssel when switching on live sync in its settings.
+`LIVE_URL=http://localhost:3001` (or enter that address in its settings), and enter the same token as
+Zugangsschlüssel when switching on live sync.
 
 ## Scripts
 

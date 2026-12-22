@@ -55,6 +55,7 @@ async fn takes_over_classes_players_and_pairs_from_click_tt() {
         print_on_shout: Set(false),
         printer: Set(String::new()),
         sync_token: Set(String::new()),
+        live_url: Set(String::new()),
         self_scoring: Set(false),
         clicktt_file: Set(None),
         ..Default::default()
@@ -204,6 +205,7 @@ async fn writes_the_results_back_into_the_click_tt_file() {
         print_on_shout: Set(false),
         printer: Set(String::new()),
         sync_token: Set(String::new()),
+        live_url: Set(String::new()),
         self_scoring: Set(false),
         clicktt_file: Set(None),
         ..Default::default()
@@ -339,6 +341,7 @@ async fn players_from_click_tt_keep_name_and_birth_year() {
         print_on_shout: Set(false),
         printer: Set(String::new()),
         sync_token: Set(String::new()),
+        live_url: Set(String::new()),
         self_scoring: Set(false),
         clicktt_file: Set(None),
         ..Default::default()

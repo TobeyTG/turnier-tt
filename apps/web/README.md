@@ -5,7 +5,7 @@
 The public results site. The desktop app pushes every change to it; spectators see tournaments, divisions,
 players, group tables and the KO bracket, and their pages refresh by themselves when new results arrive.
 
-Runs at [turnier-tt.tobeytg.de](https://turnier-tt.tobeytg.de/).
+Runs at [turnier-tt-live.tobeytg.de](https://turnier-tt-live.tobeytg.de/); the product website is [turnier-tt.tobeytg.de](https://turnier-tt.tobeytg.de/).
 
 ## Stack
 

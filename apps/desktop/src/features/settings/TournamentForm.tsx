@@ -24,6 +24,10 @@ const schema = z
     printer: z.string(),
     sync_data: z.boolean(),
     sync_token: z.string().trim().max(200, "Höchstens 200 Zeichen"),
+    live_url: z
+      .string()
+      .trim()
+      .refine((url) => url === "" || /^https?:\/\/[^\s/]+/.test(url), "Eine Adresse wie https://live.meinverein.de"),
     self_scoring: z.boolean(),
   })
   .refine((values) => !values.self_scoring || values.sync_data, {
@@ -43,6 +47,7 @@ export function TournamentForm({ tournament }: { tournament: Tournament }) {
     handleSubmit,
     getValues,
     reset,
+    setError,
     formState: { errors, isDirty, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(schema),
@@ -55,8 +60,13 @@ export function TournamentForm({ tournament }: { tournament: Tournament }) {
       printer: tournament.printer,
       sync_data: tournament.sync_data,
       sync_token: tournament.sync_token,
+      live_url: tournament.live_url,
       self_scoring: tournament.self_scoring,
     },
+  });
+  const { data: defaultLiveUrl } = useQuery({
+    queryKey: ["default-live-url"],
+    queryFn: () => commands.defaultLiveUrl(),
   });
   const testPrint = useMutation({
     mutationFn: () => printTestPage(getValues("printer")),
@@ -64,6 +74,10 @@ export function TournamentForm({ tournament }: { tournament: Tournament }) {
   });
 
   const onSubmit = async (values: Values) => {
+    if (values.sync_data && !values.live_url && !defaultLiveUrl) {
+      setError("live_url", { message: "Diese Version kennt keinen Server: trage die Adresse deines Servers ein" });
+      return;
+    }
     await commands.createOrUpdateTournament({ ...values, uuid: tournament.uuid });
     reset(values);
     toast.success("Einstellungen gespeichert");
@@ -103,6 +117,19 @@ export function TournamentForm({ tournament }: { tournament: Tournament }) {
         <CardContent>
           <FieldGroup className="gap-4">
             <SwitchField control={control} name="sync_data" label="Ergebnisse live übertragen" />
+            <InputField
+              label="Adresse"
+              type="url"
+              autoComplete="off"
+              placeholder={defaultLiveUrl ?? "https://live.meinverein.de"}
+              description={
+                defaultLiveUrl
+                  ? "Leer lassen für den eingebauten Server. Mit eigenem Server trägst du dessen Adresse ein."
+                  : "Die Adresse deines Turnier-TT-Live-Servers."
+              }
+              error={errors.live_url}
+              {...register("live_url")}
+            />
             <InputField
               label="Zugangsschlüssel"
               type="password"
