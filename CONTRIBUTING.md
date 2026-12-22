@@ -51,8 +51,8 @@ in [docs/architecture.md](docs/architecture.md).
 ## Releasing
 
 ```sh
-scripts/release.sh 0.1.0     # bumps the version, commits "chore: release v0.1.0", tags v0.1.0
-git push --follow-tags       # runs the release workflows
+scripts/release.sh 0.1.0     # bumps the version, writes CHANGELOG.md, commits and tags v0.1.0
+git push --follow-tags       # runs the release workflow
 ```
 
 See [Releases](README.md#releases) for what the tag triggers.

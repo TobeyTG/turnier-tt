@@ -105,12 +105,17 @@ scripts/release.sh  version bump + tag
 
 ## Releases
 
-One version for the whole repository. `scripts/release.sh 0.1.0` bumps it, commits and tags `v0.1.0`;
-`git push --follow-tags` then:
+One version for the whole repository. Before releasing, write what operators must do in
+[`docs/next-release.md`](docs/next-release.md). `scripts/release.sh 0.1.0` then bumps the version,
+writes the changelog section (with those upgrade notes), commits and tags `v0.1.0`; check it with
+`git show`. `git push --follow-tags` runs [`release.yml`](.github/workflows/release.yml), which keeps
+the release a draft until everything worked:
 
-- writes the changelog section and the GitHub release ([`release.yml`](.github/workflows/release.yml)),
-- builds the desktop installers for macOS, Windows and Linux and attaches them ([`desktop-release.yml`](.github/workflows/desktop-release.yml)),
-- pushes the `ghcr.io/tobeytg/turnier-tt-web` image ([`docker-release.yml`](.github/workflows/docker-release.yml)).
+- desktop installers for macOS (Apple Silicon and Intel), Windows and Linux,
+- `ghcr.io/tobeytg/turnier-tt-web` and `ghcr.io/tobeytg/turnier-tt-web-migrate`, with SBOM and provenance,
+- `SHA256SUMS.txt`, signed build provenance for every file, and checksums and image digests in the notes.
+
+Deploying and updating Turnier-TT Live, and verifying downloads: [deploy/README.md](deploy/README.md).
 
 What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
