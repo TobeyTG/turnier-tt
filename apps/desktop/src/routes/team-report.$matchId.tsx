@@ -91,7 +91,9 @@ function TeamReport() {
                       {played[i] ?? ""}
                     </td>
                   ))}
-                  <td className="text-center tabular-nums">{game.sets ? `${won}:${played.length - won}` : ""}</td>
+                  <td className="text-center tabular-nums">
+                    {game.sets ? `${won}:${played.length - won}` : game.forfeit ? "kampfl." : ""}
+                  </td>
                   <td className="text-center tabular-nums">{tally}</td>
                 </tr>
               );

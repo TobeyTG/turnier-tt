@@ -229,3 +229,81 @@ async fn a_team_that_does_not_play_loses_by_the_win_point() {
         .unwrap();
     assert_eq!(sets_of(&db, m.id).await, vec![(0, 3); 6]);
 }
+
+#[tokio::test]
+async fn a_short_handed_team_loses_the_games_it_cannot_fill() {
+    let db = db().await;
+    let division = team_class(&db, "bundessystem", true).await;
+    team(&db, division, "A", 4).await;
+    team(&db, division, "B", 4).await;
+    GroupStageService::setup(&db, division, 1, 2).await.unwrap();
+    GroupStageService::draw(&db, division, &mut StdRng::seed_from_u64(1))
+        .await
+        .unwrap();
+    let m = only_match(&db, division).await;
+    let view = line_up_both(&db, m.id).await;
+    let three: Vec<i32> = view.home.members.iter().take(3).map(|p| p.id).collect();
+    TeamService::set_lineup(
+        &db,
+        m.id,
+        1,
+        Lineup {
+            singles: three.clone(),
+            doubles: vec![(three[0], three[1])],
+        },
+    )
+    .await
+    .unwrap();
+
+    let view = TeamService::team_match(&db, m.id).await.unwrap();
+    let forfeits: Vec<_> = view.games.iter().filter(|g| g.forfeit).collect();
+    assert!(!forfeits.is_empty());
+    assert!(
+        forfeits
+            .iter()
+            .all(|g| g.winner == Some(service::Side::Player2))
+    );
+    let open: Vec<i32> = view
+        .games
+        .iter()
+        .filter(|g| !g.forfeit)
+        .map(|g| g.number)
+        .collect();
+    TeamService::enter_game(&db, m.id, open[0], "5 5 5")
+        .await
+        .unwrap();
+    assert!(
+        TeamService::set_lineup(
+            &db,
+            m.id,
+            1,
+            Lineup {
+                singles: three.clone(),
+                doubles: vec![(three[0], three[2])],
+            },
+        )
+        .await
+        .is_err(),
+        "the lineup is fixed once a game has a result"
+    );
+    for number in &open[1..] {
+        TeamService::enter_game(&db, m.id, *number, "5 5 5")
+            .await
+            .unwrap();
+    }
+    let done = only_match(&db, division).await;
+    assert!(done.done, "every game that can be played is played");
+    assert_eq!(sets_of(&db, m.id).await.len(), 10);
+    let balances = TeamService::balances(&db, division).await.unwrap();
+    let wins: u32 = balances.iter().map(|b| b.singles_won + b.doubles_won).sum();
+    let home_players: usize = view
+        .games
+        .iter()
+        .filter(|g| !g.forfeit)
+        .map(|g| g.home.len())
+        .sum();
+    assert_eq!(
+        wins as usize, home_players,
+        "kampflos games count for no player"
+    );
+}

@@ -219,7 +219,8 @@ pub struct TeamScore {
     pub winner: Option<Side>,
 }
 
-pub fn score(results: &[Option<Side>], play_all: bool) -> TeamScore {
+/// `void` games had no player on either side (WO E 2.4): they count for nobody but are decided.
+pub fn score(results: &[Option<Side>], void: usize, play_all: bool) -> TeamScore {
     let home = results
         .iter()
         .filter(|r| **r == Some(Side::Player1))
@@ -228,7 +229,7 @@ pub fn score(results: &[Option<Side>], play_all: bool) -> TeamScore {
         .iter()
         .filter(|r| **r == Some(Side::Player2))
         .count() as u32;
-    let all = results.iter().all(Option::is_some);
+    let all = results.iter().filter(|r| r.is_none()).count() <= void;
     let point = win_point(results.len());
     let done = all || !play_all && (home >= point || away >= point);
     let winner = match home.cmp(&away) {
@@ -305,7 +306,7 @@ mod tests {
         let mut results = won(6);
         results.extend([None; 4]);
         assert_eq!(
-            score(&results, false),
+            score(&results, 0, false),
             TeamScore {
                 home: 6,
                 away: 0,
@@ -313,11 +314,11 @@ mod tests {
                 winner: Some(Side::Player1)
             }
         );
-        assert!(!score(&results, true).done);
+        assert!(!score(&results, 0, true).done);
 
         let mut even = won(8);
         even.extend([Some(Side::Player2); 8]);
-        let draw = score(&even, false);
+        let draw = score(&even, 0, false);
         assert!(draw.done && draw.winner.is_none());
     }
 

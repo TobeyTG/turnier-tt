@@ -64,6 +64,8 @@ Ein Klick auf einen Mannschaftskampf öffnet den **Spielbericht**. Zuerst tragen
 
 Dann stehen alle Spiele in der Reihenfolge des Systems untereinander, mit den richtigen Spielern. Trag jedes Ergebnis ein wie sonst auch, etwa `7 -9 5 8`, und drück Enter. Oben steht der Spielstand. Ist der Siegpunkt erreicht, ist der Mannschaftskampf beendet, und der Sieger rückt weiter wie bei Einzeln.
 
+Tritt eine Mannschaft mit weniger Spielern an, trag nur die an, die da sind. Spiele ohne Spieler gewinnt der Gegner kampflos, sie zählen in keiner Bilanz. Sobald das erste Ergebnis eingetragen ist, steht die Aufstellung fest. Willst du sie ändern, lösch zuerst die Ergebnisse.
+
 Tritt eine Mannschaft nicht an, wähl `Kampflos`. Der Gegner gewinnt dann mit dem Siegpunkt.
 
 `Spielbericht drucken` öffnet den Bericht auf Papier: Aufstellungen, alle Spiele mit Kästchen für die Sätze, Zwischenstand und Unterschriften der Mannschaftsführer. Druck ihn vor dem Spiel leer aus, oder danach mit allen Ergebnissen.

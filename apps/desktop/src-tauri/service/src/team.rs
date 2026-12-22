@@ -35,6 +35,8 @@ pub struct TeamGameView {
     pub away: Vec<player::Model>,
     pub sets: Option<String>,
     pub winner: Option<Side>,
+    /// A side had no player for it once both lineups were given: the other side wins it kampflos.
+    pub forfeit: bool,
 }
 
 #[derive(Debug, Serialize, specta::Type)]
@@ -212,6 +214,7 @@ impl TeamService {
                 .filter_map(|id| people.get(id).cloned())
                 .collect()
         };
+        let lined_up = !home.singles.is_empty() && !away.singles.is_empty();
         let slots = team::slots(system.key, home.singles.len(), away.singles.len());
         let games: Vec<TeamGameView> = slots
             .iter()
@@ -227,18 +230,32 @@ impl TeamService {
                     }
                 };
                 let result = results.get(&number);
+                let (home, away): (Vec<player::Model>, Vec<player::Model>) = (pick(h), pick(a));
+                let forfeit = lined_up && (home.is_empty() || away.is_empty());
+                let winner = match (forfeit, home.is_empty(), away.is_empty()) {
+                    (true, true, false) => Some(Side::Player2),
+                    (true, false, true) => Some(Side::Player1),
+                    (true, _, _) => None,
+                    _ => result.map(|g| side_of(g.winner)),
+                };
                 TeamGameView {
                     number,
                     slot: *slot,
-                    home: pick(h),
-                    away: pick(a),
-                    sets: result.map(|g| g.sets.clone()),
-                    winner: result.map(|g| side_of(g.winner)),
+                    home,
+                    away,
+                    sets: result.filter(|_| !forfeit).map(|g| g.sets.clone()),
+                    winner,
+                    forfeit,
                 }
             })
             .collect();
+        let void = games
+            .iter()
+            .filter(|g| g.forfeit && g.winner.is_none())
+            .count();
         let score = team::score(
             &games.iter().map(|g| g.winner).collect::<Vec<_>>(),
+            void,
             play_all,
         );
         Ok(TeamMatch {
@@ -333,6 +350,16 @@ impl TeamService {
             }
         }
 
+        // Results belong to game numbers, and the lineup decides who played which number.
+        let played = team_game::Entity::find()
+            .filter(team_game::Column::MatchId.eq(match_id))
+            .count(&txn)
+            .await?;
+        if played > 0 {
+            return Err(invalid(
+                "Es sind schon Ergebnisse eingetragen. Lösch sie zuerst, dann lässt sich die Aufstellung ändern",
+            ));
+        }
         team_lineup::Entity::delete_many()
             .filter(team_lineup::Column::MatchId.eq(match_id))
             .filter(team_lineup::Column::Side.eq(side))
@@ -427,7 +454,9 @@ impl TeamService {
         let mut by_player: HashMap<i32, Balance> = HashMap::new();
         for m in matches {
             for game in Self::team_match(db, m.id).await?.games {
-                let Some(winner) = game.winner else { continue };
+                let Some(winner) = game.winner.filter(|_| !game.forfeit) else {
+                    continue;
+                };
                 let double = matches!(game.slot, Slot::Double { .. });
                 for (players, side) in [(&game.home, Side::Player1), (&game.away, Side::Player2)] {
                     for player in players {
@@ -482,10 +511,25 @@ async fn settle(txn: &DatabaseTransaction, match_id: i32) -> Result<(), ResultEr
         }
         return Ok(());
     }
+    let win_sets = win_sets_for(txn, &m).await?;
     let sets: Vec<SetScore> = view
         .games
         .iter()
         .filter_map(|g| {
+            if g.forfeit {
+                return g.winner.map(|w| SetScore {
+                    player1: if w == Side::Player1 {
+                        i32::from(win_sets)
+                    } else {
+                        0
+                    },
+                    player2: if w == Side::Player2 {
+                        i32::from(win_sets)
+                    } else {
+                        0
+                    },
+                });
+            }
             let sets = g.sets.as_deref()?;
             let (home, away) = sets
                 .split_whitespace()

@@ -123,7 +123,7 @@ function GameRow({ matchId, game, decided }: { matchId: number; game: TeamGame; 
       >
         <Input
           aria-label={`Ergebnis Spiel ${game.number}`}
-          placeholder={ready ? "z. B. 7 -9 5 8" : "Aufstellung fehlt"}
+          placeholder={game.forfeit ? "kampflos" : ready ? "z. B. 7 -9 5 8" : "Aufstellung fehlt"}
           disabled={!ready || decided || enter.isPending}
           value={input}
           onChange={(e) => setInput(e.target.value)}

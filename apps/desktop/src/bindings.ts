@@ -706,6 +706,8 @@ export type TeamGameView_Deserialize = {
 	away: Player_Deserialize[],
 	sets?: string | null,
 	winner?: Side | null,
+	/**  A side had no player for it once both lineups were given: the other side wins it kampflos. */
+	forfeit: boolean,
 };
 
 export type TeamGameView_Serialize = {
@@ -715,6 +717,8 @@ export type TeamGameView_Serialize = {
 	away: Player_Serialize[],
 	sets: string | null,
 	winner: Side | null,
+	/**  A side had no player for it once both lineups were given: the other side wins it kampflos. */
+	forfeit: boolean,
 };
 
 export type TeamMatch = TeamMatch_Serialize | TeamMatch_Deserialize;
