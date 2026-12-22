@@ -26,6 +26,7 @@ impl TournamentService {
             tournament.sync_data = Set(form_data.sync_data);
             tournament.table_number = Set(form_data.table_number);
             tournament.sync_token = Set(form_data.sync_token);
+            tournament.live_url = Set(form_data.live_url.trim().to_string());
             let switched_on = form_data.self_scoring && !existing_self_scoring;
             tournament.self_scoring = Set(form_data.self_scoring);
 
@@ -46,6 +47,7 @@ impl TournamentService {
                 uuid: Set(Some(id)),
                 table_number: Set(form_data.table_number),
                 sync_token: Set(form_data.sync_token),
+                live_url: Set(form_data.live_url.trim().to_string()),
                 self_scoring: Set(form_data.self_scoring),
                 ..Default::default()
             }

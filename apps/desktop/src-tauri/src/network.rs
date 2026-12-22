@@ -501,6 +501,7 @@ async fn dispatch(app: &AppHandle, name: &str, args: Value) -> AppResult<Value> 
     }
     dispatch! { app, name, args;
         tournament::report_url();
+        tournament::default_live_url();
         player::delete_player_by_id(id: i32);
         player::get_players();
         player::save_player(id: Option<i32>, player: player::Model, division_ids: Vec<i32>);

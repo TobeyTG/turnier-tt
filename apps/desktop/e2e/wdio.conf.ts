@@ -8,8 +8,7 @@ if (!process.env.E2E_CONTAINER) {
 }
 
 // specs/sync.ts receives what the app syncs on this port.
-process.env.LIVE_SYNC_URL = "http://127.0.0.1:4555/api/sync";
-process.env.LIVE_DELETE_URL = "http://127.0.0.1:4555/api/delete";
+process.env.LIVE_URL = "http://127.0.0.1:4555";
 
 const dataDir = join(homedir(), ".local/share/turnier-tt");
 let driver: ChildProcess | undefined;

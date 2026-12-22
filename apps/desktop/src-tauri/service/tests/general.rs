@@ -19,6 +19,7 @@ async fn the_next_edition_keeps_the_classes_and_nothing_else() {
         print_on_shout: Set(false),
         printer: Set(String::new()),
         sync_token: Set(String::new()),
+        live_url: Set(String::new()),
         self_scoring: Set(false),
         clicktt_file: Set(None),
         uuid: Set(Some(uuid::Uuid::new_v4())),

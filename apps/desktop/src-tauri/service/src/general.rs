@@ -96,6 +96,7 @@ impl GeneralService {
                 printer: "".to_string(),
                 table_number: 10,
                 sync_token: String::new(),
+                live_url: String::new(),
                 self_scoring: false,
                 clicktt_file: None,
             },
