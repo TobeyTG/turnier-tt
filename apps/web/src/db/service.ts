@@ -56,6 +56,7 @@ async function savePin(player_id: string, tournament_id: string, pin: string | n
 }
 
 export async function saveToDb(data: SyncType) {
+  // A re-sent insert (after a failed reply or a restored backup) is already there.
   try {
     switch (data.event.method) {
       case SyncMethod.INSERT:
@@ -63,84 +64,112 @@ export async function saveToDb(data: SyncType) {
           case DestinationTable.DIVISION:
             const division = data.event.data as Division;
             const tournament_id = data.tournament.uuid;
-            await db.insert(divisionTable).values({
-              ...division,
-              id: division.id + tournament_id,
-              tournament_id,
-            });
+            await db
+              .insert(divisionTable)
+              .values({
+                ...division,
+                id: division.id + tournament_id,
+                tournament_id,
+              })
+              .onConflictDoNothing();
             break;
           case DestinationTable.TOURNAMENT:
             const tournament = data.event.data as Tournament;
-            await db.insert(tournamentTable).values({
-              ...tournament,
-            });
+            await db
+              .insert(tournamentTable)
+              .values({
+                ...tournament,
+              })
+              .onConflictDoNothing();
             break;
           case DestinationTable.PLAYER:
             const { pin, ...player } = data.event.data as Player;
-            await db.insert(playerTable).values({
-              ...player,
-              id: player.id + data.tournament.uuid,
-              tournament_id: data.tournament.uuid,
-              gender: player.gender || "",
-            });
+            await db
+              .insert(playerTable)
+              .values({
+                ...player,
+                id: player.id + data.tournament.uuid,
+                tournament_id: data.tournament.uuid,
+                gender: player.gender || "",
+              })
+              .onConflictDoNothing();
             await savePin(player.id + data.tournament.uuid, data.tournament.uuid, pin);
             break;
           case DestinationTable.PLAYER_DIVISION:
             const player_division = data.event.data as PlayerDivision;
-            await db.insert(playerDivisionTable).values({
-              ...player_division,
-              partner_id: player_division.partner_id ? player_division.partner_id + data.tournament.uuid : null,
-              player_id: player_division.player_id + data.tournament.uuid,
-              division_id: player_division.division_id + data.tournament.uuid,
-              tournament_id: data.tournament.uuid,
-            });
+            await db
+              .insert(playerDivisionTable)
+              .values({
+                ...player_division,
+                partner_id: player_division.partner_id ? player_division.partner_id + data.tournament.uuid : null,
+                player_id: player_division.player_id + data.tournament.uuid,
+                division_id: player_division.division_id + data.tournament.uuid,
+                tournament_id: data.tournament.uuid,
+              })
+              .onConflictDoNothing();
             break;
           case DestinationTable.GROUP:
             const group = data.event.data as Group;
-            await db.insert(groupTable).values({
-              ...group,
-              id: group.id + data.tournament.uuid,
-              division_id: group.division_id + data.tournament.uuid,
-            });
+            await db
+              .insert(groupTable)
+              .values({
+                ...group,
+                id: group.id + data.tournament.uuid,
+                division_id: group.division_id + data.tournament.uuid,
+              })
+              .onConflictDoNothing();
             break;
           case DestinationTable.GROUP_PLAYER:
             const group_player = data.event.data as GroupPlayer;
-            await db.insert(groupPlayerTable).values({
-              ...group_player,
-              player_id: group_player.player_id + data.tournament.uuid,
-              group_id: group_player.group_id + data.tournament.uuid,
-            });
+            await db
+              .insert(groupPlayerTable)
+              .values({
+                ...group_player,
+                player_id: group_player.player_id + data.tournament.uuid,
+                group_id: group_player.group_id + data.tournament.uuid,
+              })
+              .onConflictDoNothing();
             break;
           case DestinationTable.MATCH:
             const match = data.event.data as Match;
-            await db.insert(matchTable).values({
-              ...match,
-              id: match.id + data.tournament.uuid,
-              player1: match.player1 ? match.player1 + data.tournament.uuid : null,
-              player2: match.player2 ? match.player2 + data.tournament.uuid : null,
-              division_id: match.division_id + data.tournament.uuid,
-              group_id: match.group_id ? match.group_id + data.tournament.uuid : null,
-              winner: match.winner ? match.winner + data.tournament.uuid : null,
-            });
+            await db
+              .insert(matchTable)
+              .values({
+                ...match,
+                id: match.id + data.tournament.uuid,
+                player1: match.player1 ? match.player1 + data.tournament.uuid : null,
+                player2: match.player2 ? match.player2 + data.tournament.uuid : null,
+                division_id: match.division_id + data.tournament.uuid,
+                group_id: match.group_id ? match.group_id + data.tournament.uuid : null,
+                winner: match.winner ? match.winner + data.tournament.uuid : null,
+              })
+              .onConflictDoNothing();
             break;
           case DestinationTable.SET:
             const set = data.event.data as MatchSet;
-            await db.insert(matchSetTable).values({
-              ...set,
-              id: set.id + data.tournament.uuid,
-              match_id: set.match_id + data.tournament.uuid,
-            });
+            await db
+              .insert(matchSetTable)
+              .values({
+                ...set,
+                id: set.id + data.tournament.uuid,
+                match_id: set.match_id + data.tournament.uuid,
+              })
+              .onConflictDoNothing();
             break;
           case DestinationTable.TEAM_GAME:
             const game = data.event.data as TeamGame;
-            await db.insert(teamGameTable).values({
-              ...game,
-              id: game.id + data.tournament.uuid,
-              match_id: game.match_id + data.tournament.uuid,
-            });
+            await db
+              .insert(teamGameTable)
+              .values({
+                ...game,
+                id: game.id + data.tournament.uuid,
+                match_id: game.match_id + data.tournament.uuid,
+              })
+              .onConflictDoNothing();
             break;
           default:
-            throw new Error("Invalid destination table");
+            // An older Live does not know newer tables; refusing would hold up every later change.
+            console.warn(`Ignoring unknown table ${data.event.destination_table}`);
         }
         break;
 
