@@ -66,9 +66,10 @@ export function GroupStandings({ group, qualifying = 0, editable = false, size =
           <colgroup>
             <col className="w-7" />
             <col />
-            <col className="w-12" />
-            <col className="w-12" />
-            <col className="w-16" />
+            {/* em, not rem: the display enlarges the numbers, and "124:100" must still fit. */}
+            <col className="w-[3.5em]" />
+            <col className="w-[3.5em]" />
+            <col className="w-[5.5em]" />
             {editable && <col className="w-8" />}
           </colgroup>
           <thead className="text-xs text-muted-foreground">
