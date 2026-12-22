@@ -640,4 +640,35 @@ mod tests {
         let method: String = rows[1].try_get("", "method").unwrap();
         assert_eq!(method, "DELETE");
     }
+
+    #[tokio::test]
+    async fn the_next_edition_reaches_live_as_a_new_tournament_with_its_classes() {
+        let db = Database::connect("sqlite::memory:").await.unwrap();
+        Migrator::up(&db, None).await.unwrap();
+        create_triggers(&db).await.unwrap();
+        db.execute_unprepared(
+            "INSERT INTO tournament (id, uuid, name, place, print_on_shout, sync_data, printer, table_number, sync_token)
+             VALUES (1, randomblob(16), 'T', '', 0, 1, '', 8, '');
+             INSERT INTO division (name, division_type) VALUES ('Herren', 'single'), ('Damen', 'single');
+             INSERT INTO player (first_name, last_name, birth_year, ttr, gender) VALUES ('A', 'B', 2000, 1500, 'men');
+             INSERT INTO event_consumer (latest_event_id) SELECT max(id) FROM event;",
+        )
+        .await
+        .unwrap();
+
+        service::GeneralService::start_next(&db).await.unwrap();
+
+        let rows = db
+            .query_all_raw(Statement::from_string(
+                DbBackend::Sqlite,
+                "SELECT destination_table || ' ' || method AS e FROM event ORDER BY id",
+            ))
+            .await
+            .unwrap();
+        let events: Vec<String> = rows.iter().map(|r| r.try_get("", "e").unwrap()).collect();
+        assert_eq!(
+            events,
+            ["tournament INSERT", "division INSERT", "division INSERT"]
+        );
+    }
 }

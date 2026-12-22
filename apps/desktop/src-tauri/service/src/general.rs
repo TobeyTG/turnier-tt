@@ -31,26 +31,34 @@ impl GeneralService {
             .filter(division::Column::CarryOverFrom.is_not_null())
             .exec(&txn)
             .await?;
-        for d in division::Entity::find().all(&txn).await? {
-            let phase = crate::division::first_phase(&d.system);
-            let mut active = d.into_active_model();
-            active.phase = Set(Some(phase.into()));
-            active.certificates_printed = Set(false);
-            active.update(&txn).await?;
-        }
-        // A new tournament on Live too; what the deletes logged belongs to the old one.
-        for table in ["event", "event_consumer"] {
+        let divisions = division::Entity::find().all(&txn).await?;
+        let tournament = tournament::Entity::find().one(&txn).await?;
+        // Deleted and inserted again, so the log starts with the inserts Live needs for the new
+        // tournament: an update of a uuid Live has never seen goes nowhere. The log goes last, so the
+        // deletes are not sent (Live keeps last year), and after its consumer, which points into it.
+        for table in ["division", "tournament", "event_consumer", "event"] {
             txn.execute_raw(Statement::from_string(
                 DbBackend::Sqlite,
                 format!("DELETE FROM \"{table}\""),
             ))
             .await?;
         }
-        if let Some(t) = tournament::Entity::find().one(&txn).await? {
-            let mut active = t.into_active_model();
+        if let Some(t) = tournament {
+            let mut active = t.into_active_model().reset_all();
             active.uuid = Set(Some(Uuid::new_v4()));
             active.clicktt_file = Set(None);
-            active.update(&txn).await?;
+            tournament::Entity::insert(active)
+                .exec_without_returning(&txn)
+                .await?;
+        }
+        for d in divisions {
+            let phase = crate::division::first_phase(&d.system);
+            let mut active = d.into_active_model().reset_all();
+            active.phase = Set(Some(phase.into()));
+            active.certificates_printed = Set(false);
+            division::Entity::insert(active)
+                .exec_without_returning(&txn)
+                .await?;
         }
         txn.commit().await
     }
