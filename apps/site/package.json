@@ -3,6 +3,7 @@
   "version": "0.0.6",
   "private": true,
   "description": "The German product website.",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "astro dev",

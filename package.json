@@ -3,6 +3,7 @@
   "version": "0.0.6",
   "private": true,
   "description": "Turnier-TT: table tennis tournament software (desktop app) and its live results site, in one monorepo.",
+  "license": "MIT",
   "author": "Tobias Blättermann",
   "workspaces": [
     "apps/*",

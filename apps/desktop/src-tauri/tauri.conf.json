@@ -8,8 +8,10 @@
   },
   "bundle": {
     "active": true,
-    "category": "DeveloperTool",
-    "copyright": "",
+    "category": "Utility",
+    "copyright": "© 2024-2026 Tobias Blättermann",
+    "license": "MIT",
+    "licenseFile": "../../../LICENSE",
     "targets": "all",
     "externalBin": [],
     "resources": ["licenses/**/*"],

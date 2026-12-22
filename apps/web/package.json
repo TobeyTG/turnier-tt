@@ -1,6 +1,7 @@
 {
   "name": "@turnier-tt/web",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "next dev -p 3001",

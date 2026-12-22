@@ -3,6 +3,7 @@
   "version": "0.0.6",
   "private": true,
   "description": "Tournament software for table tennis. Bachelor's thesis for the Media Informatics program at the Berliner Hochschule für Technik.",
+  "license": "MIT",
   "author": "Tobias Blättermann",
   "type": "module",
   "scripts": {
