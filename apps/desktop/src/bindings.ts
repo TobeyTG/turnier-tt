@@ -102,6 +102,8 @@ export const commands = {
 	restoreDatabase: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("restore_database", { path }, options),
 	/** Where the automatic backups go. */
 	autoBackupDir: (options?: InvokeOptions) => __TAURI_INVOKE<string>("auto_backup_dir", undefined, options),
+	/** Next year's edition: classes and settings stay. Last year's results stay on Live as they are. */
+	startNextTournament: (options?: InvokeOptions) => __TAURI_INVOKE<null>("start_next_tournament", undefined, options),
 	createOrUpdateTournament: (tournament: Tournament_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("create_or_update_tournament", { tournament }, options),
 	getTournament: (options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("get_tournament", undefined, options),
 	/** Where players report their results on Turnier-TT Live, without the PIN; None without a Live server. */

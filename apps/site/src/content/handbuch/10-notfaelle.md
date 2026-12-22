@@ -30,4 +30,9 @@ Unter `Ergebnisse` das Spiel suchen, anklicken, korrigieren. Tabellen und KO-Bau
 
 ## Neu anfangen
 
-`Alle Daten löschen` ganz unten in den Einstellungen leert das Programm für das nächste Turnier. Sichere vorher, wenn du die Daten noch brauchst.
+Ganz unten in den Einstellungen unter **Neu anfangen**:
+
+- `Nächstes Turnier vorbereiten` ist für das Turnier im nächsten Jahr. Die Spielklassen mit Modus, Altersgrenzen und Startgeld bleiben, ebenso Name, Tische und Drucker. Spieler, Gruppen, Spiele und Ergebnisse gehen, Endrunden und Trostrunden auch. Auf Turnier-TT Live beginnt ein neues Turnier, das alte bleibt dort stehen. Pass danach nur die Termine der Klassen an.
+- `Alle Daten löschen` leert das Programm ganz.
+
+Sichere vorher, wenn du die Daten noch brauchst.

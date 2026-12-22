@@ -42,6 +42,10 @@ function SettingsPage() {
     mutationFn: () => commands.truncateAllTables(),
     onSuccess: () => toast.success("Alle Daten wurden gelöscht"),
   });
+  const next = useMutation({
+    mutationFn: () => commands.startNextTournament(),
+    onSuccess: () => toast.success("Bereit fürs nächste Turnier: Spielklassen und Einstellungen sind geblieben"),
+  });
   const backup = useMutation({
     mutationFn: async () => {
       const date = new Date().toISOString().slice(0, 10);
@@ -99,10 +103,21 @@ function SettingsPage() {
       </Card>
       <Card className="border-destructive/40">
         <CardHeader>
-          <CardTitle>Alle Daten löschen</CardTitle>
-          <CardDescription>Spieler, Spielklassen, Gruppen und Ergebnisse dieses Turniers.</CardDescription>
+          <CardTitle>Neu anfangen</CardTitle>
+          <CardDescription>
+            Fürs nächste Jahr die Spielklassen und Einstellungen behalten, oder alle Daten dieses Turniers löschen.
+          </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-wrap gap-2">
+          <ConfirmButton
+            variant="outline"
+            title="Nächstes Turnier vorbereiten?"
+            description={`Spielklassen und Einstellungen bleiben. Gelöscht werden die Spieler, Gruppen und Spiele: ${inventory}. Das lässt sich nicht rückgängig machen – vorher eine Sicherung speichern.`}
+            confirmLabel="Spieler und Spiele löschen"
+            onConfirm={() => next.mutate()}
+          >
+            Nächstes Turnier vorbereiten
+          </ConfirmButton>
           <ConfirmButton
             title="Wirklich alle Daten löschen?"
             description={`Gelöscht werden ${inventory}. Das lässt sich nicht rückgängig machen – vorher eine Sicherung speichern.`}

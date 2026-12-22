@@ -232,7 +232,7 @@ impl DivisionService {
     }
 }
 
-fn first_phase(system: &str) -> &'static str {
+pub(crate) fn first_phase(system: &str) -> &'static str {
     match system {
         "ko" | "double_ko" => "ko",
         "cup" => "cup",

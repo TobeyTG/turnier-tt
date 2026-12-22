@@ -91,6 +91,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             general::backup_database,
             general::restore_database,
             general::auto_backup_dir,
+            general::start_next_tournament,
             tournament::create_or_update_tournament,
             tournament::get_tournament,
             tournament::report_url,

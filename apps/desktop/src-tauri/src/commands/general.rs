@@ -39,3 +39,11 @@ pub async fn truncate_all_tables(state: State<'_, AppState>) -> AppResult<()> {
     state.changed();
     Ok(())
 }
+
+/// Next year's edition: classes and settings stay. Last year's results stay on Live as they are.
+#[tauri::command]
+pub async fn start_next_tournament(state: State<'_, AppState>) -> AppResult<()> {
+    GeneralService::start_next(&state.db).await?;
+    state.changed();
+    Ok(())
+}
