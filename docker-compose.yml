@@ -1,0 +1,39 @@
+# Local infrastructure for the live site.
+#   docker compose up -d                      Postgres only; run the apps with `bun run dev`.
+#   docker compose --profile stack up --build  The whole live stack from this checkout.
+services:
+  postgres:
+    image: docker.io/library/postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: turnier
+      POSTGRES_PASSWORD: turnier
+      POSTGRES_DB: turnier_live
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U turnier -d turnier_live"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    profiles: [stack]
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      DATABASE_URL: postgres://turnier:turnier@postgres:5432/turnier_live
+      LIVE_SYNC_TOKEN: ${LIVE_SYNC_TOKEN:-}
+      INTERN_AUTH_USER: ${INTERN_AUTH_USER:-}
+      INTERN_AUTH_PASS: ${INTERN_AUTH_PASS:-}
+    ports:
+      - "3005:3005"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

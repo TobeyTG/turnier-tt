@@ -1,0 +1,40 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "unicorn", "oxc", "import"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "eslint/no-shadow": "off",
+    "import/no-unassigned-import": "off"
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/.next/**",
+    "**/.turbo/**",
+    "**/out/**",
+    "**/dist/**",
+    "**/src-tauri/**",
+    "**/next-env.d.ts",
+    "apps/desktop/src/routeTree.gen.ts",
+    "apps/desktop/src/bindings.ts"
+  ],
+  "overrides": [
+    {
+      "files": ["apps/desktop/src/routes/**", "apps/web/src/app/**"],
+      "rules": { "react/only-export-components": "off" }
+    },
+    {
+      "files": ["apps/*/src/components/ui/**"],
+      "rules": {
+        "react/only-export-components": "off",
+        "react/no-unstable-nested-components": "off"
+      }
+    }
+  ]
+}

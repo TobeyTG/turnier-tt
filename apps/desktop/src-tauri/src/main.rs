@@ -1,0 +1,130 @@
+// Release builds on Windows open no console window.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod app_state;
+mod backup;
+mod commands;
+mod error;
+mod network;
+mod print;
+mod sync;
+mod triggers;
+
+use app_state::AppState;
+use entity::tournament;
+use migration::{Migrator, MigratorTrait};
+use sea_orm::{Database, DatabaseConnection};
+use service::TournamentService;
+use std::fs::OpenOptions;
+use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
+use tauri::{App, Manager as _};
+use triggers::create_triggers;
+use uuid::Uuid;
+
+#[tokio::main]
+async fn main() {
+    #[cfg(debug_assertions)]
+    commands::export_bindings();
+
+    let specta = commands::builder();
+    let app = tauri::Builder::default()
+        .plugin(tauri_plugin_shell::init())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
+        .invoke_handler({
+            let handler = specta.invoke_handler();
+            move |invoke| network::forward(invoke, &handler)
+        })
+        .setup(move |app| Ok(specta.mount_events(app)?))
+        .build(tauri::generate_context!())
+        .expect("Error building the app");
+    dotenvy::dotenv().ok();
+    let (db, sync_running) = setup_db(&app).await;
+    let app_state = AppState {
+        db: Arc::new(db),
+        sync_running: Arc::new(AtomicBool::new(sync_running)),
+        sync_lock: Default::default(),
+        app: app.handle().clone(),
+        changes: Arc::new(tokio::sync::watch::channel(0).0),
+    };
+
+    sync::spawn_sync_worker(&app_state);
+    sync::spawn_report_worker(&app_state);
+    backup::spawn_auto_backup(&app_state, data_dir(app.handle()).join("backups"));
+
+    app.manage(app_state);
+    network::init(app.handle());
+
+    app.run(|_, _| {});
+}
+
+/// Where the database lives. TURNIER_TT_DATA_DIR gives a second copy on the same computer its own,
+/// e.g. to try the network mode.
+pub fn data_dir(app: &tauri::AppHandle) -> std::path::PathBuf {
+    std::env::var_os("TURNIER_TT_DATA_DIR")
+        .map(Into::into)
+        .unwrap_or_else(|| {
+            app.path()
+                .app_data_dir()
+                .expect("Could not get app_data_dir")
+        })
+}
+
+async fn setup_db(app: &App) -> (DatabaseConnection, bool) {
+    let mut path = data_dir(app.handle());
+
+    if let Err(err) = std::fs::create_dir_all(&path) {
+        panic!("Error creating directory: {}", err);
+    }
+
+    path.push("db.sqlite");
+
+    if let Err(err) = OpenOptions::new().create_new(true).write(true).open(&path) {
+        if err.kind() != std::io::ErrorKind::AlreadyExists {
+            panic!("Error creating database file: {}", err);
+        }
+    } else {
+        println!("Database file created at: {:?}", path);
+    }
+
+    let db_url = format!("sqlite:{}", path.to_str().unwrap());
+    let db = Database::connect(&db_url)
+        .await
+        .expect("Database connection failed");
+
+    Migrator::up(&db, None)
+        .await
+        .expect("Failed to run migrations");
+
+    let _ = create_triggers(&db).await;
+
+    let tournament = TournamentService::get_tournament(&db).await.unwrap();
+    if tournament.is_none() {
+        TournamentService::create_or_update_tournament(
+            &db,
+            tournament::Model {
+                id: 1,
+                uuid: Some(Uuid::new_v4()),
+                name: "".to_string(),
+                sync_data: false,
+                place: "".to_string(),
+                print_on_shout: false,
+                printer: "".to_string(),
+                table_number: 10,
+                sync_token: String::new(),
+                self_scoring: false,
+                clicktt_file: None,
+            },
+        )
+        .await
+        .expect("Failed to create default tournament");
+    }
+
+    let sync_running = match TournamentService::get_tournament(&db).await {
+        Ok(Some(tournament)) => tournament.sync_data,
+        _ => false,
+    };
+
+    (db, sync_running)
+}

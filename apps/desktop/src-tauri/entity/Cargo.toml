@@ -1,0 +1,18 @@
+[package]
+name = "entity"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+name = "entity"
+path = "src/lib.rs"
+
+[dependencies]
+rand = "0.10.5"
+serde = { version = "1.0.230", features = ["derive"] }
+specta = { version = "=2.0.0-rc.29", features = ["derive", "uuid1", "serde_json1"] }
+
+[dependencies.sea-orm]
+version = "2.0.4"

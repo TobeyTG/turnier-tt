@@ -1,0 +1,56 @@
+[package]
+name = "Turnier-TT"
+version = "0.0.6"
+description = "Turnier-TT is a tournament management software for table tennis."
+authors = ["Tobias Blättermann"]
+license = "MIT"
+repository = ""
+default-run = "Turnier-TT"
+edition = "2024"
+
+[workspace]
+members = [".", "migration", "entity", "service", "domain"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.1", features = [] }
+
+[dependencies]
+chrono = "0.4"
+serde_json = "1.0.157"
+serde = { version = "1.0.230", features = ["derive"] }
+tauri = { version = "2.13.1", features = [] }
+tokio = { version = "1.54.2", features = ["time", "rt", "macros", "net", "sync"] }
+sea-orm = { version = "2.0.4", features = [ "sqlx-sqlite", "runtime-tokio-rustls", "macros" ] }
+futures = "0.3.34"
+
+migration = { path = "migration" } 
+entity = { path = "entity" }
+service = { path = "service" }
+tauri-plugin-fs = "2.8.0"
+tauri-plugin-dialog = "2.9.0"
+tauri-plugin-shell = "2.6.0"
+reqwest = "0.13.5"
+dotenvy = "0.15.7"
+tauri-specta = { version = "=2.0.0-rc.30", features = ["derive", "typescript"] }
+specta-typescript = "0.0.16"
+thiserror = "2.0.21"
+specta = { version = "=2.0.0-rc.29", features = ["derive", "uuid1", "serde_json1"] }
+rand = "0.10.5"
+axum = { version = "0.8", default-features = false, features = ["tokio", "http1", "json", "query"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs"] }
+rcgen = { version = "0.14.12", default-features = false, features = ["aws_lc_rs", "crypto"] }
+sha2 = "0.11"
+
+[dependencies.uuid]
+version = "1.29.3"
+features = [
+    "v4",
+    "fast-rng",
+    "macro-diagnostics",
+]
+
+
+[features]
+# Set by the Tauri CLI for release builds.
+custom-protocol = [ "tauri/custom-protocol" ]

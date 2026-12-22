@@ -1,0 +1,17 @@
+# Docker builds use the repo root as context: keep it small and never send local state or secrets.
+**/node_modules
+**/.next
+**/.turbo
+**/out
+**/dist
+**/*.tsbuildinfo
+apps/desktop/src-tauri
+apps/desktop/e2e/results
+
+**/.env
+**/.env.*
+!**/.env.example
+
+.git
+.github
+docs

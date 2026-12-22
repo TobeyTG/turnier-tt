@@ -1,0 +1,80 @@
+---
+import { releases } from "../../../desktop/src/features/changelog/changelog";
+import Header from "../components/Header.astro";
+import Base from "../layouts/Base.astro";
+
+const day = new Intl.DateTimeFormat("de-DE", { dateStyle: "long" });
+---
+
+<Base title="Neuigkeiten – Turnier-TT" description="Was sich in jeder Version von Turnier-TT geändert hat.">
+  <Header />
+  <main class="wrap page">
+    <h1>Neuigkeiten</h1>
+    <p class="lead">Was sich in jeder Version geändert hat.</p>
+    {releases.map((release) => (
+      <section>
+        <h2>
+          {release.version}
+          {release.date && <span>{day.format(new Date(release.date))}</span>}
+        </h2>
+        {release.sections.map((section) => (
+          <>
+            <h3>{section.title}</h3>
+            <ul>
+              {section.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </>
+        ))}
+      </section>
+    ))}
+  </main>
+</Base>
+
+<style>
+  .page {
+    max-width: 44rem;
+    padding: 4rem 0 6rem;
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 6vw, 3.5rem);
+  }
+
+  .lead {
+    margin: 1rem 0 2rem;
+    font-size: 1.15rem;
+    color: var(--muted-foreground);
+  }
+
+  section {
+    padding-top: 2rem;
+  }
+
+  h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 1.4rem;
+  }
+
+  h2 span {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+
+  h3 {
+    margin: 1rem 0 0.3rem;
+    font-size: 0.95rem;
+    color: var(--muted-foreground);
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+</style>

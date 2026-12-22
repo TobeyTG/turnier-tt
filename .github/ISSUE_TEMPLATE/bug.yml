@@ -1,0 +1,41 @@
+name: Fehler melden / Bug report
+description: Etwas funktioniert nicht wie erwartet.
+labels: [bug]
+body:
+  - type: dropdown
+    id: app
+    attributes:
+      label: App
+      options: [Desktop, Turnier-TT Live, Website / Handbuch]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Desktop unter Einstellungen ganz unten, z. B. 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Betriebssystem / Browser
+      placeholder: Windows 11, macOS 15, Ubuntu 24.04, Chrome auf Android …
+  - type: textarea
+    id: steps
+    attributes:
+      label: Was hast du gemacht?
+      description: Schritt für Schritt, so dass es jemand nachmachen kann.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Was hast du erwartet, was ist passiert?
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, Fehlermeldungen
+      description: Bitte keine echten Spielerdaten oder Zugangsschlüssel.

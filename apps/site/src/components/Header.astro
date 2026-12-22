@@ -1,0 +1,52 @@
+---
+import GitHubIcon from "./GitHubIcon.astro";
+
+const repo = "https://github.com/TobeyTG/turnier-tt";
+---
+
+<header class="wrap bar">
+  <a href="/">
+    <img src="/logo.svg" alt="Turnier-TT" height="40" />
+  </a>
+  <nav>
+    <a href="/handbuch/">Handbuch</a>
+    <a href="/neuigkeiten/">Neuigkeiten</a>
+    <a href={repo} aria-label="Turnier-TT auf GitHub" title="GitHub">
+      <GitHubIcon />
+    </a>
+  </nav>
+</header>
+
+<style>
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 5.5rem;
+  }
+
+  img {
+    display: block;
+    width: auto;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+  }
+
+  nav a {
+    color: var(--muted-foreground);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  nav a {
+    display: flex;
+  }
+
+  nav a:hover {
+    color: var(--foreground);
+  }
+</style>

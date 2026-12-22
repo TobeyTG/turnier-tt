@@ -1,0 +1,292 @@
+use ::entity::division;
+use ::entity::group;
+use ::entity::r#match;
+use ::entity::player;
+use ::entity::set;
+use sea_orm::sea_query::Expr;
+use sea_orm::*;
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+
+/// A match put into (or, without time and table, taken out of) the Zeitplan.
+#[derive(Clone, Debug, Deserialize, specta::Type)]
+pub struct PlanSlot {
+    pub match_id: i32,
+    pub at: Option<String>,
+    pub table: Option<i32>,
+}
+
+#[derive(Clone, Debug, Serialize, specta::Type)]
+pub struct MatchDetails {
+    #[serde(rename = "match")]
+    pub r#match: r#match::Model,
+    pub player1: Option<player::Model>,
+    pub player2: Option<player::Model>,
+    /// Doubles and mixed: the partners of player 1 and player 2.
+    pub partner1: Option<player::Model>,
+    pub partner2: Option<player::Model>,
+    pub group: Option<group::Model>,
+    pub division: Option<division::Model>,
+    pub sets: Vec<set::Model>,
+}
+
+pub struct MatchService;
+
+impl MatchService {
+    async fn fetch_players(
+        db: &DatabaseConnection,
+        player_ids: Vec<i32>,
+    ) -> Result<HashMap<i32, player::Model>, DbErr> {
+        let players = player::Entity::find()
+            .filter(player::Column::Id.is_in(player_ids))
+            .all(db)
+            .await?;
+
+        Ok(players.into_iter().map(|p| (p.id, p)).collect())
+    }
+
+    async fn fetch_groups(
+        db: &DatabaseConnection,
+        group_ids: Vec<i32>,
+    ) -> Result<HashMap<i32, group::Model>, DbErr> {
+        let groups = group::Entity::find()
+            .filter(group::Column::Id.is_in(group_ids))
+            .all(db)
+            .await?;
+
+        Ok(groups.into_iter().map(|g| (g.id, g)).collect())
+    }
+
+    async fn fetch_divisions(
+        db: &DatabaseConnection,
+        division_ids: Vec<i32>,
+    ) -> Result<HashMap<i32, division::Model>, DbErr> {
+        let divisions = division::Entity::find()
+            .filter(division::Column::Id.is_in(division_ids))
+            .all(db)
+            .await?;
+
+        Ok(divisions.into_iter().map(|d| (d.id, d)).collect())
+    }
+
+    async fn fetch_sets(
+        db: &DatabaseConnection,
+        match_ids: Vec<i32>,
+    ) -> Result<HashMap<i32, Vec<set::Model>>, DbErr> {
+        let sets = set::Entity::find()
+            .filter(set::Column::MatchId.is_in(match_ids))
+            .all(db)
+            .await?;
+
+        let mut set_map: HashMap<i32, Vec<set::Model>> = HashMap::new();
+        for set in sets {
+            set_map.entry(set.match_id).or_default().push(set);
+        }
+
+        Ok(set_map)
+    }
+
+    async fn get_match_data(
+        db: &DatabaseConnection,
+        match_filter: Option<Condition>,
+    ) -> Result<Vec<MatchDetails>, DbErr> {
+        let mut query = r#match::Entity::find();
+        if let Some(filter) = match_filter {
+            query = query.filter(filter);
+        }
+        let matches = query.all(db).await?;
+
+        let player_ids: Vec<i32> = matches
+            .iter()
+            .flat_map(|m| vec![m.player1, m.player2].into_iter().flatten())
+            .collect();
+        let group_ids: Vec<i32> = matches.iter().filter_map(|m| m.group_id).collect();
+        let division_ids: Vec<i32> = matches.iter().filter_map(|m| m.division_id).collect();
+        let match_ids: Vec<i32> = matches.iter().map(|m| m.id).collect();
+
+        let player_map = Self::fetch_players(db, player_ids).await?;
+        let group_map = Self::fetch_groups(db, group_ids).await?;
+        let division_map = Self::fetch_divisions(db, division_ids).await?;
+        let set_map = Self::fetch_sets(db, match_ids).await?;
+        let partner_map =
+            crate::PlayerDivisionService::partners_in(db, division_map.keys().copied()).await?;
+
+        let results = matches
+            .into_iter()
+            .map(|match_item| {
+                let player1 = match_item
+                    .player1
+                    .and_then(|id| player_map.get(&id).cloned());
+                let player2 = match_item
+                    .player2
+                    .and_then(|id| player_map.get(&id).cloned());
+                let group = match_item
+                    .group_id
+                    .and_then(|id| group_map.get(&id).cloned());
+                let division = match_item
+                    .division_id
+                    .and_then(|id| division_map.get(&id).cloned());
+                let sets = set_map.get(&match_item.id).cloned().unwrap_or_default();
+                let partner = |player: Option<i32>| {
+                    partner_map
+                        .get(&(match_item.division_id?, player?))
+                        .cloned()
+                };
+                MatchDetails {
+                    partner1: partner(match_item.player1),
+                    partner2: partner(match_item.player2),
+                    r#match: match_item,
+                    player1,
+                    player2,
+                    group,
+                    division,
+                    sets,
+                }
+            })
+            .collect();
+
+        Ok(results)
+    }
+
+    pub async fn get_all_matches_not_done(
+        db: &DatabaseConnection,
+    ) -> Result<Vec<MatchDetails>, DbErr> {
+        let filter = Condition::all().add(r#match::Column::Done.eq(false));
+        Self::get_match_data(db, Some(filter)).await
+    }
+
+    pub async fn get_all_matches_done(db: &DatabaseConnection) -> Result<Vec<MatchDetails>, DbErr> {
+        let filter = Condition::all().add(r#match::Column::Done.eq(true));
+        Self::get_match_data(db, Some(filter)).await
+    }
+
+    pub async fn get_match_by_id(db: &DatabaseConnection, id: i32) -> Result<MatchDetails, DbErr> {
+        let filter = Condition::all().add(r#match::Column::Id.eq(id));
+        Self::get_match_data(db, Some(filter))
+            .await?
+            .into_iter()
+            .next()
+            .ok_or_else(|| DbErr::RecordNotFound(format!("No match found with id: {id}")))
+    }
+
+    pub async fn get_ko_matches_by_division_id(
+        db: &DatabaseConnection,
+        division_id: i32,
+    ) -> Result<Vec<MatchDetails>, DbErr> {
+        let filter = Condition::all()
+            .add(r#match::Column::MatchType.eq("ko"))
+            .add(r#match::Column::DivisionId.eq(division_id));
+
+        Self::get_match_data(db, Some(filter)).await
+    }
+
+    pub async fn get_matches_by_division_id_not_done(
+        db: &DatabaseConnection,
+        division_id: i32,
+    ) -> Result<Vec<MatchDetails>, DbErr> {
+        let filter = Condition::all()
+            .add(r#match::Column::DivisionId.eq(division_id))
+            .add(r#match::Column::Done.eq(false));
+        Self::get_match_data(db, Some(filter)).await
+    }
+
+    pub async fn get_matches_by_division_id_done(
+        db: &DatabaseConnection,
+        division_id: i32,
+    ) -> Result<Vec<MatchDetails>, DbErr> {
+        let filter = Condition::all()
+            .add(r#match::Column::DivisionId.eq(division_id))
+            .add(r#match::Column::Done.eq(true));
+        Self::get_match_data(db, Some(filter)).await
+    }
+
+    /// Puts matches into the Zeitplan in one go. A match placed into a taken cell takes it over;
+    /// the one there before is no longer planned.
+    pub async fn plan(db: &DatabaseConnection, slots: Vec<PlanSlot>) -> Result<(), DbErr> {
+        let txn = db.begin().await?;
+        for slot in slots {
+            let cell = match (slot.at, slot.table) {
+                (Some(at), Some(table)) => {
+                    let valid = at.len() == 16
+                        && at.char_indices().all(|(i, c)| match i {
+                            4 | 7 => c == '-',
+                            10 => c == 'T',
+                            13 => c == ':',
+                            _ => c.is_ascii_digit(),
+                        });
+                    if !valid || table < 1 {
+                        return Err(DbErr::Custom(format!(
+                            "Ungültiger Platz im Zeitplan: {at}, Tisch {table}"
+                        )));
+                    }
+                    r#match::Entity::update_many()
+                        .col_expr(
+                            r#match::Column::PlannedAt,
+                            Expr::value(Option::<String>::None),
+                        )
+                        .col_expr(
+                            r#match::Column::PlannedTable,
+                            Expr::value(Option::<i32>::None),
+                        )
+                        .filter(r#match::Column::PlannedAt.eq(at.as_str()))
+                        .filter(r#match::Column::PlannedTable.eq(table))
+                        .filter(r#match::Column::Id.ne(slot.match_id))
+                        .exec(&txn)
+                        .await?;
+                    (Some(at), Some(table))
+                }
+                _ => (None, None),
+            };
+            r#match::Entity::update_many()
+                .col_expr(r#match::Column::PlannedAt, Expr::value(cell.0))
+                .col_expr(r#match::Column::PlannedTable, Expr::value(cell.1))
+                .filter(r#match::Column::Id.eq(slot.match_id))
+                .exec(&txn)
+                .await?;
+        }
+        txn.commit().await
+    }
+
+    /// Calls a match to a table (stamping the time) or takes it off again with `None`.
+    pub async fn assign_table(
+        db: &DatabaseConnection,
+        match_id: i32,
+        table: Option<String>,
+    ) -> Result<(), DbErr> {
+        let txn = db.begin().await?;
+        let m = r#match::Entity::find_by_id(match_id)
+            .one(&txn)
+            .await?
+            .ok_or_else(|| DbErr::RecordNotFound(format!("No match found with id: {match_id}")))?;
+        if let Some(table) = &table {
+            if m.done {
+                return Err(DbErr::Custom("Das Spiel ist schon beendet".into()));
+            }
+            if m.player1.is_none() || m.player2.is_none() {
+                return Err(DbErr::Custom(
+                    "Das Spiel hat noch keine zwei Spieler".into(),
+                ));
+            }
+            let busy = r#match::Entity::find()
+                .filter(r#match::Column::TableName.eq(table.as_str()))
+                .filter(r#match::Column::Done.eq(false))
+                .filter(r#match::Column::Id.ne(match_id))
+                .count(&txn)
+                .await?;
+            if busy > 0 {
+                return Err(DbErr::Custom(format!("Tisch {table} ist belegt")));
+            }
+        }
+        let called_at = match table {
+            Some(_) => Expr::cust("strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"),
+            None => Expr::value(Option::<String>::None),
+        };
+        r#match::Entity::update_many()
+            .col_expr(r#match::Column::TableName, Expr::value(table))
+            .col_expr(r#match::Column::MatchDate, called_at)
+            .filter(r#match::Column::Id.eq(match_id))
+            .exec(&txn)
+            .await?;
+        txn.commit().await
+    }
+}

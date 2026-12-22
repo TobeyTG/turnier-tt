@@ -1,0 +1,45 @@
+# Turnier-TT Live in production. Settings and secrets go in .env next to this file (see
+# .env.example). Update: set TURNIER_TT_VERSION, then `docker compose pull && docker compose up -d`.
+# The migrate service updates the database schema first; the site only starts when that worked.
+services:
+  postgres:
+    image: docker.io/library/postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: turnier
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: turnier_live
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U turnier -d turnier_live"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    image: ghcr.io/tobeytg/turnier-tt-web-migrate:${TURNIER_TT_VERSION:?set TURNIER_TT_VERSION in .env}
+    restart: "no"
+    environment:
+      DATABASE_URL: postgres://turnier:${POSTGRES_PASSWORD}@postgres:5432/turnier_live
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    image: ghcr.io/tobeytg/turnier-tt-web:${TURNIER_TT_VERSION}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://turnier:${POSTGRES_PASSWORD}@postgres:5432/turnier_live
+      LIVE_SYNC_TOKEN: ${LIVE_SYNC_TOKEN:?set LIVE_SYNC_TOKEN in .env}
+      INTERN_AUTH_USER: ${INTERN_AUTH_USER:-}
+      INTERN_AUTH_PASS: ${INTERN_AUTH_PASS:-}
+    # Behind a reverse proxy (TLS) on the same host; it must append X-Forwarded-For.
+    ports:
+      - "127.0.0.1:3005:3005"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  postgres-data:

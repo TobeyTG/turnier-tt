@@ -1,0 +1,35 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Printer } from "lucide-react";
+import { commands } from "@/bindings";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Button } from "@/components/ui/button";
+import { ClassSummary } from "@/features/schedule/Schedule";
+import { ScheduleGrid } from "@/features/schedule/ScheduleGrid";
+
+export const Route = createFileRoute("/_app/schedule")({
+  staticData: { title: "Zeitplan" },
+  component: SchedulePage,
+});
+
+function SchedulePage() {
+  return (
+    <>
+      <PageHeader
+        title="Zeitplan"
+        description="Spiele nach Uhrzeit und Tisch planen. Freie Tische füllen hält sich daran."
+      >
+        <Button
+          variant="outline"
+          onClick={() => commands.createWindow("/schedule-print", "print-schedule", "Zeitplan")}
+        >
+          <Printer />
+          Drucken
+        </Button>
+      </PageHeader>
+      <div className="mb-8 max-w-5xl">
+        <ClassSummary />
+      </div>
+      <ScheduleGrid />
+    </>
+  );
+}

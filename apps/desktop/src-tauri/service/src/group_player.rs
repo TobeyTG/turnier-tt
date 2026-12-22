@@ -1,0 +1,56 @@
+use ::entity::group;
+use ::entity::group_player;
+use ::entity::player;
+use sea_orm::*;
+
+pub struct GroupPlayerService;
+
+impl GroupPlayerService {
+    pub async fn get_entries_by_player_id(
+        db: &DatabaseConnection,
+        player_id: i32,
+    ) -> Result<Vec<group_player::Model>, DbErr> {
+        group_player::Entity::find()
+            .filter(group_player::Column::PlayerId.eq(player_id))
+            .all(db)
+            .await
+    }
+
+    pub async fn players_in_group(
+        db: &impl ConnectionTrait,
+        group_id: i32,
+    ) -> Result<Vec<player::Model>, DbErr> {
+        let players = player::Entity::find()
+            .join_rev(
+                JoinType::InnerJoin,
+                group_player::Entity::belongs_to(player::Entity)
+                    .from(group_player::Column::PlayerId)
+                    .to(player::Column::Id)
+                    .into(),
+            )
+            .filter(group_player::Column::GroupId.eq(group_id))
+            .all(db)
+            .await?;
+
+        Ok(players)
+    }
+
+    pub async fn get_entries_by_division_id(
+        db: &DatabaseConnection,
+        division_id: i32,
+    ) -> Result<Vec<group_player::Model>, DbErr> {
+        let entries = group_player::Entity::find()
+            .join_rev(
+                JoinType::InnerJoin,
+                group::Entity::belongs_to(group_player::Entity)
+                    .from(group::Column::Id)
+                    .to(group_player::Column::GroupId)
+                    .into(),
+            )
+            .filter(group::Column::DivisionId.eq(division_id))
+            .all(db)
+            .await?;
+
+        Ok(entries)
+    }
+}

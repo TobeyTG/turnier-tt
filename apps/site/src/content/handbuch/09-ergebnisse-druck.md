@@ -1,0 +1,78 @@
+---
+title: Ergebnisse, Anzeige, Druck
+summary: Korrigieren, Beamer, Urkunden, Live
+lead: "Alles, was nach außen geht: an die Wand, aufs Papier und ins Netz."
+---
+
+## Ergebnisse korrigieren
+
+`Ergebnisse` listet jedes gespielte Spiel. Die Suche findet ein Spiel über beide Namen, in beliebiger Reihenfolge: „boll ovtcharov“ findet dasselbe Spiel wie „Ovtcharov Boll“. Ein Klick auf das Spiel öffnet das Ergebnis zum Ändern. Tabellen und KO-Baum rechnen sofort neu.
+
+`Siegerliste` oben auf der Seite öffnet die Plätze 1 bis 4 jeder entschiedenen Klasse auf einem Blatt, mit Verein. Drucke sie für den Aushang, oder kopiere sie mit `Als Text kopieren` für die Vereinsseite oder die Zeitung.
+
+## Ergebnisse an click-TT
+
+Hast du die Teilnehmer aus click-TT importiert, schickst du die Ergebnisse auf demselben Weg zurück. Unter `Ergebnisse` speichert `click-TT-Export` eine Datei mit jedem gespielten Spiel. Lade sie in click-TT beim Turnier als Ergebnisse hoch. Bei einem Turnier über mehrere Tage geht das nach jedem Tag. Jeder Export enthält alles bisher Gespielte. Mit `Nur Einzel` statt `Alle Spiele` bleiben Doppel und Mixed draußen, etwa wenn sie erst am nächsten Tag fertig sind.
+
+- Spiele mit einem Spieler, den du am Turniertisch angelegt hast, fehlen. click-TT kennt ihn nicht. Turnier-TT sagt dir, wie viele es sind.
+- Kampflose Spiele (w.o.) fehlen auch. Sie zählen nicht für den TTR-Wert.
+- Name und Jahrgang eines Spielers aus click-TT lassen sich nicht ändern, sonst fände der Export ihn nicht mehr. TTR, Verein und Spielklassen schon.
+- Turnier-TT erkennt die Spielklassen am Namen, den der Import vergeben hat. Benenne eine importierte Klasse deshalb nicht um, sonst fehlen ihre Spiele im Export.
+
+## Hallenanzeige
+
+`Anzeige öffnen` öffnet ein eigenes Fenster für einen Beamer oder Fernseher. Es zeigt die Gruppen und KO-Bäume der Klassen im Wechsel, unter jeder Gruppe die nächsten Spiele. Eine Klasse, die noch nicht ausgelost ist, zeigt ihre Meldeliste. So sieht jeder vor dem Start, ob er richtig gemeldet ist.
+
+- In den Einstellungen unter **Zweiter Bildschirm** wählst du, welche Klassen gezeigt werden und wie schnell gewechselt wird (**Wechsel alle**).
+- **Tischbelegung als eigene Seite** fügt eine Folie hinzu, die zeigt, wer an welchem Tisch spielt.
+- Jeder Klick auf `Anzeige öffnen` öffnet eine weitere Anzeige. So kann ein Bildschirm die Damen zeigen und ein anderer die Herren.
+
+## Drucken
+
+In jeder Spielklasse öffnet `Drucken` oben rechts ein Menü mit drei Einträgen:
+
+| Eintrag                | Was                                                                                                                                                                                                                                                                                                                                                              |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Gruppen und KO-Baum`  | Die ganze Klasse auf Papier: Teilnehmer, Gruppentabellen mit Spielplan und Ergebnissen, KO-Baum und Platzierungen. Zum Aushängen. Gruppen ab 10 Spielern und der KO-Baum kommen auf eine Seite im Querformat, ein KO-Baum ab 32 Plätzen verkleinert.                                                                                                             |
+| `Urkunden`             | Eine Urkunde für jeden Platz bis Platz 4, bei Doppeln für beide Partner. Über den Urkunden stellst du ein, bis zu welchem Platz es Urkunden gibt, die Überschrift und, für Vordrucke, nur die Spielerzeilen mit Abstand oben. Das merkt sich jeder Rechner. Solange eine fertige Klasse keine gedruckten Urkunden hat, steht in der Übersicht „Urkunden fehlen“. |
+| `Schiedsrichterzettel` | Schiedsrichterzettel für alle offenen Spiele der Klasse. Was schon gedruckt wurde, wird beim nächsten Mal weggelassen, außer du hakst „Auch schon gedruckte“ an. Mit „Gruppe“ und „Runde“ druckst du nur die Zettel einer Gruppe oder einer Runde.                                                                                                               |
+
+### Zettelformat und Druckvorschau
+
+Wie die Schiedsrichterzettel aufs Papier kommen, stellst du in den Einstellungen unter **Druck** ein, und zwar für jeden Rechner einzeln:
+
+| Format              | Was                                                                 |
+| ------------------- | ------------------------------------------------------------------- |
+| `2× A5 auf A4`      | Zwei breite Zettel pro A4-Blatt, ein Satz pro Spalte. Der Standard. |
+| `4× A6 auf A4`      | Vier schmale Zettel pro A4-Blatt, ein Satz pro Zeile. Spart Papier. |
+| `1× A6 (A6-Papier)` | Ein schmaler Zettel pro Blatt, für Drucker mit A6-Papier.           |
+
+Im Zettelfenster lässt sich das Format auch direkt oben neben `Drucken` umstellen.
+
+`Druckvorschau` öffnet ein Fenster mit allem, was Turnier-TT druckt, gefüllt mit Beispieldaten: jedes Zettelformat, eine Urkunde und über `Aushang öffnen` den Aushang einer echten Spielklasse. So siehst du vor dem Turnier, wie alles aussieht.
+
+> **Hinweis** Der direkte Druck beim Aufruf an den Tisch nutzt immer einen eigenen A6-Zettel. Wie der aussieht, zeigt `Testseite drucken`.
+
+## Live-Ergebnisse
+
+Mit **Turnier-TT Live** erscheinen Gruppen, KO-Bäume und Ergebnisse auf einer Webseite, dazu oben auf der Turnierseite, wer gerade an welchem Tisch spielt. Schalte in den Einstellungen `Ergebnisse live übertragen` ein und trage den **Zugangsschlüssel** ein, den du für dein Turnier bekommen hast. Ohne Schlüssel lehnt der Server die Übertragung ab. Ab dann geht jede Änderung automatisch raus. Unten in der Seitenleiste steht, ob die Übertragung läuft. Bei Mannschaftskämpfen steht unter jedem Kampf jedes einzelne Spiel mit Spielern und Sätzen, sobald es eingetragen ist.
+
+### Meine Spiele
+
+Auf der Turnierseite führt `Meine Spiele` jeden Spieler zu seinem Tag: Er sucht sich einmal mit Namen oder Verein, danach zeigt das Handy, an welchem Tisch er gerade spielt, was als Nächstes kommt und was er schon gespielt hat, über alle Klassen und als Doppelpartner. Mit `Benachrichtigen, wenn ich aufgerufen werde` meldet sich das Handy, sobald du ihn an einen Tisch rufst, solange die Seite offen ist. Das Handy merkt sich den Spieler, der nächste Klick auf `Meine Spiele` führt direkt zu ihm. Unter `Spieler` im Menü `…` druckt `Aushang Live mit QR-Code` ein Blatt für die Halle: Wer den Code scannt, landet auf der Turnierseite.
+
+## Spieler melden Ergebnisse selbst
+
+Statt Zettel zum Turniertisch zu bringen, tragen die Spieler ihr Ergebnis auf dem Handy ein. Das Ergebnis ist Sekunden nach dem letzten Ball in der Halle, und der Tisch ist sofort wieder frei. Der Turniertisch kümmert sich nur noch um Streitfälle.
+
+1. Schalte in den Einstellungen `Ergebnisse live übertragen` und `Spieler melden Ergebnisse selbst` ein.
+2. Jeder Spieler hat eine sechsstellige **PIN**. Unter `Spieler` druckst du im Menü `…` mit `PIN-Zettel drucken` einen Zettel pro Spieler, mit PIN und einem Code zum Scannen. Teile die Zettel bei der Anmeldung aus. Vergisst jemand seine PIN, steht sie beim Spieler unter `Spieler bearbeiten`.
+3. Nach dem Spiel scannt ein Spieler seinen Code oder öffnet auf der Turnierseite von Turnier-TT Live `Ergebnis melden` und gibt seine PIN ein. Sein laufendes Spiel steht schon da. Er trägt die Sätze ein.
+4. Der Gegner bestätigt: entweder auf seinem eigenen Handy mit seiner PIN, oder gleich auf demselben Handy, indem er dort seine PIN eintippt. Erst dann gilt das Ergebnis.
+5. Turnier-TT übernimmt das bestätigte Ergebnis innerhalb weniger Sekunden, genau so, als wäre es am Turniertisch eingetragen worden.
+
+Sagt der Gegner `Stimmt nicht`, wird die Meldung gelöscht. Die beiden einigen sich und melden neu, oder sie kommen zum Turniertisch. Trägt der Turniertisch selbst ein Ergebnis ein, gilt immer dieses: Eine Meldung, die danach noch bestätigt würde, wird verworfen.
+
+Wer kein Handy hat, gibt seinen Zettel wie immer am Turniertisch ab. Beides geht nebeneinander.
+
+> **Hinweis** Wer in kurzer Zeit sehr viele falsche PINs ausprobiert, wird von Turnier-TT Live für zehn Minuten gesperrt. Eine fremde PIN zu erraten ist damit aussichtslos.

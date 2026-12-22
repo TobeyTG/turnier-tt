@@ -1,0 +1,88 @@
+---
+import Header from "../../components/Header.astro";
+import { chapters, pdf } from "../../handbuch";
+import Base from "../../layouts/Base.astro";
+
+const list = await chapters();
+---
+
+<Base
+  title="Handbuch – Turnier-TT"
+  description="Das Handbuch für die Turnierleitung: Turnier-TT vom ersten Spieler bis zur letzten Urkunde."
+>
+  <Header />
+  <main class="wrap page">
+    <h1>Handbuch</h1>
+    <p class="lead">Für die Turnierleitung: Turnier-TT vom ersten Spieler bis zur letzten Urkunde.</p>
+    <a class="pdf" href={pdf} download>
+      Als PDF herunterladen
+    </a>
+    <ol class="toc">
+      {list.map(({ entry, no, slug }) => (
+        <li>
+          <a href={`/handbuch/${slug}/`}>
+            <span class="no">{no}</span>
+            <span>
+              <strong>{entry.data.title}</strong>
+              <small>{entry.data.summary}</small>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </main>
+</Base>
+
+<style>
+  .page {
+    padding: 4rem 0 6rem;
+    max-width: 44rem;
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 6vw, 3.5rem);
+  }
+
+  .lead {
+    margin: 1rem 0 1.5rem;
+    font-size: 1.15rem;
+    color: var(--muted-foreground);
+  }
+
+  .pdf {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .toc {
+    margin: 3rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .toc a {
+    display: flex;
+    gap: 1.25rem;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--border);
+    text-decoration: none;
+  }
+
+  .toc a:hover strong {
+    color: var(--primary);
+  }
+
+  .no {
+    min-width: 1.5rem;
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    line-height: 1.8;
+  }
+
+  small {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: 0.9rem;
+  }
+</style>

@@ -1,128 +1,132 @@
-# Turnier-TT
-![App Icon](./public/logo.svg)
+<p align="center">
+  <img src="apps/desktop/public/logo.svg" alt="Turnier-TT" width="320" />
+</p>
 
-Welcome to Turnier-TT, the Table Tennis Tournament Software! This application is designed to help manage and organize table tennis tournaments with ease. Built using modern technologies, it leverages Tauri, Vite, React, and SeaORM to provide a smooth and efficient user experience. Please note that the software is currently under development as part of a Bachelor’s thesis project.
+<p align="center">
+  Table tennis tournament software: a desktop app for the venue and a live results site for everyone else.
+</p>
 
-## Table of Contents
+<p align="center">
+  <a href="https://github.com/TobeyTG/turnier-tt/actions/workflows/ci.yml"><img src="https://github.com/TobeyTG/turnier-tt/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/TobeyTG/turnier-tt/releases"><img src="https://img.shields.io/github/v/release/TobeyTG/turnier-tt?include_prereleases" alt="Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License" /></a>
+</p>
 
-- [Features](#features)
-- [Technologies](#technologies)
-- [Installation](#installation)
-- [Development](#development)
-- [Usage](#usage)
-- [Contributing](#contributing)
-- [License](#license)
+---
 
-## Features
+Turnier-TT runs a tournament on one laptop at the venue, works without internet and never loses a result.
+When the venue is online, it mirrors the tournament to **Turnier-TT Live**, where players and spectators follow
+groups, matches and the KO bracket as they happen. The goal is feature parity with MKTT, the software clubs use
+today ([inventory](docs/mktt-features.md)).
 
-- **Tournament Formats**:
-  - Support for **group stage** and **knockout (KO)** tournament systems.
-  - Automatic creation of matches for both formats.
-- **Player and Group Management**:
-  - Create, edit, and delete players with detailed profiles (e.g., name, club affiliation, ranking).
-  - Assign and edit players to groups manually or through automated random distribution.
-- **Match Management**:
-  - Matches are automatically generated and can be assigned to specific tables.
-  - Results can be entered, edited, and updated dynamically, affecting group rankings and knockout progress.
-  - Display the tournament tree and group status in a dedicated window.
-- **Game Sheet Printing**:
-  - Print game sheets when a match is assigned to a table, including match details and placeholders for result documentation. (only on Windows)
-- **Live Synchronization**:
-  - Real-time synchronization with a central web server to display live tournament results online.
-  - Automatic updates via WebSocket requests.
-- **Offline Capability**:
-  - Fully operational in offline mode, with data synchronization upon internet restoration.
+Started as a Bachelor's thesis in Media Informatics at the Berliner Hochschule für Technik.
 
+## Apps
 
-## Technologies
+| App                            | What it is                                             | Stack                                                         |
+| ------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------- |
+| [`apps/desktop`](apps/desktop) | The tournament software, installed on the venue laptop | Tauri 2, Rust, SeaORM + SQLite, React 19, TanStack, shadcn/ui |
+| [`apps/web`](apps/web)         | Turnier-TT Live, the public results site               | Next.js 16, React 19, Drizzle + PostgreSQL, Tailwind 4        |
 
-- **[Tauri](https://tauri.app/)** A framework for building smaller, faster, and more secure desktop applications with web technologies.
-- **[Vite](https://vitejs.dev/)** A fast build tool and development server for modern web projects.
-- **[React](https://reactjs.org/)** A popular JavaScript library for building user interfaces.
-- **[SeaORM](https://www.sea-ql.org/SeaORM/)** An asynchronous ORM (Object-Relational Mapper) for Rust, used for database management.
+```mermaid
+flowchart LR
+  subgraph Venue
+    Desktop["apps/desktop<br/>Tauri + SQLite"]
+  end
+  subgraph Server
+    Web["apps/web<br/>Next.js"]
+    DB[("PostgreSQL")]
+  end
+  Browser["Browsers"]
 
-## Installation
-
-To get started with this project, follow these steps:
-
-1. **Clone the repository:**
-
-   ```bash
-   git clone https://github.com/your-username/your-repo.git
-   cd your-rep
-
-   ```
-
-2. **Install dependencies**
-   ```bash
-   bun install
-   ```
-3. **Start dev Mode**
-   ```bash
-     bunx run dev
-   ```
-
-### SeaORM migration guide
-
-1. Installing sea-orm-cli
-
-    ```bash
-    cargo install sea-orm-cli
-    ```
-
-2. Changing working directory
-
-    ```bash
-    cd src-tauri
-    ```
-
-3. Creating new migration
-    ```
-    sea-orm-cli migrate generate create_post_table
-    ```
-
-4. Regenerate entity files
-
-    ```bash
-    sea-orm-cli generate entity -o entity/src --lib --with-serde both --serde-skip-deserializing-primary-key
-    ```
-## Contributing
-
-#### TODO
-
-## Development
-
-#### TODO
-
-## Usage
-To use Turnier-TT, follow these steps:
-
-**Download the Installer**:
-Visit the releases page of the repository to download the installer for your operating system (e.g., Windows, macOS, or Linux).
-
-**Run the Installer**:
-After downloading the installer, run the application setup for your OS.
-
-**Launch the Application**:
-Once the installation is complete, open Turnier-TT from your applications folder (macOS), start menu (Windows), or application launcher (Linux).
-
-**Begin Managing Tournaments**:
-Start organizing, managing, and tracking your table tennis tournaments using the provided features.
-
-Note: Printing functionality is currently only available on Windows.
-
-**MacOS**:
-
-If you're encountering issues with macOS security settings when running the app, try resetting extended attributes and re-signing the application:
-
-```bash
-xattr -rc /Applications/TurnierTT.app && codesign --force --deep --sign - /Applications/TurnierTT.app
+  Desktop -- "POST /api/sync<br/>(outbox, offline-safe)" --> Web
+  Web --> DB
+  Browser -- "pages + data" --> Web
+  Web -- "refetch (server-sent events)" --> Browser
 ```
 
+## Getting started
+
+Requirements: [Bun](https://bun.sh) ≥ 1.5, Node.js ≥ 24, and for the desktop app [Rust](https://rustup.rs) plus the
+[Tauri prerequisites](https://tauri.app/start/prerequisites/) for your OS. Docker or Podman for the live site's
+database and the E2E tests.
+
+```sh
+git clone https://github.com/TobeyTG/turnier-tt
+cd turnier-tt
+bun install
+```
+
+**Desktop app**
+
+```sh
+bun run desktop          # tauri dev: Vite on :3003 and the native window
+```
+
+**Live site**
+
+```sh
+docker compose up -d                 # PostgreSQL on :5432
+cp apps/web/.env.example apps/web/.env
+bun run --cwd apps/web db:push       # create the tables
+bun run dev                          # web on :3001
+```
+
+To sync from a local desktop app, set `LIVE_SYNC_TOKEN` in `apps/web/.env`, start the app with
+`LIVE_SYNC_URL=http://localhost:3001/api/sync` and `LIVE_DELETE_URL=http://localhost:3001/api/delete`, and enter the
+same token as Zugangsschlüssel when switching on live sync in its settings.
+
+## Scripts
+
+All scripts run from the repository root. Turbo runs the per-app tasks and caches them.
+
+| Script                      | What it does                                                                                 |
+| --------------------------- | -------------------------------------------------------------------------------------------- |
+| `bun run desktop`           | Start the desktop app in development                                                         |
+| `bun run dev`               | Start the live site                                                                          |
+| `bun run build`             | Build every app                                                                              |
+| `bun run typecheck`         | Type-check every app                                                                         |
+| `bun run test`              | Unit tests (desktop frontend; Rust: `cargo test` in `src-tauri`)                             |
+| `bun run e2e`               | Desktop end-to-end tests in a container ([details](apps/desktop/README.md#end-to-end-tests)) |
+| `bun run lint` / `lint:fix` | oxlint over the whole repo                                                                   |
+| `bun run fmt` / `fmt:check` | oxfmt over the whole repo                                                                    |
+
+Filter to one app with turbo's `--filter`, for example `bun run build --filter @turnier-tt/web`.
+
+## Repository layout
+
+```
+apps/
+  desktop/          Tauri app: React frontend in src/, Rust backend in src-tauri/, E2E tests in e2e/
+  web/              Next.js live site
+docs/               architecture, roadmap, ADRs, MKTT feature inventory, UI concept
+scripts/release.sh  version bump + tag
+.github/workflows/  CI and releases
+```
+
+## Releases
+
+One version for the whole repository. Before releasing, write what operators must do in
+[`docs/next-release.md`](docs/next-release.md). `scripts/release.sh 0.1.0` then bumps the version,
+writes the changelog section (with those upgrade notes), commits and tags `v0.1.0`; check it with
+`git show`. `git push --follow-tags` runs [`release.yml`](.github/workflows/release.yml), which keeps
+the release a draft until everything worked:
+
+- desktop installers for macOS (Apple Silicon and Intel), Windows and Linux,
+- `ghcr.io/tobeytg/turnier-tt-web` and `ghcr.io/tobeytg/turnier-tt-web-migrate`, with SBOM and provenance,
+- `SHA256SUMS.txt`, signed build provenance for every file, and checksums and image digests in the notes.
+
+Deploying and updating Turnier-TT Live, and verifying downloads: [deploy/README.md](deploy/README.md).
+
+What changed in each version: [CHANGELOG.md](CHANGELOG.md).
+
+## Documentation
+
+- [docs/](docs/README.md): architecture, roadmap, architecture decision records, MKTT feature inventory, UI concept
+- [CONTRIBUTING.md](CONTRIBUTING.md): workflow, commit conventions, checks
+- [SECURITY.md](SECURITY.md): reporting vulnerabilities privately · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- App READMEs: [desktop](apps/desktop/README.md), [web](apps/web/README.md)
 
 ## License
 
-#### TODO
-
-
-
+[MIT](LICENSE). Free to use, change and pass on, also for clubs and federations.

@@ -1,0 +1,76 @@
+---
+title: Die Turnierhalle
+summary: Spiele aufrufen, Ergebnisse eintragen, Zeitplan, Zettel
+lead: Hier verbringst du den Turniertag. Links warten die Spiele, rechts stehen die Tische.
+---
+
+## Spiele aufrufen
+
+Die **Warteschlange** zeigt alle Spiele, die jetzt gespielt werden können, aus allen Klassen. Über das Auswahlfeld darüber siehst du nur eine Klasse. Steht bei einem Spiel `Spieler beschäftigt`, sitzt einer der Spieler gerade an einem anderen Tisch. Bei wartenden Spielen siehst du außerdem, wie lange die Spieler schon Pause haben. So kommt niemand direkt nach einem Fünfsatzspiel wieder an den Tisch.
+
+- **Einzeln:** Ziehe ein Spiel aus der Warteschlange auf einen freien Tisch.
+- **Alle auf einmal:** `Freie Tische füllen` verteilt jedes Spiel, dessen Spieler frei sind, auf die freien Tische. Gesperrte Tische bleiben leer.
+
+Auf dem Tisch stehen dann die Namen beider Spieler, oben rechts läuft die Spielzeit mit. Ist ein Drucker eingerichtet, kommt der Schiedsrichterzettel automatisch.
+
+Hängt der Rechner an der Hallenlautsprecher-Anlage, schalte oben `Ansagen` ein: Dann liest der Rechner jeden Aufruf vor, zum Beispiel „Tisch 4. Timo Boll gegen Dang Qiu. Herren A“. Kommt jemand nicht, ruft `Noch einmal ausrufen` im Menü des Tisches ihn erneut auf. Die Einstellung gilt für diesen Rechner, und die Stimme kommt aus der Sprachausgabe des Betriebssystems.
+
+## Ergebnis eintragen
+
+Klicke auf den Tisch. Es öffnet sich **Ergebnis eingeben**. Ins Feld **Sätze** schreibst du für jeden Satz nur die Punkte des Verlierers, getrennt mit Leerzeichen oder Komma. Positiv heißt, Spieler 1 hat den Satz gewonnen, negativ heißt, Spieler 2 hat ihn gewonnen. <kbd>Enter</kbd> speichert.
+
+Der Tisch ist danach sofort wieder frei, die Tabelle ist aktualisiert.
+
+<figure>
+  <img src="/handbuch/result.png" alt="Dialog Ergebnis eingeben" class="narrow" />
+  <figcaption>Die Kästchen oben zeigen beim Tippen, wie Turnier-TT die Eingabe versteht.</figcaption>
+</figure>
+
+| Eingabe                                 | Bedeutet                        | Ergebnis          |
+| --------------------------------------- | ------------------------------- | ----------------- |
+| <code class="raw">5 7 9</code>          | 11:5, 11:7, 11:9                | 3:0 für Spieler 1 |
+| <code class="raw">4 -5 9 8</code>       | 11:4, 5:11, 11:9, 11:8          | 3:1 für Spieler 1 |
+| <code class="raw">-9 -9 -9</code>       | 9:11, 9:11, 9:11                | 0:3 für Spieler 2 |
+| <code class="raw">10 -13 6 -2 12</code> | 12:10, 13:15, 11:6, 2:11, 14:12 | 3:2 für Spieler 1 |
+| <code class="raw">11:9 11:7 11:4</code> | Lange Schreibweise geht auch    | 3:0 für Spieler 1 |
+
+Ab 10 Punkten des Verlierers gab es Verlängerung: <code class="raw">10</code> heißt 12:10, <code class="raw">13</code> heißt 15:13.
+
+### Kampflos
+
+Tritt ein Spieler nicht an, klicke im Ergebnisdialog auf `Kampflos (w.o.)` und wähle, wer gewinnt. Das Spiel zählt mit vollen Sätzen für den Gegner und steht in den Ergebnissen als „kampflos“.
+
+## Rechtsklick auf einen Tisch
+
+| Aktion                         | Wofür                                                                                                                           |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `Spiel zurücknehmen`           | Das Spiel geht zurück in die Warteschlange, der Tisch wird frei. Für falsch aufgerufene Spiele.                                 |
+| `Schiedsrichterzettel drucken` | Druckt den Zettel des laufenden Spiels noch einmal.                                                                             |
+| `Tisch sperren`                | Der Tisch bekommt keine Spiele mehr, etwa wenn er wackelt oder für ein Training gebraucht wird. `Tisch freigeben` hebt das auf. |
+
+`Leere Zettel` öffnet unbeschriebene Schiedsrichterzettel zum Ausdrucken, als Vorrat für die Tische.
+
+## Zeitplan
+
+Unter `Zeitplan` planst du wie in MKTT, welches Spiel wann an welchem Tisch läuft. Das Raster hat eine Zeile je Uhrzeit und eine Spalte je Tisch.
+
+1. Wähle oben die **Klasse**, deren Spiele du einplanen willst, oder lass „Alle Klassen“ stehen. Links stehen ihre Spiele, die noch nicht eingeplant sind.
+2. Lege mit `Uhrzeit hinzufügen` eine Zeile an. Vorgeschlagen wird die nächste Zeit nach der letzten Zeile.
+3. Zieh ein Spiel in ein Feld, oder klicke ein leeres Feld an und wähle das Spiel aus. Ein eingeplantes Spiel ziehst du in ein anderes Feld oder zurück nach links.
+4. **Schnell füllen:** Rechtsklick auf ein Feld und `Zeile ab hier vervollständigen`. Die freien Tische rechts davon bekommen die nächsten Spiele der Liste. Spiele, deren Spieler schon in der Zeile stehen, überspringt Turnier-TT.
+
+Mit `Vorschlag übernehmen` füllt Turnier-TT den Plan selbst. Es beachtet dabei:
+
+- die Tische,
+- den Beginn jeder Klasse,
+- die Spieldauer,
+- dass kein Spieler zwei Spiele zugleich hat,
+- dass KO-Spiele erst nach den Spielen kommen, aus denen ihre Spieler kommen.
+
+Was du schon eingeplant hast, bleibt dabei an seinem Platz. Steht ein Spieler in einer Zeile doppelt, ist das Feld rot.
+
+In der Halle steht bei eingeplanten Spielen Uhrzeit und Tisch, zum Beispiel „10:20 · T3“, und sie stehen in der Warteschlange vorne. `Freie Tische füllen` hält sich an den Plan: Ein Spiel kommt an seinen geplanten Tisch, wenn der frei ist. Nicht eingeplante Spiele zeigen eine geschätzte Uhrzeit, zum Beispiel „≈ 14:20“.
+
+Oben auf der Seite steht für jede Klasse, wann sie voraussichtlich fertig ist. Ist ihr KO noch nicht ausgelost, rechnet Turnier-TT es aus Gruppenzahl und Qualifikationsplätzen dazu. Mit `Drucken` hängst du den Plan im Querformat aus.
+
+Die **Spieldauer** stellst du je Spielklasse unter `Minuten pro Spiel` ein. Bleibt das Feld leer, rechnet Turnier-TT mit 15, 20 oder 30 Minuten bei 2, 3 oder 4 Gewinnsätzen.
