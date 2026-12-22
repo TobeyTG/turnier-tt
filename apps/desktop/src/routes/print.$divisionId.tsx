@@ -118,9 +118,12 @@ function PrintDivision() {
       ))}
 
       {ko.length > 0 && (
-        <section className="mt-8 print:break-before-page">
+        <section className="mt-8 [page:landscape] print:break-before-page">
           <h2 className="mb-4 font-heading text-lg font-semibold">KO-Runde</h2>
-          <Bracket divisionId={divisionId} />
+          {/* A bracket of 32 or more is too wide even in landscape: shrink it onto the one page. */}
+          <div className={ko.length > 15 ? "print:[zoom:0.6]" : undefined}>
+            <Bracket divisionId={divisionId} />
+          </div>
         </section>
       )}
     </div>
