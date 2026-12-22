@@ -18,6 +18,7 @@ import { Route as PrintPreviewRouteImport } from './routes/print-preview'
 import { Route as ReceiptRouteImport } from './routes/receipt'
 import { Route as SchedulePrintRouteImport } from './routes/schedule-print'
 import { Route as SheetsRouteImport } from './routes/sheets'
+import { Route as WinnersRouteImport } from './routes/winners'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppCashRouteImport } from './routes/_app/cash'
 import { Route as AppChangelogRouteImport } from './routes/_app/changelog'
@@ -83,6 +84,11 @@ const SchedulePrintRoute = SchedulePrintRouteImport.update({
 const SheetsRoute = SheetsRouteImport.update({
   id: '/sheets',
   path: '/sheets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WinnersRoute = WinnersRouteImport.update({
+  id: '/winners',
+  path: '/winners',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -213,6 +219,7 @@ export interface FileRoutesByFullPath {
   '/receipt': typeof ReceiptRoute
   '/schedule-print': typeof SchedulePrintRoute
   '/sheets': typeof SheetsRoute
+  '/winners': typeof WinnersRoute
   '/cash': typeof AppCashRoute
   '/changelog': typeof AppChangelogRoute
   '/divisions': typeof AppDivisionsRouteWithChildren
@@ -244,6 +251,7 @@ export interface FileRoutesByTo {
   '/receipt': typeof ReceiptRoute
   '/schedule-print': typeof SchedulePrintRoute
   '/sheets': typeof SheetsRoute
+  '/winners': typeof WinnersRoute
   '/cash': typeof AppCashRoute
   '/changelog': typeof AppChangelogRoute
   '/hall': typeof AppHallRoute
@@ -276,6 +284,7 @@ export interface FileRoutesById {
   '/receipt': typeof ReceiptRoute
   '/schedule-print': typeof SchedulePrintRoute
   '/sheets': typeof SheetsRoute
+  '/winners': typeof WinnersRoute
   '/_app/cash': typeof AppCashRoute
   '/_app/changelog': typeof AppChangelogRoute
   '/_app/divisions': typeof AppDivisionsRouteWithChildren
@@ -311,6 +320,7 @@ export interface FileRouteTypes {
     | '/receipt'
     | '/schedule-print'
     | '/sheets'
+    | '/winners'
     | '/cash'
     | '/changelog'
     | '/divisions'
@@ -342,6 +352,7 @@ export interface FileRouteTypes {
     | '/receipt'
     | '/schedule-print'
     | '/sheets'
+    | '/winners'
     | '/cash'
     | '/changelog'
     | '/hall'
@@ -373,6 +384,7 @@ export interface FileRouteTypes {
     | '/receipt'
     | '/schedule-print'
     | '/sheets'
+    | '/winners'
     | '/_app/cash'
     | '/_app/changelog'
     | '/_app/divisions'
@@ -407,6 +419,7 @@ export interface RootRouteChildren {
   ReceiptRoute: typeof ReceiptRoute
   SchedulePrintRoute: typeof SchedulePrintRoute
   SheetsRoute: typeof SheetsRoute
+  WinnersRoute: typeof WinnersRoute
   CertificatesDivisionIdRoute: typeof CertificatesDivisionIdRoute
   PrintDivisionIdRoute: typeof PrintDivisionIdRoute
   TeamReportMatchIdRoute: typeof TeamReportMatchIdRoute
@@ -475,6 +488,13 @@ declare module '@tanstack/react-router' {
       path: '/sheets'
       fullPath: '/sheets'
       preLoaderRoute: typeof SheetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/winners': {
+      id: '/winners'
+      path: '/winners'
+      fullPath: '/winners'
+      preLoaderRoute: typeof WinnersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -712,6 +732,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReceiptRoute: ReceiptRoute,
   SchedulePrintRoute: SchedulePrintRoute,
   SheetsRoute: SheetsRoute,
+  WinnersRoute: WinnersRoute,
   CertificatesDivisionIdRoute: CertificatesDivisionIdRoute,
   PrintDivisionIdRoute: PrintDivisionIdRoute,
   TeamReportMatchIdRoute: TeamReportMatchIdRoute,

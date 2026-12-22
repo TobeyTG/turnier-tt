@@ -2,6 +2,9 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { DataTable } from "@/components/data-table/DataTable";
+import { Trophy } from "lucide-react";
+import { commands } from "@/bindings";
+import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { OptionSelect } from "@/components/OptionSelect";
 import { matchColumns } from "@/features/matches/columns";
@@ -40,6 +43,10 @@ function ResultsPage() {
   return (
     <>
       <PageHeader title="Ergebnisse" description="Zum Korrigieren ein Spiel anklicken">
+        <Button variant="outline" onClick={() => commands.createWindow("/winners", "print-winners", "Siegerliste")}>
+          <Trophy />
+          Siegerliste
+        </Button>
         <ExportClickTtButton />
       </PageHeader>
       <DataTable

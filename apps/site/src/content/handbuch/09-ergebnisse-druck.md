@@ -8,6 +8,8 @@ lead: "Alles, was nach außen geht: an die Wand, aufs Papier und ins Netz."
 
 `Ergebnisse` listet jedes gespielte Spiel. Die Suche findet ein Spiel über beide Namen, in beliebiger Reihenfolge: „boll ovtcharov“ findet dasselbe Spiel wie „Ovtcharov Boll“. Ein Klick auf das Spiel öffnet das Ergebnis zum Ändern. Tabellen und KO-Baum rechnen sofort neu.
 
+`Siegerliste` oben auf der Seite öffnet die Plätze 1 bis 4 jeder entschiedenen Klasse auf einem Blatt, mit Verein. Drucke sie für den Aushang, oder kopiere sie mit `Als Text kopieren` für die Vereinsseite oder die Zeitung.
+
 ## Ergebnisse an click-TT
 
 Hast du die Teilnehmer aus click-TT importiert, schickst du die Ergebnisse auf demselben Weg zurück. Unter `Ergebnisse` speichert `click-TT-Export` eine Datei mit jedem gespielten Spiel. Lade sie in click-TT beim Turnier als Ergebnisse hoch. Bei einem Turnier über mehrere Tage geht das nach jedem Tag. Jeder Export enthält alles bisher Gespielte. Mit `Nur Einzel` statt `Alle Spiele` bleiben Doppel und Mixed draußen, etwa wenn sie erst am nächsten Tag fertig sind.

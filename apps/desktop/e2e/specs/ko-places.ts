@@ -26,5 +26,9 @@ describe("playing out all KO places", () => {
     await $("label*=Vordruck").click();
     await expect($("h1=Urkunde")).not.toBeExisting();
     await browser.execute(() => localStorage.removeItem("certificate-layout"));
+
+    await goTo("/winners");
+    await expect($("h1=Siegerliste")).toBeDisplayed();
+    await expect($$("ol li")).toBeElementsArrayOfSize(4);
   });
 });
