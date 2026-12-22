@@ -115,3 +115,25 @@ pub async fn get_players_by_division_id(
 ) -> AppResult<Vec<player::Model>> {
     Ok(PlayerDivisionService::get_players_by_division_id(&state.db, division_id).await?)
 }
+
+/// Replaces the player list to register from (nuLiga/click-TT download).
+#[tauri::command]
+pub async fn import_roster(
+    state: State<'_, AppState>,
+    rows: Vec<::entity::roster::Model>,
+) -> AppResult<u32> {
+    Ok(service::RosterService::replace(&state.db, rows).await? as u32)
+}
+
+#[tauri::command]
+pub async fn roster_size(state: State<'_, AppState>) -> AppResult<u32> {
+    Ok(service::RosterService::count(&state.db).await? as u32)
+}
+
+#[tauri::command]
+pub async fn search_roster(
+    state: State<'_, AppState>,
+    query: String,
+) -> AppResult<Vec<::entity::roster::Model>> {
+    Ok(service::RosterService::search(&state.db, &query).await?)
+}

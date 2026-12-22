@@ -85,7 +85,7 @@ async fn restore_from(db: &DatabaseConnection, copy: &Path) -> Result<(), DbErr>
 async fn copy_tables(conn: &mut SqliteConnection) -> Result<(), DbErr> {
     let tables: Vec<String> = sqlx::query(
         "SELECT name FROM main.sqlite_master WHERE type = 'table'
-         AND name NOT LIKE 'sqlite_%' AND name <> 'seaql_migrations'",
+         AND name NOT LIKE 'sqlite_%' AND name NOT IN ('seaql_migrations', 'roster')",
     )
     .fetch_all(&mut *conn)
     .await

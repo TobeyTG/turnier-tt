@@ -1,7 +1,7 @@
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { useMutation, useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { commands } from "@/bindings";
+import { commands, type RosterPlayer_Serialize as RosterPlayer } from "@/bindings";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,6 +17,7 @@ import {
 } from "@/queries";
 import { confirm } from "@/utils/confirm";
 import { PlayerForm } from "./PlayerForm";
+import { RosterSearch } from "./RosterSearch";
 import { formValuesOf } from "./schema";
 
 interface PlayerSheetProps {
@@ -46,16 +47,34 @@ export function PlayerSheet({ player, onClose }: PlayerSheetProps) {
 }
 
 function NewPlayer({ onSaved }: { onSaved: () => void }) {
+  const [picked, setPicked] = useState<RosterPlayer>();
+  const values = formValuesOf(undefined, []);
   return (
-    <PlayerForm
-      defaultValues={formValuesOf(undefined, [])}
-      submitLabel="Spieler anlegen"
-      onSubmit={async ({ division_ids, ...player }) => {
-        await commands.savePlayer(null, { ...player, club: player.club || null }, division_ids);
-        toast.success("Spieler wurde erstellt");
-        onSaved();
-      }}
-    />
+    <>
+      <RosterSearch onPick={setPicked} />
+      <PlayerForm
+        key={picked?.id}
+        defaultValues={
+          picked
+            ? {
+                ...values,
+                first_name: picked.first_name,
+                last_name: picked.last_name,
+                club: picked.club ?? "",
+                birth_year: picked.birth_year ?? values.birth_year,
+                ttr: picked.ttr ?? values.ttr,
+                gender: picked.gender === "woman" ? "woman" : "men",
+              }
+            : values
+        }
+        submitLabel="Spieler anlegen"
+        onSubmit={async ({ division_ids, ...player }) => {
+          await commands.savePlayer(null, { ...player, club: player.club || null }, division_ids);
+          toast.success("Spieler wurde erstellt");
+          onSaved();
+        }}
+      />
+    </>
   );
 }
 

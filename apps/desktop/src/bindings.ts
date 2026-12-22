@@ -10,6 +10,10 @@ export const commands = {
 	getPlayers: (options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize[]>("get_players", undefined, options),
 	savePlayer: (id: number | null, player: Player_Deserialize, divisionIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize>("save_player", { id, player, divisionIds }, options),
 	importPlayers: (rows: PlayerImport_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<number>("import_players", { rows }, options),
+	/** Replaces the player list to register from (nuLiga/click-TT download). */
+	importRoster: (rows: RosterPlayer_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<number>("import_roster", { rows }, options),
+	rosterSize: (options?: InvokeOptions) => __TAURI_INVOKE<number>("roster_size", undefined, options),
+	searchRoster: (query: string, options?: InvokeOptions) => __TAURI_INVOKE<RosterPlayer_Serialize[]>("search_roster", { query }, options),
 	/** Takes over the participant file from click-TT (`Turnierteilnehmer.xml`), as its raw bytes. */
 	importClicktt: (file: number[], options?: InvokeOptions) => __TAURI_INVOKE<ClickTtImport>("import_clicktt", { file }, options),
 	/**
@@ -683,6 +687,33 @@ export type ResultPreview_Serialize = {
 	winner: Side | null,
 	max_sets: number,
 	error: string | null,
+};
+
+/**  A player of the imported nuLiga/click-TT list, to register from. */
+export type RosterPlayer = RosterPlayer_Serialize | RosterPlayer_Deserialize;
+
+/**  A player of the imported nuLiga/click-TT list, to register from. */
+export type RosterPlayer_Deserialize = {
+	id?: number,
+	first_name: string,
+	last_name: string,
+	club?: string | null,
+	birth_year?: number | null,
+	ttr?: number | null,
+	/**  `men` or `woman`, like a player. */
+	gender?: string | null,
+};
+
+/**  A player of the imported nuLiga/click-TT list, to register from. */
+export type RosterPlayer_Serialize = {
+	id: number,
+	first_name: string,
+	last_name: string,
+	club: string | null,
+	birth_year: number | null,
+	ttr: number | null,
+	/**  `men` or `woman`, like a player. */
+	gender: string | null,
 };
 
 export type SetScore = {

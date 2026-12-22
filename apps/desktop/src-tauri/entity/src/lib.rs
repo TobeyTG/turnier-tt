@@ -10,6 +10,7 @@ pub mod group_player;
 pub mod r#match;
 pub mod player;
 pub mod player_division;
+pub mod roster;
 pub mod set;
 pub mod team_game;
 pub mod team_lineup;

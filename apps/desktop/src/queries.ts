@@ -133,3 +133,8 @@ export const networkQuery = queryOptions({
   queryKey: ["network"],
   queryFn: () => commands.getNetwork(),
 });
+
+export const rosterSizeQuery = queryOptions({
+  queryKey: ["roster"],
+  queryFn: () => commands.rosterSize(),
+});

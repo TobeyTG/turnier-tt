@@ -43,6 +43,12 @@ Mit `Importieren` und `CSV-Datei` liest du eine Meldeliste ein, zum Beispiel aus
 
 Die Zeile sieht in der Datei also so aus: <code class="raw">Boll;Timo;TTC Nord;Herren A;1981;2400;M</code>. Die Spielklasse muss genau so heißen wie in Turnier-TT. Beim Geschlecht steht <code class="raw">M</code> für männlich, alles andere zählt als weiblich.
 
+## Spielerliste aus nuLiga oder click-TT
+
+Für Nachmeldungen am Turniertag lädst du eine Spielerliste, zum Beispiel die Q-TTR-Rangliste oder die Spielberechtigungen deines Bezirks als CSV-Download aus nuLiga oder click-TT. Mit `Importieren` und `Spielerliste (nuLiga, click-TT)` liest Turnier-TT sie ein. Die Spalten findet es an der Überschrift, egal in welcher Reihenfolge und ob mit Semikolon, Komma oder Tab getrennt: `Nachname` (oder `Name`, auch als „Nachname, Vorname“), `Vorname`, `Verein`, `Geburtsjahr` oder `Geburtsdatum`, `Q-TTR` oder `TTR`, `Geschlecht`. Fehlende Spalten bleiben leer.
+
+Danach steht beim neuen Spieler oben das Feld **Aus der Spielerliste**. Tippe einen Teil des Namens oder Vereins, wähle den Treffer, und das Formular ist ausgefüllt. Die Liste bleibt auch bei `Neu anfangen` und beim Wiederherstellen erhalten. Eine neue Liste ersetzt die alte.
+
 ## Startnummern und Filter
 
 `Startnummern vergeben` im Menü `…` oben rechts nummeriert alle Spieler ohne Nummer alphabetisch durch. Über das Auswahlfeld neben der Suche siehst du nur die Spieler einer Klasse, oder mit „Ohne Spielklasse“ alle, die noch nirgends gemeldet sind. Das ist vor der Auslosung ein guter letzter Blick.

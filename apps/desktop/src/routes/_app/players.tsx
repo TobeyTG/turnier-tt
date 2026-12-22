@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { MenuButton } from "@/components/ActionMenu";
 import { useImportClickTt } from "@/features/players/importClickTt";
 import { useImportCsv } from "@/features/players/importCsv";
+import { useImportRoster } from "@/features/players/importRoster";
 import { PlayerSheet } from "@/features/players/PlayerSheet";
 import { divisionsQuery, participantsQuery, playersQuery, individualPlayersQuery, tournamentQuery } from "@/queries";
 import type { Player } from "@/types/db";
@@ -74,6 +75,7 @@ function PlayersPage() {
   const numbered = players.some((p) => p.start_number !== null);
   const clicktt = useImportClickTt();
   const csv = useImportCsv();
+  const roster = useImportRoster();
   const numberStarts = useMutation({
     mutationFn: () => commands.assignStartNumbers(),
     onSuccess: (count) =>
@@ -93,6 +95,11 @@ function PlayersPage() {
           actions={[
             { label: "click-TT-Teilnehmerdatei …", onSelect: clicktt.run, disabled: clicktt.pending },
             { label: "CSV-Datei …", onSelect: () => csv.mutate(), disabled: csv.isPending },
+            {
+              label: "Spielerliste (nuLiga, click-TT) …",
+              onSelect: () => roster.mutate(),
+              disabled: roster.isPending,
+            },
           ]}
         >
           <FileDown />

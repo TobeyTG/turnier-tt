@@ -23,7 +23,7 @@ More detail on MKTT functions will be added as it comes in.
 | Export results as XML for the click-TT Ergebnis-Importer, repeatable for multi-day tournaments, option "only singles" | ✅         | "click-TT-Export" on Ergebnisse: the imported file plus `<match>` per finished game (TournamentPortal.dtd), repeatable; w.o. left out. No "only singles" option |
 | Players imported from click-TT are locked so the export stays valid                                                   | ✅         | Name and birth year read-only for imported players (the export matches by them); TTR, club, classes stay editable                                               |
 | Flag "no click-TT licence" so other players/matches can still be exported                                             | ✅         | Not needed: matches with a player not from the click-TT file are left out automatically and counted                                                             |
-| Import nuLiga CSV downloads: Vereine, Spielberechtigungen, Rangliste (Q-TTR) as a searchable player database          | ❌         |                                                                                                                                                                 |
+| Import nuLiga CSV downloads: Vereine, Spielberechtigungen, Rangliste (Q-TTR) as a searchable player database          | ✅         | "Spielerliste": any CSV, columns found by header; kept across tournaments                                                                                       |
 | —                                                                                                                     | 🟡         | Turnier-TT has its own CSV import (`last;first;club;class;year;ttr;gender`)                                                                                     |
 
 ## Spielklassen and players
@@ -47,8 +47,8 @@ More detail on MKTT functions will be added as it comes in.
 
 | MKTT                                                                                      | Turnier-TT | Notes                                                                                                                                                        |
 | ----------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Search player in the imported nuLiga database by name part or club, add with one click    | ❌         |                                                                                                                                                              |
-| Register for singles/doubles/mixed, respecting age/TTR limits                             | 🟡         | Limits respected; no nuLiga database to register from                                                                                                        |
+| Search player in the imported nuLiga database by name part or club, add with one click    | ✅         | "Aus der Spielerliste" in the new player form fills it in                                                                                                    |
+| Register for singles/doubles/mixed, respecting age/TTR limits                             | ✅         | Limits respected; register from the Spielerliste                                                                                                             |
 | Cash desk: cash receipt, "club pays" collective invoice, cash book, reprint, cancellation | 🟡         | "Kasse": fees from the classes\' start money, collect and cancel per player, "Verein zahlt alles"; paying marks present. No receipts, cash book or late fees |
 
 ## Draw and systems
