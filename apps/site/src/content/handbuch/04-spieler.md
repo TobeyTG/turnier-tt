@@ -26,7 +26,7 @@ Wurde das Turnier in click-TT ausgeschrieben, lade dort die Teilnehmerdatei heru
 - jeden gemeldeten Spieler mit Verein, TTR, Jahrgang und Geschlecht, Doppel als Paar,
 - Name, Ort und Tischzahl des Turniers, wenn du sie noch nicht eingetragen hast.
 
-Wer auf der Warteliste steht, wird nicht gemeldet. Turnier-TT nennt diese Spieler nach dem Import, damit du sie bei freien Plätzen von Hand dazunimmst.
+Wer auf der Warteliste steht, wird nicht gemeldet. Turnier-TT nennt diese Spieler nach dem Import. Wird ein Platz frei, rück den Spieler in click-TT nach und importiere die Datei noch einmal: Dann ist er gemeldet und seine Spiele kommen mit in den click-TT-Export. Nimmst du ihn nur von Hand dazu, fehlen seine Spiele im Export.
 
 Kamen Nachmeldungen dazu, lies die neue Datei einfach noch einmal ein. Vorhandene Spielklassen, Spieler und Meldungen bleiben, nur Neues kommt dazu. Spieler erkennt Turnier-TT an Vorname, Nachname und Jahrgang; ihr TTR und Verein werden dabei aktualisiert.
 
