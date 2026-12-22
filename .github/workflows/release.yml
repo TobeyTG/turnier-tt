@@ -173,12 +173,15 @@ jobs:
       - name: Lower-case image names
         id: names
         run: echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
-      - uses: actions/attest-build-provenance@v3
+      # GitHub offers attestations only for public repositories (and organizations' private ones).
+      - if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@v3
         with:
           subject-name: ghcr.io/${{ steps.names.outputs.owner }}/turnier-tt-web
           subject-digest: ${{ steps.web.outputs.digest }}
           push-to-registry: true
-      - uses: actions/attest-build-provenance@v3
+      - if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@v3
         with:
           subject-name: ghcr.io/${{ steps.names.outputs.owner }}/turnier-tt-web-migrate
           subject-digest: ${{ steps.migrate.outputs.digest }}
@@ -210,16 +213,19 @@ jobs:
         working-directory: dist
         run: sha256sum -- * > ../SHA256SUMS.txt && cat ../SHA256SUMS.txt
 
-      - uses: actions/attest-build-provenance@v3
+      - if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@v3
         with:
           subject-checksums: SHA256SUMS.txt
-      - uses: actions/attest-build-provenance@v3
+      - if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@v3
         with:
           subject-path: SHA256SUMS.txt
 
       - name: Attach the checksums, complete the notes and publish
         env:
           WEB: ${{ needs.docker.outputs.web }}
+          PRIVATE: ${{ github.event.repository.private }}
           MIGRATE: ${{ needs.docker.outputs.migrate }}
         run: |
           owner=${GITHUB_REPOSITORY_OWNER,,}
@@ -244,8 +250,10 @@ jobs:
             echo
             echo '```sh'
             echo 'sha256sum --check --ignore-missing SHA256SUMS.txt'
-            echo "gh attestation verify <file> --repo $GITHUB_REPOSITORY"
-            echo "gh attestation verify oci://ghcr.io/$owner/turnier-tt-web:$version --repo $GITHUB_REPOSITORY"
+            if [ "$PRIVATE" != true ]; then
+              echo "gh attestation verify <file> --repo $GITHUB_REPOSITORY"
+              echo "gh attestation verify oci://ghcr.io/$owner/turnier-tt-web:$version --repo $GITHUB_REPOSITORY"
+            fi
             echo '```'
             echo
             echo "Deploying Live: [deploy/README.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/deploy/README.md)"
