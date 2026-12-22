@@ -13,7 +13,11 @@ pub async fn backup_database(state: State<'_, AppState>, path: String) -> AppRes
 /// Replaces the whole tournament with the backup at `path`.
 #[tauri::command]
 pub async fn restore_database(state: State<'_, AppState>, path: String) -> AppResult<()> {
+    let before = service::TournamentService::get_tournament(&state.db).await?;
     crate::backup::restore(&state.db, path.as_ref()).await?;
+    // Live shows the restored tournament only: drop what it has and send the backup's history again.
+    let _ = sync::delete_from_live(before).await;
+    service::EventConsumerService::create_or_update_event_consumer(&state.db, None).await?;
     state.changed();
     Ok(())
 }

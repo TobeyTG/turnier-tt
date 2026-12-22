@@ -63,16 +63,19 @@ async fn restore_from(db: &DatabaseConnection, copy: &Path) -> Result<(), DbErr>
     for name in &triggers {
         exec(&mut conn, &format!("DROP TRIGGER \"{name}\"")).await?;
     }
-    exec(&mut conn, "PRAGMA foreign_keys = OFF").await?;
-    sqlx::query("ATTACH DATABASE ? AS backup")
-        .bind(copy.to_string_lossy().into_owned())
-        .execute(&mut *conn)
-        .await
-        .map_err(sqlx_err)?;
+    let copied = async {
+        exec(&mut conn, "PRAGMA foreign_keys = OFF").await?;
+        sqlx::query("ATTACH DATABASE ? AS backup")
+            .bind(copy.to_string_lossy().into_owned())
+            .execute(&mut *conn)
+            .await
+            .map_err(sqlx_err)?;
+        copy_tables(&mut conn).await
+    }
+    .await;
 
-    let copied = copy_tables(&mut conn).await;
-
-    exec(&mut conn, "DETACH DATABASE backup").await?;
+    // Whatever failed above, the connection goes back to the pool with its checks and triggers.
+    let _ = exec(&mut conn, "DETACH DATABASE backup").await;
     exec(&mut conn, "PRAGMA foreign_keys = ON").await?;
     drop(conn);
     create_triggers(db).await?;

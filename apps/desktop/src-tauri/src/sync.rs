@@ -207,9 +207,12 @@ pub async fn send_event_data(
 }
 
 pub async fn delete_all_data(db: &DatabaseConnection) -> Result<String, SyncError> {
+    delete_from_live(TournamentService::get_tournament(db).await?).await
+}
+
+pub async fn delete_from_live(tournament: Option<tournament::Model>) -> Result<String, SyncError> {
     let client = Client::new();
     let sync_url = endpoint("LIVE_DELETE_URL", option_env!("LIVE_DELETE_URL"))?;
-    let tournament = TournamentService::get_tournament(db).await?;
     let token = sync_token(tournament.as_ref())?;
     let tournament_id = tournament.and_then(|t| t.uuid);
     let res = client
