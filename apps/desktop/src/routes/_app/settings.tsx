@@ -54,7 +54,7 @@ function SettingsPage() {
   });
   const restore = useMutation({
     mutationFn: async () => {
-      const path = await open({ filters: [sqliteFilter] });
+      const path = await open({ filters: [sqliteFilter], defaultPath: await commands.autoBackupDir() });
       if (!path) return false;
       await commands.restoreDatabase(path);
       return true;
@@ -75,6 +75,8 @@ function SettingsPage() {
           <CardTitle>Sicherung</CardTitle>
           <CardDescription>
             Das ganze Turnier in einer Datei, z. B. auf einem USB-Stick oder zum Umziehen auf einen anderen Rechner.
+            Zusätzlich sichert Turnier-TT alle 5 Minuten von selbst, wenn sich etwas geändert hat, und behält die
+            letzten 12. Wiederherstellen öffnet deren Ordner.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex gap-2">

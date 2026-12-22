@@ -121,3 +121,74 @@ fn sqlx_err(err: sqlx::Error) -> DbErr {
 fn not_a_backup() -> DbErr {
     DbErr::Custom("Die Datei ist keine Turnier-TT-Sicherung".into())
 }
+
+const AUTO_KEEP: usize = 12;
+
+/// Every 5 minutes with changes, a backup into `dir`; the newest 12 are kept.
+pub fn spawn_auto_backup(state: &crate::app_state::AppState, dir: std::path::PathBuf) {
+    let db = state.db.clone();
+    let mut changes = state.changes.subscribe();
+    tauri::async_runtime::spawn(async move {
+        loop {
+            tokio::time::sleep(std::time::Duration::from_secs(300)).await;
+            if !changes.has_changed().unwrap_or(false) {
+                continue;
+            }
+            changes.mark_unchanged();
+            let _ = std::fs::create_dir_all(&dir);
+            let name = chrono::Local::now().format("turnier-tt-%Y-%m-%d-%H%M.sqlite");
+            if let Err(err) = backup(&db, &dir.join(name.to_string())).await {
+                eprintln!("Automatic backup failed: {err}");
+                continue;
+            }
+            prune(&dir);
+        }
+    });
+}
+
+fn prune(dir: &Path) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    let mut files: Vec<_> = entries
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.starts_with("turnier-tt-") && n.ends_with(".sqlite"))
+        })
+        .collect();
+    files.sort();
+    for old in files.iter().rev().skip(AUTO_KEEP) {
+        let _ = std::fs::remove_file(old);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn prune_keeps_the_newest() {
+        let dir = std::env::temp_dir().join(format!("turnier-tt-prune-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for i in 0..15 {
+            std::fs::write(
+                dir.join(format!("turnier-tt-2026-12-22-10{i:02}.sqlite")),
+                "",
+            )
+            .unwrap();
+        }
+        std::fs::write(dir.join("other.txt"), "").unwrap();
+        super::prune(&dir);
+        let mut left: Vec<_> = std::fs::read_dir(&dir)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name().into_string().unwrap())
+            .collect();
+        left.sort();
+        assert_eq!(left.len(), super::AUTO_KEEP + 1);
+        assert_eq!(left[0], "other.txt");
+        assert_eq!(left[1], "turnier-tt-2026-12-22-1003.sqlite");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+}

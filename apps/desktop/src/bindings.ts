@@ -100,6 +100,8 @@ export const commands = {
 	backupDatabase: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("backup_database", { path }, options),
 	/** Replaces the whole tournament with the backup at `path`. */
 	restoreDatabase: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("restore_database", { path }, options),
+	/** Where the automatic backups go. */
+	autoBackupDir: (options?: InvokeOptions) => __TAURI_INVOKE<string>("auto_backup_dir", undefined, options),
 	createOrUpdateTournament: (tournament: Tournament_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("create_or_update_tournament", { tournament }, options),
 	getTournament: (options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("get_tournament", undefined, options),
 	/** Where players report their results on Turnier-TT Live, without the PIN; None without a Live server. */

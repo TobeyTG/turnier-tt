@@ -10,6 +10,15 @@ pub async fn backup_database(state: State<'_, AppState>, path: String) -> AppRes
     Ok(crate::backup::backup(&state.db, path.as_ref()).await?)
 }
 
+/// Where the automatic backups go.
+#[tauri::command]
+pub fn auto_backup_dir(state: State<'_, AppState>) -> String {
+    crate::data_dir(&state.app)
+        .join("backups")
+        .to_string_lossy()
+        .into_owned()
+}
+
 /// Replaces the whole tournament with the backup at `path`.
 #[tauri::command]
 pub async fn restore_database(state: State<'_, AppState>, path: String) -> AppResult<()> {

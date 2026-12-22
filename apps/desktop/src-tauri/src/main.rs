@@ -50,6 +50,7 @@ async fn main() {
 
     sync::spawn_sync_worker(&app_state);
     sync::spawn_report_worker(&app_state);
+    backup::spawn_auto_backup(&app_state, data_dir(app.handle()).join("backups"));
 
     app.manage(app_state);
     network::init(app.handle());
