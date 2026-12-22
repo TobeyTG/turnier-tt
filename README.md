@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://github.com/TobeyTG/turnier-tt/actions/workflows/ci.yml"><img src="https://github.com/TobeyTG/turnier-tt/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://github.com/TobeyTG/turnier-tt/releases"><img src="https://img.shields.io/github/v/release/TobeyTG/turnier-tt?include_prereleases" alt="Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License" /></a>
 </p>
 
 ---
@@ -123,4 +124,9 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 - [docs/](docs/README.md): architecture, roadmap, architecture decision records, MKTT feature inventory, UI concept
 - [CONTRIBUTING.md](CONTRIBUTING.md): workflow, commit conventions, checks
+- [SECURITY.md](SECURITY.md): reporting vulnerabilities privately · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 - App READMEs: [desktop](apps/desktop/README.md), [web](apps/web/README.md)
+
+## License
+
+[MIT](LICENSE). Free to use, change and pass on, also for clubs and federations.

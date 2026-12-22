@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Sicherheitslücke melden / Report a vulnerability
+    url: https://github.com/TobeyTG/turnier-tt/security/advisories/new
+    about: Bitte privat melden, nicht als öffentliches Issue.
+  - name: Handbuch
+    url: https://github.com/TobeyTG/turnier-tt/tree/main/apps/site/src/content/handbuch
+    about: Vielleicht steht die Antwort schon im Handbuch.

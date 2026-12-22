@@ -1,0 +1,20 @@
+name: Idee / Feature request
+description: Etwas fehlt oder könnte besser sein.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Worum geht es?
+      description: Was willst du am Turniertag erreichen, und was hindert dich heute daran?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Wie könnte es gehen?
+  - type: input
+    id: mktt
+    attributes:
+      label: Kann MKTT das?
+      description: Wenn ja, wie heißt die Funktion dort?
