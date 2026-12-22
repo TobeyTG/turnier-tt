@@ -133,7 +133,12 @@ const features = [
   </main>
 
   <footer class="wrap footer">
-    Turnier-TT · Open Source · <a href="/handbuch/">Handbuch</a> · <a href={repo}>GitHub</a>
+    <span>
+      Turnier-TT · Open Source · <a href="/handbuch/">Handbuch</a> · <a href={repo}>GitHub</a>
+    </span>
+    <span>
+      Gebaut von <a href="https://tobeytg.de">TobeyTG</a>
+    </span>
   </footer>
 </Base>
 
@@ -292,6 +297,10 @@ const features = [
   }
 
   .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
     padding: 2rem 0 3rem;
     border-top: 1px solid var(--border);
     font-size: 0.9rem;
