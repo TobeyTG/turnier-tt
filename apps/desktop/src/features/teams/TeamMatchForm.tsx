@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Pencil } from "lucide-react";
+import { Pencil, Printer } from "lucide-react";
 import {
   commands,
   type Side,
-  type Slot,
   type TeamGameView_Serialize as TeamGame,
   type TeamMatch_Serialize as TeamMatch,
   type TeamSide_Serialize as TeamSide,
@@ -19,6 +18,7 @@ import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
 import { playerName } from "@/utils/format";
 import { stageLabel } from "@/features/matches/status";
+import { gamePlayers, slotLabel } from "./labels";
 
 const none = "none";
 
@@ -80,18 +80,21 @@ export function TeamMatchForm({ match, onDone }: { match: MatchDetails; onDone: 
         >
           Kampflos
         </MenuButton>
-        <Button onClick={onDone}>{score.done ? "Fertig" : "Schließen"}</Button>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={() =>
+              commands.createWindow(`/team-report/${match.match.id}`, `print-team-${match.match.id}`, "Spielbericht")
+            }
+          >
+            <Printer />
+            Spielbericht drucken
+          </Button>
+          <Button onClick={onDone}>{score.done ? "Fertig" : "Schließen"}</Button>
+        </div>
       </div>
     </div>
   );
-}
-
-function slotLabel(slot: Slot) {
-  return slot.kind === "double" ? `D${slot.home} – D${slot.away}` : `A${slot.home} – B${slot.away}`;
-}
-
-function names(players: TeamGame["home"]) {
-  return players.length ? players.map((p) => playerName(p)).join(" / ") : "–";
 }
 
 function GameRow({ matchId, game, decided }: { matchId: number; game: TeamGame; decided: boolean }) {
@@ -108,9 +111,9 @@ function GameRow({ matchId, game, decided }: { matchId: number; game: TeamGame; 
       <span className="text-muted-foreground tabular-nums">{game.number}</span>
       <span className="text-muted-foreground">{slotLabel(game.slot)}</span>
       <span className="flex flex-wrap gap-x-2">
-        <span className={cn(game.winner === "player1" && "font-semibold")}>{names(game.home)}</span>
+        <span className={cn(game.winner === "player1" && "font-semibold")}>{gamePlayers(game.home)}</span>
         <span className="text-muted-foreground">–</span>
-        <span className={cn(game.winner === "player2" && "font-semibold")}>{names(game.away)}</span>
+        <span className={cn(game.winner === "player2" && "font-semibold")}>{gamePlayers(game.away)}</span>
       </span>
       <form
         onSubmit={(event) => {

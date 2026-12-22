@@ -88,4 +88,12 @@ describe("team tournaments", () => {
     await expect(table.$("td=2:0")).toBeDisplayed();
     await expect(table.$("td=3:0")).toBeDisplayed();
   });
+
+  it("prints the Spielbericht with lineups and every game", async () => {
+    const [match] = await invoke<{ match: { id: number } }[]>("get_matches_by_division_id_done", { divisionId });
+    await goTo(`/team-report/${match.match.id}`);
+    await expect($("h1=Spielbericht")).toBeDisplayed();
+    await expect($("p*=Endstand: 3 : 0")).toBeDisplayed();
+    await expect($$("tbody tr")).toBeElementsArrayOfSize(5);
+  });
 });

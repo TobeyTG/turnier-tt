@@ -56,7 +56,7 @@ Stell die **Art** auf `Mannschaft`. Dann wählst du das **Mannschaftssystem** au
 
 Ein Mannschaftskampf endet, sobald eine Mannschaft den Siegpunkt hat. Mit `Alle Spiele austragen` wird weitergespielt, dann kann er auch unentschieden enden.
 
-Unter `Teilnehmer` legst du mit `Neue Mannschaft` jede Mannschaft an: Name, Verein und die Spieler in der Reihenfolge der Mannschaftsmeldung, der stärkste zuerst. Name und Verein schlägt Turnier-TT nach dem ersten Spieler vor. Ein Spieler spielt in einer Klasse nur für eine Mannschaft. Danach geht alles wie bei Einzeln: Gruppen auslosen, KO, Tische in der Halle.
+Unter `Teilnehmer` legst du mit `Neue Mannschaft` jede Mannschaft an: Name, Verein und die Spieler in der Reihenfolge der Mannschaftsmeldung, der stärkste zuerst. Name und Verein schlägt Turnier-TT nach dem ersten Spieler vor. Ein Spieler spielt in einer Klasse nur für eine Mannschaft. Danach geht alles wie bei Einzeln: Gruppen auslosen, KO, Tische in der Halle. Neben jedem Spieler zeigt die Mannschaft seine **Bilanz** im Turnier, Einzel und Doppel getrennt, etwa `2:0 · D 1:0`.
 
 ### Der Spielbericht
 
@@ -65,5 +65,7 @@ Ein Klick auf einen Mannschaftskampf öffnet den **Spielbericht**. Zuerst tragen
 Dann stehen alle Spiele in der Reihenfolge des Systems untereinander, mit den richtigen Spielern. Trag jedes Ergebnis ein wie sonst auch, etwa `7 -9 5 8`, und drück Enter. Oben steht der Spielstand. Ist der Siegpunkt erreicht, ist der Mannschaftskampf beendet, und der Sieger rückt weiter wie bei Einzeln.
 
 Tritt eine Mannschaft nicht an, wähl `Kampflos`. Der Gegner gewinnt dann mit dem Siegpunkt.
+
+`Spielbericht drucken` öffnet den Bericht auf Papier: Aufstellungen, alle Spiele mit Kästchen für die Sätze, Zwischenstand und Unterschriften der Mannschaftsführer. Druck ihn vor dem Spiel leer aus, oder danach mit allen Ergebnissen.
 
 In der Gruppentabelle stehen bei Mannschaften Punkte (2:0 für einen Sieg, 1:1 für ein Unentschieden), Spiele und Sätze.

@@ -26,6 +26,7 @@ import { Route as AppScheduleRouteImport } from './routes/_app/schedule'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as CertificatesDivisionIdRouteImport } from './routes/certificates.$divisionId'
 import { Route as PrintDivisionIdRouteImport } from './routes/print.$divisionId'
+import { Route as TeamReportMatchIdRouteImport } from './routes/team-report.$matchId'
 import { Route as AppDivisionsIndexRouteImport } from './routes/_app/divisions/index'
 import { Route as AppDivisionsDivisionIdRouteImport } from './routes/_app/divisions/$divisionId'
 import { Route as AppDivisionsNewRouteImport } from './routes/_app/divisions/new'
@@ -121,6 +122,11 @@ const PrintDivisionIdRoute = PrintDivisionIdRouteImport.update({
   path: '/print/$divisionId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TeamReportMatchIdRoute = TeamReportMatchIdRouteImport.update({
+  id: '/team-report/$matchId',
+  path: '/team-report/$matchId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppDivisionsIndexRoute = AppDivisionsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -196,6 +202,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AppSettingsRoute
   '/certificates/$divisionId': typeof CertificatesDivisionIdRoute
   '/print/$divisionId': typeof PrintDivisionIdRoute
+  '/team-report/$matchId': typeof TeamReportMatchIdRoute
   '/divisions/$divisionId': typeof AppDivisionsDivisionIdRouteWithChildren
   '/divisions/new': typeof AppDivisionsNewRoute
   '/divisions/': typeof AppDivisionsIndexRoute
@@ -222,6 +229,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AppSettingsRoute
   '/certificates/$divisionId': typeof CertificatesDivisionIdRoute
   '/print/$divisionId': typeof PrintDivisionIdRoute
+  '/team-report/$matchId': typeof TeamReportMatchIdRoute
   '/': typeof AppIndexRoute
   '/divisions/new': typeof AppDivisionsNewRoute
   '/divisions': typeof AppDivisionsIndexRoute
@@ -251,6 +259,7 @@ export interface FileRoutesById {
   '/_app/settings': typeof AppSettingsRoute
   '/certificates/$divisionId': typeof CertificatesDivisionIdRoute
   '/print/$divisionId': typeof PrintDivisionIdRoute
+  '/team-report/$matchId': typeof TeamReportMatchIdRoute
   '/_app/': typeof AppIndexRoute
   '/_app/divisions/$divisionId': typeof AppDivisionsDivisionIdRouteWithChildren
   '/_app/divisions/new': typeof AppDivisionsNewRoute
@@ -282,6 +291,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/certificates/$divisionId'
     | '/print/$divisionId'
+    | '/team-report/$matchId'
     | '/divisions/$divisionId'
     | '/divisions/new'
     | '/divisions/'
@@ -308,6 +318,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/certificates/$divisionId'
     | '/print/$divisionId'
+    | '/team-report/$matchId'
     | '/'
     | '/divisions/new'
     | '/divisions'
@@ -336,6 +347,7 @@ export interface FileRouteTypes {
     | '/_app/settings'
     | '/certificates/$divisionId'
     | '/print/$divisionId'
+    | '/team-report/$matchId'
     | '/_app/'
     | '/_app/divisions/$divisionId'
     | '/_app/divisions/new'
@@ -358,6 +370,7 @@ export interface RootRouteChildren {
   SheetsRoute: typeof SheetsRoute
   CertificatesDivisionIdRoute: typeof CertificatesDivisionIdRoute
   PrintDivisionIdRoute: typeof PrintDivisionIdRoute
+  TeamReportMatchIdRoute: typeof TeamReportMatchIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -479,6 +492,13 @@ declare module '@tanstack/react-router' {
       path: '/print/$divisionId'
       fullPath: '/print/$divisionId'
       preLoaderRoute: typeof PrintDivisionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team-report/$matchId': {
+      id: '/team-report/$matchId'
+      path: '/team-report/$matchId'
+      fullPath: '/team-report/$matchId'
+      preLoaderRoute: typeof TeamReportMatchIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/divisions/': {
@@ -631,6 +651,7 @@ const rootRouteChildren: RootRouteChildren = {
   SheetsRoute: SheetsRoute,
   CertificatesDivisionIdRoute: CertificatesDivisionIdRoute,
   PrintDivisionIdRoute: PrintDivisionIdRoute,
+  TeamReportMatchIdRoute: TeamReportMatchIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
