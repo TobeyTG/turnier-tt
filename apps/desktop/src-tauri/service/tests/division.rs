@@ -80,10 +80,23 @@ async fn endrunde_and_trostrunde_take_the_group_places() {
         .filter(|m| m.carried_from.is_some())
         .collect();
     assert_eq!(carried.len(), 2);
-    for m in carried {
+    for m in &carried {
         assert!(m.done && m.winner.is_some());
         assert_eq!(sets_of(&db, m.id).await.len(), 3);
     }
+
+    // A correction in the Vorrunde reaches the Endrunde's copy.
+    let copy = carried[0];
+    ResultService::enter_result(&db, copy.carried_from.unwrap(), "-1 -2 4 -5")
+        .await
+        .unwrap();
+    let copy = r#match::Entity::find_by_id(copy.id)
+        .one(&db)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(copy.winner, copy.player2);
+    assert_eq!(sets_of(&db, copy.id).await.len(), 4);
 }
 
 #[tokio::test]

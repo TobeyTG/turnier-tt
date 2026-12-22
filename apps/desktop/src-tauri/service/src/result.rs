@@ -262,6 +262,15 @@ pub(crate) async fn finish(
     }));
     finished.update(txn).await?;
 
+    // The Endrunde's copy of this match (same player order) follows every correction.
+    for copy in r#match::Entity::find()
+        .filter(r#match::Column::CarriedFrom.eq(match_id))
+        .all(txn)
+        .await?
+    {
+        Box::pin(finish(txn, copy, sets, winner, walkover)).await?;
+    }
+
     let Some(winner_id) = winner_id else {
         if m.match_type == "group"
             && let Some(division_id) = m.division_id

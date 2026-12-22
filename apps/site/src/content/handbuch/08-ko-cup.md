@@ -36,7 +36,7 @@ Die Platzierungen: 1. und 2. aus dem entscheidenden Finale, 3. der Verlierer im 
 
 Statt eines KO-Baums kannst du die Gruppenplätze auch in neue Spielklassen überführen. `Endrunde als Spielklasse` legt eine Klasse mit allen Spielern an, die weitergekommen sind, schon gesetzt und anwesend. `Trostrunde als Spielklasse` macht dasselbe mit allen anderen. Beide Klassen spielst du dann wie jede andere: Gruppen oder KO.
 
-Spielen dort in einer Gruppe zwei Spieler zusammen, die schon in derselben Vorrundengruppe waren, spielen sie nicht noch einmal: Turnier-TT übernimmt ihr Vorrundenspiel mit allen Sätzen. Beim Export an click-TT zählt dieses Spiel nur einmal, alle anderen Spiele der Endrunde und Trostrunde gehen mit an den Wettbewerb der Vorrunde.
+Spielen dort in einer Gruppe zwei Spieler zusammen, die schon in derselben Vorrundengruppe waren, spielen sie nicht noch einmal: Turnier-TT übernimmt ihr Vorrundenspiel mit allen Sätzen. Korrigierst du es später in der Vorrunde, ändert es sich in der Endrunde mit. Beim Export an click-TT zählt dieses Spiel nur einmal, alle anderen Spiele der Endrunde und Trostrunde gehen mit an den Wettbewerb der Vorrunde.
 
 ## Cup-System
 
