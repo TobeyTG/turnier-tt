@@ -344,15 +344,7 @@ export async function saveToDb(data: SyncType) {
             break;
           case DestinationTable.MATCH:
             const match = data.event.data as Match;
-            await db
-              .delete(matchTable)
-              .where(
-                and(
-                  eq(matchTable.id, String(match.id + data.tournament.uuid)),
-                  eq(matchTable.division_id, String(match.division_id + data.tournament.uuid)),
-                  eq(matchTable.group_id, String(match.group_id + data.tournament.uuid)),
-                ),
-              );
+            await db.delete(matchTable).where(eq(matchTable.id, String(match.id + data.tournament.uuid)));
             break;
           case DestinationTable.SET:
             const set = data.event.data as MatchSet;
