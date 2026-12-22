@@ -118,11 +118,17 @@ const features = [
     </section>
 
     <section class="wrap final">
-      <img src="/logo-mark.svg" alt="" width="64" height="64" />
+      <img src="/logo-mark.svg" alt="" width="56" height="56" />
       <h2>Probier es beim nächsten Turnier.</h2>
-      <a class="button" href={download}>
-        Kostenlos herunterladen
-      </a>
+      <p>Installieren, Turnier benennen, Spieler eintragen. Das Handbuch führt durch den Rest.</p>
+      <div class="actions">
+        <a class="button" href={download}>
+          Kostenlos herunterladen
+        </a>
+        <a class="button outline" href="/handbuch/">
+          Handbuch lesen
+        </a>
+      </div>
     </section>
   </main>
 
@@ -274,6 +280,15 @@ const features = [
     padding: 6rem 0;
     border-top: 1px solid var(--border);
     text-align: center;
+  }
+
+  .final p {
+    max-width: 30rem;
+    color: var(--muted-foreground);
+  }
+
+  .final .actions {
+    justify-content: center;
   }
 
   .footer {
