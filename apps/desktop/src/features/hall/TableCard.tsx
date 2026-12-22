@@ -7,6 +7,7 @@ import { useNow } from "@/hooks/useNow";
 import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
 import { printMatchSheet } from "./print";
+import { announce, canAnnounce } from "./announce";
 
 interface TableCardProps {
   number: number;
@@ -31,6 +32,7 @@ export function TableCard({ number, match, locked, printer, onToggleLock, onOpen
   const actions = [
     match && { label: "Spiel zurücknehmen", onSelect: () => release.mutate(match.match.id) },
     match && { label: "Schiedsrichterzettel drucken", onSelect: () => reprint.mutate(match.match.id) },
+    match && canAnnounce && { label: "Noch einmal ausrufen", onSelect: () => announce(match, String(number)) },
     { label: locked ? "Tisch freigeben" : "Tisch sperren", onSelect: onToggleLock, disabled: !!match },
   ];
 

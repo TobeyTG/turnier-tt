@@ -11,12 +11,15 @@ import {
 } from "@dnd-kit/core";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { FileText, ListPlus } from "lucide-react";
+import { FileText, ListPlus, Megaphone } from "lucide-react";
 import { z } from "zod";
 import { commands } from "@/bindings";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
+import { Toggle } from "@/components/ui/toggle";
+import { announce, canAnnounce } from "@/features/hall/announce";
+import { useStored } from "@/hooks/useStored";
 import { busyPlayersOf, lastPlayedOf, planFill, queueOrder } from "@/features/hall/fillTables";
 import { MatchQueue } from "@/features/hall/MatchQueue";
 import { printMatchSheet } from "@/features/hall/print";
@@ -52,9 +55,15 @@ function HallPage() {
   const tables = Array.from({ length: tournament.table_number || 10 }, (_, index) => index + 1);
   const draggedMatch = openMatches.find((m) => m.match.id === dragged);
 
+  const [announcing, setAnnouncing] = useStored("announce-calls");
+  const called = (matchId: number, table: number) => {
+    const m = openMatches.find((o) => o.match.id === matchId);
+    if (announcing && m) announce(m, String(table));
+  };
   const call = useMutation({
     mutationFn: async ({ matchId, table }: { matchId: number; table: number }) => {
       await commands.assignTable(matchId, String(table));
+      called(matchId, table);
       if (tournament.print_on_shout && tournament.printer) await printMatchSheet(matchId, tournament.printer);
     },
   });
@@ -68,6 +77,7 @@ function HallPage() {
     mutationFn: async () => {
       for (const call of plan) {
         await commands.assignTable(call.matchId, String(call.table));
+        called(call.matchId, call.table);
         if (tournament.print_on_shout && tournament.printer) await printMatchSheet(call.matchId, tournament.printer);
       }
     },
@@ -87,6 +97,18 @@ function HallPage() {
   return (
     <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragStart={onDragStart} onDragEnd={onDragEnd}>
       <PageHeader title="Turnierhalle" description={`${onTable.length} von ${tables.length} Tischen belegt`}>
+        {canAnnounce && (
+          <Toggle
+            variant="outline"
+            aria-label="Aufrufe ansagen"
+            title="Aufrufe ansagen (Sprachausgabe dieses Rechners)"
+            pressed={!!announcing}
+            onPressedChange={(on) => setAnnouncing(on ? "on" : null)}
+          >
+            <Megaphone />
+            Ansagen
+          </Toggle>
+        )}
         <Button
           variant="outline"
           onClick={() => commands.createWindow("/sheets?blank=8", "sheets-blank", "Leere Schiedsrichterzettel")}

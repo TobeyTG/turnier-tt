@@ -13,6 +13,8 @@ Die **Warteschlange** zeigt alle Spiele, die jetzt gespielt werden können, aus 
 
 Auf dem Tisch stehen dann die Namen beider Spieler, oben rechts läuft die Spielzeit mit. Ist ein Drucker eingerichtet, kommt der Schiedsrichterzettel automatisch.
 
+Hängt der Rechner an der Hallenlautsprecher-Anlage, schalte oben `Ansagen` ein: Dann liest der Rechner jeden Aufruf vor, zum Beispiel „Tisch 4. Timo Boll gegen Dang Qiu. Herren A“. Kommt jemand nicht, ruft `Noch einmal ausrufen` im Menü des Tisches ihn erneut auf. Die Einstellung gilt für diesen Rechner, und die Stimme kommt aus der Sprachausgabe des Betriebssystems.
+
 ## Ergebnis eintragen
 
 Klicke auf den Tisch. Es öffnet sich **Ergebnis eingeben**. Ins Feld **Sätze** schreibst du für jeden Satz nur die Punkte des Verlierers, getrennt mit Leerzeichen oder Komma. Positiv heißt, Spieler 1 hat den Satz gewonnen, negativ heißt, Spieler 2 hat ihn gewonnen. <kbd>Enter</kbd> speichert.
