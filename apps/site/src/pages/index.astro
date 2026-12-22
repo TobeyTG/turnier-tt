@@ -1,4 +1,5 @@
 ---
+import GitHubIcon from "../components/GitHubIcon.astro";
 import Header from "../components/Header.astro";
 import Juggle from "../components/Juggle.astro";
 import Base from "../layouts/Base.astro";
@@ -17,7 +18,7 @@ const points = [
   },
   {
     title: "Was du von MKTT kennst",
-    text: "Gruppen, KO, Cup-System, Doppel, Zettel, Urkunden, zweiter Bildschirm: das meiste ist schon drin.",
+    text: "Gruppen, KO, Cup-System, Doppel, Mannschaft, click-TT, Zettel, Urkunden: fast alles ist schon drin.",
   },
 ];
 
@@ -27,16 +28,24 @@ const features = [
   "Spiel um Platz 3 und alle Plätze",
   "Cup-System mit Buchholz",
   "Endrunde und Trostrunde",
-  "Einzel, Doppel und Mixed",
+  "Einzel, Doppel, Mixed und Mannschaft",
+  "click-TT-Import und -Export",
+  "Spielerliste für schnelles Eintragen",
+  "Zeitplan und Ruhezeiten",
   "Schiedsrichterzettel",
   "Tabellen und KO-Baum drucken",
-  "Urkunden",
+  "Urkunden und Siegerliste",
   "Zweiter Bildschirm für die Halle",
+  "Gesprochene Aufrufe",
   "Live-Ergebnisse im Netz",
-  "Kasse und Startgeld",
+  "„Meine Spiele“ mit Aufruf aufs Handy",
+  "Ergebnis melden mit PIN",
+  "Mehrere Rechner im Hallennetz",
+  "Kasse, Quittungen und Kassenbuch",
   "CSV-Import",
   "Läuft offline",
-  "Sicherung und Wiederherstellung",
+  "Automatische Sicherung alle 5 Minuten",
+  "Nächstes Turnier mit denselben Klassen",
   "Rückfrage vor jedem Löschen",
 ];
 ---
@@ -64,6 +73,7 @@ const features = [
             Kostenlos herunterladen
           </a>
           <a class="button outline" href={repo}>
+            <GitHubIcon />
             Auf GitHub ansehen
           </a>
         </div>
@@ -104,7 +114,6 @@ const features = [
             <li>{f}</li>
           ))}
         </ul>
-        <p class="meta">In Arbeit: click-TT-Import, Mannschaftsturniere, Zeitplan.</p>
       </div>
     </section>
 
@@ -154,6 +163,9 @@ const features = [
   }
 
   .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
     padding: 0.8rem 1.4rem;
     border-radius: 0.45rem;
     background: var(--primary);

@@ -1,4 +1,6 @@
 ---
+import GitHubIcon from "./GitHubIcon.astro";
+
 const repo = "https://github.com/TobeyTG/turnier-tt";
 ---
 
@@ -9,7 +11,9 @@ const repo = "https://github.com/TobeyTG/turnier-tt";
   <nav>
     <a href="/handbuch/">Handbuch</a>
     <a href="/neuigkeiten/">Neuigkeiten</a>
-    <a href={repo}>GitHub</a>
+    <a href={repo} aria-label="Turnier-TT auf GitHub" title="GitHub">
+      <GitHubIcon />
+    </a>
   </nav>
 </header>
 
@@ -28,6 +32,7 @@ const repo = "https://github.com/TobeyTG/turnier-tt";
 
   nav {
     display: flex;
+    align-items: center;
     gap: 1.75rem;
   }
 
@@ -35,6 +40,10 @@ const repo = "https://github.com/TobeyTG/turnier-tt";
     color: var(--muted-foreground);
     text-decoration: none;
     font-weight: 500;
+  }
+
+  nav a {
+    display: flex;
   }
 
   nav a:hover {
