@@ -505,3 +505,79 @@ async fn double_ko_final_once_and_a_corrected_final_reopens_the_rematch() {
         (final_match.player2, final_match.player1)
     );
 }
+
+#[tokio::test]
+async fn a_withdrawn_player_is_drawn_and_loses_the_first_round_kampflos() {
+    let db = db().await;
+    let division = add_division(&db, None).await;
+    let mut players = Vec::new();
+    for i in 0..4 {
+        let p = add_player_with_club(&db, &format!("P{i}"), "C", 1000 + i * 100).await;
+        enroll(&db, p, division).await;
+        players.push(p);
+    }
+    ResultService::withdraw(&db, division, players[0])
+        .await
+        .unwrap();
+    KoService::draw(
+        &db,
+        division,
+        KoDrawMode::Seeded,
+        &mut StdRng::seed_from_u64(1),
+    )
+    .await
+    .unwrap();
+    let matches = ko_matches(&db, division).await;
+    let first = matches
+        .iter()
+        .find(|m| m.player1 == Some(players[0]) || m.player2 == Some(players[0]))
+        .unwrap();
+    assert!(first.done && first.walkover);
+    assert_ne!(first.winner, Some(players[0]));
+    assert!(
+        matches
+            .iter()
+            .any(|m| !m.done && (m.player1 == first.winner || m.player2 == first.winner)),
+        "the opponent went on"
+    );
+}
+
+#[tokio::test]
+async fn two_withdrawn_players_drawn_together_give_the_next_match_a_bye() {
+    let db = db().await;
+    let division = add_division(&db, None).await;
+    let mut players = Vec::new();
+    for i in 0..4 {
+        let p = add_player_with_club(&db, &format!("P{i}"), "C", 1000 + i * 100).await;
+        enroll(&db, p, division).await;
+        players.push(p);
+    }
+    // Seeded: the strongest (P3) meets the weakest (P0).
+    for p in [players[0], players[3]] {
+        ResultService::withdraw(&db, division, p).await.unwrap();
+    }
+    KoService::draw(
+        &db,
+        division,
+        KoDrawMode::Seeded,
+        &mut StdRng::seed_from_u64(1),
+    )
+    .await
+    .unwrap();
+    let matches = ko_matches(&db, division).await;
+    let void = matches
+        .iter()
+        .find(|m| m.player1 == Some(players[3]) || m.player2 == Some(players[3]))
+        .unwrap();
+    assert!(void.done && void.walkover && void.winner.is_none());
+    let semi = matches
+        .iter()
+        .find(|m| m.round == void.round && m.id != void.id)
+        .unwrap();
+    ResultService::enter_result(&db, semi.id, "1 2 3")
+        .await
+        .unwrap();
+    let final_ = get_match(&db, void.parent_match_id.unwrap()).await;
+    assert!(final_.done, "the final is a bye");
+    assert_eq!(final_.winner, get_match(&db, semi.id).await.winner);
+}

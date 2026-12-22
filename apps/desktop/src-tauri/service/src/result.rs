@@ -183,7 +183,8 @@ async fn walkover_sets(
     Ok(vec![won; usize::from(win_sets_for(db, m).await?)])
 }
 
-/// Scores an open match as a walkover if exactly one of its two players has withdrawn.
+/// Scores an open match as a walkover if one of its players has withdrawn. If both have, nobody
+/// wins it: it counts for neither, and in the KO the next match gets a bye.
 pub(crate) async fn walkover_if_withdrawn(
     txn: &DatabaseTransaction,
     m: r#match::Model,
@@ -203,6 +204,14 @@ pub(crate) async fn walkover_if_withdrawn(
     let winner = match (withdrawn.contains(&player1), withdrawn.contains(&player2)) {
         (true, false) => Side::Player2,
         (false, true) => Side::Player1,
+        (true, true) => {
+            let (ko, division_id) = (m.match_type == "ko", m.division_id);
+            Box::pin(finish(txn, m, &[], None, true)).await?;
+            if let (true, Some(division_id)) = (ko, division_id) {
+                Box::pin(settle_byes(txn, division_id)).await?;
+            }
+            return Ok(());
+        }
         _ => return Ok(()),
     };
     let sets = walkover_sets(txn, &m, winner).await?;

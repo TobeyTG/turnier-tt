@@ -180,6 +180,11 @@ impl KoService {
             active.player2 = Set(slots[index * 2 + 1]);
             active.update(&txn).await?;
         }
+        // A qualifier who withdrew keeps their place in the draw; the opponent goes on kampflos.
+        for m in &levels[0] {
+            let m = crate::result::find_match(&txn, m.id).await?;
+            crate::result::walkover_if_withdrawn(&txn, m).await?;
+        }
         crate::result::settle_byes(&txn, division_id).await?;
 
         if let Some(division) = division {
