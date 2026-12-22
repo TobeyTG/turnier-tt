@@ -128,6 +128,16 @@ async fn ko_result_cannot_change_once_the_next_match_is_played() {
     assert!(matches!(err, ResultError::NextMatchPlayed));
     assert_eq!(get_match(&db, semi1).await.winner, Some(a));
     assert_eq!(sets_of(&db, semi1).await, vec![(11, 1), (11, 2), (11, 3)]);
+
+    ResultService::enter_result(&db, semi1, "1 2 -9 4")
+        .await
+        .unwrap();
+    assert_eq!(
+        sets_of(&db, semi1).await.len(),
+        4,
+        "a typo is fixed when the winner stays"
+    );
+    assert!(get_match(&db, final_).await.done);
 }
 
 #[tokio::test]

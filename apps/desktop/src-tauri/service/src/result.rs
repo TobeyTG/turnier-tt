@@ -357,10 +357,19 @@ async fn advance_winner(
     winner_id: i32,
 ) -> Result<(), ResultError> {
     let parent = find_match(txn, parent_id).await?;
+    let first = first_slot(txn, parent_id, match_id, false).await?;
     if parent.done {
+        // A correction that keeps the winner only fixes the sets.
+        let slot = if first {
+            parent.player1
+        } else {
+            parent.player2
+        };
+        if slot == Some(winner_id) {
+            return Ok(());
+        }
         return Err(ResultError::NextMatchPlayed);
     }
-    let first = first_slot(txn, parent_id, match_id, false).await?;
     let mut next: r#match::ActiveModel = parent.into();
     if first {
         next.player1 = Set(Some(winner_id));
@@ -382,10 +391,18 @@ async fn advance_loser(
         return Ok(());
     };
     let target = find_match(txn, target_id).await?;
+    let first = first_slot(txn, target_id, m.id, true).await?;
     if target.done {
+        let slot = if first {
+            target.player1
+        } else {
+            target.player2
+        };
+        if slot == Some(loser_id) {
+            return Ok(());
+        }
         return Err(ResultError::NextMatchPlayed);
     }
-    let first = first_slot(txn, target_id, m.id, true).await?;
     let mut next: r#match::ActiveModel = target.into();
     if first {
         next.player1 = Set(Some(loser_id));
