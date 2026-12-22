@@ -7,10 +7,12 @@ import { Bracket } from "@/features/ko/Bracket";
 import { CupTable } from "@/features/cup/CupTable";
 import {
   cupQuery,
+  divisionMatchesQuery,
   divisionsQuery,
   groupsQuery,
   koMatchesQuery,
   openMatchesQuery,
+  participantsQuery,
   standingsQuery,
   tournamentQuery,
 } from "@/queries";
@@ -41,7 +43,10 @@ export const Route = createFileRoute("/display")({
 
 const GROUPS_PER_SLIDE = 4;
 
-type Slide = { division: Division; groups?: Group[] } | "tables";
+const ENTRIES_PER_SLIDE = 45;
+
+/** `entries`: a class not drawn yet shows who is registered, one page of them. */
+type Slide = { division: Division; groups?: Group[]; entries?: number } | "tables";
 
 function Display() {
   const { interval, divisions: only, tables } = Route.useSearch();
@@ -57,8 +62,18 @@ function Display() {
     return () => clearInterval(id);
   }, [interval]);
 
+  const matchesPerDivision = useSuspenseQueries({ queries: divisions.map((d) => divisionMatchesQuery(d.id)) });
+  const participantsPerDivision = useSuspenseQueries({ queries: divisions.map((d) => participantsQuery(d.id)) });
+
   const slides: Slide[] = divisions.flatMap((division, index): Slide[] => {
     const groups = groupsPerDivision[index].data;
+    if (groups.length === 0 && matchesPerDivision[index].data.length === 0) {
+      const count = participantsPerDivision[index].data.length;
+      return Array.from({ length: Math.ceil(count / ENTRIES_PER_SLIDE) }, (_, page) => ({
+        division,
+        entries: page,
+      }));
+    }
     if (division.system !== "groups_ko" && division.system !== "groups") return [{ division }];
     if (division.system === "groups_ko" && division.phase === "ko") return [{ division }];
     return Array.from({ length: Math.ceil(groups.length / GROUPS_PER_SLIDE) }, (_, page) => ({
@@ -89,14 +104,16 @@ function Display() {
         {progress}
       </div>
     );
-  const { division, groups } = current;
+  const { division, groups, entries } = current;
 
   return (
     <div className="flex h-screen flex-col bg-background p-8">
       <h1 className="mb-8 text-center font-heading text-4xl font-semibold">{division.name}</h1>
       <Suspense>
         <div className="flex-1">
-          {groups ? (
+          {entries !== undefined ? (
+            <EntriesSlide divisionId={division.id} page={entries} />
+          ) : groups ? (
             <>
               <div className="grid grid-cols-2 gap-x-14 gap-y-12">
                 {groups.map((group) => (
@@ -114,6 +131,26 @@ function Display() {
       </Suspense>
       {progress}
     </div>
+  );
+}
+
+function EntriesSlide({ divisionId, page }: { divisionId: number; page: number }) {
+  const { data: participants } = useSuspenseQuery(participantsQuery(divisionId));
+  const shown = participants
+    .toSorted((a, b) => a.player.last_name.localeCompare(b.player.last_name, "de"))
+    .slice(page * ENTRIES_PER_SLIDE, (page + 1) * ENTRIES_PER_SLIDE);
+  return (
+    <section aria-label="Meldeliste" className="text-lg">
+      <p className="mb-6 text-center text-muted-foreground">{participants.length} Meldungen</p>
+      <ul className="grid grid-flow-col grid-cols-3 grid-rows-15 gap-x-10 gap-y-1">
+        {shown.map((p) => (
+          <li key={p.player.id} className="flex justify-between gap-3">
+            <span className="truncate font-medium">{playerName(p.player, p.partner ?? undefined)}</span>
+            <span className="truncate text-muted-foreground">{p.player.club}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

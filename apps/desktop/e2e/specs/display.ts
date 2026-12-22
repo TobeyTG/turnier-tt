@@ -22,6 +22,13 @@ describe("display", () => {
     await expect($("h1")).toHaveText("Klasse Zwei", { wait: 8000 });
   });
 
+  it("lists who is registered while a class is not drawn yet", async () => {
+    const divisionId = await seedDivisionWithPlayers("Klasse Offen", 3);
+    await goTo(`/display?interval=5&divisions=${divisionId}`);
+    await expect($("h1")).toHaveText("Klasse Offen");
+    await expect($('[aria-label="Meldeliste"]').$$("li")).toBeElementsArrayOfSize(3);
+  });
+
   it("shows the next matches under the groups and a slide with the tables in use", async () => {
     const divisionId = await seedDivisionWithPlayers("Klasse Drei", 3);
     await invoke("setup_groups", { divisionId, groupCount: 1, qualifyingPlaces: 2 });

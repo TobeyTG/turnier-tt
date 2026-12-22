@@ -19,7 +19,7 @@ Hast du die Teilnehmer aus click-TT importiert, schickst du die Ergebnisse auf d
 
 ## Hallenanzeige
 
-`Anzeige öffnen` öffnet ein eigenes Fenster für einen Beamer oder Fernseher. Es zeigt die Gruppen und KO-Bäume der Klassen im Wechsel, unter jeder Gruppe die nächsten Spiele.
+`Anzeige öffnen` öffnet ein eigenes Fenster für einen Beamer oder Fernseher. Es zeigt die Gruppen und KO-Bäume der Klassen im Wechsel, unter jeder Gruppe die nächsten Spiele. Eine Klasse, die noch nicht ausgelost ist, zeigt ihre Meldeliste. So sieht jeder vor dem Start, ob er richtig gemeldet ist.
 
 - In den Einstellungen unter **Zweiter Bildschirm** wählst du, welche Klassen gezeigt werden und wie schnell gewechselt wird (**Wechsel alle**).
 - **Tischbelegung als eigene Seite** fügt eine Folie hinzu, die zeigt, wer an welchem Tisch spielt.
