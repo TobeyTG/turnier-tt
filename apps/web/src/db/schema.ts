@@ -1,4 +1,4 @@
-import { pgTable, varchar, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, varchar, serial, integer, boolean, timestamp, primaryKey } from "drizzle-orm/pg-core";
 
 export const divisionTable = pgTable("division", {
   id: varchar("id").primaryKey(),
@@ -48,20 +48,24 @@ export const playerTable = pgTable("player", {
     .references(() => tournamentTable.uuid, { onDelete: "cascade" }),
 });
 
-export const playerDivisionTable = pgTable("player_division", {
-  player_id: varchar("player_id")
-    .notNull()
-    .references(() => playerTable.id, { onDelete: "cascade" }),
-  division_id: varchar("division_id")
-    .notNull()
-    .references(() => divisionTable.id, { onDelete: "cascade" }),
-  tournament_id: varchar("tournament_id")
-    .notNull()
-    .references(() => tournamentTable.uuid, { onDelete: "cascade" }),
-  partner_id: varchar("partner_id"),
-  is_present: boolean("is_present"),
-  set_position: integer("set_position"),
-});
+export const playerDivisionTable = pgTable(
+  "player_division",
+  {
+    player_id: varchar("player_id")
+      .notNull()
+      .references(() => playerTable.id, { onDelete: "cascade" }),
+    division_id: varchar("division_id")
+      .notNull()
+      .references(() => divisionTable.id, { onDelete: "cascade" }),
+    tournament_id: varchar("tournament_id")
+      .notNull()
+      .references(() => tournamentTable.uuid, { onDelete: "cascade" }),
+    partner_id: varchar("partner_id"),
+    is_present: boolean("is_present"),
+    set_position: integer("set_position"),
+  },
+  (t) => [primaryKey({ columns: [t.player_id, t.division_id] })],
+);
 
 export const groupTable = pgTable("group", {
   id: varchar("id").primaryKey(),
@@ -71,14 +75,18 @@ export const groupTable = pgTable("group", {
     .references(() => divisionTable.id, { onDelete: "cascade" }),
 });
 
-export const groupPlayerTable = pgTable("group_player", {
-  player_id: varchar("player_id")
-    .notNull()
-    .references(() => playerTable.id, { onDelete: "cascade" }),
-  group_id: varchar("group_id")
-    .notNull()
-    .references(() => groupTable.id, { onDelete: "cascade" }),
-});
+export const groupPlayerTable = pgTable(
+  "group_player",
+  {
+    player_id: varchar("player_id")
+      .notNull()
+      .references(() => playerTable.id, { onDelete: "cascade" }),
+    group_id: varchar("group_id")
+      .notNull()
+      .references(() => groupTable.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.player_id, t.group_id] })],
+);
 
 export const matchTable = pgTable("match", {
   id: varchar("id").primaryKey(),
