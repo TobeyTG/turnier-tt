@@ -51,4 +51,4 @@ Danach steht beim neuen Spieler oben das Feld **Aus der Spielerliste**. Tippe ei
 
 ## Startnummern und Filter
 
-`Startnummern vergeben` im Menü `…` oben rechts nummeriert alle Spieler ohne Nummer alphabetisch durch. Über das Auswahlfeld neben der Suche siehst du nur die Spieler einer Klasse, oder mit „Ohne Spielklasse“ alle, die noch nirgends gemeldet sind. Das ist vor der Auslosung ein guter letzter Blick.
+`Startnummern vergeben` im Menü `…` oben rechts nummeriert alle Spieler ohne Nummer alphabetisch durch. Über das Auswahlfeld neben der Suche siehst du nur die Spieler einer Klasse, mit „Alle Einzel“, „Alle Doppel“ oder „Alle Mixed“ alle einer Art, oder mit „Ohne Spielklasse“ alle, die noch nirgends gemeldet sind. Das ist vor der Auslosung ein guter letzter Blick.

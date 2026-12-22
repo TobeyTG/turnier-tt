@@ -17,5 +17,8 @@ describe("players filter", () => {
 
     await choose($('[aria-label="Spielklasse"]'), "Herren D");
     await expect($$("tbody tr")).toBeElementsArrayOfSize(2);
+
+    await choose($('[aria-label="Spielklasse"]'), "Alle Einzel");
+    await expect($$("tbody tr")).toBeElementsArrayOfSize(2);
   });
 });

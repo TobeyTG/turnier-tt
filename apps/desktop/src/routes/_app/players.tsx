@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_app/players")({
   staticData: { title: "Spieler" },
   validateSearch: z.object({
     q: z.string().optional(),
-    division: z.union([z.number(), z.literal("none")]).optional(),
+    division: z.union([z.number(), z.enum(["none", "single", "double", "mixed"])]).optional(),
     player: z.union([z.number(), z.literal("new")]).optional(),
   }),
   loader: async ({ context: { queryClient } }) => {
@@ -33,6 +33,8 @@ export const Route = createFileRoute("/_app/players")({
   },
   component: PlayersPage,
 });
+
+const kinds = { single: "Alle Einzel", double: "Alle Doppel", mixed: "Alle Mixed" };
 
 const column = columnHelper<Player>();
 const startNumberColumn = column.accessor((p) => p.start_number ?? undefined, {
@@ -66,12 +68,15 @@ function PlayersPage() {
         new Set(participants.flatMap((p) => (p.partner ? [p.player.id, p.partner.id] : [p.player.id]))),
     })),
   }).map((query) => query.data);
+  const ofKind = divisions.flatMap((d, index) => (d.division_type === division ? [registered[index]] : []));
   const inDivision =
     division === "none"
       ? (id: number) => registered.every((ids) => !ids.has(id))
-      : division !== undefined
-        ? (id: number) => !!registered[divisions.findIndex((d) => d.id === division)]?.has(id)
-        : undefined;
+      : division === "single" || division === "double" || division === "mixed"
+        ? (id: number) => ofKind.some((ids) => ids.has(id))
+        : division !== undefined
+          ? (id: number) => !!registered[divisions.findIndex((d) => d.id === division)]?.has(id)
+          : undefined;
   const numbered = players.some((p) => p.start_number !== null);
   const clicktt = useImportClickTt();
   const csv = useImportCsv();
@@ -85,6 +90,7 @@ function PlayersPage() {
   const divisionOptions = {
     all: "Alle Spielklassen",
     ...Object.fromEntries(divisions.map((d) => [String(d.id), d.name])),
+    ...Object.fromEntries(Object.entries(kinds).filter(([kind]) => divisions.some((d) => d.division_type === kind))),
     none: "Ohne Spielklasse",
   };
 
@@ -141,7 +147,12 @@ function PlayersPage() {
               navigate({
                 search: (s) => ({
                   ...s,
-                  division: value === "all" ? undefined : value === "none" ? "none" : Number(value),
+                  division:
+                    value === "all"
+                      ? undefined
+                      : Number.isNaN(Number(value))
+                        ? (value as "none" | "single" | "double" | "mixed")
+                        : Number(value),
                 }),
                 replace: true,
               })
