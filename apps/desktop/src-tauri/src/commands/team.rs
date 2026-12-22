@@ -66,6 +66,9 @@ pub async fn clear_team_game(
 
 /// Every player's singles and doubles for their team in the class.
 #[tauri::command]
-pub async fn get_team_balances(state: State<'_, AppState>, division_id: i32) -> AppResult<Vec<Balance>> {
+pub async fn get_team_balances(
+    state: State<'_, AppState>,
+    division_id: i32,
+) -> AppResult<Vec<Balance>> {
     Ok(TeamService::balances(&state.db, division_id).await?)
 }

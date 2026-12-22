@@ -1,6 +1,7 @@
 "use client";
 import { cn } from "@/lib/utils";
-import type { Match, MatchSet, Player } from "@/types/server";
+import type { Match, MatchSet, Player, TeamGame } from "@/types/server";
+import TeamGames from "./TeamGames";
 import { calcuateWinLossRatioSet } from "@/utils/matchUtils";
 
 interface MatchCardProps {
@@ -8,9 +9,10 @@ interface MatchCardProps {
   player1: Player;
   player2: Player;
   sets: MatchSet[];
+  games?: TeamGame[];
 }
 
-export default function MatchCard({ match, player1, player2, sets }: MatchCardProps) {
+export default function MatchCard({ match, player1, player2, sets, games = [] }: MatchCardProps) {
   const winLossSet = player1 ? calcuateWinLossRatioSet([{ match, player1, player2, sets }], player1.id) : [0, 0];
 
   const rows = [
@@ -42,6 +44,11 @@ export default function MatchCard({ match, player1, player2, sets }: MatchCardPr
       {(match.walkover || running) && (
         <div className="border-t px-3 py-1 text-xs text-muted-foreground">
           {match.walkover ? "kampflos" : `läuft an Tisch ${match.table_name}`}
+        </div>
+      )}
+      {games.length > 0 && (
+        <div className="border-t px-3 py-1">
+          <TeamGames games={games} />
         </div>
       )}
     </div>

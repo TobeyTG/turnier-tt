@@ -8,6 +8,7 @@ import {
   matchTable,
   playerDivisionTable,
   playerTable,
+  teamGameTable,
   tournamentTable,
 } from "@/db/schema";
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
@@ -110,10 +111,11 @@ export async function getMatchesByGroup(group_id: string) {
   ]);
   const matchData = await Promise.all(
     matches.map(async (match) => {
-      const [sets, player1, player2] = await Promise.all([
+      const [sets, player1, player2, games] = await Promise.all([
         db.select().from(matchSetTable).where(eq(matchSetTable.match_id, match.id)),
         db.select().from(playerTable).where(eq(playerTable.id, match.player1!)),
         db.select().from(playerTable).where(eq(playerTable.id, match.player2!)),
+        db.select().from(teamGameTable).where(eq(teamGameTable.match_id, match.id)).orderBy(teamGameTable.number),
       ]);
 
       return {
@@ -122,6 +124,7 @@ export async function getMatchesByGroup(group_id: string) {
         player2: player2[0],
         group: group[0],
         sets,
+        games,
       };
     }),
   );
@@ -136,10 +139,11 @@ export async function getKoMatchesByDivisionID(division_id: string) {
     .where(and(eq(matchTable.division_id, division_id), eq(matchTable.match_type, "ko")));
   const matchData = await Promise.all(
     matches.map(async (match) => {
-      const [sets, player1, player2] = await Promise.all([
+      const [sets, player1, player2, games] = await Promise.all([
         db.select().from(matchSetTable).where(eq(matchSetTable.match_id, match.id)),
         db.select().from(playerTable).where(eq(playerTable.id, match.player1!)),
         db.select().from(playerTable).where(eq(playerTable.id, match.player2!)),
+        db.select().from(teamGameTable).where(eq(teamGameTable.match_id, match.id)).orderBy(teamGameTable.number),
       ]);
 
       return {
@@ -147,6 +151,7 @@ export async function getKoMatchesByDivisionID(division_id: string) {
         player1: player1[0],
         player2: player2[0],
         sets,
+        games,
       };
     }),
   );

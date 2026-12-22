@@ -14,6 +14,9 @@ pub struct Model {
     pub sets: String,
     /// 1 home, 2 away.
     pub winner: i32,
+    /// Who played, like `Anna Berg / Carl Dorn`.
+    pub home: String,
+    pub away: String,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

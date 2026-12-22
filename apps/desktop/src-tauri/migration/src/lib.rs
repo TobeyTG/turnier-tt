@@ -33,6 +33,7 @@ mod m20261221_000018_add_clicktt_file;
 mod m20261221_000019_add_player_clicktt;
 mod m20261222_000020_add_carry_over;
 mod m20261222_000021_add_teams;
+mod m20261222_000022_add_team_game_players;
 
 pub struct Migrator;
 
@@ -71,6 +72,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261221_000019_add_player_clicktt::Migration),
             Box::new(m20261222_000020_add_carry_over::Migration),
             Box::new(m20261222_000021_add_teams::Migration),
+            Box::new(m20261222_000022_add_team_game_players::Migration),
         ]
     }
 }

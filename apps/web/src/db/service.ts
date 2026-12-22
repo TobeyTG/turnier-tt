@@ -8,6 +8,7 @@ import {
   Player,
   PlayerDivision,
   SyncType,
+  TeamGame,
   Tournament,
 } from "@/types/client";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -21,6 +22,7 @@ import {
   playerPinTable,
   playerTable,
   reportTable,
+  teamGameTable,
   tournamentTable,
 } from "./schema";
 import { and, eq, isNull } from "drizzle-orm";
@@ -42,6 +44,7 @@ enum DestinationTable {
   GROUP_PLAYER = "group_player",
   MATCH = "match",
   SET = "set",
+  TEAM_GAME = "team_game",
 }
 
 async function savePin(player_id: string, tournament_id: string, pin: string | null | undefined) {
@@ -126,6 +129,14 @@ export async function saveToDb(data: SyncType) {
               ...set,
               id: set.id + data.tournament.uuid,
               match_id: set.match_id + data.tournament.uuid,
+            });
+            break;
+          case DestinationTable.TEAM_GAME:
+            const game = data.event.data as TeamGame;
+            await db.insert(teamGameTable).values({
+              ...game,
+              id: game.id + data.tournament.uuid,
+              match_id: game.match_id + data.tournament.uuid,
             });
             break;
           default:
@@ -353,6 +364,10 @@ export async function saveToDb(data: SyncType) {
                   eq(matchSetTable.match_id, String(set.match_id + data.tournament.uuid)),
                 ),
               );
+            break;
+          case DestinationTable.TEAM_GAME:
+            const game = data.event.data as TeamGame;
+            await db.delete(teamGameTable).where(eq(teamGameTable.id, game.id + data.tournament.uuid));
             break;
         }
         break;

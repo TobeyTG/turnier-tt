@@ -528,6 +528,35 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
     END"
     .to_string();
 
+    let team_game_trigger = "
+        CREATE TRIGGER IF NOT EXISTS log_team_game_insert
+        AFTER INSERT ON \"team_game\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES (
+                'team_game',
+                'INSERT',
+                json_object(
+                    'id', NEW.id,
+                    'match_id', NEW.match_id,
+                    'number', NEW.number,
+                    'sets', NEW.sets,
+                    'winner', NEW.winner,
+                    'home', NEW.home,
+                    'away', NEW.away
+                )
+            );
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS log_team_game_delete
+        AFTER DELETE ON \"team_game\"
+        BEGIN
+            INSERT INTO event (destination_table, method, data)
+            VALUES ('team_game', 'DELETE', json_object('id', OLD.id));
+        END;
+    "
+    .to_string();
+
     let triggers = vec![
         division_trigger,
         set_trigger,
@@ -537,6 +566,7 @@ pub async fn create_triggers(db: &DatabaseConnection) -> std::result::Result<(),
         group_trigger,
         group_player_trigger,
         tournament_trigger,
+        team_game_trigger,
     ];
 
     for trigger in triggers {
@@ -582,5 +612,32 @@ mod tests {
             .unwrap();
         let data: String = row.try_get("", "data").unwrap();
         assert!(data.contains("\"place\":5"), "{data}");
+    }
+
+    #[tokio::test]
+    async fn team_games_reach_live_with_their_players() {
+        let db = Database::connect("sqlite::memory:").await.unwrap();
+        Migrator::up(&db, None).await.unwrap();
+        create_triggers(&db).await.unwrap();
+        db.execute_unprepared(
+            "INSERT INTO division (name, division_type) VALUES ('D', 'team');
+             INSERT INTO \"match\" (division_id, match_type, done) VALUES (1, 'group', 0);
+             INSERT INTO team_game (match_id, number, sets, winner, home, away)
+             VALUES (1, 1, '11:7 11:5 11:3', 1, 'Anna Berg', 'Carl Dorn');
+             DELETE FROM team_game;",
+        )
+        .await
+        .unwrap();
+        let rows = db
+            .query_all_raw(Statement::from_string(
+                DbBackend::Sqlite,
+                "SELECT method, data FROM event WHERE destination_table = 'team_game' ORDER BY id",
+            ))
+            .await
+            .unwrap();
+        let data: String = rows[0].try_get("", "data").unwrap();
+        assert!(data.contains("\"home\":\"Anna Berg\""), "{data}");
+        let method: String = rows[1].try_get("", "method").unwrap();
+        assert_eq!(method, "DELETE");
     }
 }

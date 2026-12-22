@@ -403,6 +403,8 @@ impl TeamService {
             number: Set(number),
             sets: Set(text),
             winner: Set(if winner == Side::Player1 { 1 } else { 2 }),
+            home: Set(names(&game.home)),
+            away: Set(names(&game.away)),
             ..Default::default()
         }
         .insert(&txn)
@@ -412,7 +414,10 @@ impl TeamService {
         Ok(())
     }
 
-    pub async fn balances(db: &DatabaseConnection, division_id: i32) -> Result<Vec<Balance>, DbErr> {
+    pub async fn balances(
+        db: &DatabaseConnection,
+        division_id: i32,
+    ) -> Result<Vec<Balance>, DbErr> {
         let matches = r#match::Entity::find()
             .filter(r#match::Column::DivisionId.eq(division_id))
             .filter(r#match::Column::Player1.is_not_null())
@@ -592,4 +597,12 @@ fn side_of(winner: i32) -> Side {
     } else {
         Side::Player2
     }
+}
+
+fn names(players: &[player::Model]) -> String {
+    players
+        .iter()
+        .map(|p| format!("{} {}", p.first_name, p.last_name))
+        .collect::<Vec<_>>()
+        .join(" / ")
 }

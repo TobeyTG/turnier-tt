@@ -112,6 +112,21 @@ export const matchSetTable = pgTable("match_set", {
   player2_score: integer("player2_score").notNull(),
 });
 
+/** One game of a team match, with who played it. */
+export const teamGameTable = pgTable("team_game", {
+  id: varchar("id").primaryKey(),
+  match_id: varchar("match_id")
+    .notNull()
+    .references(() => matchTable.id, { onDelete: "cascade" }),
+  number: integer("number").notNull(),
+  /** Like `11:7 9:11 11:5`, home first. */
+  sets: varchar("sets", { length: 100 }).notNull(),
+  /** 1 home, 2 away. */
+  winner: integer("winner").notNull(),
+  home: varchar("home", { length: 255 }).notNull(),
+  away: varchar("away", { length: 255 }).notNull(),
+});
+
 /** Kept apart from `player` so no public query can hand a PIN to the browser. */
 export const playerPinTable = pgTable("player_pin", {
   player_id: varchar("player_id")

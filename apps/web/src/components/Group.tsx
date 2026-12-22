@@ -6,12 +6,13 @@ import {
   sortPlayers,
 } from "@/utils/matchUtils";
 import { calculateAverageTTR } from "@/utils/tournament";
-import type { GroupType, Match, MatchSet, Player } from "@/types/server";
+import type { GroupType, Match, MatchSet, Player, TeamGame } from "@/types/server";
+import TeamGames from "./TeamGames";
 
 interface GroupProps {
   players: Player[];
   group: GroupType;
-  matches: { match: Match; player1: Player; player2: Player; group: GroupType; sets: MatchSet[] }[];
+  matches: { match: Match; player1: Player; player2: Player; group: GroupType; sets: MatchSet[]; games: TeamGame[] }[];
 }
 
 export default function Group({ players, group, matches }: GroupProps) {
@@ -94,29 +95,32 @@ function MatchList({ matches }: { matches: GroupProps["matches"] }) {
         <span className="inline-block transition-transform group-open:rotate-90">›</span> Spiele
       </summary>
       <ul className="tabular-nums">
-        {ordered.map(({ match, player1, player2, sets }) => {
+        {ordered.map(({ match, player1, player2, sets, games }) => {
           const won = sets.filter((x) => x.player1_score > x.player2_score).length;
           return (
-            <li key={match.id} className="flex items-baseline justify-between gap-3 border-b py-1 last:border-0">
-              <span className="min-w-0 truncate">
-                <span className={match.winner === player1?.id ? "font-medium" : undefined}>{lastName(player1)}</span>
-                {" – "}
-                <span className={match.winner === player2?.id ? "font-medium" : undefined}>{lastName(player2)}</span>
-              </span>
-              {match.done ? (
-                <span className="shrink-0 text-right">
-                  <span className="font-medium">
-                    {won}:{sets.length - won}
-                  </span>{" "}
-                  <span className="text-xs text-muted-foreground">
-                    {match.walkover ? "kampflos" : `(${setNotation(sets)})`}
+            <li key={match.id} className="border-b py-1 last:border-0">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0 truncate">
+                  <span className={match.winner === player1?.id ? "font-medium" : undefined}>{lastName(player1)}</span>
+                  {" – "}
+                  <span className={match.winner === player2?.id ? "font-medium" : undefined}>{lastName(player2)}</span>
+                </span>
+                {match.done ? (
+                  <span className="shrink-0 text-right">
+                    <span className="font-medium">
+                      {won}:{sets.length - won}
+                    </span>{" "}
+                    <span className="text-xs text-muted-foreground">
+                      {match.walkover ? "kampflos" : games.length ? "" : `(${setNotation(sets)})`}
+                    </span>
                   </span>
-                </span>
-              ) : (
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {match.table_name ? `läuft an Tisch ${match.table_name}` : "offen"}
-                </span>
-              )}
+                ) : (
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {match.table_name ? `läuft an Tisch ${match.table_name}` : "offen"}
+                  </span>
+                )}
+              </div>
+              <TeamGames games={games} />
             </li>
           );
         })}

@@ -1,7 +1,7 @@
 export interface SyncType {
   tournament: Tournament;
   event: {
-    data: Division | Player | PlayerDivision | Tournament | Group | GroupPlayer | Match | MatchSet;
+    data: Division | Player | PlayerDivision | Tournament | Group | GroupPlayer | Match | MatchSet | TeamGame;
     destination_table: string;
     method: "create" | "update" | "delete" | "INSERT" | "UPDATE" | "DELETE";
   };
@@ -95,4 +95,14 @@ export interface MatchSet {
   set_number: number;
   player1_score: number;
   player2_score: number;
+}
+
+export interface TeamGame {
+  id: number;
+  match_id: number;
+  number: number;
+  sets: string;
+  winner: number;
+  home: string;
+  away: string;
 }
