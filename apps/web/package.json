@@ -8,6 +8,7 @@
     "start": "next start -p 3001",
     "typecheck": "next typegen && tsrs --noEmit -p .",
     "db:push": "bun --bun drizzle-kit push",
+    "db:migrate": "bun src/db/migrate.ts",
     "db:studio": "bun --bun drizzle-kit studio",
     "test": "bun test"
   },

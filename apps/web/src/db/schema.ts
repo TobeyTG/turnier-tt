@@ -27,7 +27,7 @@ export const divisionTable = pgTable("division", {
 
 export const tournamentTable = pgTable("tournament", {
   id: serial("id"),
-  uuid: varchar("uuid", { length: 36 }).primaryKey().unique(),
+  uuid: varchar("uuid", { length: 36 }).primaryKey(),
   name: varchar("name", { length: 255 }).notNull(),
   place: varchar("place", { length: 255 }).notNull(),
   print_on_shout: boolean("print_on_shout").notNull(),

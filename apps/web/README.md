@@ -19,7 +19,8 @@ From the repository root:
 ```sh
 docker compose up -d                 # PostgreSQL
 cp apps/web/.env.example apps/web/.env
-bun run --cwd apps/web db:push       # apply src/db/schema.ts to the database
+bun run --cwd apps/web db:push       # apply src/db/schema.ts to the database (development)
+bun run --cwd apps/web db:migrate    # the same for production: fails loudly, removes duplicate rows first
 bun run dev                          # web on http://localhost:3001
 ```
 

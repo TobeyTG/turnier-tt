@@ -13,6 +13,13 @@ COPY tsconfig.base.json ./
 COPY apps/web apps/web
 RUN bun run --cwd apps/web build
 
+# One-shot schema update, run before the site starts on every deploy (deploy/docker-compose.yml).
+FROM install AS migrate
+COPY apps/web/drizzle.config.ts apps/web/
+COPY apps/web/src/db apps/web/src/db
+WORKDIR /repo/apps/web
+CMD ["bun", "src/db/migrate.ts"]
+
 FROM docker.io/oven/bun:1.5-slim AS release
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3005
