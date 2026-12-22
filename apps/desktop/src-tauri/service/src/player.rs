@@ -329,6 +329,40 @@ async fn unpartner(
     player_id: i32,
     keep: Option<&[i32]>,
 ) -> Result<(), DbErr> {
+    let mut pairs =
+        player_division::Entity::find().filter(player_division::Column::PartnerId.eq(player_id));
+    if let Some(keep) = keep {
+        pairs = pairs.filter(player_division::Column::DivisionId.is_not_in(keep.to_vec()));
+    }
+    for pair in pairs.all(db).await? {
+        let drawn = r#match::Entity::find()
+            .filter(r#match::Column::DivisionId.eq(pair.division_id))
+            .filter(
+                Condition::any()
+                    .add(r#match::Column::Player1.eq(pair.player_id))
+                    .add(r#match::Column::Player2.eq(pair.player_id)),
+            )
+            .one(db)
+            .await?
+            .is_some()
+            || group_player::Entity::find()
+                .inner_join(group::Entity)
+                .filter(group::Column::DivisionId.eq(pair.division_id))
+                .filter(group_player::Column::PlayerId.eq(pair.player_id))
+                .one(db)
+                .await?
+                .is_some();
+        if drawn {
+            let name = division::Entity::find_by_id(pair.division_id)
+                .one(db)
+                .await?
+                .map(|d| d.name)
+                .unwrap_or_default();
+            return Err(DbErr::Custom(format!(
+                "Das Doppel in {name} ist schon ausgelost. Nimm erst das ganze Doppel aus der Klasse."
+            )));
+        }
+    }
     let mut update = player_division::Entity::update_many()
         .col_expr(
             player_division::Column::PartnerId,

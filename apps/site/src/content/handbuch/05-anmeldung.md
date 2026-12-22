@@ -36,4 +36,4 @@ Wer schon gemeldet ist, steht nicht in der Liste. Wer nicht passt, ist ausgegrau
 
 ## Doppel und Mixed
 
-In Doppel- und Mixed-Klassen meldet sich jeder Spieler einzeln. Die Paare bildest du in den Teilnehmern: Klicke bei einem Spieler auf `Partner wählen` und wähle den Partner aus der Liste. Bei Mixed zeigt die Liste nur Spieler des anderen Geschlechts. `Trennen` löst ein Paar wieder auf. Oben steht, wie viele Spieler noch ohne Partner sind. Solange es welche gibt, lässt sich nicht auslosen.
+In Doppel- und Mixed-Klassen meldet sich jeder Spieler einzeln. Die Paare bildest du in den Teilnehmern: Klicke bei einem Spieler auf `Partner wählen` und wähle den Partner aus der Liste. Bei Mixed zeigt die Liste nur Spieler des anderen Geschlechts. `Trennen` löst ein Paar wieder auf. Oben steht, wie viele Spieler noch ohne Partner sind. Solange es welche gibt, lässt sich nicht auslosen. Ist die Klasse ausgelost, bleibt ein Paar zusammen: Der Partner lässt sich dann weder abmelden noch löschen.

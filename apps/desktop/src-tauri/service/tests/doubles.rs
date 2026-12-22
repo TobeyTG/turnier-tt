@@ -162,6 +162,21 @@ async fn the_draw_waits_for_every_partner_and_then_freezes_the_pairs() {
         .await
         .unwrap_err();
     assert!(error(err).contains("schon ausgelost"));
+
+    // Neither unticking nor deleting the partner may split a drawn pair.
+    let partner = player::Entity::find_by_id(ids[1])
+        .one(&db)
+        .await
+        .unwrap()
+        .unwrap();
+    let err = PlayerService::save(&db, Some(ids[1]), partner, vec![])
+        .await
+        .unwrap_err();
+    assert!(error(err).contains("schon ausgelost"));
+    let err = PlayerService::delete_player_by_id(&db, ids[1])
+        .await
+        .unwrap_err();
+    assert!(error(err).contains("schon ausgelost"));
 }
 
 #[tokio::test]
