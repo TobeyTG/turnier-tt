@@ -307,3 +307,27 @@ async fn a_short_handed_team_loses_the_games_it_cannot_fill() {
         "kampflos games count for no player"
     );
 }
+
+#[tokio::test]
+async fn a_ko_match_decided_by_lot_keeps_its_winner_through_corrections() {
+    let db = db().await;
+    let division = team_class(&db, "bundessystem", true).await;
+    let (a, _) = team(&db, division, "A", 4).await;
+    let (b, _) = team(&db, division, "B", 4).await;
+    let m = add_match(&db, division, "ko", (Some(a), Some(b)), None).await;
+    line_up_both(&db, m).await;
+    for number in 1..=10 {
+        let result = if number <= 5 { "5 5 5" } else { "-5 -5 -5" };
+        TeamService::enter_game(&db, m, number, result)
+            .await
+            .unwrap();
+    }
+    let winner = get_match(&db, m).await.winner;
+    assert!(winner.is_some(), "even in games and sets: decided by lot");
+    for balls in 6..=9 {
+        TeamService::enter_game(&db, m, 1, &format!("{balls} {balls} {balls}"))
+            .await
+            .unwrap();
+        assert_eq!(get_match(&db, m).await.winner, winner);
+    }
+}

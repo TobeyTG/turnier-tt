@@ -552,6 +552,14 @@ async fn settle(txn: &DatabaseTransaction, match_id: i32) -> Result<(), ResultEr
             match diff {
                 d if d > 0 => Side::Player1,
                 d if d < 0 => Side::Player2,
+                // A correction that keeps the tie keeps the lot already drawn.
+                _ if m.done && m.winner.is_some() => {
+                    if m.winner == m.player1 {
+                        Side::Player1
+                    } else {
+                        Side::Player2
+                    }
+                }
                 _ if rand::random::<bool>() => Side::Player1,
                 _ => Side::Player2,
             }
