@@ -111,7 +111,7 @@ More detail on MKTT functions will be added as it comes in.
 | Group table printout (portrait ≤ 9 players, landscape ≥ 10), group match plan | ✅         | "Drucken" per Spielklasse: tables with match plan and results; landscape page for groups of 10 or more |
 | KO bracket printout                                                           | 🟡         | On the same print page; very large brackets may not fit one sheet                                      |
 | Participant list, placement list                                              | ✅         | Per Spielklasse on the print page; places 1–4 also on the KO tab                                       |
-| Certificates for decided places, 2 per doubles pair, custom layout            | 🟡         | "Urkunden" per Spielklasse, places 1–4 (KO or Cup), one per player; fixed layout                       |
+| Certificates for decided places, 2 per doubles pair, custom layout            | ✅         | "Urkunden" per Spielklasse up to place 1–8, one per player; heading, pre-printed paper, top margin     |
 | Print everything as PDF                                                       | ✅         | Print pages go through the system print dialog, which saves PDF too                                    |
 | Blank score sheets                                                            | ✅         | "Leere Zettel" in the hall                                                                             |
 

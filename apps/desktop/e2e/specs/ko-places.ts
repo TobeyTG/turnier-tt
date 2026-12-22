@@ -1,4 +1,4 @@
-import { goTo, invoke, play, seedDivisionWithPlayers } from "../helpers.ts";
+import { choose, goTo, invoke, play, seedDivisionWithPlayers } from "../helpers.ts";
 
 const headings = ["Viertelfinale", "Finale", "Spiel um Platz 3", "Platz 5+ · Runde 1", "Spiel um Platz 5"];
 
@@ -19,5 +19,12 @@ describe("playing out all KO places", () => {
     await expect($('[aria-label="Platzierungen"]').$$("li")).toBeElementsArrayOfSize(6);
     await goTo(`/certificates/${divisionId}`);
     await expect($$('[aria-label="Urkunde"]')).toBeElementsArrayOfSize(4);
+
+    // Up to place 8 prints the 5th and 6th place too; pre-printed paper drops the heading.
+    await choose($('[aria-label="Urkunden bis Platz"]'), "Bis Platz 8");
+    await expect($$('[aria-label="Urkunde"]')).toBeElementsArrayOfSize(6);
+    await $("label*=Vordruck").click();
+    await expect($("h1=Urkunde")).not.toBeExisting();
+    await browser.execute(() => localStorage.removeItem("certificate-layout"));
   });
 });

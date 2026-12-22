@@ -1,3 +1,4 @@
+import { type CertificateLayout, defaultCertificateLayout as defaults } from "./certificateLayout";
 import { formatDate } from "@/utils/format";
 
 export interface CertificateProps {
@@ -5,16 +6,22 @@ export interface CertificateProps {
   division: { name: string; date?: string | null };
   place: number;
   player: { first_name: string; last_name: string; club?: string | null };
+  layout?: CertificateLayout;
 }
 
-export function Certificate({ tournament, division, place, player }: CertificateProps) {
+export function Certificate({ tournament, division, place, player, layout = defaults }: CertificateProps) {
   return (
     <article
       aria-label="Urkunde"
-      className="mx-auto mb-8 flex aspect-[1/1.414] max-w-xl break-after-page flex-col items-center justify-center gap-6 border bg-white p-12 text-center print:mb-0 print:max-w-none print:border-0"
+      style={{ paddingTop: layout.top ? `${layout.top}mm` : undefined }}
+      className={`mx-auto mb-8 flex aspect-[1/1.414] max-w-xl break-after-page flex-col items-center gap-6 bg-white p-12 text-center print:mb-0 print:max-w-none print:border-0 ${layout.top ? "justify-start" : "justify-center"} ${layout.preprinted ? "border border-dashed" : "border"}`}
     >
-      <p className="text-lg text-muted-foreground">{tournament.name}</p>
-      <h1 className="font-heading text-5xl font-semibold tracking-wide">Urkunde</h1>
+      {!layout.preprinted && (
+        <>
+          <p className="text-lg text-muted-foreground">{tournament.name}</p>
+          <h1 className="font-heading text-5xl font-semibold tracking-wide">{layout.title}</h1>
+        </>
+      )}
       <p className="text-3xl font-semibold">
         {player.first_name} {player.last_name}
       </p>
