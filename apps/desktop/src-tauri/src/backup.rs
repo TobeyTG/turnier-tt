@@ -124,26 +124,38 @@ fn not_a_backup() -> DbErr {
 
 const AUTO_KEEP: usize = 12;
 
-/// Every 5 minutes with changes, a backup into `dir`; the newest 12 are kept.
+/// Every 5 minutes with changes, a backup into `dir`; the newest 12 are kept. Only `auto-` files
+/// are pruned: a manual backup saved into the same folder stays.
 pub fn spawn_auto_backup(state: &crate::app_state::AppState, dir: std::path::PathBuf) {
     let db = state.db.clone();
     let mut changes = state.changes.subscribe();
     tauri::async_runtime::spawn(async move {
+        let mut failed = false;
         loop {
             tokio::time::sleep(std::time::Duration::from_secs(300)).await;
-            if !changes.has_changed().unwrap_or(false) {
+            if !failed && !changes.has_changed().unwrap_or(false) {
                 continue;
             }
             changes.mark_unchanged();
             let _ = std::fs::create_dir_all(&dir);
-            let name = chrono::Local::now().format("turnier-tt-%Y-%m-%d-%H%M.sqlite");
-            if let Err(err) = backup(&db, &dir.join(name.to_string())).await {
-                eprintln!("Automatic backup failed: {err}");
+            let name = chrono::Local::now().format("auto-%Y-%m-%d-%H%M.sqlite");
+            failed = backup(&db, &dir.join(name.to_string())).await.is_err();
+            if failed {
+                eprintln!("Automatic backup failed, trying again in 5 minutes");
                 continue;
             }
             prune(&dir);
         }
     });
+}
+
+/// `auto-…`, or `turnier-tt-YYYY-MM-DD-HHMM.sqlite` from older versions; manual ones have no time.
+fn is_auto_backup(name: &str) -> bool {
+    let old = name
+        .strip_prefix("turnier-tt-")
+        .and_then(|n| n.strip_suffix(".sqlite"))
+        .is_some_and(|n| n.len() == 15 && n.bytes().filter(u8::is_ascii_digit).count() == 12);
+    old || (name.starts_with("auto-") && name.ends_with(".sqlite"))
 }
 
 fn prune(dir: &Path) {
@@ -156,10 +168,16 @@ fn prune(dir: &Path) {
         .filter(|p| {
             p.file_name()
                 .and_then(|n| n.to_str())
-                .is_some_and(|n| n.starts_with("turnier-tt-") && n.ends_with(".sqlite"))
+                .is_some_and(is_auto_backup)
         })
         .collect();
-    files.sort();
+    // By date and time, whichever prefix.
+    files.sort_by_key(|p| {
+        let name = p.file_name().and_then(|n| n.to_str()).unwrap_or_default();
+        name.trim_start_matches("auto-")
+            .trim_start_matches("turnier-tt-")
+            .to_owned()
+    });
     for old in files.iter().rev().skip(AUTO_KEEP) {
         let _ = std::fs::remove_file(old);
     }
@@ -172,13 +190,10 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("turnier-tt-prune-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         for i in 0..15 {
-            std::fs::write(
-                dir.join(format!("turnier-tt-2026-12-22-10{i:02}.sqlite")),
-                "",
-            )
-            .unwrap();
+            std::fs::write(dir.join(format!("auto-2026-12-22-10{i:02}.sqlite")), "").unwrap();
         }
-        std::fs::write(dir.join("other.txt"), "").unwrap();
+        std::fs::write(dir.join("turnier-tt-2026-12-22.sqlite"), "").unwrap();
+        std::fs::write(dir.join("turnier-tt-2026-12-21-0900.sqlite"), "").unwrap();
         super::prune(&dir);
         let mut left: Vec<_> = std::fs::read_dir(&dir)
             .unwrap()
@@ -187,8 +202,8 @@ mod tests {
             .collect();
         left.sort();
         assert_eq!(left.len(), super::AUTO_KEEP + 1);
-        assert_eq!(left[0], "other.txt");
-        assert_eq!(left[1], "turnier-tt-2026-12-22-1003.sqlite");
+        assert_eq!(left[0], "auto-2026-12-22-1003.sqlite");
+        assert_eq!(left[super::AUTO_KEEP], "turnier-tt-2026-12-22.sqlite");
         std::fs::remove_dir_all(dir).unwrap();
     }
 }

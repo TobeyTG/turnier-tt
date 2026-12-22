@@ -10,7 +10,7 @@ In den Einstellungen unter **Sicherung** speichert `Sichern…` das ganze Turnie
 
 `Wiederherstellen…` lädt eine solche Datei und ersetzt damit alles, was gerade im Programm ist. Eine Datei, die keine Turnier-TT-Sicherung ist, wird abgelehnt, die aktuellen Daten bleiben dann unberührt. Läuft Turnier-TT Live, zeigt die Seite danach genau den Stand der Sicherung: Turnier-TT leert sie und schickt alles neu.
 
-Außerdem sichert Turnier-TT von selbst: alle 5 Minuten, wenn sich etwas geändert hat. Es behält die letzten 12 Sicherungen, also etwa die letzte Stunde Turnierbetrieb. `Wiederherstellen…` öffnet gleich ihren Ordner, die Dateien heißen nach Datum und Uhrzeit.
+Außerdem sichert Turnier-TT von selbst: alle 5 Minuten, wenn sich etwas geändert hat. Es behält die letzten 12 Sicherungen, also etwa die letzte Stunde Turnierbetrieb. `Wiederherstellen…` öffnet gleich ihren Ordner. Die Dateien heißen `auto-` mit Datum und Uhrzeit; eigene Sicherungen, die du dort ablegst, löscht Turnier-TT nicht.
 
 > **Empfehlung**
 >
