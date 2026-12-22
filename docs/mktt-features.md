@@ -45,11 +45,11 @@ More detail on MKTT functions will be added as it comes in.
 
 ## Registration desk
 
-| MKTT                                                                                      | Turnier-TT | Notes                                                                                                                                                        |
-| ----------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Search player in the imported nuLiga database by name part or club, add with one click    | ✅         | "Aus der Spielerliste" in the new player form fills it in                                                                                                    |
-| Register for singles/doubles/mixed, respecting age/TTR limits                             | ✅         | Limits respected; register from the Spielerliste                                                                                                             |
-| Cash desk: cash receipt, "club pays" collective invoice, cash book, reprint, cancellation | 🟡         | "Kasse": fees from the classes\' start money, collect and cancel per player, "Verein zahlt alles"; paying marks present. No receipts, cash book or late fees |
+| MKTT                                                                                      | Turnier-TT | Notes                                                                                             |
+| ----------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------- |
+| Search player in the imported nuLiga database by name part or club, add with one click    | ✅         | "Aus der Spielerliste" in the new player form fills it in                                         |
+| Register for singles/doubles/mixed, respecting age/TTR limits                             | ✅         | Limits respected; register from the Spielerliste                                                  |
+| Cash desk: cash receipt, "club pays" collective invoice, cash book, reprint, cancellation | ✅         | "Kasse": collect, top up, cancel, late fees, receipts, club receipt, cash book with running total |
 
 ## Draw and systems
 

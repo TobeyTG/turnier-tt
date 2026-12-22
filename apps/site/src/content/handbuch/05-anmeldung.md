@@ -10,7 +10,11 @@ Die Kasse listet jede Meldung mit dem Startgeld ihrer Klasse. Oben steht, wie vi
 
 - `Kassieren` bucht die Zahlung und setzt den Spieler gleichzeitig auf anwesend. Ein Handgriff statt zwei.
 - Zahlt ein Verein für alle seine Spieler, wähle oben den Verein aus und klicke auf `Verein zahlt alles`.
-- Mit `Storno` nimmst du eine Zahlung zurück.
+- Hake **Nachmeldung** an, wenn sich jemand erst am Turniertag meldet: Dann kommt die Nachmeldegebühr jeder seiner Klassen dazu.
+- Ändert sich der Betrag nach der Zahlung, zum Beispiel durch eine weitere Klasse oder die Nachmeldegebühr, zeigt die Zeile `… nachkassieren`. Ein Klick bucht den Rest.
+- Im Menü einer bezahlten Zeile druckst du eine **Quittung** oder nimmst die Zahlung mit `Storno` zurück.
+- Mit einem Verein ausgewählt druckt `Sammelquittung` eine Quittung über alles, was für den Verein bezahlt ist.
+- `Kassenbuch drucken` im Menü oben listet jede Zahlung mit Uhrzeit und laufendem Kassenbestand. So zählst du am Ende des Tages die Kasse.
 
 ## Teilnehmer einer Klasse
 

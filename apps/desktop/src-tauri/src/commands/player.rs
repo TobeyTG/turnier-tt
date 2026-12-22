@@ -137,3 +137,11 @@ pub async fn search_roster(
 ) -> AppResult<Vec<::entity::roster::Model>> {
     Ok(service::RosterService::search(&state.db, &query).await?)
 }
+
+/// A late entry pays the classes' late registration fees on top.
+#[tauri::command]
+pub async fn set_late(state: State<'_, AppState>, player_id: i32, late: bool) -> AppResult<()> {
+    PlayerService::set_late(&state.db, player_id, late).await?;
+    state.changed();
+    Ok(())
+}

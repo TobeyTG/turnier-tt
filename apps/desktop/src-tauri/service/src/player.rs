@@ -19,6 +19,19 @@ pub struct Candidate {
 pub struct PlayerService;
 
 impl PlayerService {
+    pub async fn set_late(
+        db: &DatabaseConnection,
+        player_id: i32,
+        late: bool,
+    ) -> Result<(), DbErr> {
+        player::Entity::update_many()
+            .col_expr(player::Column::Late, late.into())
+            .filter(player::Column::Id.eq(player_id))
+            .exec(db)
+            .await?;
+        Ok(())
+    }
+
     pub async fn get_all_players(db: &DatabaseConnection) -> Result<Vec<player::Model>, DbErr> {
         player::Entity::find().all(db).await
     }
@@ -232,19 +245,33 @@ impl PlayerService {
         Ok(player_ids.len())
     }
 
-    /// The cash desk: a player paid (or the payment is cancelled). Paying marks them present in
-    /// every class they play, as a partner too.
+    /// The cash desk: a player paid what is due now (or the payment is cancelled). Paying again
+    /// collects what is still open. Paying marks them present in every class they play, as a
+    /// partner too.
     pub async fn set_paid(
         db: &DatabaseConnection,
         player_ids: Vec<i32>,
         paid: bool,
     ) -> Result<(), DbErr> {
         let txn = db.begin().await?;
-        player::Entity::update_many()
-            .col_expr(player::Column::Paid, paid.into())
-            .filter(player::Column::Id.is_in(player_ids.clone()))
-            .exec(&txn)
-            .await?;
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs() as i64);
+        for id in &player_ids {
+            let Some(player) = player::Entity::find_by_id(*id).one(&txn).await? else {
+                continue;
+            };
+            let amount = if paid {
+                Some(due(&txn, &player).await?)
+            } else {
+                None
+            };
+            let mut active = player.into_active_model();
+            active.paid = Set(paid);
+            active.paid_amount = Set(amount);
+            active.paid_at = Set(paid.then_some(now));
+            active.update(&txn).await?;
+        }
         if paid {
             player_division::Entity::update_many()
                 .col_expr(player_division::Column::IsPresent, true.into())
@@ -291,6 +318,35 @@ async fn ensure_not_in_bracket(
         "Der Spieler steht in {} schon im KO-Baum oder Cup. Dort bitte „Zurückziehen“ statt löschen.",
         name.unwrap_or_else(|| "einer Spielklasse".into())
     )))
+}
+
+/// Start money of every class the player plays, as a partner too, plus the late fees if late.
+async fn due(db: &impl ConnectionTrait, player: &player::Model) -> Result<i32, DbErr> {
+    let ids: Vec<i32> = player_division::Entity::find()
+        .filter(
+            Condition::any()
+                .add(player_division::Column::PlayerId.eq(player.id))
+                .add(player_division::Column::PartnerId.eq(player.id)),
+        )
+        .all(db)
+        .await?
+        .into_iter()
+        .map(|e| e.division_id)
+        .collect();
+    Ok(division::Entity::find()
+        .filter(division::Column::Id.is_in(ids))
+        .all(db)
+        .await?
+        .iter()
+        .map(|d| {
+            d.start_money.unwrap_or(0)
+                + if player.late {
+                    d.late_registration_fee.unwrap_or(0)
+                } else {
+                    0
+                }
+        })
+        .sum())
 }
 
 /// Takes a player out of the groups of these divisions, with their group matches.

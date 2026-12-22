@@ -24,6 +24,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             player::save_player,
             player::import_players,
             player::import_roster,
+            player::set_late,
             player::roster_size,
             player::search_roster,
             player::import_clicktt,

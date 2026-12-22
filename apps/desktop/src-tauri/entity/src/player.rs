@@ -30,6 +30,15 @@ pub struct Model {
     /// A team in a team class; its players are its `team_member`s.
     #[serde(default)]
     pub team: bool,
+    /// Registered late: every class adds its late registration fee.
+    #[serde(default)]
+    pub late: bool,
+    /// Euros collected at the cash desk, and when (Unix seconds).
+    #[serde(default)]
+    pub paid_amount: Option<i32>,
+    #[serde(default)]
+    #[specta(type = Option<f64>)]
+    pub paid_at: Option<i64>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

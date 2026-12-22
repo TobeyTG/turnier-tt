@@ -12,6 +12,8 @@ export const commands = {
 	importPlayers: (rows: PlayerImport_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<number>("import_players", { rows }, options),
 	/** Replaces the player list to register from (nuLiga/click-TT download). */
 	importRoster: (rows: RosterPlayer_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<number>("import_roster", { rows }, options),
+	/** A late entry pays the classes' late registration fees on top. */
+	setLate: (playerId: number, late: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_late", { playerId, late }, options),
 	rosterSize: (options?: InvokeOptions) => __TAURI_INVOKE<number>("roster_size", undefined, options),
 	searchRoster: (query: string, options?: InvokeOptions) => __TAURI_INVOKE<RosterPlayer_Serialize[]>("search_roster", { query }, options),
 	/** Takes over the participant file from click-TT (`Turnierteilnehmer.xml`), as its raw bytes. */
@@ -623,6 +625,11 @@ export type Player_Deserialize = {
 	clicktt?: boolean,
 	/**  A team in a team class; its players are its `team_member`s. */
 	team?: boolean,
+	/**  Registered late: every class adds its late registration fee. */
+	late?: boolean,
+	/**  Euros collected at the cash desk, and when (Unix seconds). */
+	paid_amount?: number | null,
+	paid_at?: number | null,
 };
 
 export type Player_Serialize = {
@@ -641,6 +648,11 @@ export type Player_Serialize = {
 	clicktt: boolean,
 	/**  A team in a team class; its players are its `team_member`s. */
 	team: boolean,
+	/**  Registered late: every class adds its late registration fee. */
+	late: boolean,
+	/**  Euros collected at the cash desk, and when (Unix seconds). */
+	paid_amount: number | null,
+	paid_at: number | null,
 };
 
 export type PrinterInfo = PrinterInfo_Serialize | PrinterInfo_Deserialize;

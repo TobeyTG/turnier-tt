@@ -10,9 +10,11 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as CashBookRouteImport } from './routes/cash-book'
 import { Route as DisplayRouteImport } from './routes/display'
 import { Route as PinsPrintRouteImport } from './routes/pins-print'
 import { Route as PrintPreviewRouteImport } from './routes/print-preview'
+import { Route as ReceiptRouteImport } from './routes/receipt'
 import { Route as SchedulePrintRouteImport } from './routes/schedule-print'
 import { Route as SheetsRouteImport } from './routes/sheets'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
@@ -42,6 +44,11 @@ const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CashBookRoute = CashBookRouteImport.update({
+  id: '/cash-book',
+  path: '/cash-book',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DisplayRoute = DisplayRouteImport.update({
   id: '/display',
   path: '/display',
@@ -55,6 +62,11 @@ const PinsPrintRoute = PinsPrintRouteImport.update({
 const PrintPreviewRoute = PrintPreviewRouteImport.update({
   id: '/print-preview',
   path: '/print-preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReceiptRoute = ReceiptRouteImport.update({
+  id: '/receipt',
+  path: '/receipt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SchedulePrintRoute = SchedulePrintRouteImport.update({
@@ -187,9 +199,11 @@ const AppDivisionsDivisionIdSettingsRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/cash-book': typeof CashBookRoute
   '/display': typeof DisplayRoute
   '/pins-print': typeof PinsPrintRoute
   '/print-preview': typeof PrintPreviewRoute
+  '/receipt': typeof ReceiptRoute
   '/schedule-print': typeof SchedulePrintRoute
   '/sheets': typeof SheetsRoute
   '/cash': typeof AppCashRoute
@@ -215,9 +229,11 @@ export interface FileRoutesByFullPath {
   '/divisions/$divisionId/': typeof AppDivisionsDivisionIdIndexRoute
 }
 export interface FileRoutesByTo {
+  '/cash-book': typeof CashBookRoute
   '/display': typeof DisplayRoute
   '/pins-print': typeof PinsPrintRoute
   '/print-preview': typeof PrintPreviewRoute
+  '/receipt': typeof ReceiptRoute
   '/schedule-print': typeof SchedulePrintRoute
   '/sheets': typeof SheetsRoute
   '/cash': typeof AppCashRoute
@@ -244,9 +260,11 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/cash-book': typeof CashBookRoute
   '/display': typeof DisplayRoute
   '/pins-print': typeof PinsPrintRoute
   '/print-preview': typeof PrintPreviewRoute
+  '/receipt': typeof ReceiptRoute
   '/schedule-print': typeof SchedulePrintRoute
   '/sheets': typeof SheetsRoute
   '/_app/cash': typeof AppCashRoute
@@ -276,9 +294,11 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/cash-book'
     | '/display'
     | '/pins-print'
     | '/print-preview'
+    | '/receipt'
     | '/schedule-print'
     | '/sheets'
     | '/cash'
@@ -304,9 +324,11 @@ export interface FileRouteTypes {
     | '/divisions/$divisionId/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/cash-book'
     | '/display'
     | '/pins-print'
     | '/print-preview'
+    | '/receipt'
     | '/schedule-print'
     | '/sheets'
     | '/cash'
@@ -332,9 +354,11 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/cash-book'
     | '/display'
     | '/pins-print'
     | '/print-preview'
+    | '/receipt'
     | '/schedule-print'
     | '/sheets'
     | '/_app/cash'
@@ -363,9 +387,11 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  CashBookRoute: typeof CashBookRoute
   DisplayRoute: typeof DisplayRoute
   PinsPrintRoute: typeof PinsPrintRoute
   PrintPreviewRoute: typeof PrintPreviewRoute
+  ReceiptRoute: typeof ReceiptRoute
   SchedulePrintRoute: typeof SchedulePrintRoute
   SheetsRoute: typeof SheetsRoute
   CertificatesDivisionIdRoute: typeof CertificatesDivisionIdRoute
@@ -380,6 +406,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cash-book': {
+      id: '/cash-book'
+      path: '/cash-book'
+      fullPath: '/cash-book'
+      preLoaderRoute: typeof CashBookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/display': {
@@ -401,6 +434,13 @@ declare module '@tanstack/react-router' {
       path: '/print-preview'
       fullPath: '/print-preview'
       preLoaderRoute: typeof PrintPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/receipt': {
+      id: '/receipt'
+      path: '/receipt'
+      fullPath: '/receipt'
+      preLoaderRoute: typeof ReceiptRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/schedule-print': {
@@ -644,9 +684,11 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  CashBookRoute: CashBookRoute,
   DisplayRoute: DisplayRoute,
   PinsPrintRoute: PinsPrintRoute,
   PrintPreviewRoute: PrintPreviewRoute,
+  ReceiptRoute: ReceiptRoute,
   SchedulePrintRoute: SchedulePrintRoute,
   SheetsRoute: SheetsRoute,
   CertificatesDivisionIdRoute: CertificatesDivisionIdRoute,

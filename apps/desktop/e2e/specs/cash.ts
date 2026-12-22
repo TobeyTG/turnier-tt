@@ -14,7 +14,9 @@ const expectCollected = (paid: string, total: string) =>
 
 describe("cash desk", () => {
   it("collects entry fees, also for a whole club, and cancels a payment", async () => {
-    const divisionId = await seedDivisionWithPlayers("Kasse", 3, { settings: { start_money: 8 } });
+    const divisionId = await seedDivisionWithPlayers("Kasse", 3, {
+      settings: { start_money: 8, late_registration_fee: 2 },
+    });
     await goTo("/cash");
     await expectCollected("0,00", "24,00");
 
@@ -29,7 +31,19 @@ describe("cash desk", () => {
     await expectCollected("16,00", "24,00");
 
     await choose($('[aria-label="Verein"]'), "Alle Vereine");
-    await $("//tr[contains(., 'Nr1, Spieler')]//button[.='Storno']").click();
+    await $("//tr[contains(., 'Nr1, Spieler')]//button[@aria-label='Zahlung']").click();
+    await $('[role="menuitem"]=Storno').click();
     await expectCollected("8,00", "24,00");
+  });
+
+  it("adds the late fee and collects what is still open", async () => {
+    await $("//tr[contains(., 'Nr1, Spieler')]//button[.='Kassieren']").click();
+    await expectCollected("16,00", "24,00");
+    await $('[aria-label="Nr1, Spieler nachgemeldet"]').click();
+    await expectCollected("16,00", "26,00");
+    await $("button=2,00\u00a0€ nachkassieren").click();
+    await expectCollected("18,00", "26,00");
+    const players = await invoke<{ last_name: string; paid_amount: number | null }[]>("get_players");
+    expect(players.find((p) => p.last_name === "Nr1")?.paid_amount).toBe(10);
   });
 });

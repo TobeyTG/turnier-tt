@@ -1,15 +1,18 @@
-import { useMutation, useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { MoreHorizontal } from "lucide-react";
 import { z } from "zod";
-import { commands, type Participant_Serialize as Participant } from "@/bindings";
+import { commands } from "@/bindings";
+import { MenuButton } from "@/components/ActionMenu";
 import { columnHelper } from "@/components/data-table/columns";
 import { DataTable } from "@/components/data-table/DataTable";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { OptionSelect } from "@/components/OptionSelect";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { type CashRow as Row, euro, useCashRows } from "@/features/cash/rows";
 import { divisionsQuery, participantsQuery, playersQuery } from "@/queries";
-import type { Player } from "@/types/db";
 import { playerName } from "@/utils/format";
 
 export const Route = createFileRoute("/_app/cash")({
@@ -25,11 +28,12 @@ export const Route = createFileRoute("/_app/cash")({
   component: CashPage,
 });
 
-const euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
-
-type Row = { player: Player; classes: string[]; due: number };
+const receipt = (ids: number[], title: string) =>
+  commands.createWindow(`/receipt?players=${ids.join(",")}`, `print-receipt-${ids[0]}`, title);
 
 const column = columnHelper<Row>();
+
+const sum = (list: Row[]) => list.reduce((total, r) => total + r.due, 0);
 
 function PayCell({ row }: { row: Row }) {
   const pay = useMutation({ mutationFn: (paid: boolean) => commands.setPaid([row.player.id], paid) });
@@ -41,18 +45,49 @@ function PayCell({ row }: { row: Row }) {
     );
   return (
     <span className="flex items-center justify-end gap-2">
-      <StatusBadge tone="primary">bezahlt</StatusBadge>
-      <Button variant="ghost" size="sm" disabled={pay.isPending} onClick={() => pay.mutate(false)}>
-        Storno
-      </Button>
+      {row.open > 0 ? (
+        <Button size="sm" disabled={pay.isPending} onClick={() => pay.mutate(true)}>
+          {euro.format(row.open)} nachkassieren
+        </Button>
+      ) : (
+        <StatusBadge tone="primary">bezahlt</StatusBadge>
+      )}
+      <MenuButton
+        label="Zahlung"
+        variant="ghost"
+        actions={[
+          { label: "Quittung drucken", onSelect: () => receipt([row.player.id], "Quittung") },
+          { label: "Storno", onSelect: () => pay.mutate(false), disabled: pay.isPending },
+        ]}
+      >
+        <MoreHorizontal />
+      </MenuButton>
     </span>
+  );
+}
+
+function LateCell({ row }: { row: Row }) {
+  const late = useMutation({ mutationFn: (value: boolean) => commands.setLate(row.player.id, value) });
+  return (
+    <Checkbox
+      aria-label={`${playerName(row.player)} nachgemeldet`}
+      checked={row.player.late}
+      disabled={late.isPending}
+      onCheckedChange={(checked) => late.mutate(checked === true)}
+    />
   );
 }
 
 const columns = [
   column.accessor((r) => playerName(r.player), { id: "name", header: "Name" }),
   column.accessor((r) => r.player.club ?? "", { id: "club", header: "Verein" }),
-  column.accessor((r) => r.classes.join(", "), { id: "classes", header: "Klassen" }),
+  column.accessor((r) => r.fees.map((f) => f.name).join(", "), { id: "classes", header: "Klassen" }),
+  column.display({
+    id: "late",
+    header: "Nachmeldung",
+    meta: { className: "w-28" },
+    cell: (info) => <LateCell row={info.row.original} />,
+  }),
   column.accessor("due", {
     header: "Betrag",
     meta: { className: "w-28 text-right tabular-nums" },
@@ -61,7 +96,7 @@ const columns = [
   column.display({
     id: "pay",
     header: "",
-    meta: { className: "w-48 text-right" },
+    meta: { className: "w-56 text-right" },
     cell: (info) => <PayCell row={info.row.original} />,
   }),
 ];
@@ -69,34 +104,30 @@ const columns = [
 function CashPage() {
   const { q, club } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  const { data: players } = useSuspenseQuery(playersQuery);
-  const { data: divisions } = useSuspenseQuery(divisionsQuery);
-  const registered = useSuspenseQueries({
-    queries: divisions.map((d) => ({
-      ...participantsQuery(d.id),
-      select: (participants: Participant[]) =>
-        new Set(participants.flatMap((p) => (p.partner ? [p.player.id, p.partner.id] : [p.player.id]))),
-    })),
-  }).map((query) => query.data);
+  const rows = useCashRows();
   const clubPays = useMutation({ mutationFn: (ids: number[]) => commands.setPaid(ids, true) });
 
-  const rows: Row[] = players.flatMap((player) => {
-    const classes = divisions.filter((_, index) => registered[index].has(player.id));
-    if (classes.length === 0) return [];
-    const due = classes.reduce((sum, d) => sum + (d.start_money ?? 0), 0);
-    return [{ player, classes: classes.map((d) => d.name), due }];
-  });
   const visible = club ? rows.filter((r) => r.player.club === club) : rows;
-  const unpaid = visible.filter((r) => !r.player.paid);
-  const sum = (list: Row[]) => list.reduce((total, r) => total + r.due, 0);
+  const unpaid = visible.filter((r) => r.open > 0);
+  const paidInClub = visible.filter((r) => r.player.paid);
+  const collected = rows.reduce((total, r) => total + (r.player.paid ? (r.player.paid_amount ?? r.due) : 0), 0);
   const clubs = [...new Set(rows.flatMap((r) => (r.player.club ? [r.player.club] : [])))].toSorted();
 
   return (
     <>
-      <PageHeader
-        title="Kasse"
-        description={`${euro.format(sum(rows.filter((r) => r.player.paid)))} von ${euro.format(sum(rows))} kassiert`}
-      />
+      <PageHeader title="Kasse" description={`${euro.format(collected)} von ${euro.format(sum(rows))} kassiert`}>
+        <MenuButton
+          label="Weitere Aktionen"
+          actions={[
+            {
+              label: "Kassenbuch drucken",
+              onSelect: () => commands.createWindow("/cash-book", "print-cash-book", "Kassenbuch"),
+            },
+          ]}
+        >
+          <MoreHorizontal />
+        </MenuButton>
+      </PageHeader>
       <DataTable
         id="cash"
         columns={columns}
@@ -117,13 +148,27 @@ function CashPage() {
               aria-label="Verein"
             />
             {club && (
-              <Button
-                variant="outline"
-                disabled={unpaid.length === 0 || clubPays.isPending}
-                onClick={() => clubPays.mutate(unpaid.map((r) => r.player.id))}
-              >
-                Verein zahlt alles ({euro.format(sum(unpaid))})
-              </Button>
+              <>
+                <Button
+                  variant="outline"
+                  disabled={unpaid.length === 0 || clubPays.isPending}
+                  onClick={() => clubPays.mutate(unpaid.map((r) => r.player.id))}
+                >
+                  Verein zahlt alles ({euro.format(unpaid.reduce((total, r) => total + r.open, 0))})
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={paidInClub.length === 0}
+                  onClick={() =>
+                    receipt(
+                      paidInClub.map((r) => r.player.id),
+                      `Sammelquittung ${club}`,
+                    )
+                  }
+                >
+                  Sammelquittung
+                </Button>
+              </>
             )}
           </div>
         }
