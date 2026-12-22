@@ -2,13 +2,13 @@ import { useState } from "react";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { toast } from "sonner";
-import { commands, type Team_Serialize as Team } from "@/bindings";
+import { type Balance, commands, type Team_Serialize as Team } from "@/bindings";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { individualPlayersQuery, teamsQuery } from "@/queries";
+import { individualPlayersQuery, teamBalancesQuery, teamsQuery } from "@/queries";
 import type { Player } from "@/types/db";
 import { playerName } from "@/utils/format";
 
@@ -41,6 +41,7 @@ export function TeamSheet({
 function TeamForm({ divisionId, team, onDone }: { divisionId: number; team?: Team; onDone: () => void }) {
   const { data: players } = useSuspenseQuery(individualPlayersQuery);
   const { data: teams } = useSuspenseQuery(teamsQuery(divisionId));
+  const { data: balances } = useSuspenseQuery(teamBalancesQuery(divisionId));
   const [name, setName] = useState(team?.team.last_name ?? "");
   const [club, setClub] = useState(team?.team.club ?? "");
   const [members, setMembers] = useState<Player[]>(team?.members ?? []);
@@ -111,7 +112,8 @@ function TeamForm({ divisionId, team, onDone }: { divisionId: number; team?: Tea
               <li key={player.id} className="flex items-center gap-2 px-3 py-1.5 text-sm">
                 <span className="w-5 text-muted-foreground tabular-nums">{index + 1}</span>
                 <span className="flex-1">{playerName(player)}</span>
-                <span className="text-muted-foreground tabular-nums">{player.ttr}</span>
+                <Bilanz balance={balances.find((b) => b.player_id === player.id)} />
+                <span className="w-10 text-right text-muted-foreground tabular-nums">{player.ttr}</span>
                 <Button
                   variant="ghost"
                   size="icon-xs"
@@ -181,5 +183,15 @@ function TeamForm({ divisionId, team, onDone }: { divisionId: number; team?: Tea
         )}
       </SheetFooter>
     </>
+  );
+}
+
+function Bilanz({ balance }: { balance?: Balance }) {
+  if (!balance) return null;
+  return (
+    <span className="text-xs text-muted-foreground tabular-nums" title="Bilanz: Einzel, Doppel">
+      {balance.singles_won}:{balance.singles_lost}
+      {balance.doubles_won + balance.doubles_lost > 0 && ` · D ${balance.doubles_won}:${balance.doubles_lost}`}
+    </span>
   );
 }

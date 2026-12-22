@@ -27,6 +27,8 @@ export const commands = {
 	setTeamLineup: (matchId: number, side: number, lineup: Lineup, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_team_lineup", { matchId, side, lineup }, options),
 	enterTeamGame: (matchId: number, number: number, input: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("enter_team_game", { matchId, number, input }, options),
 	clearTeamGame: (matchId: number, number: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("clear_team_game", { matchId, number }, options),
+	/** Every player's singles and doubles for their team in the class. */
+	getTeamBalances: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Balance[]>("get_team_balances", { divisionId }, options),
 	/** Players who are not in the Spielklasse yet, with the reason if they may not join. */
 	getCandidates: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Candidate_Serialize[]>("get_candidates", { divisionId }, options),
 	enrollPlayers: (divisionId: number, playerIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<number>("enroll_players", { divisionId, playerIds }, options),
@@ -154,6 +156,15 @@ export const tauriEvents = {
 
 /* Types */
 export type AppError = { kind: "NotFound"; message: string } | { kind: "Database"; message: string } | { kind: "Print"; message: string } | { kind: "Invalid"; message: string };
+
+/**  A player's games for their team in a class (the Bilanz). */
+export type Balance = {
+	player_id: number,
+	singles_won: number,
+	singles_lost: number,
+	doubles_won: number,
+	doubles_lost: number,
+};
 
 /**  A player not yet in a Spielklasse; `reason` says why they may not join, if they may not. */
 export type Candidate = Candidate_Serialize | Candidate_Deserialize;

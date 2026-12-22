@@ -514,6 +514,7 @@ async fn dispatch(app: &AppHandle, name: &str, args: Value) -> AppResult<Value> 
         team::set_team_lineup(match_id: i32, side: i32, lineup: service::team::Lineup);
         team::enter_team_game(match_id: i32, number: i32, input: String);
         team::clear_team_game(match_id: i32, number: i32);
+        team::get_team_balances(division_id: i32);
         player::get_candidates(division_id: i32);
         player::enroll_players(division_id: i32, player_ids: Vec<i32>);
         player::assign_start_numbers();

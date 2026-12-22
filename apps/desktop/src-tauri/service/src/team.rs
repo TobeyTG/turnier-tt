@@ -48,6 +48,16 @@ pub struct TeamMatch {
     pub done: bool,
 }
 
+/// A player's games for their team in a class (the Bilanz).
+#[derive(Debug, Default, Clone, Copy, Serialize, specta::Type)]
+pub struct Balance {
+    pub player_id: i32,
+    pub singles_won: u32,
+    pub singles_lost: u32,
+    pub doubles_won: u32,
+    pub doubles_lost: u32,
+}
+
 #[derive(Debug, Deserialize, specta::Type)]
 pub struct Lineup {
     pub singles: Vec<i32>,
@@ -400,6 +410,38 @@ impl TeamService {
         settle(&txn, match_id).await?;
         txn.commit().await?;
         Ok(())
+    }
+
+    pub async fn balances(db: &DatabaseConnection, division_id: i32) -> Result<Vec<Balance>, DbErr> {
+        let matches = r#match::Entity::find()
+            .filter(r#match::Column::DivisionId.eq(division_id))
+            .filter(r#match::Column::Player1.is_not_null())
+            .filter(r#match::Column::Player2.is_not_null())
+            .all(db)
+            .await?;
+        let mut by_player: HashMap<i32, Balance> = HashMap::new();
+        for m in matches {
+            for game in Self::team_match(db, m.id).await?.games {
+                let Some(winner) = game.winner else { continue };
+                let double = matches!(game.slot, Slot::Double { .. });
+                for (players, side) in [(&game.home, Side::Player1), (&game.away, Side::Player2)] {
+                    for player in players {
+                        let b = by_player.entry(player.id).or_insert(Balance {
+                            player_id: player.id,
+                            ..Balance::default()
+                        });
+                        let won = winner == side;
+                        match (double, won) {
+                            (false, true) => b.singles_won += 1,
+                            (false, false) => b.singles_lost += 1,
+                            (true, true) => b.doubles_won += 1,
+                            (true, false) => b.doubles_lost += 1,
+                        }
+                    }
+                }
+            }
+        }
+        Ok(by_player.into_values().collect())
     }
 
     /// Takes back a game result while the team match is still open.

@@ -45,6 +45,12 @@ export const teamsQuery = (divisionId: number) =>
     queryFn: () => commands.getTeams(divisionId),
   });
 
+export const teamBalancesQuery = (divisionId: number) =>
+  queryOptions({
+    queryKey: ["divisions", divisionId, "balances"],
+    queryFn: () => commands.getTeamBalances(divisionId),
+  });
+
 export const teamMatchQuery = (matchId: number) =>
   queryOptions({
     queryKey: ["team-match", matchId],

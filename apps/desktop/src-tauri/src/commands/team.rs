@@ -1,6 +1,6 @@
 use crate::app_state::AppState;
 use crate::error::AppResult;
-use service::team::{Lineup, Team, TeamMatch, TeamService};
+use service::team::{Balance, Lineup, Team, TeamMatch, TeamService};
 use tauri::State;
 
 #[tauri::command]
@@ -62,4 +62,10 @@ pub async fn clear_team_game(
     TeamService::clear_game(&state.db, match_id, number).await?;
     state.changed();
     Ok(())
+}
+
+/// Every player's singles and doubles for their team in the class.
+#[tauri::command]
+pub async fn get_team_balances(state: State<'_, AppState>, division_id: i32) -> AppResult<Vec<Balance>> {
+    Ok(TeamService::balances(&state.db, division_id).await?)
 }

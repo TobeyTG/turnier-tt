@@ -32,6 +32,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             team::set_team_lineup,
             team::enter_team_game,
             team::clear_team_game,
+            team::get_team_balances,
             player::get_candidates,
             player::enroll_players,
             player::assign_start_numbers,
