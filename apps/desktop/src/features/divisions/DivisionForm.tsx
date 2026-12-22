@@ -9,10 +9,12 @@ import { divisionSchema, type DivisionFormValues } from "./schema";
 interface DivisionFormProps {
   defaultValues: DivisionFormValues;
   submitLabel: string;
+  /** An Endrunde or Trostrunde: paid with its Vorrunde, so no fees of its own. */
+  followUp?: boolean;
   onSubmit: (values: DivisionFormValues) => Promise<unknown>;
 }
 
-export function DivisionForm({ defaultValues, submitLabel, onSubmit }: DivisionFormProps) {
+export function DivisionForm({ defaultValues, submitLabel, followUp, onSubmit }: DivisionFormProps) {
   const {
     register,
     control,
@@ -54,20 +56,24 @@ export function DivisionForm({ defaultValues, submitLabel, onSubmit }: DivisionF
           />
           <InputField label="TTR von" type="number" error={errors.ttr_from} {...register("ttr_from", number)} />
           <InputField label="TTR bis" type="number" error={errors.ttr_until} {...register("ttr_until", number)} />
-          <InputField
-            label="Startgeld (€)"
-            type="number"
-            step="0.5"
-            error={errors.start_money}
-            {...register("start_money", number)}
-          />
-          <InputField
-            label="Nachmeldegebühr (€)"
-            type="number"
-            step="0.5"
-            error={errors.late_registration_fee}
-            {...register("late_registration_fee", number)}
-          />
+          {!followUp && (
+            <>
+              <InputField
+                label="Startgeld (€)"
+                type="number"
+                step="0.5"
+                error={errors.start_money}
+                {...register("start_money", number)}
+              />
+              <InputField
+                label="Nachmeldegebühr (€)"
+                type="number"
+                step="0.5"
+                error={errors.late_registration_fee}
+                {...register("late_registration_fee", number)}
+              />
+            </>
+          )}
         </FieldGroup>
       </FieldSet>
       <FieldSet>

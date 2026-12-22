@@ -37,6 +37,7 @@ function DivisionSettings() {
       <DivisionForm
         key={division.id}
         defaultValues={formValuesOf(division)}
+        followUp={division.carry_over_from != null}
         submitLabel="Änderungen speichern"
         onSubmit={async (values) => {
           const switches = values.system !== division.system;
