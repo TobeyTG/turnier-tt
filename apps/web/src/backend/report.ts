@@ -22,11 +22,26 @@ const WINDOW = 10 * 60_000;
 // of 900 000 at 50 tries per 10 minutes still takes months.
 const MAX_FAILURES = 50;
 
-async function blocked() {
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
-  const recent = (failures.get(ip) ?? []).filter((at) => at > Date.now() - WINDOW);
-  failures.set(ip, recent);
-  return { blocked: recent.length >= MAX_FAILURES, fail: () => recent.push(Date.now()) };
+// Even spread over many addresses, guessing stops after this many misses per tournament.
+const MAX_TOURNAMENT_FAILURES = 500;
+
+function recent(key: string) {
+  const list = (failures.get(key) ?? []).filter((at) => at > Date.now() - WINDOW);
+  if (list.length) failures.set(key, list);
+  else failures.delete(key);
+  return list;
+}
+
+async function blocked(tournamentId: string) {
+  // The last entry is the one our own proxy appended; earlier ones are whatever the client sent.
+  const ip = (await headers()).get("x-forwarded-for")?.split(",").at(-1)?.trim() || "local";
+  const keys = [`ip:${ip}`, `t:${tournamentId}`];
+  return {
+    blocked: recent(keys[0]).length >= MAX_FAILURES || recent(keys[1]).length >= MAX_TOURNAMENT_FAILURES,
+    fail: () => {
+      for (const key of keys) failures.set(key, [...recent(key), Date.now()]);
+    },
+  };
 }
 
 export type MatchView = {
@@ -45,7 +60,7 @@ type Lookup = { error: string } | { you: string; match: MatchView | null };
 const fullName = (p?: { first_name: string; last_name: string }) => (p ? `${p.first_name} ${p.last_name}` : "offen");
 
 async function lookup(tournamentId: string, pin: string): Promise<Lookup> {
-  const limit = await blocked();
+  const limit = await blocked(tournamentId);
   if (limit.blocked) return { error: "Zu viele falsche PINs. Versuch es in ein paar Minuten noch einmal." };
   const [tournament] = await db.select().from(tournamentTable).where(eq(tournamentTable.uuid, tournamentId));
   if (!tournament?.self_scoring) return { error: "Bei diesem Turnier meldet der Turniertisch die Ergebnisse." };
