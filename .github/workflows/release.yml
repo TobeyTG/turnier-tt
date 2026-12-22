@@ -1,3 +1,9 @@
+# One pipeline per `v*.*.*` tag (made by scripts/release.sh):
+#   notes    draft GitHub release, its text the tag's section of CHANGELOG.md
+#   desktop  installers for Windows, macOS and Linux, attached to the draft
+#   docker   site and migrate images on ghcr.io, with SBOM and provenance
+#   publish  SHA256SUMS.txt, provenance for every file, checksums and digests in the notes, publish
+# Nothing is public until every part worked.
 name: Release
 
 on:
@@ -5,37 +11,236 @@ on:
     tags:
       - "v*.*.*"
 
+concurrency:
+  group: release-${{ github.ref }}
+
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  changelog:
+  notes:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      release-id: ${{ steps.draft.outputs.id }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
-      - name: Generate changelog from Conventional Commits
-        id: changelog
-        uses: requarks/changelog-action@v1
-        with:
-          token: ${{ github.token }}
-          tag: ${{ github.ref_name }}
-          excludeTypes: build,ci,style,chore,other
+      - name: Check the version
+        run: |
+          version=$(jq -r .version package.json)
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "package.json has $version, the tag is $GITHUB_REF_NAME: tag with scripts/release.sh"; exit 1; }
 
-      - name: Commit updated changelog
-        uses: stefanzweifel/git-auto-commit-action@v7
-        with:
-          branch: main
-          commit_message: "docs: update CHANGELOG.md for ${{ github.ref_name }}"
-          file_pattern: CHANGELOG.md
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v tag="## [$GITHUB_REF_NAME]" 'index($0, tag) == 1 { on = 1; next } /^## \[/ { on = 0 } on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md has no section for $GITHUB_REF_NAME: tag with scripts/release.sh"; exit 1; }
 
-      - name: Create GitHub release
-        uses: ncipollo/release-action@v1
+      - name: Create the draft release
+        id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=$([[ $GITHUB_REF_NAME == *-* ]] && echo true || echo false)
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" \
+            -f tag_name="$GITHUB_REF_NAME" -f name="$GITHUB_REF_NAME" \
+            -F draft=true -F prerelease="$prerelease" -f body="$(cat notes.md)" --jq .id)
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+  desktop:
+    needs: notes
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            args: --target aarch64-apple-darwin
+          - platform: macos-latest
+            args: --target x86_64-apple-darwin
+          - platform: ubuntu-24.04
+            args: ""
+          - platform: windows-latest
+            args: ""
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Tauri Linux dependencies
+        if: startsWith(matrix.platform, 'ubuntu')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      - uses: oven-sh/setup-bun@v2
         with:
-          allowUpdates: true
-          tag: ${{ github.ref_name }}
-          name: ${{ github.ref_name }}
-          body: ${{ steps.changelog.outputs.changes }}
-          token: ${{ github.token }}
+          bun-version-file: package.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+
+      - run: bun install --frozen-lockfile
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Compiled into the app (option_env!), installers carry no .env file.
+          LIVE_SYNC_URL: ${{ vars.LIVE_SYNC_URL }}
+          LIVE_DELETE_URL: ${{ vars.LIVE_DELETE_URL }}
+        with:
+          projectPath: apps/desktop
+          releaseId: ${{ needs.notes.outputs.release-id }}
+          args: ${{ matrix.args }}
+          tauriScript: bunx tauri
+
+  docker:
+    needs: notes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    outputs:
+      web: ${{ steps.web.outputs.digest }}
+      migrate: ${{ steps.migrate.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/metadata-action@v6
+        id: meta-web
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/turnier-tt-web
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ !contains(github.ref_name, '-') }}
+      - uses: docker/build-push-action@v6
+        id: web
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          target: release
+          push: true
+          provenance: mode=max
+          sbom: true
+          tags: ${{ steps.meta-web.outputs.tags }}
+          labels: ${{ steps.meta-web.outputs.labels }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+
+      - uses: docker/metadata-action@v6
+        id: meta-migrate
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/turnier-tt-web-migrate
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+      - uses: docker/build-push-action@v6
+        id: migrate
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          target: migrate
+          push: true
+          provenance: mode=max
+          sbom: true
+          tags: ${{ steps.meta-migrate.outputs.tags }}
+          labels: ${{ steps.meta-migrate.outputs.labels }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=migrate,mode=max
+
+      - name: Lower-case image names
+        id: names
+        run: echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+      - uses: actions/attest-build-provenance@v3
+        with:
+          subject-name: ghcr.io/${{ steps.names.outputs.owner }}/turnier-tt-web
+          subject-digest: ${{ steps.web.outputs.digest }}
+          push-to-registry: true
+      - uses: actions/attest-build-provenance@v3
+        with:
+          subject-name: ghcr.io/${{ steps.names.outputs.owner }}/turnier-tt-web-migrate
+          subject-digest: ${{ steps.migrate.outputs.digest }}
+          push-to-registry: true
+
+  publish:
+    needs: [notes, desktop, docker]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE: ${{ needs.notes.outputs.release-id }}
+    steps:
+      - name: Download the installers
+        run: |
+          mkdir dist
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE/assets" --paginate \
+            --jq '.[] | [.id, .name] | @tsv' |
+          while IFS=$'\t' read -r id name; do
+            gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "dist/$name"
+          done
+          ls -l dist
+
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum -- * > ../SHA256SUMS.txt && cat ../SHA256SUMS.txt
+
+      - uses: actions/attest-build-provenance@v3
+        with:
+          subject-checksums: SHA256SUMS.txt
+      - uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: SHA256SUMS.txt
+
+      - name: Attach the checksums, complete the notes and publish
+        env:
+          WEB: ${{ needs.docker.outputs.web }}
+          MIGRATE: ${{ needs.docker.outputs.migrate }}
+        run: |
+          owner=${GITHUB_REPOSITORY_OWNER,,}
+          version=${GITHUB_REF_NAME#v}
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE" --jq .body > notes.md
+          {
+            echo
+            echo "### :package: Downloads"
+            echo
+            echo "| File | SHA-256 |"
+            echo "| --- | --- |"
+            while read -r sum name; do echo "| \`$name\` | \`$sum\` |"; done < SHA256SUMS.txt
+            echo
+            echo "### :whale: Container images"
+            echo
+            echo '```'
+            echo "ghcr.io/$owner/turnier-tt-web:$version@$WEB"
+            echo "ghcr.io/$owner/turnier-tt-web-migrate:$version@$MIGRATE"
+            echo '```'
+            echo
+            echo "### :lock: Verify"
+            echo
+            echo '```sh'
+            echo 'sha256sum --check --ignore-missing SHA256SUMS.txt'
+            echo "gh attestation verify <file> --repo $GITHUB_REPOSITORY"
+            echo "gh attestation verify oci://ghcr.io/$owner/turnier-tt-web:$version --repo $GITHUB_REPOSITORY"
+            echo '```'
+            echo
+            echo "Deploying Live: [deploy/README.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/deploy/README.md)"
+          } >> notes.md
+          gh release upload "$GITHUB_REF_NAME" SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE" -F draft=false -f body="$(cat notes.md)" > /dev/null
