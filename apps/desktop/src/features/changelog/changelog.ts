@@ -7,6 +7,8 @@ export interface Release {
 }
 
 const titles: Record<string, string> = {
+  "Upgrade Notes": "Vor dem Update",
+  "Breaking Changes": "Wichtige Änderungen",
   "New Features": "Neu",
   "Bug Fixes": "Fehlerbehebungen",
   Refactors: "Überarbeitet",

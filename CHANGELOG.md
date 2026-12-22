@@ -4,8 +4,10 @@ All notable changes to this project are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-Entries are generated from [Conventional Commits](https://www.conventionalcommits.org/)
-by `.github/workflows/release.yml` on each `v*.*.*` tag push.
+Entries are generated from [Conventional Commits](https://www.conventionalcommits.org/) by
+`scripts/release.sh` before tagging, so every release carries its own entry (also shown in the app
+and on the website). "Upgrade Notes" come from `docs/next-release.md`. Each GitHub release adds
+SHA-256 checksums and build provenance for every download.
 
 Versions up to v0.0.6 were released as `app-v*` tags of the desktop app alone, before the live
 site ([turnier-tt-live](https://github.com/TobeyTG/turnier-tt-live)) moved into this repository.
