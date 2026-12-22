@@ -109,7 +109,7 @@ More detail on MKTT functions will be added as it comes in.
 | Print score sheets in advance: per group, per round, all unprinted (KO)       | ✅         | "Zettel" per Spielklasse: not printed yet or all, narrowed to one group or round                       |
 | Mark printed sheets, reprint from context menu                                | ✅         | Printing marks them; tables reprint from their menu                                                    |
 | Group table printout (portrait ≤ 9 players, landscape ≥ 10), group match plan | ✅         | "Drucken" per Spielklasse: tables with match plan and results; landscape page for groups of 10 or more |
-| KO bracket printout                                                           | 🟡         | On the same print page; very large brackets may not fit one sheet                                      |
+| KO bracket printout                                                           | ✅         | Own landscape page; brackets of 32 and more are shrunk to fit                                          |
 | Participant list, placement list                                              | ✅         | Per Spielklasse on the print page; places 1–4 also on the KO tab                                       |
 | Certificates for decided places, 2 per doubles pair, custom layout            | ✅         | "Urkunden" per Spielklasse up to place 1–8, one per player; heading, pre-printed paper, top margin     |
 | Print everything as PDF                                                       | ✅         | Print pages go through the system print dialog, which saves PDF too                                    |
@@ -117,13 +117,13 @@ More detail on MKTT functions will be added as it comes in.
 
 ## Display and multiple devices
 
-| MKTT                                                                                       | Turnier-TT | Notes                                                                       |
-| ------------------------------------------------------------------------------------------ | ---------- | --------------------------------------------------------------------------- |
-| Display mode on extra monitors, any number, rotating, configurable interval (default 20 s) | ✅         | Settings → Zweiter Bildschirm opens as many as needed                       |
-| Choose classes per display, Vorrunde/Endrunde, "next matches" under groups                 | ✅         | Classes per display (an Endrunde is a class of its own); next 4 matches     |
-| Display table occupancy, registered players                                                | ✅         | Optional "Tische" slide; classes not drawn yet show their entry list        |
-| Smartphone view in the local network                                                       | ➖         | Turnier-TT Live website instead                                             |
-| Several organiser PCs on one MySQL database, manual "reload"                               | ➖         | Not copied; if needed, done without a database server and with live updates |
+| MKTT                                                                                       | Turnier-TT | Notes                                                                               |
+| ------------------------------------------------------------------------------------------ | ---------- | ----------------------------------------------------------------------------------- |
+| Display mode on extra monitors, any number, rotating, configurable interval (default 20 s) | ✅         | Settings → Zweiter Bildschirm opens as many as needed                               |
+| Choose classes per display, Vorrunde/Endrunde, "next matches" under groups                 | ✅         | Classes per display (an Endrunde is a class of its own); next 4 matches             |
+| Display table occupancy, registered players                                                | ✅         | Optional "Tische" slide; classes not drawn yet show their entry list                |
+| Smartphone view in the local network                                                       | ➖         | Turnier-TT Live website instead                                                     |
+| Several organiser PCs on one MySQL database, manual "reload"                               | ✅         | Network mode: other computers connect to the host, no database server, live updates |
 
 ## Schedule, statistics, data
 
