@@ -1,6 +1,6 @@
 import type { MatchDetails } from "@/types/db";
 import { entryMeta, playerName } from "@/utils/format";
-import { placements } from "./placements";
+import { placements } from "./places";
 
 export function Placements({ ko }: { ko: MatchDetails[] }) {
   const ranked = placements(ko);

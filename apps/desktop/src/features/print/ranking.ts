@@ -1,5 +1,5 @@
 import { useQuery, useSuspenseQueries } from "@tanstack/react-query";
-import { placements } from "@/features/ko/placements";
+import { placements } from "@/features/ko/places";
 import { cupQuery, divisionMatchesQuery, divisionQuery, groupsQuery, koMatchesQuery, standingsQuery } from "@/queries";
 
 export type Named = { first_name: string; last_name: string; club: string | null };
