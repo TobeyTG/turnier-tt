@@ -42,10 +42,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          prerelease=$([[ $GITHUB_REF_NAME == *-* ]] && echo true || echo false)
-          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" \
-            -f tag_name="$GITHUB_REF_NAME" -f name="$GITHUB_REF_NAME" \
-            -F draft=true -F prerelease="$prerelease" -f body="$(cat notes.md)" --jq .id)
+          # A re-run continues the draft of the failed run, so there is only ever one per tag.
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select(.draft and .tag_name == \"$GITHUB_REF_NAME\") | .id" | head -n1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -f body="$(cat notes.md)" > /dev/null
+          else
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases" \
+              -f tag_name="$GITHUB_REF_NAME" -f name="$GITHUB_REF_NAME" \
+              -F draft=true -f body="$(cat notes.md)" --jq .id)
+          fi
           echo "id=$id" >> "$GITHUB_OUTPUT"
 
   desktop:
@@ -127,7 +133,7 @@ jobs:
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable=${{ !contains(github.ref_name, '-') }}
+            type=raw,value=latest
       - uses: docker/build-push-action@v6
         id: web
         with:
@@ -160,7 +166,9 @@ jobs:
           sbom: true
           tags: ${{ steps.meta-migrate.outputs.tags }}
           labels: ${{ steps.meta-migrate.outputs.labels }}
-          cache-from: type=gha,scope=web
+          cache-from: |
+            type=gha,scope=migrate
+            type=gha,scope=web
           cache-to: type=gha,scope=migrate,mode=max
 
       - name: Lower-case image names
@@ -194,6 +202,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE/assets" --paginate \
             --jq '.[] | [.id, .name] | @tsv' |
           while IFS=$'\t' read -r id name; do
+            [ "$name" = SHA256SUMS.txt ] && continue # left by an earlier, failed run
             gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "dist/$name"
           done
           ls -l dist
