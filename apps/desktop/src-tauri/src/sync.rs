@@ -88,13 +88,17 @@ pub fn spawn_sync_worker(state: &AppState) {
                 continue;
             }
 
+            let mut failed = false;
             for event in &events {
+                // Stop at the first failure: a later success would move the consumer past it.
                 if let Err(err) = send_event_data(&db, &client, event).await {
-                    eprintln!("Error sending event: {:?}", err);
+                    eprintln!("Error sending event {}: {:?}", event.id, err);
+                    failed = true;
+                    break;
                 }
             }
 
-            if events.len() < limit {
+            if failed || events.len() < limit {
                 time::sleep(Duration::from_secs(1)).await;
             }
         }
@@ -147,18 +151,22 @@ async fn take_over_reports(db: &DatabaseConnection, client: &Client) -> Result<u
         .json()
         .await?;
     let mut entered = 0;
+    let mut done = Vec::new();
     for report in &reports {
         match service::ResultService::enter_open_result(db, report.match_id, &report.result).await {
-            Ok(true) => entered += 1,
-            Ok(false) => {}
+            Ok(taken) => {
+                entered += usize::from(taken);
+                done.push(report.match_id);
+            }
+            // Stays on Live, so it is tried again and the players still see it as reported.
             Err(err) => eprintln!(
                 "Reported result for match {} not taken: {err}",
                 report.match_id
             ),
         }
     }
-    if !reports.is_empty() {
-        let match_ids: Vec<i32> = reports.iter().map(|r| r.match_id).collect();
+    if !done.is_empty() {
+        let match_ids = done;
         client
             .delete(&url)
             .bearer_auth(&token)
@@ -193,12 +201,8 @@ pub async fn send_event_data(
         .send()
         .await?;
 
-    if res.status().is_success() {
-        EventConsumerService::create_or_update_event_consumer(db, Some(event.id)).await?;
-    } else {
-        println!("Failed to send event data: {:?}", res.status());
-    }
-
+    res.error_for_status()?;
+    EventConsumerService::create_or_update_event_consumer(db, Some(event.id)).await?;
     Ok(())
 }
 
