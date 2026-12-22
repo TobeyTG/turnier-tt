@@ -14,6 +14,16 @@ import {
 import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
 const db = drizzle(process.env.DATABASE_URL!);
 
+// What the public pages may see of a player: no birth year, no gender.
+const publicPlayer = {
+  id: playerTable.id,
+  first_name: playerTable.first_name,
+  last_name: playerTable.last_name,
+  club: playerTable.club,
+  ttr: playerTable.ttr,
+  tournament_id: playerTable.tournament_id,
+};
+
 export async function fetchDivisions(tournament_id: string) {
   const divisions = await db.select().from(divisionTable).where(eq(divisionTable.tournament_id, tournament_id));
   return divisions;
@@ -36,7 +46,7 @@ export async function getTournament(id: string) {
 
 export async function getAllPlayersFromDivision(division_id: string) {
   const players = await db
-    .select()
+    .select({ player: publicPlayer, player_division: playerDivisionTable })
     .from(playerTable)
     .leftJoin(playerDivisionTable, eq(playerDivisionTable.player_id, playerTable.id))
     .where(and(eq(playerDivisionTable.division_id, division_id)));
@@ -51,7 +61,7 @@ export async function getPlayerDivision() {
 
 export async function getPlayersByGroup(group_id: string) {
   const players = await db
-    .select()
+    .select({ player: publicPlayer, group_player: groupPlayerTable })
     .from(playerTable)
     .leftJoin(groupPlayerTable, eq(groupPlayerTable.player_id, playerTable.id))
     .where(and(eq(groupPlayerTable.group_id, group_id)));
@@ -84,7 +94,7 @@ export async function getGroupsWithDataByDivisionId(division_id: string) {
 
 export async function getPlayersByGroupId(group_id: string) {
   const players = await db
-    .select()
+    .select({ player: publicPlayer, group_player: groupPlayerTable })
     .from(playerTable)
     .leftJoin(groupPlayerTable, eq(groupPlayerTable.player_id, playerTable.id))
     .where(and(eq(groupPlayerTable.group_id, group_id)));
@@ -113,8 +123,8 @@ export async function getMatchesByGroup(group_id: string) {
     matches.map(async (match) => {
       const [sets, player1, player2, games] = await Promise.all([
         db.select().from(matchSetTable).where(eq(matchSetTable.match_id, match.id)),
-        db.select().from(playerTable).where(eq(playerTable.id, match.player1!)),
-        db.select().from(playerTable).where(eq(playerTable.id, match.player2!)),
+        db.select(publicPlayer).from(playerTable).where(eq(playerTable.id, match.player1!)),
+        db.select(publicPlayer).from(playerTable).where(eq(playerTable.id, match.player2!)),
         db.select().from(teamGameTable).where(eq(teamGameTable.match_id, match.id)).orderBy(teamGameTable.number),
       ]);
 
@@ -141,8 +151,8 @@ export async function getKoMatchesByDivisionID(division_id: string) {
     matches.map(async (match) => {
       const [sets, player1, player2, games] = await Promise.all([
         db.select().from(matchSetTable).where(eq(matchSetTable.match_id, match.id)),
-        db.select().from(playerTable).where(eq(playerTable.id, match.player1!)),
-        db.select().from(playerTable).where(eq(playerTable.id, match.player2!)),
+        db.select(publicPlayer).from(playerTable).where(eq(playerTable.id, match.player1!)),
+        db.select(publicPlayer).from(playerTable).where(eq(playerTable.id, match.player2!)),
         db.select().from(teamGameTable).where(eq(teamGameTable.match_id, match.id)).orderBy(teamGameTable.number),
       ]);
 
@@ -169,7 +179,7 @@ export async function getRunningMatches(tournament_id: string) {
       and(eq(divisionTable.tournament_id, tournament_id), eq(matchTable.done, false), isNotNull(matchTable.table_name)),
     );
   const ids = rows.flatMap(({ match }) => [match.player1, match.player2]).filter((id): id is string => !!id);
-  const players = ids.length ? await db.select().from(playerTable).where(inArray(playerTable.id, ids)) : [];
+  const players = ids.length ? await db.select(publicPlayer).from(playerTable).where(inArray(playerTable.id, ids)) : [];
   const byId = new Map(players.map((player) => [player.id, player]));
   return rows
     .map(({ match, division }) => ({
@@ -182,12 +192,12 @@ export async function getRunningMatches(tournament_id: string) {
 }
 
 export async function getTournamentPlayers(tournament_id: string) {
-  return db.select().from(playerTable).where(eq(playerTable.tournament_id, tournament_id));
+  return db.select(publicPlayer).from(playerTable).where(eq(playerTable.tournament_id, tournament_id));
 }
 
 /** Every match of one player in the tournament, as a partner too, in the order they come. */
 export async function getPlayerMatches(tournament_id: string, player_id: string) {
-  const [player] = await db.select().from(playerTable).where(eq(playerTable.id, player_id));
+  const [player] = await db.select(publicPlayer).from(playerTable).where(eq(playerTable.id, player_id));
   if (!player || player.tournament_id !== tournament_id) return undefined;
   const entries = await db
     .select()
@@ -215,11 +225,11 @@ export async function getPlayerMatches(tournament_id: string, player_id: string)
       const [sets, player1, player2, games] = await Promise.all([
         db.select().from(matchSetTable).where(eq(matchSetTable.match_id, match.id)),
         db
-          .select()
+          .select(publicPlayer)
           .from(playerTable)
           .where(eq(playerTable.id, match.player1 ?? "")),
         db
-          .select()
+          .select(publicPlayer)
           .from(playerTable)
           .where(eq(playerTable.id, match.player2 ?? "")),
         db.select().from(teamGameTable).where(eq(teamGameTable.match_id, match.id)).orderBy(teamGameTable.number),
