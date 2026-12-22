@@ -116,6 +116,10 @@ function PlayersPage() {
           label="Weitere Aktionen"
           actions={[
             { label: "Startnummern vergeben", onSelect: () => numberStarts.mutate(), disabled: numberStarts.isPending },
+            tournament.sync_data && {
+              label: "Aushang Live mit QR-Code",
+              onSelect: () => commands.createWindow("/live-poster", "print-live", "Aushang Live"),
+            },
             tournament.self_scoring && {
               label: "PIN-Zettel drucken",
               onSelect: () => commands.createWindow("/pins-print", "print-pins", "PIN-Zettel"),

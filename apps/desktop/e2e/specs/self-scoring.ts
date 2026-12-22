@@ -59,7 +59,14 @@ describe("self-scoring", () => {
     await goTo("/players");
     await $('button[aria-label="Weitere Aktionen"]').click();
     await expect($("div=PIN-Zettel drucken")).toBeDisplayed();
+    await expect($("div=Aushang Live mit QR-Code")).toBeDisplayed();
     await goTo(`/players?player=${player.id}`);
     await expect($(`span=${player.pin}`)).toBeDisplayed();
+  });
+
+  it("prints a notice with the code of the tournament page", async () => {
+    await goTo("/live-poster");
+    await expect($('[aria-label="QR-Code"] svg')).toBeExisting();
+    await expect($("p*=/tournament/")).not.toHaveText(expect.stringContaining("melden"));
   });
 });

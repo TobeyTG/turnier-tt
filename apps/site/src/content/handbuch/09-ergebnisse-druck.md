@@ -57,7 +57,7 @@ Mit **Turnier-TT Live** erscheinen Gruppen, KO-Bäume und Ergebnisse auf einer W
 
 ### Meine Spiele
 
-Auf der Turnierseite führt `Meine Spiele` jeden Spieler zu seinem Tag: Er sucht sich einmal mit Namen oder Verein, danach zeigt das Handy, an welchem Tisch er gerade spielt, was als Nächstes kommt und was er schon gespielt hat, über alle Klassen und als Doppelpartner. Mit `Benachrichtigen, wenn ich aufgerufen werde` meldet sich das Handy, sobald du ihn an einen Tisch rufst, solange die Seite offen ist. Das Handy merkt sich den Spieler, der nächste Klick auf `Meine Spiele` führt direkt zu ihm. Häng dafür den Link zur Turnierseite als QR-Code in der Halle aus.
+Auf der Turnierseite führt `Meine Spiele` jeden Spieler zu seinem Tag: Er sucht sich einmal mit Namen oder Verein, danach zeigt das Handy, an welchem Tisch er gerade spielt, was als Nächstes kommt und was er schon gespielt hat, über alle Klassen und als Doppelpartner. Mit `Benachrichtigen, wenn ich aufgerufen werde` meldet sich das Handy, sobald du ihn an einen Tisch rufst, solange die Seite offen ist. Das Handy merkt sich den Spieler, der nächste Klick auf `Meine Spiele` führt direkt zu ihm. Unter `Spieler` im Menü `…` druckt `Aushang Live mit QR-Code` ein Blatt für die Halle: Wer den Code scannt, landet auf der Turnierseite.
 
 ## Spieler melden Ergebnisse selbst
 

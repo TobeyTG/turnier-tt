@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as CashBookRouteImport } from './routes/cash-book'
 import { Route as DisplayRouteImport } from './routes/display'
+import { Route as LivePosterRouteImport } from './routes/live-poster'
 import { Route as PinsPrintRouteImport } from './routes/pins-print'
 import { Route as PrintPreviewRouteImport } from './routes/print-preview'
 import { Route as ReceiptRouteImport } from './routes/receipt'
@@ -52,6 +53,11 @@ const CashBookRoute = CashBookRouteImport.update({
 const DisplayRoute = DisplayRouteImport.update({
   id: '/display',
   path: '/display',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LivePosterRoute = LivePosterRouteImport.update({
+  id: '/live-poster',
+  path: '/live-poster',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PinsPrintRoute = PinsPrintRouteImport.update({
@@ -201,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/cash-book': typeof CashBookRoute
   '/display': typeof DisplayRoute
+  '/live-poster': typeof LivePosterRoute
   '/pins-print': typeof PinsPrintRoute
   '/print-preview': typeof PrintPreviewRoute
   '/receipt': typeof ReceiptRoute
@@ -231,6 +238,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/cash-book': typeof CashBookRoute
   '/display': typeof DisplayRoute
+  '/live-poster': typeof LivePosterRoute
   '/pins-print': typeof PinsPrintRoute
   '/print-preview': typeof PrintPreviewRoute
   '/receipt': typeof ReceiptRoute
@@ -262,6 +270,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/cash-book': typeof CashBookRoute
   '/display': typeof DisplayRoute
+  '/live-poster': typeof LivePosterRoute
   '/pins-print': typeof PinsPrintRoute
   '/print-preview': typeof PrintPreviewRoute
   '/receipt': typeof ReceiptRoute
@@ -296,6 +305,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cash-book'
     | '/display'
+    | '/live-poster'
     | '/pins-print'
     | '/print-preview'
     | '/receipt'
@@ -326,6 +336,7 @@ export interface FileRouteTypes {
   to:
     | '/cash-book'
     | '/display'
+    | '/live-poster'
     | '/pins-print'
     | '/print-preview'
     | '/receipt'
@@ -356,6 +367,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/cash-book'
     | '/display'
+    | '/live-poster'
     | '/pins-print'
     | '/print-preview'
     | '/receipt'
@@ -389,6 +401,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   CashBookRoute: typeof CashBookRoute
   DisplayRoute: typeof DisplayRoute
+  LivePosterRoute: typeof LivePosterRoute
   PinsPrintRoute: typeof PinsPrintRoute
   PrintPreviewRoute: typeof PrintPreviewRoute
   ReceiptRoute: typeof ReceiptRoute
@@ -420,6 +433,13 @@ declare module '@tanstack/react-router' {
       path: '/display'
       fullPath: '/display'
       preLoaderRoute: typeof DisplayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/live-poster': {
+      id: '/live-poster'
+      path: '/live-poster'
+      fullPath: '/live-poster'
+      preLoaderRoute: typeof LivePosterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pins-print': {
@@ -686,6 +706,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   CashBookRoute: CashBookRoute,
   DisplayRoute: DisplayRoute,
+  LivePosterRoute: LivePosterRoute,
   PinsPrintRoute: PinsPrintRoute,
   PrintPreviewRoute: PrintPreviewRoute,
   ReceiptRoute: ReceiptRoute,
