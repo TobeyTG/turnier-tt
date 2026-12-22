@@ -65,8 +65,9 @@ pub async fn import_clicktt(
 #[tauri::command]
 pub async fn export_clicktt(
     state: State<'_, AppState>,
+    only_singles: bool,
 ) -> AppResult<Option<service::clicktt::ClickTtExport>> {
-    Ok(service::clicktt::export(&state.db).await?)
+    Ok(service::clicktt::export(&state.db, only_singles).await?)
 }
 
 /// Takes a single or a pair out of a Spielklasse that has no matches for them in a bracket.

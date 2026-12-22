@@ -10,7 +10,7 @@ lead: "Alles, was nach außen geht: an die Wand, aufs Papier und ins Netz."
 
 ## Ergebnisse an click-TT
 
-Hast du die Teilnehmer aus click-TT importiert, schickst du die Ergebnisse auf demselben Weg zurück. Unter `Ergebnisse` speichert `click-TT-Export` eine Datei mit jedem gespielten Spiel. Lade sie in click-TT beim Turnier als Ergebnisse hoch. Bei einem Turnier über mehrere Tage geht das nach jedem Tag. Jeder Export enthält alles bisher Gespielte.
+Hast du die Teilnehmer aus click-TT importiert, schickst du die Ergebnisse auf demselben Weg zurück. Unter `Ergebnisse` speichert `click-TT-Export` eine Datei mit jedem gespielten Spiel. Lade sie in click-TT beim Turnier als Ergebnisse hoch. Bei einem Turnier über mehrere Tage geht das nach jedem Tag. Jeder Export enthält alles bisher Gespielte. Mit `Nur Einzel` statt `Alle Spiele` bleiben Doppel und Mixed draußen, etwa wenn sie erst am nächsten Tag fertig sind.
 
 - Spiele mit einem Spieler, den du am Turniertisch angelegt hast, fehlen. click-TT kennt ihn nicht. Turnier-TT sagt dir, wie viele es sind.
 - Kampflose Spiele (w.o.) fehlen auch. Sie zählen nicht für den TTR-Wert.

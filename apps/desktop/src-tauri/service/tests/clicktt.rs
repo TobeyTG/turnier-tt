@@ -211,7 +211,12 @@ async fn writes_the_results_back_into_the_click_tt_file() {
     .insert(&db)
     .await
     .unwrap();
-    assert!(service::clicktt::export(&db).await.unwrap().is_none());
+    assert!(
+        service::clicktt::export(&db, false)
+            .await
+            .unwrap()
+            .is_none()
+    );
     import(&db, parse(&file()).unwrap()).await.unwrap();
 
     let division = division::Entity::find().one(&db).await.unwrap().unwrap();
@@ -238,7 +243,7 @@ async fn writes_the_results_back_into_the_click_tt_file() {
         .await
         .unwrap();
 
-    let export = service::clicktt::export(&db).await.unwrap().unwrap();
+    let export = service::clicktt::export(&db, false).await.unwrap().unwrap();
     assert_eq!((export.matches, export.skipped), (1, 1));
     assert!(
         export
@@ -307,8 +312,18 @@ async fn writes_the_results_back_into_the_click_tt_file() {
     .update(&db)
     .await
     .unwrap();
-    let export = service::clicktt::export(&db).await.unwrap().unwrap();
+    let export = service::clicktt::export(&db, false).await.unwrap().unwrap();
     assert_eq!(export.matches, 2);
+    division::ActiveModel {
+        id: Unchanged(division.id),
+        division_type: Set(Some("double".into())),
+        ..Default::default()
+    }
+    .update(&db)
+    .await
+    .unwrap();
+    let singles = service::clicktt::export(&db, true).await.unwrap().unwrap();
+    assert_eq!(singles.matches, 0);
     assert!(export.xml.contains(r#"group="Endrunde KO Runde 0""#));
 }
 

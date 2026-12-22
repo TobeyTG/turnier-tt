@@ -489,7 +489,11 @@ fn match_element(nr: usize, group: &str, a: &str, b: &str, sets: &[(i32, i32)]) 
 
 /// Writes every finished match back into the imported click-TT file, for click-TT's result
 /// import. Walkovers are left out: they were not played and do not count for the TTR.
-pub async fn export(db: &DatabaseConnection) -> Result<Option<ClickTtExport>, DbErr> {
+/// `only_singles` leaves the doubles and mixed competitions as they are in the file, like MKTT.
+pub async fn export(
+    db: &DatabaseConnection,
+    only_singles: bool,
+) -> Result<Option<ClickTtExport>, DbErr> {
     let Some(text) = tournament::Entity::find()
         .one(db)
         .await?
@@ -533,6 +537,14 @@ pub async fn export(db: &DatabaseConnection) -> Result<Option<ClickTtExport>, Db
         let Some(&division_id) = divisions.get(competition.name.as_str()) else {
             continue;
         };
+        if only_singles
+            && all_divisions.iter().any(|d| {
+                d.id == division_id
+                    && matches!(d.division_type.as_deref(), Some("double" | "mixed"))
+            })
+        {
+            continue;
+        }
         // The Endrunde and Trostrunde play on in classes of their own; click-TT knows one.
         let mut stages = HashMap::from([(division_id, String::new())]);
         while let Some(d) = all_divisions.iter().find(|d| {

@@ -36,7 +36,7 @@ describe("click-TT import", () => {
     const [match] = await openMatches(division.id);
     await invoke("enter_result", { matchId: match.match.id, input: "5 -8 9 7" });
 
-    const result = await invoke<{ xml: string; matches: number }>("export_clicktt");
+    const result = await invoke<{ xml: string; matches: number }>("export_clicktt", { onlySingles: false });
     expect(result.matches).toBe(1);
     expect(result.xml).toMatch(/<match nr="1" group="Gruppe A" player-a="P\d" player-b="P\d"/);
     expect(result.xml).toContain('sets-a="3"');

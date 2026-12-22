@@ -509,7 +509,7 @@ async fn dispatch(app: &AppHandle, name: &str, args: Value) -> AppResult<Value> 
         player::roster_size();
         player::search_roster(query: String);
         player::import_clicktt(file: Vec<u8>);
-        player::export_clicktt();
+        player::export_clicktt(only_singles: bool);
         player::leave_division(player_id: i32, division_id: i32);
         team::get_teams(division_id: i32);
         team::save_team(division_id: i32, id: Option<i32>, name: String, club: Option<String>, player_ids: Vec<i32>);

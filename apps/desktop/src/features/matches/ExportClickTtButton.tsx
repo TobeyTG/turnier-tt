@@ -4,12 +4,12 @@ import { writeTextFile } from "@tauri-apps/plugin-fs";
 import { FileUp } from "lucide-react";
 import { toast } from "sonner";
 import { commands } from "@/bindings";
-import { Button } from "@/components/ui/button";
+import { MenuButton } from "@/components/ActionMenu";
 
 export function ExportClickTtButton() {
   const exportFile = useMutation({
-    mutationFn: async () => {
-      const result = await commands.exportClicktt();
+    mutationFn: async (onlySingles: boolean) => {
+      const result = await commands.exportClicktt(onlySingles);
       if (!result)
         throw new Error("Erst die Teilnehmer aus click-TT importieren: In deren Datei kommen die Ergebnisse.");
       const path = await save({
@@ -30,9 +30,14 @@ export function ExportClickTtButton() {
     },
   });
   return (
-    <Button variant="outline" onClick={() => exportFile.mutate()} disabled={exportFile.isPending}>
+    <MenuButton
+      actions={[
+        { label: "Alle Spiele …", onSelect: () => exportFile.mutate(false), disabled: exportFile.isPending },
+        { label: "Nur Einzel …", onSelect: () => exportFile.mutate(true), disabled: exportFile.isPending },
+      ]}
+    >
       <FileUp />
       click-TT-Export
-    </Button>
+    </MenuButton>
   );
 }

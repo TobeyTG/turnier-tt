@@ -22,7 +22,7 @@ export const commands = {
 	 * The imported click-TT file with every finished match, for click-TT's result import; None
 	 * before a click-TT import.
 	 */
-	exportClicktt: (options?: InvokeOptions) => __TAURI_INVOKE<ClickTtExport | null>("export_clicktt", undefined, options),
+	exportClicktt: (onlySingles: boolean, options?: InvokeOptions) => __TAURI_INVOKE<ClickTtExport | null>("export_clicktt", { onlySingles }, options),
 	/** Takes a single or a pair out of a Spielklasse that has no matches for them in a bracket. */
 	leaveDivision: (playerId: number, divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("leave_division", { playerId, divisionId }, options),
 	getTeams: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Team_Serialize[]>("get_teams", { divisionId }, options),
