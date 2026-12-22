@@ -55,6 +55,10 @@ Im Zettelfenster lässt sich das Format auch direkt oben neben `Drucken` umstell
 
 Mit **Turnier-TT Live** erscheinen Gruppen, KO-Bäume und Ergebnisse auf einer Webseite, dazu oben auf der Turnierseite, wer gerade an welchem Tisch spielt. Schalte in den Einstellungen `Ergebnisse live übertragen` ein und trage den **Zugangsschlüssel** ein, den du für dein Turnier bekommen hast. Ohne Schlüssel lehnt der Server die Übertragung ab. Ab dann geht jede Änderung automatisch raus. Unten in der Seitenleiste steht, ob die Übertragung läuft. Bei Mannschaftskämpfen steht unter jedem Kampf jedes einzelne Spiel mit Spielern und Sätzen, sobald es eingetragen ist.
 
+### Meine Spiele
+
+Auf der Turnierseite führt `Meine Spiele` jeden Spieler zu seinem Tag: Er sucht sich einmal mit Namen oder Verein, danach zeigt das Handy, an welchem Tisch er gerade spielt, was als Nächstes kommt und was er schon gespielt hat, über alle Klassen und als Doppelpartner. Mit `Benachrichtigen, wenn ich aufgerufen werde` meldet sich das Handy, sobald du ihn an einen Tisch rufst, solange die Seite offen ist. Das Handy merkt sich den Spieler, der nächste Klick auf `Meine Spiele` führt direkt zu ihm. Häng dafür den Link zur Turnierseite als QR-Code in der Halle aus.
+
 ## Spieler melden Ergebnisse selbst
 
 Statt Zettel zum Turniertisch zu bringen, tragen die Spieler ihr Ergebnis auf dem Handy ein. Das Ergebnis ist Sekunden nach dem letzten Ball in der Halle, und der Tisch ist sofort wieder frei. Der Turniertisch kümmert sich nur noch um Streitfälle.

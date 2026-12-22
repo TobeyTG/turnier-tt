@@ -11,7 +11,7 @@ import {
   teamGameTable,
   tournamentTable,
 } from "@/db/schema";
-import { and, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
 const db = drizzle(process.env.DATABASE_URL!);
 
 export async function fetchDivisions(tournament_id: string) {
@@ -179,4 +179,61 @@ export async function getRunningMatches(tournament_id: string) {
       player2: match.player2 ? byId.get(match.player2) : undefined,
     }))
     .toSorted((a, b) => a.table.localeCompare(b.table, "de", { numeric: true }));
+}
+
+export async function getTournamentPlayers(tournament_id: string) {
+  return db.select().from(playerTable).where(eq(playerTable.tournament_id, tournament_id));
+}
+
+/** Every match of one player in the tournament, as a partner too, in the order they come. */
+export async function getPlayerMatches(tournament_id: string, player_id: string) {
+  const [player] = await db.select().from(playerTable).where(eq(playerTable.id, player_id));
+  if (!player || player.tournament_id !== tournament_id) return undefined;
+  const entries = await db
+    .select()
+    .from(playerDivisionTable)
+    .where(
+      and(
+        eq(playerDivisionTable.tournament_id, tournament_id),
+        or(eq(playerDivisionTable.player_id, player_id), eq(playerDivisionTable.partner_id, player_id)),
+      ),
+    );
+  const ids = [...new Set(entries.map((e) => e.player_id))];
+  if (ids.length === 0) return { player, matches: [] };
+  const rows = await db
+    .select({ match: matchTable, division: divisionTable })
+    .from(matchTable)
+    .innerJoin(divisionTable, eq(matchTable.division_id, divisionTable.id))
+    .where(
+      and(
+        eq(divisionTable.tournament_id, tournament_id),
+        or(inArray(matchTable.player1, ids), inArray(matchTable.player2, ids)),
+      ),
+    );
+  const matches = await Promise.all(
+    rows.map(async ({ match, division }) => {
+      const [sets, player1, player2, games] = await Promise.all([
+        db.select().from(matchSetTable).where(eq(matchSetTable.match_id, match.id)),
+        db
+          .select()
+          .from(playerTable)
+          .where(eq(playerTable.id, match.player1 ?? "")),
+        db
+          .select()
+          .from(playerTable)
+          .where(eq(playerTable.id, match.player2 ?? "")),
+        db.select().from(teamGameTable).where(eq(teamGameTable.match_id, match.id)).orderBy(teamGameTable.number),
+      ]);
+      return { match, division: division.name, player1: player1[0], player2: player2[0], sets, games };
+    }),
+  );
+  return {
+    player,
+    matches: matches.toSorted(
+      (a, b) =>
+        Number(a.match.done) - Number(b.match.done) ||
+        Number(!a.match.table_name) - Number(!b.match.table_name) ||
+        (a.match.round ?? 0) - (b.match.round ?? 0),
+    ),
+  };
 }

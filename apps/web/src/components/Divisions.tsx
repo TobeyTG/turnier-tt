@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { Empty, LinkList, Loading, NotFound, PageHeader } from "@/components/Page";
 import RunningMatches from "@/components/RunningMatches";
+import MyMatchesLink from "@/components/MyMatchesLink";
 
 export default function Divisions({ id }: { id: string }) {
   const divisionsQuery = useQuery({
@@ -24,6 +25,7 @@ export default function Divisions({ id }: { id: string }) {
   return (
     <>
       <PageHeader title={tournament.name} description={tournament.place} />
+      <MyMatchesLink tournamentId={id} />
       {tournament.self_scoring && (
         <Link
           href={`/tournament/${id}/melden`}
