@@ -130,6 +130,9 @@ impl DivisionService {
         copy.phase = Set(Some("group".into()));
         copy.certificates_printed = Set(false);
         copy.carry_over_from = Set(Some(division_id));
+        // Paid with the Vorrunde.
+        copy.start_money = Set(None);
+        copy.late_registration_fee = Set(None);
         let created = copy.insert(&txn).await?;
         for (seed, (_, _, player_id, partner_id)) in entries.into_iter().enumerate() {
             player_division::ActiveModel {

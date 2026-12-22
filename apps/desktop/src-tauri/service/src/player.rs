@@ -335,6 +335,9 @@ async fn due(db: &impl ConnectionTrait, player: &player::Model) -> Result<i32, D
         .collect();
     Ok(division::Entity::find()
         .filter(division::Column::Id.is_in(ids))
+        // An Endrunde or Trostrunde is paid with its Vorrunde, also when it was created before
+        // follow-ups stopped copying the start money.
+        .filter(division::Column::CarryOverFrom.is_null())
         .all(db)
         .await?
         .iter()

@@ -1,6 +1,6 @@
 mod common;
 
-use ::entity::{player, player_division};
+use ::entity::{division, player, player_division};
 use common::*;
 use sea_orm::*;
 use service::{PlayerImport, PlayerService};
@@ -379,4 +379,34 @@ async fn several_players_join_a_class_at_once_and_misfits_say_why() {
     assert_eq!(added, 2);
     assert_eq!(entries(&db, cleo.id).await.len(), 1);
     assert_eq!(entries(&db, entered.id).await.len(), 1);
+}
+
+#[tokio::test]
+async fn an_endrunde_costs_nothing_extra() {
+    let db = db().await;
+    let vorrunde = add_division(&db, None).await;
+    let endrunde = add_division(&db, None).await;
+    for (id, from) in [(vorrunde, None), (endrunde, Some(vorrunde))] {
+        let mut d = division::Entity::find_by_id(id)
+            .one(&db)
+            .await
+            .unwrap()
+            .unwrap()
+            .into_active_model();
+        d.start_money = Set(Some(800));
+        d.carry_over_from = Set(from);
+        d.update(&db).await.unwrap();
+    }
+    let player = add_player(&db, "Qualifiziert").await;
+    enroll(&db, player, vorrunde).await;
+    enroll(&db, player, endrunde).await;
+    PlayerService::set_paid(&db, vec![player], true)
+        .await
+        .unwrap();
+    let paid = player::Entity::find_by_id(player)
+        .one(&db)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(paid.paid_amount, Some(800));
 }
