@@ -16,12 +16,14 @@ import type { MatchDetails } from "@/types/db";
 export const Route = createFileRoute("/sheets")({
   /**
    * `?division=3`: the class's open matches whose sheet is not printed yet (`&all=true`: every
-   * open match); `?match=12`: one sheet, e.g. to reprint it; `?blank=8`: empty sheets.
+   * open match; `&group=4`, `&round=2`: only that group or round); `?match=12`: one sheet, e.g. to reprint it; `?blank=8`: empty sheets.
    */
   validateSearch: z.object({
     division: z.coerce.number().int().optional(),
     match: z.coerce.number().int().optional(),
     all: z.coerce.boolean().catch(false),
+    group: z.coerce.number().int().optional(),
+    round: z.coerce.number().int().optional(),
     blank: z.coerce.number().int().min(1).max(100).catch(8),
   }),
   component: Sheets,
@@ -44,26 +46,56 @@ function MatchSheet({ matchId }: { matchId: number }) {
 }
 
 function DivisionSheets({ divisionId }: { divisionId: number }) {
-  const { all } = Route.useSearch();
+  const { all, group, round } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const { data: matches } = useSuspenseQuery(divisionMatchesQuery(divisionId));
-  const open = matches
-    .filter((m) => !m.match.done && m.player1 && m.player2 && (all || !m.match.sheet_printed))
+  const playable = matches.filter((m) => !m.match.done && m.player1 && m.player2);
+  const groups = new Map(playable.flatMap((m) => (m.group ? [[String(m.group.id), m.group.name] as const] : [])));
+  const rounds = [...new Set(playable.flatMap((m) => (m.group && m.match.round ? [m.match.round] : [])))].toSorted(
+    (a, b) => a - b,
+  );
+  const open = playable
+    .filter(
+      (m) =>
+        (all || !m.match.sheet_printed) &&
+        (group === undefined || m.group?.id === group) &&
+        (round === undefined || m.match.round === round),
+    )
     .toSorted((a, b) => (a.match.round ?? 0) - (b.match.round ?? 0) || a.match.id - b.match.id);
+  const pick = (key: "group" | "round") => (value: string) =>
+    navigate({ search: (s) => ({ ...s, [key]: value === "all" ? undefined : Number(value) }), replace: true });
   return (
     <SheetPage
       sheets={open}
       options={
-        <Field orientation="horizontal">
-          <Checkbox
-            id="sheets-all"
-            checked={all}
-            onCheckedChange={(checked) => navigate({ search: (s) => ({ ...s, all: !!checked }), replace: true })}
-          />
-          <FieldLabel htmlFor="sheets-all" className="font-normal">
-            Auch schon gedruckte
-          </FieldLabel>
-        </Field>
+        <>
+          {groups.size > 1 && (
+            <OptionSelect
+              aria-label="Gruppe"
+              options={{ all: "Alle Gruppen", ...Object.fromEntries(groups) }}
+              value={group === undefined ? "all" : String(group)}
+              onValueChange={pick("group")}
+            />
+          )}
+          {rounds.length > 1 && (
+            <OptionSelect
+              aria-label="Runde"
+              options={{ all: "Alle Runden", ...Object.fromEntries(rounds.map((r) => [String(r), `Runde ${r}`])) }}
+              value={round === undefined ? "all" : String(round)}
+              onValueChange={pick("round")}
+            />
+          )}
+          <Field orientation="horizontal">
+            <Checkbox
+              id="sheets-all"
+              checked={all}
+              onCheckedChange={(checked) => navigate({ search: (s) => ({ ...s, all: !!checked }), replace: true })}
+            />
+            <FieldLabel htmlFor="sheets-all" className="font-normal">
+              Auch schon gedruckte
+            </FieldLabel>
+          </Field>
+        </>
       }
     />
   );

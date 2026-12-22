@@ -1,4 +1,4 @@
-import { goTo, invoke, openMatches, seedDivisionWithPlayers } from "../helpers.ts";
+import { choose, goTo, invoke, openMatches, seedDivisionWithPlayers } from "../helpers.ts";
 
 describe("score sheets", () => {
   it("prints a sheet for every open match of a class, and blank ones", async () => {
@@ -19,6 +19,8 @@ describe("score sheets", () => {
     await expect($$('[aria-label="Schiedsrichterzettel"]')).toBeElementsArrayOfSize(0);
     await $("label=Auch schon gedruckte").click();
     await expect($$('[aria-label="Schiedsrichterzettel"]')).toBeElementsArrayOfSize(6);
+    await choose($('[aria-label="Runde"]'), "Runde 1");
+    await expect($$('[aria-label="Schiedsrichterzettel"]')).toBeElementsArrayOfSize(2);
 
     const [first] = await openMatches(divisionId);
     await goTo(`/sheets?match=${first.match.id}`);
