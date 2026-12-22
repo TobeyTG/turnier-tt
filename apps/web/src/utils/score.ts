@@ -20,3 +20,9 @@ export function checkSets(sets: SetScore[], winSets = 3, points = 11): { winner:
 }
 
 export const formatSets = (sets: SetScore[]) => sets.map(([a, b]) => `${a}:${b}`).join(" ");
+
+/** Sets needed to win, as the desktop app counts them: the setting `34` means 3 in groups and 4 in KO. */
+export function winSets(setting: number | null, isKo: boolean) {
+  if (setting === 34) return isKo ? 4 : 3;
+  return setting && setting >= 1 && setting <= 7 ? setting : 3;
+}

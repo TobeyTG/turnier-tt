@@ -11,7 +11,7 @@ import {
   reportTable,
   tournamentTable,
 } from "@/db/schema";
-import { checkSets, formatSets, type SetScore } from "@/utils/score";
+import { checkSets, formatSets, type SetScore, winSets } from "@/utils/score";
 
 const db = drizzle(process.env.DATABASE_URL!);
 
@@ -76,7 +76,8 @@ async function lookup(tournamentId: string, pin: string): Promise<Lookup> {
         or(inArray(matchTable.player1, entries), inArray(matchTable.player2, entries)),
       ),
     );
-  if (!found) return { you: fullName(row.player), match: null };
+  // Team matches are entered game by game on the Spielbericht, not as one result.
+  if (!found || found.division.division_type === "team") return { you: fullName(row.player), match: null };
 
   const { match, division } = found;
   const sides = [match.player1, match.player2].filter((id): id is string => !!id);
@@ -103,8 +104,8 @@ async function lookup(tournamentId: string, pin: string): Promise<Lookup> {
       division: division.name,
       names: [name(match.player1), name(match.player2)],
       side: match.player1 && entries.includes(match.player1) ? 1 : 2,
-      winSets: division.win_sets ?? 3,
-      points: division.winning_points ?? 11,
+      winSets: winSets(division.win_sets, match.match_type === "ko"),
+      points: 11,
       report: report ? { result: report.result, side: report.side, confirmed: report.confirmed } : null,
     },
   };

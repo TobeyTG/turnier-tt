@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { checkSets } from "@/utils/score";
+import { checkSets, winSets } from "@/utils/score";
 
 describe("checkSets", () => {
   it("accepts a complete match and names the winner", () => {
@@ -58,5 +58,14 @@ describe("checkSets", () => {
         [11, 5],
       ]),
     ).toHaveProperty("error");
+  });
+});
+
+describe("winSets", () => {
+  it("reads the setting like the desktop app", () => {
+    expect(winSets(34, false)).toBe(3);
+    expect(winSets(34, true)).toBe(4);
+    expect(winSets(2, true)).toBe(2);
+    expect(winSets(null, false)).toBe(3);
   });
 });
