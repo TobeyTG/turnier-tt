@@ -63,5 +63,5 @@ await Bun.write(
     ? `${changelog.trimEnd()}\n\n${section}`
     : `${changelog.slice(0, at + 1)}${section}\n${changelog.slice(at + 1)}`,
 );
-if (notes) await Bun.write(notesFile, (await notesFile.text()).replace(/^- .*\n?/gm, ""));
+if (notes) await Bun.write(notesFile, `${(await notesFile.text()).replace(/^- .*\n?/gm, "").trimEnd()}\n`);
 console.log(`CHANGELOG.md: v${version} with ${entries.length} commits since ${previous || "the start"}`);
