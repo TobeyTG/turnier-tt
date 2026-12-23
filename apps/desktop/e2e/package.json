@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "e2e": "./run.sh"
+    "e2e": "./run.sh",
+    "wdio": "xvfb-run -a -s '-screen 0 1920x1080x24' dbus-run-session -- wdio run wdio.conf.ts"
   },
   "devDependencies": {
     "@wdio/cli": "10.2.0",

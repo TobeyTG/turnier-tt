@@ -23,5 +23,5 @@ mkdir -p $app/e2e/results
     bun install --frozen-lockfile --filter @turnier-tt/desktop --filter @turnier-tt/e2e
     cd apps/desktop
     bunx tauri build --debug --no-bundle
-    cd e2e && xvfb-run -a -s "-screen 0 1920x1080x24" dbus-run-session -- node_modules/.bin/wdio run wdio.conf.ts "$@"
+    cd e2e && bun run wdio "$@"
   ' bash "$@"
