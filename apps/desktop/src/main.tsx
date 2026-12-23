@@ -4,6 +4,7 @@ import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { commands, events } from "./bindings";
+import { LoadError } from "./components/LoadError";
 import { Skeleton } from "./components/ui/skeleton";
 import { routeTree } from "./routeTree.gen";
 import { debounce } from "./utils/debounce";
@@ -24,6 +25,7 @@ const router = createRouter({
   defaultPreload: "intent",
   // Gives every route its own Suspense boundary; without it a page that is still loading blanks the whole window.
   defaultPendingComponent: () => <Skeleton className="h-48" />,
+  defaultErrorComponent: LoadError,
   defaultPreloadStaleTime: 0,
   scrollRestoration: ({ location }) => {
     const pageChanged = location.pathname !== lastPathname;

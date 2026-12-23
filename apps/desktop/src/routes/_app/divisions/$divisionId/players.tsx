@@ -22,12 +22,15 @@ import { playerName } from "@/utils/format";
 export const Route = createFileRoute("/_app/divisions/$divisionId/players")({
   staticData: { title: "Teilnehmer" },
   validateSearch: z.object({ q: z.string().optional(), hideClubs: z.boolean().optional() }),
-  loader: ({ context: { queryClient }, params: { divisionId } }) =>
-    Promise.all([
+  loader: async ({ context: { queryClient }, params: { divisionId } }) => {
+    const division = await queryClient.query(divisionQuery(divisionId));
+    await Promise.all([
       queryClient.query(teamsQuery(divisionId)),
-      queryClient.query(teamBalancesQuery(divisionId)),
       queryClient.query(playersQuery),
-    ]),
+      // The backend refuses balances for a class without team matches.
+      division.division_type === "team" && queryClient.query(teamBalancesQuery(divisionId)),
+    ]);
+  },
   component: Participants,
 });
 
