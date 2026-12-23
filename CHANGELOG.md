@@ -12,6 +12,39 @@ SHA-256 checksums and build provenance for every download.
 Versions up to v0.0.6 were released as `app-v*` tags of the desktop app alone, before the live
 site ([turnier-tt-live](https://github.com/TobeyTG/turnier-tt-live)) moved into this repository.
 
+## [v0.1.1] - 2026-12-23
+
+### :rocket: Upgrade Notes
+
+- Turnier-TT Live: update the server before the desktop apps. The sync now sends changes in batches, which a v0.1.0 server refuses; the changes wait in the app until the server is updated. Apps up to v0.1.0 only work with a server that has a `LIVE_SYNC_TOKEN`. The schema gains indexes; the `migrate` service adds them.
+- Turnier-TT Live: `LIVE_SYNC_TOKEN` is optional now. Without it every app may sync, up to five tournaments per IP address. Tournaments already on the server belong to nobody yet: keep the token until each running one has synced once with the new app, then remove it. The others stay readable but can no longer be changed.
+- Desktop app: make a new backup after updating. Older backups lack the tournament's secret, so on another computer, or after deleting everything, Turnier-TT Live refuses a restored tournament it already knows from the new version (an operator can delete its row in `tournament_owner`).
+- Turnier-TT Live behind Cloudflare: before removing `LIVE_SYNC_TOKEN`, pass on the visitor's address as described in `deploy/README.md`, or all clubs share one limit.
+
+### :boom: Breaking Changes
+
+- [`9e48831`](https://github.com/TobeyTG/turnier-tt/commit/9e48831a3e0a1037a103c63c3975141e9217d533) - update Turnier-TT Live before the desktop apps; see the upgrade notes above.
+
+### :sparkles: New Features
+
+- [`985b301`](https://github.com/TobeyTG/turnier-tt/commit/985b3010d7a4fb65efa19a0eb780a647a9f86bcf) - **desktop**: several hall displays, each with its own screen, content and QR code for the live results
+- [`9f9a590`](https://github.com/TobeyTG/turnier-tt/commit/9f9a59016cdcf0668593150a7d4e04cd93540193) - **desktop**: start numbers can be removed again
+- [`8af5852`](https://github.com/TobeyTG/turnier-tt/commit/8af5852e6255ffab528a5cfab70d9ca2f2ce7a59) - **desktop**: dark mode, chosen per computer; prints and the hall display stay light
+- [`4feeb78`](https://github.com/TobeyTG/turnier-tt/commit/4feeb785c3f240398681fbd560a9ba21960df5b7) - **web**: up to five tournaments per IP address, whichever computers they come from
+- [`e828d2a`](https://github.com/TobeyTG/turnier-tt/commit/e828d2a81196a8759724c57ed142fbfb99211f00) - **site**: layout for phones: small logo, full-width buttons, compact handbook navigation, scrolling tables
+- [`9e48831`](https://github.com/TobeyTG/turnier-tt/commit/9e48831a3e0a1037a103c63c3975141e9217d533) - near-instant live sync, no access key needed, one-switch Live settings
+
+### :bug: Bug Fixes
+
+- [`215c018`](https://github.com/TobeyTG/turnier-tt/commit/215c01842c137bf2f3bb4d2f697cca7be1612680) - **desktop**: the club search ignores upper and lower case whatever the computer's language
+- [`d1e1659`](https://github.com/TobeyTG/turnier-tt/commit/d1e16591e4dcdd6eca6e574855b3c04292a8891a) - **desktop**: the loading screen no longer opens as a blank white and grey window, and follows dark mode
+- [`2e33dec`](https://github.com/TobeyTG/turnier-tt/commit/2e33dece620b41bc6ac6bf4058079858726e7810) - **desktop**: participants of singles and doubles classes open again; a page that fails to load keeps the window and offers a retry
+- [`1c990b4`](https://github.com/TobeyTG/turnier-tt/commit/1c990b4553b901a1c8c0e92b598e32c7183e8588) - **desktop**: pages load their data first, so the window no longer goes blank when switching
+
+### :recycle: Refactors
+
+- [`8f12b14`](https://github.com/TobeyTG/turnier-tt/commit/8f12b145002d1b741853ff526bd39fba8e3ac85c) - **desktop**: drop the "Urkunden fehlen" label and the printed flag behind it
+
 ## [v0.1.0] - 2026-12-22
 
 ### :rocket: Upgrade Notes
