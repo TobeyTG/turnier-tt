@@ -95,8 +95,6 @@ export const commands = {
 	/** Remembers that these score sheets went to the printer. */
 	markSheetsPrinted: (matchIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<null>("mark_sheets_printed", { matchIds }, options),
 	setDirectKo: (divisionId: number, playerId: number, directKo: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_direct_ko", { divisionId, playerId, directKo }, options),
-	/** Remembers that the certificates of a class were printed. */
-	markCertificatesPrinted: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("mark_certificates_printed", { divisionId }, options),
 	truncateAllTables: (options?: InvokeOptions) => __TAURI_INVOKE<null>("truncate_all_tables", undefined, options),
 	backupDatabase: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("backup_database", { path }, options),
 	/** Replaces the whole tournament with the backup at `path`. */

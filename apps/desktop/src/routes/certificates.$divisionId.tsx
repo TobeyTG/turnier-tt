@@ -2,7 +2,6 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Printer } from "lucide-react";
 import { z } from "zod";
-import { commands } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import { useRanking } from "@/features/print/ranking";
 import { tournamentQuery } from "@/queries";
@@ -37,13 +36,7 @@ function Certificates() {
             ? `${sheets.length} Urkunden für ${division.name}`
             : "Noch keine Plätze entschieden: erst nach dem Finale bzw. der letzten Cup-Runde."}
         </p>
-        <Button
-          disabled={!sheets.length}
-          onClick={async () => {
-            await commands.markCertificatesPrinted(division.id);
-            window.print();
-          }}
-        >
+        <Button disabled={!sheets.length} onClick={() => window.print()}>
           <Printer />
           Drucken
         </Button>

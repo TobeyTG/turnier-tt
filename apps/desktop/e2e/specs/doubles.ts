@@ -71,17 +71,6 @@ describe("doubles", () => {
     await goTo(`/certificates/${divisionId}`);
     await expect($$('[aria-label="Urkunde"]')).toBeElementsArrayOfSize(8);
     await expect($$("p=1. Platz")).toBeElementsArrayOfSize(2);
-
-    // The overview flags the finished class until its certificates are printed.
-    await goTo("/");
-    await expect($("span=Urkunden fehlen")).toBeDisplayed();
-    await goTo(`/certificates/${divisionId}`);
-    await browser.execute(() => {
-      window.print = () => {};
-    });
-    await $("button=Drucken").click();
-    await goTo("/");
-    await expect($("span=Urkunden fehlen")).not.toBeExisting();
     expect(final.partner1).not.toBeNull();
     expect(final.partner2).not.toBeNull();
   });

@@ -598,7 +598,6 @@ async fn dispatch(app: &AppHandle, name: &str, args: Value) -> AppResult<Value> 
         r#match::withdraw_player(division_id: i32, player_id: i32);
         r#match::mark_sheets_printed(match_ids: Vec<i32>);
         r#match::set_direct_ko(division_id: i32, player_id: i32, direct_ko: bool);
-        r#match::mark_certificates_printed(division_id: i32);
         print::get_printers();
         print::print_match_sheet(id: i32, printer: String);
         print::print_test_sheet(printer: String);
