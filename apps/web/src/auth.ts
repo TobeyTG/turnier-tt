@@ -6,10 +6,10 @@ function safeEqual(a: string, b: string) {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-/** The desktop app sends `Authorization: Bearer $LIVE_SYNC_TOKEN`. No token configured means nobody may sync. */
+/** The desktop app sends `Authorization: Bearer $LIVE_SYNC_TOKEN`. No token configured: every app may sync. */
 export function isSyncClient(authorization: string | null) {
   const token = process.env.LIVE_SYNC_TOKEN;
-  return !!token && !!authorization && safeEqual(authorization, `Bearer ${token}`);
+  return !token || (!!authorization && safeEqual(authorization, `Bearer ${token}`));
 }
 
 /** Basic auth against INTERN_AUTH_USER/PASS. Unset credentials mean nobody is admin. */

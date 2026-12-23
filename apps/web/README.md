@@ -24,18 +24,18 @@ bun run --cwd apps/web db:migrate    # the same for production: fails loudly, re
 bun run dev                          # web on http://localhost:3001
 ```
 
-| Variable                     | Used for                                                                   |
-| ---------------------------- | -------------------------------------------------------------------------- |
-| `DATABASE_URL`               | PostgreSQL connection string                                               |
-| `LIVE_SYNC_TOKEN`            | Secret the desktop app must send as Bearer token. Unset refuses every sync |
-| `INTERN_AUTH_USER` / `_PASS` | Basic auth for `/admin`. Unset means `/admin` stays locked                 |
+| Variable                     | Used for                                                                                                 |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`               | PostgreSQL connection string                                                                             |
+| `LIVE_SYNC_TOKEN`            | Optional key the desktop app must send as Bearer token. Unset: every app may sync, one tournament per IP |
+| `INTERN_AUTH_USER` / `_PASS` | Basic auth for `/admin`. Unset means `/admin` stays locked                                               |
 
 `bun run --cwd apps/web db:studio` opens Drizzle Studio on the same database.
 
 ## How data gets here
 
 ```
-POST /api/sync     { tournament, event: { method, destination_table, data } }   one outbox event from the desktop app
+POST /api/sync     { tournament, events: [{ method, destination_table, data }] }   the last change of each row from the desktop app
 POST /api/delete   { id }                                                       remove a tournament and everything in it
 GET  /api/events                                                                server-sent events: `refetch` after new data
 GET  /api/reports?tournament=…                                                  results players confirmed (self-scoring)
@@ -50,7 +50,7 @@ Self-scoring: players open `/tournament/[slug]/melden`, enter their PIN (synced 
 query reads), report the sets, and the opponent confirms with their own PIN. The desktop app polls `/api/reports`
 every few seconds and enters each confirmed result. The PIN checks live in `src/backend/report.ts`.
 
-The sync and report endpoints answer 401 unless the request carries `Authorization: Bearer $LIVE_SYNC_TOKEN`. The admin page's
+A tournament belongs to the app that synced it first: every request carries that app's secret in `X-Tournament-Secret`, and nobody else can change or delete the tournament. With `LIVE_SYNC_TOKEN` set, requests also need `Authorization: Bearer $LIVE_SYNC_TOKEN`. Rows are validated, and requests, size and rows are limited (`src/backend/access.ts`). The admin page's
 "delete all data" server function checks the `/admin` login itself, because Next.js makes server functions
 callable from any page.
 

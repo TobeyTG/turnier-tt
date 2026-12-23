@@ -12,7 +12,12 @@ describe("live sync", () => {
       let body = "";
       req.on("data", (chunk) => (body += chunk));
       req.on("end", () => {
-        received.push({ path: req.url, authorization: req.headers.authorization, body: JSON.parse(body || "null") });
+        if (req.method === "GET") return res.writeHead(200).end(JSON.stringify({ service: "turnier-tt-live" }));
+        received.push({
+          path: req.url,
+          authorization: req.headers.authorization,
+          body: JSON.parse(body || "null"),
+        });
         res.writeHead(200).end();
       });
     });
@@ -21,29 +26,35 @@ describe("live sync", () => {
 
   after(() => server.close());
 
-  it("asks for the access key before switching sync on", async () => {
+  it("tests the connection without sending anything", async () => {
     await goTo("/settings");
-    await $("label=Ergebnisse live übertragen").click();
-    await $("button=Speichern").click();
-    await expect($("div*=Ohne Zugangsschlüssel lehnt Turnier-TT Live")).toBeDisplayed();
+    await $('[aria-label="Ergebnisse live übertragen"]').click();
+    await $("button=Verbindung testen").click();
+    await expect($("p*=Verbindung steht")).toBeDisplayed();
     expect(received).toHaveLength(0);
   });
 
   it("sends every change with the key, and never the key itself as data", async () => {
+    await $("button=Eigener Server").click();
     await (await byLabel("Zugangsschlüssel")).setValue("geheim-123");
     await $("button=Speichern").click();
     await expect($("div*=Einstellungen gespeichert")).toBeDisplayed();
 
-    await invoke("create_division", { division: { name: "Sync Herren", win_sets: 3, date: "2026-12-20" } });
-    await browser.waitUntil(() => received.some((r) => r.body?.event?.destination_table === "division"), {
-      timeout: 15_000,
-      timeoutMsg: "the division never reached the server",
+    await invoke("create_division", {
+      division: { name: "Sync Herren", win_sets: 3, date: "2026-12-20" },
     });
+    await browser.waitUntil(
+      () => received.some((r) => r.body?.events?.some((e: any) => e.destination_table === "division")),
+      {
+        timeout: 15_000,
+        timeoutMsg: "the division never reached the server",
+      },
+    );
 
     expect(received.every((r) => r.path === "/api/sync")).toBe(true);
     expect(received.every((r) => r.authorization === "Bearer geheim-123")).toBe(true);
     expect(JSON.stringify(received.map((r) => r.body))).not.toContain("geheim-123");
-    const division = received.find((r) => r.body.event.destination_table === "division")!;
+    const division = received.find((r) => r.body.events.some((e: any) => e.destination_table === "division"))!;
     expect(division.body.tournament.uuid).toMatch(/^[0-9a-f-]{36}$/);
   });
 });

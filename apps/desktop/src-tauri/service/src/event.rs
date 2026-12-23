@@ -7,11 +7,9 @@ impl EventService {
     pub async fn get_events_above_id(
         db: &DatabaseConnection,
         id: i32,
-        limit: usize,
     ) -> Result<Vec<event::Model>, DbErr> {
         event::Entity::find()
             .filter(event::Column::Id.gt(id))
-            .limit(limit as u64)
             .order_by_asc(event::Column::Id)
             .all(db)
             .await

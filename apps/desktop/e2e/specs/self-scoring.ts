@@ -1,5 +1,5 @@
 import { createServer, type Server } from "node:http";
-import { byLabel, goTo, invoke, openMatches, seedDivisionWithPlayers } from "../helpers.ts";
+import { goTo, invoke, openMatches, seedDivisionWithPlayers } from "../helpers.ts";
 
 describe("self-scoring", () => {
   const reports: { match_id: number; result: string }[] = [];
@@ -27,16 +27,14 @@ describe("self-scoring", () => {
 
   after(() => server.close());
 
-  it("needs the live sync", async () => {
+  it("comes with the live sync", async () => {
     await goTo("/settings");
+    await expect($("label=Spieler melden Ergebnisse selbst")).not.toBeExisting();
+    await $('[aria-label="Ergebnisse live übertragen"]').click();
     await $("label=Spieler melden Ergebnisse selbst").click();
-    await $("button=Speichern").click();
-    await expect($("div*=Die Ergebnismeldung läuft über Turnier-TT Live")).toBeDisplayed();
   });
 
   it("takes over a result the players confirmed on Turnier-TT Live", async () => {
-    await $("label=Ergebnisse live übertragen").click();
-    await (await byLabel("Zugangsschlüssel")).setValue("geheim-123");
     await $("button=Speichern").click();
     await expect($("div*=Einstellungen gespeichert")).toBeDisplayed();
 

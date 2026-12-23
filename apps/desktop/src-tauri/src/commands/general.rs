@@ -26,8 +26,16 @@ pub async fn restore_database(state: State<'_, AppState>, path: String) -> AppRe
     let before = service::TournamentService::get_tournament(&state.db).await?;
     crate::backup::restore(&state.db, path.as_ref()).await?;
     // Live shows the restored tournament only: drop what it has and send the backup's history again.
+    if let Some(before) = &before {
+        // Live knows this tournament by the secret it has now, not by the backup's.
+        service::TournamentService::keep_live_secret(&state.db, before).await?;
+    }
     let _ = sync::delete_from_live(before).await;
     service::EventConsumerService::create_or_update_event_consumer(&state.db, None).await?;
+    let restored = service::TournamentService::get_tournament(&state.db).await?;
+    state
+        .sync_running
+        .store(restored.is_some_and(|t| t.sync_data), Ordering::Relaxed);
     state.changed();
     Ok(())
 }

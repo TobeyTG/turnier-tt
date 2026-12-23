@@ -106,10 +106,10 @@ export const commands = {
 	startNextTournament: (options?: InvokeOptions) => __TAURI_INVOKE<null>("start_next_tournament", undefined, options),
 	createOrUpdateTournament: (tournament: Tournament_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("create_or_update_tournament", { tournament }, options),
 	getTournament: (options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("get_tournament", undefined, options),
-	/** Where players report their results on Turnier-TT Live, without the PIN; None without a Live server. */
+	/** Where players report their results on Turnier-TT Live, without the PIN. */
 	reportUrl: (options?: InvokeOptions) => __TAURI_INVOKE<string | null>("report_url", undefined, options),
-	/** The Live address built into the app at the host, shown in the settings while no own one is entered. */
-	defaultLiveUrl: (options?: InvokeOptions) => __TAURI_INVOKE<string | null>("default_live_url", undefined, options),
+	/** With the address and key as entered, saved or not. */
+	testConnection: (liveUrl: string, syncToken: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("test_connection", { liveUrl, syncToken }, options),
 	createWindow: (url: string, label: string, title: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("create_window", { url, label, title }, options),
 	getPrinters: (options?: InvokeOptions) => __TAURI_INVOKE<Printers_Serialize>("get_printers", undefined, options),
 	/** Prints the match's A6 score sheet without a dialog. In the network mode on the host. */
@@ -861,7 +861,7 @@ export type Tournament_Deserialize = {
 	sync_data: boolean,
 	printer: string,
 	table_number: number,
-	/**  Bearer token for Turnier-TT Live. Never part of the synced data. */
+	/**  Optional access key of a club's own server. Never part of the synced data. */
 	sync_token: string,
 	/**
 	 *  Turnier-TT Live of the club's own server; empty for the one built into the app.
@@ -881,7 +881,7 @@ export type Tournament_Serialize = {
 	sync_data: boolean,
 	printer: string,
 	table_number: number,
-	/**  Bearer token for Turnier-TT Live. Never part of the synced data. */
+	/**  Optional access key of a club's own server. Never part of the synced data. */
 	sync_token: string,
 	/**
 	 *  Turnier-TT Live of the club's own server; empty for the one built into the app.

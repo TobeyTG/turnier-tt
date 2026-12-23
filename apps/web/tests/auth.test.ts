@@ -9,8 +9,8 @@ afterEach(() => {
   delete process.env.INTERN_AUTH_PASS;
 });
 
-test("sync needs the configured bearer token", () => {
-  expect(isSyncClient("Bearer anything")).toBe(false);
+test("sync needs the bearer token once one is configured", () => {
+  expect(isSyncClient(null)).toBe(true);
   process.env.LIVE_SYNC_TOKEN = "geheim";
   expect(isSyncClient(null)).toBe(false);
   expect(isSyncClient("Bearer falsch")).toBe(false);

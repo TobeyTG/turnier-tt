@@ -116,6 +116,7 @@ async fn setup_db(app: &App) -> (DatabaseConnection, bool) {
                 live_url: String::new(),
                 self_scoring: false,
                 clicktt_file: None,
+                live_secret: String::new(),
             },
         )
         .await

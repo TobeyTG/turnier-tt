@@ -33,8 +33,8 @@ impl GeneralService {
             .await?;
         let divisions = division::Entity::find().all(&txn).await?;
         let tournament = tournament::Entity::find().one(&txn).await?;
-        // Deleted and inserted again, so the log starts with the inserts Live needs for the new
-        // tournament: an update of a uuid Live has never seen goes nowhere. The log goes last, so the
+        // Deleted and inserted again, so the log holds the new tournament and every class, which
+        // Live has never seen. The log goes last, so the
         // deletes are not sent (Live keeps last year), and after its consumer, which points into it.
         for table in ["division", "tournament", "event_consumer", "event"] {
             txn.execute_raw(Statement::from_string(
@@ -99,6 +99,7 @@ impl GeneralService {
                 live_url: String::new(),
                 self_scoring: false,
                 clicktt_file: None,
+                live_secret: String::new(),
             },
         )
         .await?;

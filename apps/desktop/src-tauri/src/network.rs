@@ -497,11 +497,40 @@ async fn dispatch(app: &AppHandle, name: &str, args: Value) -> AppResult<Value> 
                 commands::tournament::create_or_update_tournament(app.state(), tournament).await?;
             return to_value(hide_key(saved));
         }
+        "test_connection" => {
+            #[derive(Deserialize)]
+            #[serde(rename_all = "camelCase")]
+            struct Args {
+                live_url: String,
+                sync_token: String,
+            }
+            let Args {
+                live_url,
+                mut sync_token,
+            } = serde_json::from_value(args).map_err(|err| AppError::Invalid(err.to_string()))?;
+            if sync_token == HIDDEN_KEY {
+                let saved = commands::tournament::get_tournament(app.state()).await?;
+                let asked = tournament::Model {
+                    live_url: live_url.clone(),
+                    ..saved.clone()
+                };
+                // The key goes to the server it was entered for, not to any address a guest names.
+                let same =
+                    crate::sync::live_base(Some(&asked)) == crate::sync::live_base(Some(&saved));
+                sync_token = if same {
+                    saved.sync_token
+                } else {
+                    String::new()
+                };
+            }
+            return to_value(
+                commands::tournament::test_connection(app.state(), live_url, sync_token).await?,
+            );
+        }
         _ => {}
     }
     dispatch! { app, name, args;
         tournament::report_url();
-        tournament::default_live_url();
         player::delete_player_by_id(id: i32);
         player::get_players();
         player::save_player(id: Option<i32>, player: player::Model, division_ids: Vec<i32>);

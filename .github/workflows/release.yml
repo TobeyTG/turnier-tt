@@ -97,8 +97,6 @@ jobs:
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # The default Live server, compiled into the app (option_env!); clubs can enter their own.
-          LIVE_URL: ${{ vars.LIVE_URL }}
         with:
           projectPath: apps/desktop
           releaseId: ${{ needs.notes.outputs.release-id }}

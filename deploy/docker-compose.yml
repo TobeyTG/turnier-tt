@@ -31,7 +31,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgres://turnier:${POSTGRES_PASSWORD}@postgres:5432/turnier_live
-      LIVE_SYNC_TOKEN: ${LIVE_SYNC_TOKEN:?set LIVE_SYNC_TOKEN in .env}
+      LIVE_SYNC_TOKEN: ${LIVE_SYNC_TOKEN:-}
       INTERN_AUTH_USER: ${INTERN_AUTH_USER:-}
       INTERN_AUTH_PASS: ${INTERN_AUTH_PASS:-}
     # Behind a reverse proxy (TLS) on the same host; it must append X-Forwarded-For.

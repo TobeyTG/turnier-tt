@@ -18,7 +18,7 @@ pub struct Model {
     pub sync_data: bool,
     pub printer: String,
     pub table_number: i32,
-    /// Bearer token for Turnier-TT Live. Never part of the synced data.
+    /// Optional access key of a club's own server. Never part of the synced data.
     pub sync_token: String,
     /// Turnier-TT Live of the club's own server; empty for the one built into the app.
     /// Never part of the synced data.
@@ -30,6 +30,9 @@ pub struct Model {
     /// The last participant file imported from click-TT; never sent to the screen or synced.
     #[serde(skip)]
     pub clicktt_file: Option<String>,
+    /// Made up by the app; Live takes this tournament only from whoever has it.
+    #[serde(skip)]
+    pub live_secret: String,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

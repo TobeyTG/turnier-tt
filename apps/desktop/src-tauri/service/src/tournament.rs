@@ -11,6 +11,21 @@ impl TournamentService {
         tournament::Entity::find().one(db).await
     }
 
+    pub async fn keep_live_secret(
+        db: &DatabaseConnection,
+        before: &tournament::Model,
+    ) -> Result<(), DbErr> {
+        tournament::Entity::update_many()
+            .col_expr(
+                tournament::Column::LiveSecret,
+                before.live_secret.clone().into(),
+            )
+            .filter(tournament::Column::Uuid.eq(before.uuid))
+            .exec(db)
+            .await?;
+        Ok(())
+    }
+
     pub async fn create_or_update_tournament(
         db: &DatabaseConnection,
         form_data: tournament::Model,
@@ -49,6 +64,11 @@ impl TournamentService {
                 sync_token: Set(form_data.sync_token),
                 live_url: Set(form_data.live_url.trim().to_string()),
                 self_scoring: Set(form_data.self_scoring),
+                live_secret: Set(format!(
+                    "{}{}",
+                    Uuid::new_v4().simple(),
+                    Uuid::new_v4().simple()
+                )),
                 ..Default::default()
             }
             .save(db)

@@ -4,6 +4,8 @@
 
 Needs Docker with Compose and a reverse proxy for HTTPS (Caddy, nginx, Traefik) that forwards to
 `127.0.0.1:3005` and appends `X-Forwarded-For` (the PIN guessing limit counts per address).
+Only offer the site over HTTPS: the desktop app sends the tournament's secret (and the access key, if
+you set one) with every request, and over plain HTTP anyone on the way could read it.
 With Caddy (it sets `X-Forwarded-For` and fetches the certificate by itself):
 
 ```
@@ -16,6 +18,16 @@ turnier-tt.tobeytg.de {
 	redir /tournament/* https://turnier-tt-live.tobeytg.de{uri} permanent
 	# … the product website (apps/site/dist)
 }
+```
+
+Behind Cloudflare, every visitor would arrive with one of Cloudflare's addresses, and strangers would
+share the limits per address (one syncing computer, PIN guesses). Pass on the real one, and let only
+Cloudflare reach the server, or the header can be faked:
+
+```
+	reverse_proxy 127.0.0.1:3005 {
+		header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+	}
 ```
 
 **First install**

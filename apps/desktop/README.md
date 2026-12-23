@@ -51,12 +51,12 @@ e2e/                end-to-end tests
 
 The app posts outbox events to `<Live>/api/sync`, fetches player reports from `/api/reports` and asks
 `/api/delete` to remove a tournament. `<Live>` is the address in Settings → Turnier-TT Live, for clubs with their own
-server; left empty, it is `LIVE_URL` from the environment (development: `src-tauri/.env`), else the one compiled into
-release builds from the GitHub variable `LIVE_URL`.
+server; by default it is `https://turnier-tt-live.tobeytg.de`. `LIVE_URL` in the environment (development:
+`src-tauri/.env`) replaces that default.
 
-Every request carries the access key from Settings → Turnier-TT Live as a Bearer token; it must match the
-server's `LIVE_SYNC_TOKEN`. The key is never part of the synced data and is not compiled into the app, since
-anyone can read strings out of a public installer.
+Every request carries a secret the app made up for its tournament (`X-Tournament-Secret`), so nobody else can change it on
+Live. A server with `LIVE_SYNC_TOKEN` also wants that key, entered under Eigener Server and sent as a Bearer token.
+Neither is ever part of the synced data.
 
 ### Network mode on one computer
 

@@ -95,7 +95,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             tournament::create_or_update_tournament,
             tournament::get_tournament,
             tournament::report_url,
-            tournament::default_live_url,
+            tournament::test_connection,
             window::create_window,
             print::get_printers,
             print::print_match_sheet,

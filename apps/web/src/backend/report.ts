@@ -2,6 +2,7 @@
 import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { headers } from "next/headers";
+import { clientIp } from "@/backend/access";
 import {
   divisionTable,
   matchTable,
@@ -33,8 +34,7 @@ function recent(key: string) {
 }
 
 async function blocked(tournamentId: string) {
-  // The last entry is the one our own proxy appended; earlier ones are whatever the client sent.
-  const ip = (await headers()).get("x-forwarded-for")?.split(",").at(-1)?.trim() || "local";
+  const ip = clientIp(await headers());
   const keys = [`ip:${ip}`, `t:${tournamentId}`];
   return {
     blocked: recent(keys[0]).length >= MAX_FAILURES || recent(keys[1]).length >= MAX_TOURNAMENT_FAILURES,
