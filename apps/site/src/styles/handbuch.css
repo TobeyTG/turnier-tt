@@ -177,3 +177,29 @@
   text-align: center;
   box-shadow: 0 0 0 2px white;
 }
+
+/* `screen` keeps the printed PDF out of this. */
+@media screen and (max-width: 40rem) {
+  .prose table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .prose td:first-child,
+  .prose code {
+    white-space: normal;
+  }
+
+  .prose code {
+    overflow-wrap: anywhere;
+  }
+
+  .prose th,
+  .prose td {
+    padding-right: 0.75rem;
+  }
+
+  .prose figure img.narrow {
+    width: 100%;
+  }
+}

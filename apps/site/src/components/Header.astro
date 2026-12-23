@@ -6,7 +6,10 @@ const repo = "https://github.com/TobeyTG/turnier-tt";
 
 <header class="wrap bar">
   <a href="/">
-    <img src="/logo.svg" alt="Turnier-TT" height="40" />
+    <picture>
+      <source media="(max-width: 30rem)" srcset="/logo-mark.svg" />
+      <img src="/logo.svg" alt="Turnier-TT" height="40" />
+    </picture>
   </a>
   <nav>
     <a href="/handbuch/">Handbuch</a>
@@ -40,13 +43,20 @@ const repo = "https://github.com/TobeyTG/turnier-tt";
     color: var(--muted-foreground);
     text-decoration: none;
     font-weight: 500;
-  }
-
-  nav a {
     display: flex;
+    padding-block: 0.6rem;
   }
 
   nav a:hover {
     color: var(--foreground);
+  }
+
+  @media (max-width: 30rem) {
+    .bar {
+      height: 4.5rem;
+    }
+    nav {
+      gap: 1.25rem;
+    }
   }
 </style>

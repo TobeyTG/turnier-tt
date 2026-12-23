@@ -310,16 +310,43 @@ const features = [
 
   @media (max-width: 48rem) {
     .points,
-    .split,
-    .features {
+    .split {
       grid-template-columns: 1fr;
     }
     .hero {
       grid-template-columns: 1fr;
-      padding: 3.5rem 0 4rem;
+      padding: 2.5rem 0 3rem;
+    }
+    .points {
+      gap: 2rem;
+    }
+    .split {
+      gap: 1.5rem;
+      padding: 3rem 0;
+    }
+    .features {
+      grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+      gap: 0.6rem 0.75rem;
+      font-size: 0.95rem;
+    }
+    .features li {
+      gap: 0.5rem;
+    }
+    .final {
+      padding: 4rem 0;
     }
     .juggle {
       display: none;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .actions {
+      align-self: stretch;
+    }
+    .button {
+      flex: 1 1 100%;
+      justify-content: center;
     }
   }
 </style>

@@ -140,11 +140,21 @@ const { Content } = await render(chapter.entry);
 
   @media (max-width: 52rem) {
     .layout {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 2rem;
+      padding: 1rem 0 4rem;
     }
     .side {
       position: static;
+      display: flex;
+      justify-content: space-between;
+    }
+    /* The overview page, one tap away, already lists the chapters. */
+    .side ol {
+      display: none;
+    }
+    .home::before {
+      content: "← ";
     }
   }
 </style>
