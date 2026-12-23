@@ -21,7 +21,7 @@ turnier-tt.tobeytg.de {
 ```
 
 Behind Cloudflare, every visitor would arrive with one of Cloudflare's addresses, and strangers would
-share the limits per address (one syncing computer, PIN guesses). Pass on the real one, and let only
+share the limits per address (five tournaments, PIN guesses). Pass on the real one, and let only
 Cloudflare reach the server, or the header can be faked:
 
 ```

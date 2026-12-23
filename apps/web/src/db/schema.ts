@@ -212,7 +212,7 @@ export const tournamentOwnerTable = pgTable(
   {
     tournament_id: varchar("tournament_id").primaryKey(),
     secret_hash: varchar("secret_hash", { length: 64 }).notNull(),
-    /** For one tournament per address; emptied when the tournament is deleted or no longer active. */
+    /** For the limit of tournaments per address; emptied when the tournament is deleted or no longer active. */
     ip: varchar("ip", { length: 64 }),
     last_sync: timestamp("last_sync", { withTimezone: true }).notNull().defaultNow(),
     rows: integer("rows").notNull().default(0),

@@ -12,8 +12,8 @@ const MAX_BODY = 4 * 1024 * 1024;
 const MAX_ROWS = 300_000;
 /** After this long without a sync, a tournament no longer takes up its address. */
 const ACTIVE = 24 * 60 * 60_000;
-/** One computer may go on to its next tournament the same day. */
-const MAX_PER_APP = 3;
+/** Active tournaments per address: room for clubs sharing a hall or a mobile network. */
+const MAX_PER_IP = 5;
 
 const refuse = (status: number, error: string) => Response.json({ error }, { status });
 
@@ -84,7 +84,7 @@ export async function checkOwner(request: Request, uuid: string, mode: "claim" |
       return refuse(401, "Bitte Turnier-TT auf die neueste Version aktualisieren.");
     }
     if (!owner?.ip) {
-      // Two first syncs from one address must not both find it free.
+      // Several first syncs from one address must not all take its last place.
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${ip}))`);
       [owner] = await tx.select().from(tournamentOwnerTable).where(own);
     }
@@ -102,8 +102,8 @@ export async function checkOwner(request: Request, uuid: string, mode: "claim" |
         .select()
         .from(tournamentOwnerTable)
         .where(and(eq(tournamentOwnerTable.ip, ip), gt(tournamentOwnerTable.last_sync, stale)));
-      if (others.length >= MAX_PER_APP || others.some((other) => other.secret_hash !== hash))
-        return refuse(409, "Von diesem Internetanschluss überträgt heute schon ein anderer Rechner ein Turnier.");
+      if (others.length >= MAX_PER_IP)
+        return refuse(409, `Von diesem Internetanschluss werden heute schon ${MAX_PER_IP} Turniere übertragen.`);
       await tx
         .update(tournamentOwnerTable)
         .set({ ip: null })

@@ -24,11 +24,11 @@ bun run --cwd apps/web db:migrate    # the same for production: fails loudly, re
 bun run dev                          # web on http://localhost:3001
 ```
 
-| Variable                     | Used for                                                                                                 |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`               | PostgreSQL connection string                                                                             |
-| `LIVE_SYNC_TOKEN`            | Optional key the desktop app must send as Bearer token. Unset: every app may sync, one tournament per IP |
-| `INTERN_AUTH_USER` / `_PASS` | Basic auth for `/admin`. Unset means `/admin` stays locked                                               |
+| Variable                     | Used for                                                                                                         |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`               | PostgreSQL connection string                                                                                     |
+| `LIVE_SYNC_TOKEN`            | Optional key the desktop app must send as Bearer token. Unset: every app may sync, up to five tournaments per IP |
+| `INTERN_AUTH_USER` / `_PASS` | Basic auth for `/admin`. Unset means `/admin` stays locked                                                       |
 
 `bun run --cwd apps/web db:studio` opens Drizzle Studio on the same database.
 
