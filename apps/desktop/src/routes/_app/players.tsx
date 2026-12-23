@@ -2,6 +2,7 @@ import { useMutation, useSuspenseQueries, useSuspenseQuery } from "@tanstack/rea
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { FileDown, MoreHorizontal, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { confirm } from "@/utils/confirm";
 import { commands, type Participant_Serialize as Participant } from "@/bindings";
 import { z } from "zod";
 import { columnHelper } from "@/components/data-table/columns";
@@ -86,6 +87,19 @@ function PlayersPage() {
     onSuccess: (count) =>
       toast.success(count ? `${count} Startnummern vergeben` : "Alle Spieler haben schon eine Startnummer"),
   });
+  const clearNumbers = useMutation({
+    mutationFn: async () => {
+      const count = players.filter((p) => p.start_number !== null).length;
+      const ok = await confirm({
+        title: "Startnummern entfernen?",
+        description: `${count} Spieler verlieren ihre Startnummer. Vergibst du sie neu, können sich die Nummern ändern.`,
+        confirmLabel: "Entfernen",
+      });
+      if (ok) await commands.clearStartNumbers();
+      return ok;
+    },
+    onSuccess: (cleared) => cleared && toast.success("Startnummern entfernt"),
+  });
   const visible = inDivision ? players.filter((p) => inDivision(p.id)) : players;
   const divisionOptions = {
     all: "Alle Spielklassen",
@@ -116,6 +130,12 @@ function PlayersPage() {
           label="Weitere Aktionen"
           actions={[
             { label: "Startnummern vergeben", onSelect: () => numberStarts.mutate(), disabled: numberStarts.isPending },
+            numbered && {
+              label: "Startnummern entfernen",
+              onSelect: () => clearNumbers.mutate(),
+              disabled: clearNumbers.isPending,
+              destructive: true,
+            },
             tournament.sync_data && {
               label: "Aushang Live mit QR-Code",
               onSelect: () => commands.createWindow("/live-poster", "print-live", "Aushang Live"),

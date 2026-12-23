@@ -40,6 +40,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             player::get_candidates,
             player::enroll_players,
             player::assign_start_numbers,
+            player::clear_start_numbers,
             player::set_paid,
             player::get_players_by_division_id,
             splashscreen::close_splashscreen,

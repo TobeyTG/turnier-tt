@@ -40,6 +40,7 @@ export const commands = {
 	enrollPlayers: (divisionId: number, playerIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<number>("enroll_players", { divisionId, playerIds }, options),
 	/** Numbers the players without a start number; returns how many got one. */
 	assignStartNumbers: (options?: InvokeOptions) => __TAURI_INVOKE<number>("assign_start_numbers", undefined, options),
+	clearStartNumbers: (options?: InvokeOptions) => __TAURI_INVOKE<null>("clear_start_numbers", undefined, options),
 	/** The cash desk: players paid, or their payment is cancelled. */
 	setPaid: (playerIds: number[], paid: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_paid", { playerIds, paid }, options),
 	getPlayersByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize[]>("get_players_by_division_id", { divisionId }, options),

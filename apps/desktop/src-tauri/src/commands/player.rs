@@ -103,6 +103,13 @@ pub async fn assign_start_numbers(state: State<'_, AppState>) -> AppResult<u32> 
 }
 
 #[tauri::command]
+pub async fn clear_start_numbers(state: State<'_, AppState>) -> AppResult<()> {
+    PlayerService::clear_start_numbers(&state.db).await?;
+    state.changed();
+    Ok(())
+}
+
+#[tauri::command]
 pub async fn delete_player_by_id(state: State<'_, AppState>, id: i32) -> AppResult<()> {
     PlayerService::delete_player_by_id(&state.db, id).await?;
     state.changed();

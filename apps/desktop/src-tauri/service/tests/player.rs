@@ -168,6 +168,9 @@ async fn start_numbers_go_by_name_and_continue_after_the_highest() {
         .await
         .unwrap();
     assert_eq!(number(a.id).await, Some(1), "editing keeps the number");
+
+    PlayerService::clear_start_numbers(&db).await.unwrap();
+    assert_eq!((number(a.id).await, number(late.id).await), (None, None));
 }
 
 #[tokio::test]

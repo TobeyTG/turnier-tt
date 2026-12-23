@@ -162,6 +162,18 @@ impl PlayerService {
         Ok(count)
     }
 
+    pub async fn clear_start_numbers(db: &DatabaseConnection) -> Result<(), DbErr> {
+        player::Entity::update_many()
+            .col_expr(
+                player::Column::StartNumber,
+                sea_query::Expr::value(None::<i32>),
+            )
+            .filter(player::Column::StartNumber.is_not_null())
+            .exec(db)
+            .await?;
+        Ok(())
+    }
+
     /// Imports all rows or none: an unknown division name rejects the whole file.
     pub async fn import(db: &DatabaseConnection, rows: Vec<PlayerImport>) -> Result<usize, DbErr> {
         let txn = db.begin().await?;

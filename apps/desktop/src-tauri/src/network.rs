@@ -551,6 +551,7 @@ async fn dispatch(app: &AppHandle, name: &str, args: Value) -> AppResult<Value> 
         player::get_candidates(division_id: i32);
         player::enroll_players(division_id: i32, player_ids: Vec<i32>);
         player::assign_start_numbers();
+        player::clear_start_numbers();
         player::set_paid(player_ids: Vec<i32>, paid: bool);
         player::set_late(player_id: i32, late: bool);
         player::get_players_by_division_id(division_id: i32);
