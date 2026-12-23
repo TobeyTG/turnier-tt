@@ -54,3 +54,7 @@ features = [
 [features]
 # Set by the Tauri CLI for release builds.
 custom-protocol = [ "tauri/custom-protocol" ]
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# The version Tauri uses.
+gtk = "0.19"

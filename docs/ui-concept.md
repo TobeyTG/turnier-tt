@@ -56,7 +56,7 @@ graph TD
 | `/divisions/$id/matches`  | –                       | All matches of this class (data table), including results                                            |
 | `/divisions/$id/settings` | `/division/update/$id`  | The same `DivisionForm`, plus delete in a danger zone                                                |
 | `/results`                | `/results`              | All results in a data table. Filters for class, group and player are search params. Correct a result |
-| `/settings`               | sheet                   | A full page: tournament, printing, Turnier-TT Live, second screen, tables                            |
+| `/settings`               | sheet                   | A full page: tournament, printing, Turnier-TT Live, tables                                           |
 | `/display`                | `/show-results`         | Unchanged route idea, gets its own large display layout                                              |
 
 This also covers two roadmap phase 5 items: one `DivisionForm`, and the selected division in the URL instead of zustand.

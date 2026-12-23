@@ -39,4 +39,4 @@ Dieses Handbuch folgt genau diesem Ablauf. Wer ein Turnier zum ersten Mal leitet
 3. **Suche.** Findet Spieler, Spielklassen und Seiten. Öffnet sich auch mit <kbd>Strg</kbd> + <kbd>K</kbd>, am Mac mit <kbd>⌘</kbd> + <kbd>K</kbd>.
 4. **Warteschlange.** Alle Spiele, die gespielt werden können.
 5. **Tische.** Jeder Tisch der Halle, frei oder mit dem laufenden Spiel.
-6. **Anzeige und Einstellungen.** Öffnet die Hallenanzeige für einen Beamer und die Turniereinstellungen. Darunter steht, ob Live-Ergebnisse übertragen werden. Ganz unten in den Einstellungen stehen die installierte Version und der Link `Neuigkeiten`: Dort steht, was sich in jeder Version geändert hat. Nach einem Update weist Turnier-TT beim ersten Start einmal darauf hin.
+6. **Anzeigen und Einstellungen.** Hier richtest du Beamer und Fernseher in der Halle und das Turnier ein. Darunter steht, ob Live-Ergebnisse übertragen werden. Ganz unten in den Einstellungen stehen die installierte Version und der Link `Neuigkeiten`: Dort steht, was sich in jeder Version geändert hat. Nach einem Update weist Turnier-TT beim ersten Start einmal darauf hin.

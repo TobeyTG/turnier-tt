@@ -21,11 +21,18 @@ Hast du die Teilnehmer aus click-TT importiert, schickst du die Ergebnisse auf d
 
 ## Hallenanzeige
 
-`Anzeige öffnen` öffnet ein eigenes Fenster für einen Beamer oder Fernseher. Es zeigt die Gruppen und KO-Bäume der Klassen im Wechsel, unter jeder Gruppe die nächsten Spiele. Eine Klasse, die noch nicht ausgelost ist, zeigt ihre Meldeliste. So sieht jeder vor dem Start, ob er richtig gemeldet ist.
+Unter `Anzeigen` links unten richtest du ein, was Beamer und Fernseher in der Halle zeigen. Leg mit `Neue Anzeige` für jeden Bildschirm eine an, z. B. den KO-Baum auf dem Beamer und die Tische auf dem Fernseher am Eingang. Links siehst du in klein, was sie zeigt.
 
-- In den Einstellungen unter **Zweiter Bildschirm** wählst du, welche Klassen gezeigt werden und wie schnell gewechselt wird (**Wechsel alle**).
-- **Tischbelegung als eigene Seite** fügt eine Folie hinzu, die zeigt, wer an welchem Tisch spielt.
-- Jeder Klick auf `Anzeige öffnen` öffnet eine weitere Anzeige. So kann ein Bildschirm die Damen zeigen und ein anderer die Herren.
+- **Bildschirm:** Dort öffnet sich die Anzeige im Vollbild. Die Bildschirme sind von links nach rechts nummeriert, und `Welcher ist das?` zeigt auf jedem kurz seine Nummer. Mit `Eigenes Fenster` bleibt sie ein normales Fenster, das du selbst verschiebst.
+- **Inhalt:** Gruppen und Tabellen, KO-Baum, Tische, nächste Spiele, Meldeliste, QR-Code. Sind Gruppen und KO-Baum angekreuzt, folgt auf die Gruppen der KO-Baum, sobald er ausgelost ist. Die Meldeliste steht nur da, bis eine Klasse ausgelost ist. So sieht jeder vor dem Start, ob er richtig gemeldet ist.
+- **QR-Code für Live-Ergebnisse:** Er steht klein in der Ecke jeder Seite, solange Turnier-TT Live an ist. Kreuzt du nur ihn an, füllt er den ganzen Bildschirm. Das ist gut für einen Bildschirm am Eingang.
+- **Spielklassen:** So kann ein Bildschirm die Damen zeigen und ein anderer die Herren.
+- **Schrift:** Turnier-TT passt alles an die Größe des Bildschirms an und verteilt es auf mehrere Seiten, wenn es zu viel wird. Dann steht unter dem Titel, was die Seite zeigt, z. B. „Runde 1 bis Halbfinale“, und daneben die Seitenzahlen, die aktuelle in Grün. Geht ein KO-Baum auf einer späteren Seite weiter, steht über jedem Spiel, von welcher Seite es kommt. `Groß` hilft, wenn die Zuschauer weit weg sitzen, `Klein` bringt mehr auf eine Seite.
+- **Seite wechseln alle:** So lange bleibt jede Seite stehen.
+
+`Öffnen` startet eine Anzeige, `Alle öffnen` alle auf einmal. Solange sie läuft, steht `Läuft` daneben. Was du änderst, erscheint sofort, auch ein anderer Bildschirm. Zum Beenden klickst du in die Anzeige und drückst `Esc`, oder du klickst auf `Schließen`. `Löschen` entfernt die Anzeige mit ihren Einstellungen, das Turnier bleibt.
+
+Die Anzeigen bleiben an diesem Rechner gespeichert, auch für das nächste Turnier.
 
 ## Drucken
 

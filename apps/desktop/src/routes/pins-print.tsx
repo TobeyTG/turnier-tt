@@ -2,9 +2,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Printer } from "lucide-react";
 import { renderSVG } from "uqr";
-import { commands } from "@/bindings";
 import { Button } from "@/components/ui/button";
-import { individualPlayersQuery, tournamentQuery } from "@/queries";
+import { individualPlayersQuery, reportUrlQuery, tournamentQuery } from "@/queries";
 
 export const Route = createFileRoute("/pins-print")({
   component: PrintPins,
@@ -13,7 +12,7 @@ export const Route = createFileRoute("/pins-print")({
 function PrintPins() {
   const { data: tournament } = useSuspenseQuery(tournamentQuery);
   const { data: players } = useSuspenseQuery(individualPlayersQuery);
-  const { data: url } = useSuspenseQuery({ queryKey: ["report-url"], queryFn: () => commands.reportUrl() });
+  const { data: url } = useSuspenseQuery(reportUrlQuery);
   const sorted = players.toSorted((a, b) => a.last_name.localeCompare(b.last_name, "de"));
 
   return (

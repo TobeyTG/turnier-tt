@@ -11,7 +11,6 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { commands } from "@/bindings";
 import {
   Sidebar,
   SidebarContent,
@@ -139,12 +138,9 @@ export function AppSidebar() {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip="Anzeige"
-              onClick={() => commands.createWindow("/display", "results", "Ergebnisse Turnier-TT")}
-            >
+            <SidebarMenuButton tooltip="Anzeigen" render={<Link to="/displays" activeProps={{ "data-active": "" }} />}>
               <MonitorPlay />
-              <span>Anzeige öffnen</span>
+              <span>Anzeigen</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>

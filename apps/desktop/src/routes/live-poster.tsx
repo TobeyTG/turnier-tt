@@ -1,10 +1,9 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Printer } from "lucide-react";
-import { renderSVG } from "uqr";
-import { commands } from "@/bindings";
+import { QrCode } from "@/components/QrCode";
 import { Button } from "@/components/ui/button";
-import { tournamentQuery } from "@/queries";
+import { liveUrlQuery, tournamentQuery } from "@/queries";
 
 /** A notice for the hall: scan the code for results, the tables and your own matches. */
 export const Route = createFileRoute("/live-poster")({
@@ -13,8 +12,7 @@ export const Route = createFileRoute("/live-poster")({
 
 function LivePoster() {
   const { data: tournament } = useSuspenseQuery(tournamentQuery);
-  const { data: reportUrl } = useSuspenseQuery({ queryKey: ["report-url"], queryFn: () => commands.reportUrl() });
-  const url = reportUrl?.replace(/\/melden$/, "");
+  const { data: url } = useSuspenseQuery(liveUrlQuery);
 
   return (
     <div className="p-8 print:p-0">
@@ -29,11 +27,7 @@ function LivePoster() {
           <p className="text-xl">{tournament.name}</p>
           <h1 className="font-heading text-5xl font-semibold">Live-Ergebnisse</h1>
           <p className="text-xl">Tabellen, KO-Bäume und deine Spiele auf dem Handy</p>
-          <div
-            aria-label="QR-Code"
-            className="w-2/3 [&>svg]:h-auto [&>svg]:w-full"
-            dangerouslySetInnerHTML={{ __html: renderSVG(url, { border: 0 }) }}
-          />
+          <QrCode text={url} className="w-2/3" />
           <p className="text-sm break-all">{url}</p>
         </article>
       ) : (

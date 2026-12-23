@@ -17,11 +17,13 @@ import { Route as PinsPrintRouteImport } from './routes/pins-print'
 import { Route as PrintPreviewRouteImport } from './routes/print-preview'
 import { Route as ReceiptRouteImport } from './routes/receipt'
 import { Route as SchedulePrintRouteImport } from './routes/schedule-print'
+import { Route as ScreenRouteImport } from './routes/screen'
 import { Route as SheetsRouteImport } from './routes/sheets'
 import { Route as WinnersRouteImport } from './routes/winners'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppCashRouteImport } from './routes/_app/cash'
 import { Route as AppChangelogRouteImport } from './routes/_app/changelog'
+import { Route as AppDisplaysRouteImport } from './routes/_app/displays'
 import { Route as AppDivisionsRouteImport } from './routes/_app/divisions'
 import { Route as AppHallRouteImport } from './routes/_app/hall'
 import { Route as AppPlayersRouteImport } from './routes/_app/players'
@@ -81,6 +83,11 @@ const SchedulePrintRoute = SchedulePrintRouteImport.update({
   path: '/schedule-print',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ScreenRoute = ScreenRouteImport.update({
+  id: '/screen',
+  path: '/screen',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SheetsRoute = SheetsRouteImport.update({
   id: '/sheets',
   path: '/sheets',
@@ -104,6 +111,11 @@ const AppCashRoute = AppCashRouteImport.update({
 const AppChangelogRoute = AppChangelogRouteImport.update({
   id: '/changelog',
   path: '/changelog',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDisplaysRoute = AppDisplaysRouteImport.update({
+  id: '/displays',
+  path: '/displays',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDivisionsRoute = AppDivisionsRouteImport.update({
@@ -218,10 +230,12 @@ export interface FileRoutesByFullPath {
   '/print-preview': typeof PrintPreviewRoute
   '/receipt': typeof ReceiptRoute
   '/schedule-print': typeof SchedulePrintRoute
+  '/screen': typeof ScreenRoute
   '/sheets': typeof SheetsRoute
   '/winners': typeof WinnersRoute
   '/cash': typeof AppCashRoute
   '/changelog': typeof AppChangelogRoute
+  '/displays': typeof AppDisplaysRoute
   '/divisions': typeof AppDivisionsRouteWithChildren
   '/hall': typeof AppHallRoute
   '/players': typeof AppPlayersRoute
@@ -250,10 +264,12 @@ export interface FileRoutesByTo {
   '/print-preview': typeof PrintPreviewRoute
   '/receipt': typeof ReceiptRoute
   '/schedule-print': typeof SchedulePrintRoute
+  '/screen': typeof ScreenRoute
   '/sheets': typeof SheetsRoute
   '/winners': typeof WinnersRoute
   '/cash': typeof AppCashRoute
   '/changelog': typeof AppChangelogRoute
+  '/displays': typeof AppDisplaysRoute
   '/hall': typeof AppHallRoute
   '/players': typeof AppPlayersRoute
   '/results': typeof AppResultsRoute
@@ -283,10 +299,12 @@ export interface FileRoutesById {
   '/print-preview': typeof PrintPreviewRoute
   '/receipt': typeof ReceiptRoute
   '/schedule-print': typeof SchedulePrintRoute
+  '/screen': typeof ScreenRoute
   '/sheets': typeof SheetsRoute
   '/winners': typeof WinnersRoute
   '/_app/cash': typeof AppCashRoute
   '/_app/changelog': typeof AppChangelogRoute
+  '/_app/displays': typeof AppDisplaysRoute
   '/_app/divisions': typeof AppDivisionsRouteWithChildren
   '/_app/hall': typeof AppHallRoute
   '/_app/players': typeof AppPlayersRoute
@@ -319,10 +337,12 @@ export interface FileRouteTypes {
     | '/print-preview'
     | '/receipt'
     | '/schedule-print'
+    | '/screen'
     | '/sheets'
     | '/winners'
     | '/cash'
     | '/changelog'
+    | '/displays'
     | '/divisions'
     | '/hall'
     | '/players'
@@ -351,10 +371,12 @@ export interface FileRouteTypes {
     | '/print-preview'
     | '/receipt'
     | '/schedule-print'
+    | '/screen'
     | '/sheets'
     | '/winners'
     | '/cash'
     | '/changelog'
+    | '/displays'
     | '/hall'
     | '/players'
     | '/results'
@@ -383,10 +405,12 @@ export interface FileRouteTypes {
     | '/print-preview'
     | '/receipt'
     | '/schedule-print'
+    | '/screen'
     | '/sheets'
     | '/winners'
     | '/_app/cash'
     | '/_app/changelog'
+    | '/_app/displays'
     | '/_app/divisions'
     | '/_app/hall'
     | '/_app/players'
@@ -418,6 +442,7 @@ export interface RootRouteChildren {
   PrintPreviewRoute: typeof PrintPreviewRoute
   ReceiptRoute: typeof ReceiptRoute
   SchedulePrintRoute: typeof SchedulePrintRoute
+  ScreenRoute: typeof ScreenRoute
   SheetsRoute: typeof SheetsRoute
   WinnersRoute: typeof WinnersRoute
   CertificatesDivisionIdRoute: typeof CertificatesDivisionIdRoute
@@ -483,6 +508,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SchedulePrintRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/screen': {
+      id: '/screen'
+      path: '/screen'
+      fullPath: '/screen'
+      preLoaderRoute: typeof ScreenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sheets': {
       id: '/sheets'
       path: '/sheets'
@@ -516,6 +548,13 @@ declare module '@tanstack/react-router' {
       path: '/changelog'
       fullPath: '/changelog'
       preLoaderRoute: typeof AppChangelogRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/displays': {
+      id: '/_app/displays'
+      path: '/displays'
+      fullPath: '/displays'
+      preLoaderRoute: typeof AppDisplaysRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/divisions': {
@@ -699,6 +738,7 @@ const AppDivisionsRouteWithChildren = AppDivisionsRoute._addFileChildren(
 interface AppRouteChildren {
   AppCashRoute: typeof AppCashRoute
   AppChangelogRoute: typeof AppChangelogRoute
+  AppDisplaysRoute: typeof AppDisplaysRoute
   AppDivisionsRoute: typeof AppDivisionsRouteWithChildren
   AppHallRoute: typeof AppHallRoute
   AppPlayersRoute: typeof AppPlayersRoute
@@ -711,6 +751,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppCashRoute: AppCashRoute,
   AppChangelogRoute: AppChangelogRoute,
+  AppDisplaysRoute: AppDisplaysRoute,
   AppDivisionsRoute: AppDivisionsRouteWithChildren,
   AppHallRoute: AppHallRoute,
   AppPlayersRoute: AppPlayersRoute,
@@ -731,6 +772,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrintPreviewRoute: PrintPreviewRoute,
   ReceiptRoute: ReceiptRoute,
   SchedulePrintRoute: SchedulePrintRoute,
+  ScreenRoute: ScreenRoute,
   SheetsRoute: SheetsRoute,
   WinnersRoute: WinnersRoute,
   CertificatesDivisionIdRoute: CertificatesDivisionIdRoute,

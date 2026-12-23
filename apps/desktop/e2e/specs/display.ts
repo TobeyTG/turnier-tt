@@ -36,7 +36,7 @@ describe("display", () => {
     const [first] = await openMatches(divisionId);
     await invoke("assign_table", { matchId: first.match.id, table: "2" });
 
-    await goTo(`/display?interval=5&divisions=${divisionId}&tables=1`);
+    await goTo(`/display?interval=5&divisions=${divisionId}&content=groups,tables`);
     await expect($("h1")).toHaveText("Klasse Drei");
     await expect($('[aria-label="Nächste Spiele"]').$$("li")).toBeElementsArrayOfSize(2);
     await expect($("h1")).toHaveText("Tische", { wait: 8000 });

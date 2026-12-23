@@ -5,6 +5,7 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   LayoutDashboard,
   ListChecks,
+  MonitorPlay,
   Search,
   Settings,
   Table2,
@@ -35,6 +36,7 @@ const pages = [
   { to: "/cash", label: "Kasse", icon: Wallet },
   { to: "/divisions", label: "Spielklassen", icon: Trophy },
   { to: "/results", label: "Ergebnisse", icon: ListChecks },
+  { to: "/displays", label: "Anzeigen", icon: MonitorPlay },
   { to: "/settings", label: "Einstellungen", icon: Settings },
 ] as const;
 

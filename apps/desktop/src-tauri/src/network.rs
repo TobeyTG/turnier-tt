@@ -48,6 +48,11 @@ const HIDDEN_KEY: &str = "••••••••";
 const LOCAL: &[&str] = &[
     "close_splashscreen",
     "create_window",
+    "get_monitors",
+    "identify_monitors",
+    "get_open_displays",
+    "open_display",
+    "close_display",
     "get_network",
     "set_hosting",
     "connect_host",

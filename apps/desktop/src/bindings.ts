@@ -111,6 +111,15 @@ export const commands = {
 	/** With the address and key as entered, saved or not. */
 	testConnection: (liveUrl: string, syncToken: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("test_connection", { liveUrl, syncToken }, options),
 	createWindow: (url: string, label: string, title: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("create_window", { url, label, title }, options),
+	/** From left to right, so the first one is screen 1. */
+	getMonitors: (options?: InvokeOptions) => __TAURI_INVOKE<Monitor[]>("get_monitors", undefined, options),
+	/** Shows every screen its number for a few seconds. */
+	identifyMonitors: (options?: InvokeOptions) => __TAURI_INVOKE<null>("identify_monitors", undefined, options),
+	/** The ids of the displays that are running. */
+	getOpenDisplays: (options?: InvokeOptions) => __TAURI_INVOKE<string[]>("get_open_displays", undefined, options),
+	/** Opens a hall display, or moves the open one: full screen on `monitor`, without one in a window. */
+	openDisplay: (id: string, title: string, monitor: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("open_display", { id, title, monitor }, options),
+	closeDisplay: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("close_display", { id }, options),
 	getPrinters: (options?: InvokeOptions) => __TAURI_INVOKE<Printers_Serialize>("get_printers", undefined, options),
 	/** Prints the match's A6 score sheet without a dialog. In the network mode on the host. */
 	printMatchSheet: (id: number, printer: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("print_match_sheet", { id, printer }, options),
@@ -498,6 +507,15 @@ export type Match_Serialize = {
 	planned_table: number | null,
 	/**  Taken over from this Vorrunde match; click-TT already has it. */
 	carried_from: number | null,
+};
+
+export type Monitor = {
+	/**  The system's name for it; screens of the same name are numbered from left to right. */
+	id: string,
+	width: number,
+	height: number,
+	/**  The main window is on it. */
+	current: boolean,
 };
 
 export type NetworkStatus = NetworkStatus_Serialize | NetworkStatus_Deserialize;

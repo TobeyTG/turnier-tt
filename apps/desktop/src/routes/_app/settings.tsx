@@ -11,7 +11,6 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
 import { version } from "@/features/changelog/version";
-import { DisplayCard } from "@/features/settings/DisplayCard";
 import { NetworkCard } from "@/features/settings/NetworkCard";
 import { OptionSelect } from "@/components/OptionSelect";
 import { sheetFormatLabels, useSheetFormat } from "@/features/print/sheetFormat";
@@ -74,7 +73,6 @@ function SettingsPage() {
     <div className="flex max-w-3xl flex-col gap-6">
       <PageHeader title="Einstellungen" />
       <TournamentForm key={tournament.uuid} tournament={tournament} />
-      <DisplayCard />
       <PrintCard />
       <ThemeCard />
       <PagesCard />

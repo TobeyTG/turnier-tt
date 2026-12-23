@@ -129,6 +129,30 @@ export const printersQuery = queryOptions({
   queryFn: () => commands.getPrinters(),
 });
 
+/** Screens come and go while the app runs, so this one asks again. */
+export const monitorsQuery = queryOptions({
+  queryKey: ["monitors"],
+  queryFn: () => commands.getMonitors(),
+  refetchInterval: 3000,
+});
+
+export const openDisplaysQuery = queryOptions({
+  queryKey: ["open-displays"],
+  queryFn: () => commands.getOpenDisplays(),
+  refetchInterval: 1000,
+});
+
+/** Where players report results; without `/melden` the public page of the tournament. */
+export const reportUrlQuery = queryOptions({
+  queryKey: ["report-url"],
+  queryFn: () => commands.reportUrl(),
+});
+
+export const liveUrlQuery = queryOptions({
+  ...reportUrlQuery,
+  select: (url: string | null) => url?.replace(/\/melden$/, ""),
+});
+
 export const networkQuery = queryOptions({
   queryKey: ["network"],
   queryFn: () => commands.getNetwork(),
