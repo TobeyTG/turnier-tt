@@ -32,6 +32,7 @@ import { playerName } from "@/utils/format";
 export const Route = createFileRoute("/_app/hall")({
   staticData: { title: "Turnierhalle" },
   validateSearch: z.object({ division: z.number().optional(), match: z.number().optional() }),
+  loader: ({ context: { queryClient } }) => queryClient.query(finishedMatchesQuery),
   component: HallPage,
 });
 

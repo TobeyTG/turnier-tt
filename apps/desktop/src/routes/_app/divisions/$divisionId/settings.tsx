@@ -14,6 +14,8 @@ import { confirm } from "@/utils/confirm";
 
 export const Route = createFileRoute("/_app/divisions/$divisionId/settings")({
   staticData: { title: "Einstellungen" },
+  loader: ({ context: { queryClient }, params: { divisionId } }) =>
+    Promise.all([queryClient.query(divisionMatchesQuery(divisionId)), queryClient.query(groupsQuery(divisionId))]),
   component: DivisionSettings,
 });
 

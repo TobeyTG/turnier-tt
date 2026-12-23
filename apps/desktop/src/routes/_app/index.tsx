@@ -11,7 +11,13 @@ import { cn } from "@/utils/cn";
 
 export const Route = createFileRoute("/_app/")({
   staticData: { title: "Übersicht" },
-  loader: ({ context: { queryClient } }) => queryClient.query(finishedMatchesQuery),
+  loader: async ({ context: { queryClient } }) => {
+    const divisions = await queryClient.query(divisionsQuery);
+    await Promise.all([
+      queryClient.query(finishedMatchesQuery),
+      ...divisions.map((d) => queryClient.query(participantsQuery(d.id))),
+    ]);
+  },
   component: Dashboard,
 });
 

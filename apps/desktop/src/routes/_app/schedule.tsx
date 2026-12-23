@@ -5,9 +5,11 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { ClassSummary } from "@/features/schedule/Schedule";
 import { ScheduleGrid } from "@/features/schedule/ScheduleGrid";
+import { finishedMatchesQuery } from "@/queries";
 
 export const Route = createFileRoute("/_app/schedule")({
   staticData: { title: "Zeitplan" },
+  loader: ({ context: { queryClient } }) => queryClient.query(finishedMatchesQuery),
   component: SchedulePage,
 });
 

@@ -24,11 +24,14 @@ import {
   finishedMatchesQuery,
   individualPlayersQuery,
   openMatchesQuery,
+  playersQuery,
   tournamentQuery,
 } from "@/queries";
 
 export const Route = createFileRoute("/_app/settings")({
   staticData: { title: "Einstellungen" },
+  loader: ({ context: { queryClient } }) =>
+    Promise.all([queryClient.query(playersQuery), queryClient.query(finishedMatchesQuery)]),
   component: SettingsPage,
 });
 

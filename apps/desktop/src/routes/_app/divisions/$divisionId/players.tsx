@@ -15,13 +15,19 @@ import { EyeOff } from "lucide-react";
 import { PartnerCell } from "@/features/doubles/PartnerCell";
 import { AddPlayersDialog } from "@/features/players/AddPlayersDialog";
 import { TeamSheet } from "@/features/teams/TeamSheet";
-import { divisionQuery, participantsQuery, teamsQuery } from "@/queries";
+import { divisionQuery, participantsQuery, playersQuery, teamBalancesQuery, teamsQuery } from "@/queries";
 import { Plus } from "lucide-react";
 import { playerName } from "@/utils/format";
 
 export const Route = createFileRoute("/_app/divisions/$divisionId/players")({
   staticData: { title: "Teilnehmer" },
   validateSearch: z.object({ q: z.string().optional(), hideClubs: z.boolean().optional() }),
+  loader: ({ context: { queryClient }, params: { divisionId } }) =>
+    Promise.all([
+      queryClient.query(teamsQuery(divisionId)),
+      queryClient.query(teamBalancesQuery(divisionId)),
+      queryClient.query(playersQuery),
+    ]),
   component: Participants,
 });
 
