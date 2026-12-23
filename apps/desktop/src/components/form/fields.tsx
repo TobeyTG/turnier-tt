@@ -183,6 +183,8 @@ function CreatableCombobox({
   return (
     <Combobox
       items={items}
+      // Without a language set (LANG=C), the system's comparison is case-sensitive.
+      locale="de"
       value={value || null}
       onValueChange={(next) => onChange(next ?? "")}
       inputValue={query}
