@@ -1,14 +1,9 @@
-# The end-to-end tests build the whole app in a container (about 10 minutes), so they run after a
-# merge to main and on demand (Actions → E2E → Run workflow), not on every pull request.
+# The end-to-end tests build the whole app in a container (about 17 minutes), so they run before a
+# release (release.yml) and on demand (Actions → E2E → Run workflow), not on every push.
 name: E2E
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "apps/desktop/**"
-      - "package.json"
-      - "bun.lock"
+  workflow_call:
   workflow_dispatch:
 
 concurrency:

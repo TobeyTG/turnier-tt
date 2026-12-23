@@ -1,5 +1,6 @@
 # One pipeline per `v*.*.*` tag (made by scripts/release.sh):
 #   notes    draft GitHub release, its text the tag's section of CHANGELOG.md
+#   e2e      end-to-end tests; nothing is built or pushed unless they pass
 #   desktop  installers for Windows, macOS and Linux, attached to the draft
 #   docker   site and migrate images on ghcr.io, with SBOM and provenance
 #   publish  SHA256SUMS.txt, provenance for every file, checksums and digests in the notes, publish
@@ -54,8 +55,12 @@ jobs:
           fi
           echo "id=$id" >> "$GITHUB_OUTPUT"
 
-  desktop:
+  e2e:
     needs: notes
+    uses: ./.github/workflows/e2e.yml
+
+  desktop:
+    needs: [notes, e2e]
     permissions:
       contents: write
     strategy:
@@ -104,7 +109,7 @@ jobs:
           tauriScript: bunx tauri
 
   docker:
-    needs: notes
+    needs: [notes, e2e]
     runs-on: ubuntu-latest
     permissions:
       contents: read
