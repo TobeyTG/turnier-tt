@@ -36,6 +36,7 @@ async fn main() {
             let handler = specta.invoke_handler();
             move |invoke| network::forward(invoke, &handler)
         })
+        .on_page_load(commands::splashscreen::show_when_loaded)
         .setup(move |app| Ok(specta.mount_events(app)?))
         .build(tauri::generate_context!())
         .expect("Error building the app");

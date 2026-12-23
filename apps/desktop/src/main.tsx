@@ -45,7 +45,16 @@ declare module "@tanstack/react-router" {
 
 void events.changed.listen(debounce(() => queryClient.invalidateQueries(), 50));
 window.addEventListener("unhandledrejection", (event) => toast.error(errorMessage(event.reason)));
-window.addEventListener("DOMContentLoaded", () => setTimeout(() => void commands.closeSplashscreen(), 250));
+
+const ready = () => void commands.closeSplashscreen(document.documentElement.classList.contains("dark"));
+const unsubscribe = router.subscribe("onRendered", () => {
+  unsubscribe();
+  clearTimeout(tooLong);
+  ready();
+});
+// Shows the window even if the first page hangs.
+const tooLong = setTimeout(ready, 5000);
+
 if (import.meta.env.PROD) document.addEventListener("contextmenu", (event) => event.preventDefault());
 
 createRoot(document.getElementById("root")!).render(
