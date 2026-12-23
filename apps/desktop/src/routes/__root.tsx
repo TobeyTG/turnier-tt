@@ -4,15 +4,10 @@ import { Toaster } from "sonner";
 import { ConfirmHost } from "@/components/ConfirmHost";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { useApplyTheme } from "@/hooks/useTheme";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  component: () => (
-    <>
-      <Outlet />
-      <Toaster position="top-center" richColors />
-      <ConfirmHost />
-    </>
-  ),
+  component: Root,
   notFoundComponent: () => (
     <Empty>
       <EmptyHeader>
@@ -25,3 +20,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     </Empty>
   ),
 });
+
+function Root() {
+  const theme = useApplyTheme();
+  return (
+    <>
+      <Outlet />
+      <Toaster position="top-center" richColors theme={theme} />
+      <ConfirmHost />
+    </>
+  );
+}

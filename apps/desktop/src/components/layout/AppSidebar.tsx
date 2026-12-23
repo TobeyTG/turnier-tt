@@ -55,7 +55,16 @@ export function AppSidebar() {
               className="group-data-[collapsible=icon]:overflow-visible group-data-[collapsible=icon]:p-0!"
               render={<Link to="/" aria-label="Turnier-TT" />}
             >
-              <img src="/logo.svg" alt="Turnier-TT" className="h-9 w-auto group-data-[collapsible=icon]:hidden" />
+              <img
+                src="/logo.svg"
+                alt="Turnier-TT"
+                className="h-9 w-auto group-data-[collapsible=icon]:hidden dark:hidden"
+              />
+              <img
+                src="/logo-dark.svg"
+                alt="Turnier-TT"
+                className="hidden h-9 w-auto group-data-[collapsible=icon]:hidden! dark:block"
+              />
               <img
                 src="/logo-mark.svg"
                 alt="Turnier-TT"

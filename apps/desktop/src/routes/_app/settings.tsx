@@ -7,7 +7,7 @@ import { commands } from "@/bindings";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
 import { version } from "@/features/changelog/version";
@@ -16,6 +16,7 @@ import { NetworkCard } from "@/features/settings/NetworkCard";
 import { OptionSelect } from "@/components/OptionSelect";
 import { sheetFormatLabels, useSheetFormat } from "@/features/print/sheetFormat";
 import { hideablePages, useHiddenPages, type HideablePage } from "@/features/settings/pages";
+import { themeLabels, useThemeChoice } from "@/hooks/useTheme";
 import { TournamentForm } from "@/features/settings/TournamentForm";
 import { impactOf } from "@/features/matches/impact";
 import {
@@ -72,6 +73,7 @@ function SettingsPage() {
       <TournamentForm key={tournament.uuid} tournament={tournament} />
       <DisplayCard />
       <PrintCard />
+      <ThemeCard />
       <PagesCard />
       <NetworkCard />
       <Card>
@@ -163,6 +165,21 @@ function PrintCard() {
 }
 
 const sqliteFilter = { name: "Turnier-TT-Sicherung", extensions: ["sqlite"] };
+
+function ThemeCard() {
+  const [theme, setTheme] = useThemeChoice();
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Aussehen</CardTitle>
+        <CardDescription>Gilt für diesen Rechner. Gedrucktes und die Hallenanzeige bleiben hell.</CardDescription>
+        <CardAction>
+          <OptionSelect options={themeLabels} value={theme} onValueChange={setTheme} aria-label="Aussehen" />
+        </CardAction>
+      </CardHeader>
+    </Card>
+  );
+}
 
 function PagesCard() {
   const [hidden, toggle] = useHiddenPages();

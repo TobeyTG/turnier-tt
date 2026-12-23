@@ -52,6 +52,8 @@ Steht oben rot `Keine Verbindung zu …`, ist der Hauptrechner aus oder nicht er
 
 ## Jeder Rechner zeigt, was er braucht
 
+Unter **Aussehen** stellst du Turnier-TT an diesem Rechner auf `Hell`, `Dunkel` oder `Wie das System`. Gedrucktes und die Hallenanzeige bleiben immer hell.
+
 Unter **Seiten in der Leiste** schaltest du Seiten links aus, die an diesem Rechner keiner braucht. An der Kasse reichen oft `Spieler` und `Kasse`, am Ergebnistisch `Turnierhalle` und `Ergebnisse`. Das gilt nur für diesen Rechner. Ausgeblendete Seiten öffnest du weiter über die Suche (`Strg+K`).
 
 In jeder Tabelle wählst du unter `Spalten` aus, welche Spalten du sehen willst. Auch das merkt sich jeder Rechner für sich.
