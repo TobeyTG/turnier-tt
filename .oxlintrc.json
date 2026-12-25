@@ -11,7 +11,8 @@
     "react/exhaustive-deps": "warn",
     "react/only-export-components": ["warn", { "allowConstantExport": true }],
     "eslint/no-shadow": "off",
-    "import/no-unassigned-import": "off"
+    "import/no-unassigned-import": "off",
+    "import/no-cycle": "error"
   },
   "ignorePatterns": [
     "**/node_modules/**",
@@ -34,6 +35,31 @@
       "rules": {
         "react/only-export-components": "off",
         "react/no-unstable-nested-components": "off"
+      }
+    },
+    {
+      "files": ["apps/desktop/src/components/**", "apps/desktop/src/hooks/**", "apps/desktop/src/utils/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["@/routes/**", "**/routes/**"], "message": "Only the router imports routes." },
+              { "group": ["@/features/**", "**/features/**"], "message": "Shared code must not depend on a feature." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/desktop/src/features/**", "apps/desktop/src/components/layout/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [{ "group": ["@/routes/**", "**/routes/**"], "message": "Only the router imports routes." }]
+          }
+        ]
       }
     }
   ]
