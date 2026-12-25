@@ -38,6 +38,8 @@ Wer schon gemeldet ist, steht nicht in der Liste. Wer nicht passt, ist ausgegrau
 | Vereine ausblenden | Blendet die Vereinsspalte aus, damit beim Setzen nur die Spielstärke zählt.                                                                         |
 | Zurückziehen       | Für Verletzte und Aufgaben, siehe Kapitel 10.                                                                                                       |
 
+Ein Rechtsklick auf eine Zeile öffnet den Spieler zum Bearbeiten oder meldet ihn mit `Aus der Klasse abmelden` ab. Im Turnier und in seinen anderen Klassen bleibt er. Ein Paar meldest du so als Ganzes ab, und eine Mannschaft löschst du hier. Steht jemand schon im KO-Baum oder Cup, hilft nur noch `Zurückziehen`.
+
 ## Doppel und Mixed
 
 In Doppel- und Mixed-Klassen meldet sich jeder Spieler einzeln. Die Paare bildest du in den Teilnehmern: Klicke bei einem Spieler auf `Partner wählen` und wähle den Partner aus der Liste. Bei Mixed zeigt die Liste nur Spieler des anderen Geschlechts. `Trennen` löst ein Paar wieder auf. Oben steht, wie viele Spieler noch ohne Partner sind. Solange es welche gibt, lässt sich nicht auslosen. Ist die Klasse ausgelost, bleibt ein Paar zusammen: Der Partner lässt sich dann weder abmelden noch löschen.

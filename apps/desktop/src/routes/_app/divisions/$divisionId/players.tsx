@@ -14,7 +14,9 @@ import { Toggle } from "@/components/ui/toggle";
 import { EyeOff } from "lucide-react";
 import { PartnerCell } from "@/features/doubles/components/PartnerCell";
 import { AddPlayersDialog } from "@/features/players/components/AddPlayersDialog";
+import { useParticipantActions } from "@/features/players/hooks/useParticipantActions";
 import { TeamSheet } from "@/features/teams/components/TeamSheet";
+import { useTeamActions } from "@/features/teams/hooks/useTeamActions";
 import { divisionQuery, participantsQuery, playersQuery, teamBalancesQuery, teamsQuery } from "@/queries";
 import { Plus } from "lucide-react";
 import { playerName } from "@/utils/format";
@@ -164,6 +166,8 @@ function Participants() {
         .join(", "),
   });
   if (isTeam) columns.splice(2, 0, membersColumn);
+  const teamActions = useTeamActions(setEditing);
+  const participantActions = useParticipantActions(division);
   const [seedCount, setSeedCount] = useState<keyof typeof seedCounts>("4");
   const seed = useMutation({ mutationFn: () => commands.setBestPlayers(divisionId, Number(seedCount)) });
 
@@ -184,6 +188,7 @@ function Participants() {
             ? "Noch keine Mannschaften – über „Neue Mannschaft“ anlegen"
             : "Noch keine Teilnehmer – über „Spieler hinzufügen“ melden"
         }
+        rowActions={isTeam ? teamActions : participantActions}
         onRowClick={isTeam ? (p) => setEditing(p.player.id) : undefined}
         toolbar={
           <div className="ml-auto flex items-center gap-2">

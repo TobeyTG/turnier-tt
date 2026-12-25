@@ -3,11 +3,11 @@ import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { toast } from "sonner";
 import { type Balance, commands, type Team_Serialize as Team } from "@/bindings";
-import { ConfirmButton } from "@/components/ConfirmButton";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useDeletePlayer } from "@/features/players/hooks/useDeletePlayer";
 import { individualPlayersQuery, teamBalancesQuery, teamsQuery } from "@/queries";
 import type { Player } from "@/types/db";
 import { playerName } from "@/utils/format";
@@ -82,10 +82,7 @@ function TeamForm({ divisionId, team, onDone }: { divisionId: number; team?: Tea
       onDone();
     },
   });
-  const remove = useMutation({
-    mutationFn: () => commands.deletePlayerById(team!.team.id),
-    onSuccess: onDone,
-  });
+  const remove = useDeletePlayer();
 
   return (
     <>
@@ -170,16 +167,13 @@ function TeamForm({ divisionId, team, onDone }: { divisionId: number; team?: Tea
           {team ? "Speichern" : "Mannschaft anlegen"}
         </Button>
         {team && (
-          <ConfirmButton
+          <Button
             variant="ghost"
-            title={`${team.team.last_name} löschen?`}
-            description="Die Mannschaft verschwindet aus der Spielklasse, mit allen ihren Mannschaftskämpfen. Die Spieler bleiben im Turnier."
-            confirmLabel="Löschen"
             disabled={remove.isPending}
-            onConfirm={() => remove.mutate()}
+            onClick={() => remove.mutate(team.team, { onSuccess: (deleted) => deleted && onDone() })}
           >
             Löschen
-          </ConfirmButton>
+          </Button>
         )}
       </SheetFooter>
     </>

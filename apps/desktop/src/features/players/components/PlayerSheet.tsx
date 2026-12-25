@@ -1,8 +1,8 @@
 import { Suspense, useState } from "react";
-import { useMutation, useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { commands, type RosterPlayer_Serialize as RosterPlayer } from "@/bindings";
-import { ConfirmButton } from "@/components/ConfirmButton";
+import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLastDefined } from "@/hooks/useLastDefined";
@@ -19,6 +19,7 @@ import { confirm } from "@/utils/confirm";
 import { PlayerForm } from "./PlayerForm";
 import { RosterSearch } from "./RosterSearch";
 import { formValuesOf } from "../lib/schema";
+import { useDeletePlayer } from "../hooks/useDeletePlayer";
 
 interface PlayerSheetProps {
   /** `"new"` to create, a player id to edit, undefined when closed. */
@@ -97,13 +98,7 @@ function EditPlayer({ playerId, onSaved }: { playerId: number; onSaved: () => vo
     queries: [openMatchesQuery, finishedMatchesQuery],
   });
   const matches = [...open, ...finished].filter(involving(playerId));
-  const remove = useMutation({
-    mutationFn: () => commands.deletePlayerById(playerId),
-    onSuccess: () => {
-      toast.success("Spieler wurde gelöscht");
-      onSaved();
-    },
-  });
+  const remove = useDeletePlayer();
   if (!player) return null;
 
   return (
@@ -135,14 +130,13 @@ function EditPlayer({ playerId, onSaved }: { playerId: number; onSaved: () => vo
         }}
       />
       <SheetFooter className="px-0">
-        <ConfirmButton
-          title={`${player.first_name} ${player.last_name} löschen?`}
-          description={`Der Spieler wird aus allen Spielklassen und Gruppen entfernt. ${impactText(impactOf(matches))}`}
-          confirmLabel="Löschen"
-          onConfirm={() => remove.mutate()}
+        <Button
+          variant="destructive"
+          disabled={remove.isPending}
+          onClick={() => remove.mutate(player, { onSuccess: (deleted) => deleted && onSaved() })}
         >
           Spieler löschen
-        </ConfirmButton>
+        </Button>
       </SheetFooter>
     </>
   );

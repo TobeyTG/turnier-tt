@@ -15,6 +15,7 @@ import { useImportClickTt } from "@/features/players/hooks/useImportClickTt";
 import { useImportCsv } from "@/features/players/hooks/useImportCsv";
 import { useImportRoster } from "@/features/players/hooks/useImportRoster";
 import { PlayerSheet } from "@/features/players/components/PlayerSheet";
+import { usePlayerActions } from "@/features/players/hooks/usePlayerActions";
 import { divisionsQuery, participantsQuery, playersQuery, individualPlayersQuery, tournamentQuery } from "@/queries";
 import type { Player } from "@/types/db";
 
@@ -82,6 +83,8 @@ function PlayersPage() {
   const clicktt = useImportClickTt();
   const csv = useImportCsv();
   const roster = useImportRoster();
+  const openPlayer = (id: number) => void navigate({ search: (s) => ({ ...s, player: id }) });
+  const actionsOf = usePlayerActions(openPlayer);
   const numberStarts = useMutation({
     mutationFn: () => commands.assignStartNumbers(),
     onSuccess: (count) =>
@@ -186,7 +189,8 @@ function PlayersPage() {
         }
         emptyText="Noch keine Spieler"
         isRowSelected={(p) => p.id === player}
-        onRowClick={(p) => navigate({ search: (s) => ({ ...s, player: p.id }) })}
+        rowActions={actionsOf}
+        onRowClick={(p) => openPlayer(p.id)}
       />
       <PlayerSheet player={player} onClose={() => navigate({ search: (s) => ({ ...s, player: undefined }) })} />
     </>
