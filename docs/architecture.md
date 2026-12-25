@@ -121,6 +121,7 @@ Today this is four or more separate calls from the frontend (`saveMatchStats`, `
 6. **The backend announces changes.** After a successful command, Rust emits a `changed` event with the scope (`division_id`). Every window invalidates its matching queries. Screens do not invalidate by hand.
 7. **Query keys are scoped by division**: `["division", id, "groups"]`, `["division", id, "matches"]`, so one invalidation refreshes everything belonging to a division.
 8. **UI state that should survive a reload goes in the URL** (selected division as a search param), not in a global store.
+9. **Imports go one way**: routes → features → shared code. The linter checks it ([ADR 0009](decisions/0009-frontend-module-boundaries.md)).
 
 ## Layout (target)
 
