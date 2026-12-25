@@ -1,11 +1,18 @@
-import type { ReactElement, ReactNode } from "react";
+import { Fragment, type ReactElement, type ReactNode } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/components/ui/context-menu";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/utils/cn";
@@ -15,10 +22,11 @@ export interface Action {
   onSelect: () => void;
   destructive?: boolean;
   disabled?: boolean;
+  separated?: boolean;
 }
 
 /** Leave out actions that don't apply with `cond && {...}`. */
-type Actions = (Action | false | undefined)[];
+export type Actions = (Action | false | undefined)[];
 const usable = (actions: Actions) => actions.filter((action): action is Action => !!action);
 
 export function ContextActions({
@@ -35,17 +43,38 @@ export function ContextActions({
       <ContextMenuTrigger render={render}>{children}</ContextMenuTrigger>
       <ContextMenuContent>
         {usable(actions).map((action) => (
-          <ContextMenuItem
-            key={action.label}
+          <Fragment key={action.label}>
+            {action.separated && <ContextMenuSeparator />}
+            <ContextMenuItem
+              variant={action.destructive ? "destructive" : "default"}
+              disabled={action.disabled}
+              onClick={action.onSelect}
+            >
+              {action.label}
+            </ContextMenuItem>
+          </Fragment>
+        ))}
+      </ContextMenuContent>
+    </ContextMenu>
+  );
+}
+
+function DropdownItems({ actions }: { actions: Actions }) {
+  return (
+    <>
+      {usable(actions).map((action) => (
+        <Fragment key={action.label}>
+          {action.separated && <DropdownMenuSeparator />}
+          <DropdownMenuItem
             variant={action.destructive ? "destructive" : "default"}
             disabled={action.disabled}
             onClick={action.onSelect}
           >
             {action.label}
-          </ContextMenuItem>
-        ))}
-      </ContextMenuContent>
-    </ContextMenu>
+          </DropdownMenuItem>
+        </Fragment>
+      ))}
+    </>
   );
 }
 
@@ -58,16 +87,7 @@ export function MoreActions({ actions, label, className }: { actions: Actions; l
         <MoreHorizontal />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {usable(actions).map((action) => (
-          <DropdownMenuItem
-            key={action.label}
-            variant={action.destructive ? "destructive" : "default"}
-            disabled={action.disabled}
-            onClick={action.onSelect}
-          >
-            {action.label}
-          </DropdownMenuItem>
-        ))}
+        <DropdownItems actions={actions} />
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -90,16 +110,7 @@ export function MenuButton({
         {children}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {usable(actions).map((action) => (
-          <DropdownMenuItem
-            key={action.label}
-            variant={action.destructive ? "destructive" : "default"}
-            disabled={action.disabled}
-            onClick={action.onSelect}
-          >
-            {action.label}
-          </DropdownMenuItem>
-        ))}
+        <DropdownItems actions={actions} />
       </DropdownMenuContent>
     </DropdownMenu>
   );

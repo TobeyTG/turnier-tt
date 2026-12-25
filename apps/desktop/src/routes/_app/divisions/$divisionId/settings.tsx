@@ -1,13 +1,14 @@
-import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { commands } from "@/bindings";
-import { ConfirmButton } from "@/components/ConfirmButton";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { DivisionForm } from "@/features/divisions/components/DivisionForm";
 import { labelOf, systems, withGroups } from "@/features/divisions/lib/labels";
 import { formValuesOf, toDivision } from "@/features/divisions/lib/schema";
+import { useDeleteDivision } from "@/features/divisions/hooks/useDeleteDivision";
 import { impactOf, impactText } from "@/features/matches/lib/impact";
 import { divisionMatchesQuery, divisionQuery, groupsQuery } from "@/queries";
 import { confirm } from "@/utils/confirm";
@@ -25,14 +26,7 @@ function DivisionSettings() {
   const { data: matches } = useSuspenseQuery(divisionMatchesQuery(divisionId));
   const { data: groups } = useSuspenseQuery(groupsQuery(divisionId));
   const impact = impactText(impactOf(matches));
-  const navigate = useNavigate();
-  const remove = useMutation({
-    mutationFn: () => commands.deleteDivisionById(divisionId),
-    onSuccess: () => {
-      toast.success(`${division.name} wurde gelöscht`);
-      void navigate({ to: "/divisions" });
-    },
-  });
+  const remove = useDeleteDivision();
 
   return (
     <div className="flex max-w-3xl flex-col gap-8">
@@ -69,14 +63,9 @@ function DivisionSettings() {
           <CardDescription>Löscht die Klasse mit allen Gruppen, Spielen und Ergebnissen.</CardDescription>
         </CardHeader>
         <CardContent>
-          <ConfirmButton
-            title={`${division.name} löschen?`}
-            description={`Die Klasse verschwindet mit ihren Meldungen, Gruppen, Spielen und Ergebnissen. ${impact}`}
-            confirmLabel="Endgültig löschen"
-            onConfirm={() => remove.mutate()}
-          >
+          <Button variant="destructive" disabled={remove.isPending} onClick={() => remove.mutate(division)}>
             Spielklasse löschen
-          </ConfirmButton>
+          </Button>
         </CardContent>
       </Card>
     </div>
