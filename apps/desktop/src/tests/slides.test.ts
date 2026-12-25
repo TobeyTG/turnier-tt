@@ -87,6 +87,14 @@ describe("slidesOf", () => {
     expect(slides(["ko", "live"], drawn({})).map((s) => s.kind)).toEqual(["bracket"]);
   });
 
+  it("shows the next matches, under the groups and on their own page, only when they are wanted", () => {
+    const open = drawn({ ko: [] });
+    const nextIn = (content: Content[]) =>
+      slides(content, open).map((s) => s.kind === "next" || (s.kind === "groups" && s.next));
+    expect(nextIn(["groups"]).some(Boolean)).toBe(false);
+    expect(nextIn(["groups", "next"]).every(Boolean)).toBe(true);
+  });
+
   it("lists the entries only until the draw", () => {
     expect(slides(["entries"], drawn({}))).toEqual([]);
     const open = drawn({ groups: [], matches: [], ko: [] });

@@ -109,7 +109,7 @@ export function slidesOf({ config, page, divisions, tables, waiting, live }: Sli
     }
     if (shows("ko") && ko.length > 0) return bracketSlides(division, ko, rowsOf(height - 32, 78));
     if (!shows("groups")) return [];
-    const next = !shows("next");
+    const next = shows("next");
     const groupHeight = 110 + 64 * Math.ceil(entries / Math.max(1, groups.length));
     const columns = Math.min(columnsOf(page, 600), groups.length);
     const perPage = columns * rowsOf(height - (next ? 140 : 0), groupHeight);
