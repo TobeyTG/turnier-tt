@@ -7,6 +7,7 @@ import { commands } from "@/bindings";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DivisionTabs } from "@/features/divisions/components/DivisionTabs";
 import { divisionTypes, labelOf, phases } from "@/features/divisions/lib/labels";
+import { printDivision, printDivisionSheets } from "@/features/divisions/lib/print";
 import { divisionQuery, participantsQuery } from "@/queries";
 import { formatDate } from "@/utils/format";
 
@@ -38,17 +39,11 @@ function DivisionLayout() {
           actions={[
             {
               label: "Gruppen und KO-Baum",
-              onSelect: () =>
-                commands.createWindow(`/print/${divisionId}`, `print-${divisionId}`, `Druck – ${division.name}`),
+              onSelect: () => void printDivision(division),
             },
             {
               label: "Schiedsrichterzettel",
-              onSelect: () =>
-                commands.createWindow(
-                  `/sheets?division=${divisionId}`,
-                  `sheets-${divisionId}`,
-                  `Zettel – ${division.name}`,
-                ),
+              onSelect: () => void printDivisionSheets(division),
             },
             {
               label: "Urkunden",

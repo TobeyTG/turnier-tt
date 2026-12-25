@@ -37,6 +37,8 @@ lead: Eine Spielklasse beschreibt, wer mitspielen darf und wie gespielt wird.
 
 Oben in der Klasse stehen nur die Reiter, die zum System passen: `Übersicht`, `Teilnehmer`, dann `Gruppen`, `KO` oder `Cup`, dann `Spiele` und `Einstellungen`. Unter Einstellungen änderst du die Felder von oben oder löschst die Klasse.
 
+Ein Rechtsklick auf eine Klasse, in der Navigation links oder in der Liste unter `Spielklassen`, zeigt ihre Spiele in der Halle, druckt Schiedsrichterzettel oder Gruppen und KO-Baum, öffnet die Einstellungen oder löscht die Klasse.
+
 > **Achtung**
 >
 > Wer das Spielsystem einer laufenden Klasse ändert, verliert ihre Gruppen, den KO-Baum und alle Spiele, weil die Systeme nicht zusammenpassen. Nur zwischen „Gruppen, dann KO“ und „Nur Gruppen“ bleiben die Gruppen mit ihren Spielen erhalten, nur der KO-Baum geht. Turnier-TT fragt vorher nach und zählt auf, was zurückgenommen wird.

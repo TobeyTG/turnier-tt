@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { divisionTypes, labelOf, phases } from "@/features/divisions/lib/labels";
+import { useDivisionActions } from "@/features/divisions/hooks/useDivisionActions";
 import { divisionsQuery } from "@/queries";
 import type { Division } from "@/types/db";
 import { formatDate } from "@/utils/format";
@@ -37,6 +38,7 @@ const columns = [
 function DivisionsPage() {
   const { data: divisions } = useSuspenseQuery(divisionsQuery);
   const { q } = Route.useSearch();
+  const actionsOf = useDivisionActions();
   const navigate = useNavigate({ from: Route.fullPath });
 
   return (
@@ -55,6 +57,7 @@ function DivisionsPage() {
         search={q}
         onSearchChange={(value) => navigate({ search: { q: value || undefined }, replace: true })}
         emptyText="Noch keine Spielklassen"
+        rowActions={actionsOf}
         onRowClick={(division) => navigate({ to: "/divisions/$divisionId", params: { divisionId: division.id } })}
       />
     </>

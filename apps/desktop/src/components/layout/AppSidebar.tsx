@@ -11,6 +11,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
+import { ContextActions } from "@/components/ActionMenu";
 import {
   Sidebar,
   SidebarContent,
@@ -26,6 +27,7 @@ import {
   SidebarMenuSubItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
+import { useDivisionActions } from "@/features/divisions/hooks/useDivisionActions";
 import { useHiddenPages } from "@/features/settings/hooks/useHiddenPages";
 import { divisionsQuery, openMatchesQuery, tournamentQuery } from "@/queries";
 
@@ -42,6 +44,7 @@ export function AppSidebar() {
   const { data: divisions } = useSuspenseQuery(divisionsQuery);
   const { data: openMatches } = useSuspenseQuery(openMatchesQuery);
   const [hidden] = useHiddenPages();
+  const actionsOf = useDivisionActions();
   const running = new Set(openMatches.filter((m) => m.match.table_name).map((m) => m.match.division_id));
 
   return (
@@ -101,7 +104,7 @@ export function AppSidebar() {
                 <SidebarMenuBadge>{divisions.length}</SidebarMenuBadge>
                 <SidebarMenuSub>
                   {divisions.map((division) => (
-                    <SidebarMenuSubItem key={division.id}>
+                    <ContextActions key={division.id} actions={actionsOf(division)} render={<SidebarMenuSubItem />}>
                       <SidebarMenuSubButton
                         render={
                           <Link
@@ -116,7 +119,7 @@ export function AppSidebar() {
                           <span className="ml-auto size-2 shrink-0 rounded-full bg-primary" aria-label="läuft" />
                         )}
                       </SidebarMenuSubButton>
-                    </SidebarMenuSubItem>
+                    </ContextActions>
                   ))}
                 </SidebarMenuSub>
               </SidebarMenuItem>

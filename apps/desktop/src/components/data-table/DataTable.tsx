@@ -3,6 +3,7 @@ import { flexRender, type RowData, useTable } from "@tanstack/react-table";
 import { matchesSearch } from "@/utils/search";
 import { type DataColumn, type Features, features } from "./columns";
 import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Search } from "lucide-react";
+import { type Actions, ContextActions } from "@/components/ActionMenu";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -30,6 +31,7 @@ interface DataTableProps<T extends RowData> {
   toolbar?: ReactNode;
   emptyText?: string;
   onRowClick?: (row: T) => void;
+  rowActions?: (row: T) => Actions;
   isRowSelected?: (row: T) => boolean;
   getRowId?: (row: T) => string;
 }
@@ -45,6 +47,7 @@ export function DataTable<T extends RowData>({
   toolbar,
   emptyText = "Keine Einträge",
   onRowClick,
+  rowActions,
   isRowSelected,
   getRowId,
 }: DataTableProps<T>) {
@@ -134,20 +137,27 @@ export function DataTable<T extends RowData>({
             ))}
           </TableHeader>
           <TableBody>
-            {rows.map((row) => (
-              <TableRow
-                key={row.id}
-                data-state={isRowSelected?.(row.original) ? "selected" : undefined}
-                className={cn(onRowClick && "cursor-pointer")}
-                onClick={onRowClick && (() => onRowClick(row.original))}
-              >
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id} className={cell.column.columnDef.meta?.className}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
+            {rows.map((row) => {
+              const props = {
+                "data-state": isRowSelected?.(row.original) ? "selected" : undefined,
+                className: cn(onRowClick && "cursor-pointer"),
+                onClick: onRowClick && (() => onRowClick(row.original)),
+              };
+              const cells = row.getVisibleCells().map((cell) => (
+                <TableCell key={cell.id} className={cell.column.columnDef.meta?.className}>
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </TableCell>
+              ));
+              return rowActions ? (
+                <ContextActions key={row.id} actions={rowActions(row.original)} render={<TableRow {...props} />}>
+                  {cells}
+                </ContextActions>
+              ) : (
+                <TableRow key={row.id} {...props}>
+                  {cells}
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
         {rows.length === 0 && (
