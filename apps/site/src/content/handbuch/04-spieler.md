@@ -16,7 +16,7 @@ lead: Spieler gibt es einmal pro Turnier. Für welche Klassen sie spielen, legst
 3. Beim **Verein** schlägt Turnier-TT schon bekannte Vereine vor. Tippe ein paar Buchstaben und wähle einen aus. Ist der Verein neu, wähle „neu anlegen“. So entstehen keine doppelten Schreibweisen wie „TTC Nord“ und „TTC-Nord“.
 4. Hake die Spielklassen an, in denen der Spieler mitspielt, und klicke auf `Spieler anlegen`.
 
-Passt ein Spieler nicht in eine Klasse, etwa weil sein TTR zu hoch ist oder sein Jahrgang nicht passt, lehnt Turnier-TT die Meldung ab und sagt warum. Ein Klick auf eine Zeile öffnet den Spieler zum Bearbeiten oder Löschen.
+Passt ein Spieler nicht in eine Klasse, etwa weil sein TTR zu hoch ist oder sein Jahrgang nicht passt, lehnt Turnier-TT die Meldung ab und sagt warum. Ein Klick auf eine Zeile öffnet den Spieler zum Bearbeiten oder Löschen. Löschen geht auch per Rechtsklick auf die Zeile.
 
 ## Meldungen aus click-TT übernehmen
 
