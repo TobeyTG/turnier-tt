@@ -19,14 +19,14 @@ Pro Satz die Punkte des Verlierers. Positiv: Spieler 1 gewinnt den Satz. Negativ
 
 ## Tastatur und Maus
 
-| Eingabe                                     | Wirkung                            |
-| ------------------------------------------- | ---------------------------------- |
-| <kbd>Strg</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> | Suche öffnen und schließen         |
-| <kbd>Enter</kbd>                            | Ergebnis speichern                 |
-| <kbd>Esc</kbd>                              | Dialog oder Menü schließen         |
-| Ziehen                                      | Spiel auf Tisch, Spieler in Gruppe |
-| Klick auf Tisch                             | Ergebnis eintragen                 |
-| Rechtsklick                                 | Tisch- und Spieleraktionen         |
+| Eingabe                                     | Wirkung                                    |
+| ------------------------------------------- | ------------------------------------------ |
+| <kbd>Strg</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> | Suche öffnen und schließen                 |
+| <kbd>Enter</kbd>                            | Ergebnis speichern                         |
+| <kbd>Esc</kbd>                              | Dialog oder Menü schließen                 |
+| Ziehen                                      | Spiel auf Tisch, Spieler in Gruppe         |
+| Klick auf Tisch                             | Ergebnis eintragen                         |
+| Rechtsklick                                 | Aktionen für Tisch, Spiel, Spieler, Klasse |
 
 ## Der Turniertag in zehn Schritten
 

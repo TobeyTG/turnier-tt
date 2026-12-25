@@ -1,37 +1,27 @@
 import { useDroppable } from "@dnd-kit/core";
-import { useMutation } from "@tanstack/react-query";
 import { Lock } from "lucide-react";
-import { commands } from "@/bindings";
 import { ContextActions, MoreActions } from "@/components/ActionMenu";
+import { useMatchCommands } from "@/features/matches/hooks/useMatchCommands";
 import { useNow } from "@/hooks/useNow";
 import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
-import { printMatchSheet } from "@/features/print/lib/matchSheet";
 import { announce, canAnnounce } from "../lib/announce";
 
 interface TableCardProps {
   number: number;
   match: MatchDetails | undefined;
   locked: boolean;
-  printer: string;
   onToggleLock: () => void;
   onOpen: (matchId: number) => void;
 }
 
-export function TableCard({ number, match, locked, printer, onToggleLock, onOpen }: TableCardProps) {
+export function TableCard({ number, match, locked, onToggleLock, onOpen }: TableCardProps) {
   const { setNodeRef, isOver } = useDroppable({ id: `table-${number}`, disabled: locked || !!match });
-  const release = useMutation({ mutationFn: (matchId: number) => commands.assignTable(matchId, null) });
-  // Without a printer set up, the sheet opens to print through the system dialog.
-  const reprint = useMutation({
-    mutationFn: (matchId: number) =>
-      printer
-        ? printMatchSheet(matchId, printer)
-        : commands.createWindow(`/sheets?match=${matchId}`, `sheet-${matchId}`, "Schiedsrichterzettel"),
-  });
+  const { release, printSheet } = useMatchCommands();
 
   const actions = [
-    match && { label: "Spiel zurücknehmen", onSelect: () => release.mutate(match.match.id) },
-    match && { label: "Schiedsrichterzettel drucken", onSelect: () => reprint.mutate(match.match.id) },
+    match && { label: "Spiel zurücknehmen", onSelect: () => release(match.match.id) },
+    match && { label: "Schiedsrichterzettel drucken", onSelect: () => printSheet(match.match.id) },
     match && canAnnounce && { label: "Noch einmal ausrufen", onSelect: () => announce(match, String(number)) },
     { label: locked ? "Tisch freigeben" : "Tisch sperren", onSelect: onToggleLock, disabled: !!match },
   ];
