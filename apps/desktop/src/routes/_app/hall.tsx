@@ -24,6 +24,7 @@ import { busyPlayersOf, lastPlayedOf, planFill, queueOrder } from "@/features/ha
 import { MatchQueue } from "@/features/hall/components/MatchQueue";
 import { printMatchSheet } from "@/features/print/lib/matchSheet";
 import { TableCard } from "@/features/hall/components/TableCard";
+import { useQueueActions } from "@/features/hall/hooks/useQueueActions";
 import { ResultDialog } from "@/features/matches/components/ResultDialog";
 import { divisionsQuery, finishedMatchesQuery, openMatchesQuery, tournamentQuery } from "@/queries";
 import { useForecast } from "@/features/schedule/hooks/useForecast";
@@ -72,6 +73,14 @@ function HallPage() {
   const freeTables = tables.filter(
     (number) => !locked.has(number) && !onTable.some((m) => m.match.table_name === String(number)),
   );
+  const openResult = (id: number) => void navigate({ search: (s) => ({ ...s, match: id }) });
+  const queueActions = useQueueActions({
+    nextTable: freeTables[0],
+    busyPlayers,
+    calling: call.isPending,
+    onCall: call.mutate,
+    onOpenResult: openResult,
+  });
   const plan = planFill(queue, freeTables, busyPlayers);
   const schedule = useForecast();
   const fill = useMutation({
@@ -125,6 +134,7 @@ function HallPage() {
       <div className="flex min-h-0 flex-1 gap-6">
         <MatchQueue
           matches={queue}
+          actionsOf={queueActions}
           busyPlayers={busyPlayers}
           lastPlayed={lastPlayed}
           planned={schedule.matches}
@@ -150,7 +160,6 @@ function HallPage() {
               number={number}
               match={onTable.find((m) => m.match.table_name === String(number))}
               locked={locked.has(number)}
-              printer={tournament.printer ?? ""}
               onToggleLock={() =>
                 setLocked((current) => {
                   const next = new Set(current);
@@ -158,7 +167,7 @@ function HallPage() {
                   return next;
                 })
               }
-              onOpen={(id) => navigate({ search: (s) => ({ ...s, match: id }) })}
+              onOpen={openResult}
             />
           ))}
         </div>

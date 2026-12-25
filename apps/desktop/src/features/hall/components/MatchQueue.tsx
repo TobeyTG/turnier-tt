@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDraggable } from "@dnd-kit/core";
+import { type Actions, ContextActions } from "@/components/ActionMenu";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -13,13 +14,14 @@ import { isBusy, restMinutes } from "../lib/fillTables";
 
 interface MatchQueueProps {
   matches: MatchDetails[];
+  actionsOf: (match: MatchDetails) => Actions;
   busyPlayers: Set<number>;
   lastPlayed: ReadonlyMap<number, number>;
   planned: ReadonlyMap<number, Planned>;
   toolbar: React.ReactNode;
 }
 
-export function MatchQueue({ matches, busyPlayers, lastPlayed, planned, toolbar }: MatchQueueProps) {
+export function MatchQueue({ matches, actionsOf, busyPlayers, lastPlayed, planned, toolbar }: MatchQueueProps) {
   const [now, setNow] = useState(() => Date.now() / 1000);
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now() / 1000), 30_000);
@@ -39,6 +41,7 @@ export function MatchQueue({ matches, busyPlayers, lastPlayed, planned, toolbar 
               <QueueItem
                 key={match.match.id}
                 match={match}
+                actions={actionsOf(match)}
                 busy={isBusy(match, busyPlayers)}
                 rest={restMinutes(match, lastPlayed, now)}
                 planned={planned.get(match.match.id)}
@@ -56,11 +59,13 @@ export function MatchQueue({ matches, busyPlayers, lastPlayed, planned, toolbar 
 
 function QueueItem({
   match,
+  actions,
   busy,
   rest,
   planned,
 }: {
   match: MatchDetails;
+  actions: Actions;
   busy: boolean;
   rest: number | undefined;
   planned: Planned | undefined;
@@ -70,16 +75,21 @@ function QueueItem({
     disabled: busy,
   });
   return (
-    <div
-      ref={setNodeRef}
-      {...listeners}
-      {...attributes}
-      data-testid={`match-${match.match.id}`}
-      className={cn(
-        "touch-none rounded-lg border px-3 py-2 text-sm select-none",
-        busy ? "cursor-not-allowed opacity-60" : "cursor-grab hover:bg-muted active:cursor-grabbing",
-        isDragging && "opacity-40",
-      )}
+    <ContextActions
+      actions={actions}
+      render={
+        <div
+          ref={setNodeRef}
+          {...listeners}
+          {...attributes}
+          data-testid={`match-${match.match.id}`}
+          className={cn(
+            "touch-none rounded-lg border px-3 py-2 text-sm select-none",
+            busy ? "cursor-not-allowed opacity-60" : "cursor-grab hover:bg-muted active:cursor-grabbing",
+            isDragging && "opacity-40",
+          )}
+        />
+      }
     >
       <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="truncate">
@@ -110,7 +120,7 @@ function QueueItem({
           )
         )}
       </div>
-    </div>
+    </ContextActions>
   );
 }
 

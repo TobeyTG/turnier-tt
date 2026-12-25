@@ -5,6 +5,7 @@ import { DataTable } from "@/components/data-table/DataTable";
 import { matchColumns } from "@/features/matches/lib/columns";
 import { matchSearchText } from "@/features/matches/lib/status";
 import { ResultDialog } from "@/features/matches/components/ResultDialog";
+import { useMatchActions } from "@/features/matches/hooks/useMatchActions";
 import { finishedMatchesQuery, openMatchesQuery } from "@/queries";
 
 export const Route = createFileRoute("/_app/divisions/$divisionId/matches")({
@@ -28,6 +29,8 @@ function DivisionMatches() {
   const { divisionId } = Route.useParams();
   const { q, match } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
+  const openResult = (id: number) => void navigate({ search: (s) => ({ ...s, match: id }) });
+  const actionsOf = useMatchActions(openResult);
   const [{ data: open }, { data: finished }] = useSuspenseQueries({
     queries: [openMatchesQuery, finishedMatchesQuery],
   });
@@ -45,7 +48,8 @@ function DivisionMatches() {
         search={q}
         onSearchChange={(value) => navigate({ search: (s) => ({ ...s, q: value || undefined }), replace: true })}
         emptyText="Noch keine Spiele"
-        onRowClick={(m) => navigate({ search: (s) => ({ ...s, match: m.match.id }) })}
+        rowActions={actionsOf}
+        onRowClick={(m) => openResult(m.match.id)}
       />
       <ResultDialog matchId={match} onClose={() => navigate({ search: (s) => ({ ...s, match: undefined }) })} />
     </>

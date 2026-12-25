@@ -38,4 +38,13 @@ describe("right click", () => {
     await dialog().$("button=Löschen").click();
     await expect(row).not.toBeExisting();
   });
+
+  it("calls a match from the queue to the next free table", async () => {
+    const divisionId = await groupOfThree("Aufrufen");
+    const [first] = await openMatches(divisionId);
+    await goTo(`/hall?division=${divisionId}`);
+    await $(`[data-testid="match-${first.match.id}"]`).click({ button: "right" });
+    await $('[role="menuitem"]*=aufrufen').click();
+    await expect($(`[data-testid="match-${first.match.id}"]`)).not.toBeExisting();
+  });
 });

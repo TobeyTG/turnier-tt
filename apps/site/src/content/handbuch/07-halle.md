@@ -9,6 +9,7 @@ lead: Hier verbringst du den Turniertag. Links warten die Spiele, rechts stehen 
 Die **Warteschlange** zeigt alle Spiele, die jetzt gespielt werden können, aus allen Klassen. Über das Auswahlfeld darüber siehst du nur eine Klasse. Steht bei einem Spiel `Spieler beschäftigt`, sitzt einer der Spieler gerade an einem anderen Tisch. Bei wartenden Spielen siehst du außerdem, wie lange die Spieler schon Pause haben. So kommt niemand direkt nach einem Fünfsatzspiel wieder an den Tisch.
 
 - **Einzeln:** Ziehe ein Spiel aus der Warteschlange auf einen freien Tisch.
+- **Per Rechtsklick:** `An Tisch … aufrufen` ruft das Spiel an den nächsten freien Tisch. Im selben Menü trägst du ein Ergebnis direkt ein oder druckst den Schiedsrichterzettel.
 - **Alle auf einmal:** `Freie Tische füllen` verteilt jedes Spiel, dessen Spieler frei sind, auf die freien Tische. Gesperrte Tische bleiben leer.
 
 Auf dem Tisch stehen dann die Namen beider Spieler, oben rechts läuft die Spielzeit mit. Ist ein Drucker eingerichtet, kommt der Schiedsrichterzettel automatisch.
