@@ -34,7 +34,7 @@ hand.
 ```
 src/                React frontend
   routes/           screens (TanStack file routes)
-  features/         feature components: players, groups, hall, matches, ko, …
+  features/         players, groups, hall, matches, ko, …; each with components/, hooks/ and lib/
   components/       layout, forms, shadcn/ui
   queries.ts        query options for every command
 src-tauri/

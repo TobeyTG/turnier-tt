@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cupWarnings } from "@/features/cup/warnings";
+import { cupWarnings } from "@/features/cup/lib/warnings";
 import type { Participant_Serialize as Participant } from "@/bindings";
 
 const from = (...clubs: string[]) => clubs.map((club) => ({ player: { club } }) as unknown as Participant);

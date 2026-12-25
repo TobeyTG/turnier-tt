@@ -3,11 +3,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Printer } from "lucide-react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { GroupStandings } from "@/features/groups/GroupStandings";
-import { Bracket } from "@/features/ko/Bracket";
-import { CupTable } from "@/features/cup/CupTable";
-import { Placements } from "@/features/ko/Placements";
-import { setScore } from "@/features/matches/status";
+import { GroupStandings } from "@/features/groups/components/GroupStandings";
+import { Bracket } from "@/features/ko/components/Bracket";
+import { CupTable } from "@/features/cup/components/CupTable";
+import { Placements } from "@/features/ko/components/Placements";
+import { setScore } from "@/features/matches/lib/status";
 import {
   cupQuery,
   divisionMatchesQuery,

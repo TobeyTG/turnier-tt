@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { labelOf, winSetsOptions } from "@/features/divisions/labels";
+import { labelOf, winSetsOptions } from "@/features/divisions/lib/labels";
 import { divisionQuery, finishedMatchesQuery, openMatchesQuery, participantsQuery } from "@/queries";
 
 export const Route = createFileRoute("/_app/divisions/$divisionId/")({

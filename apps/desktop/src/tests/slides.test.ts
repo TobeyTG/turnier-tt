@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { pageFor, rangeOf, slidesOf, type DivisionData } from "@/features/display/slides";
-import type { Content } from "@/features/display/displays";
+import { pageFor, rangeOf, slidesOf, type DivisionData } from "@/features/display/lib/slides";
+import type { Content } from "@/features/display/lib/displays";
 import type { Division, Group, MatchDetails } from "@/types/db";
 
 const player = { id: 1 } as MatchDetails["player1"];

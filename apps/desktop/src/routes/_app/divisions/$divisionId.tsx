@@ -5,8 +5,8 @@ import { MenuButton } from "@/components/ActionMenu";
 import { z } from "zod";
 import { commands } from "@/bindings";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { DivisionTabs } from "@/features/divisions/DivisionTabs";
-import { divisionTypes, labelOf, phases } from "@/features/divisions/labels";
+import { DivisionTabs } from "@/features/divisions/components/DivisionTabs";
+import { divisionTypes, labelOf, phases } from "@/features/divisions/lib/labels";
 import { divisionQuery, participantsQuery } from "@/queries";
 import { formatDate } from "@/utils/format";
 

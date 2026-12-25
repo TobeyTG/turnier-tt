@@ -1,4 +1,4 @@
-import { callText } from "@/features/hall/announce";
+import { callText } from "@/features/hall/lib/announce";
 import type { MatchDetails } from "@/types/db";
 import { describe, expect, it } from "vitest";
 

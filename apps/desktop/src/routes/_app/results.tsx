@@ -7,10 +7,10 @@ import { commands } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { OptionSelect } from "@/components/OptionSelect";
-import { matchColumns } from "@/features/matches/columns";
-import { matchSearchText } from "@/features/matches/status";
-import { ExportClickTtButton } from "@/features/matches/ExportClickTtButton";
-import { ResultDialog } from "@/features/matches/ResultDialog";
+import { matchColumns } from "@/features/matches/lib/columns";
+import { matchSearchText } from "@/features/matches/lib/status";
+import { ExportClickTtButton } from "@/features/matches/components/ExportClickTtButton";
+import { ResultDialog } from "@/features/matches/components/ResultDialog";
 import { divisionsQuery, finishedMatchesQuery } from "@/queries";
 
 export const Route = createFileRoute("/_app/results")({

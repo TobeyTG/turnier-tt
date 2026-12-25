@@ -5,9 +5,10 @@ import { commands } from "@/bindings";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { OptionSelect } from "@/components/OptionSelect";
-import { Certificate } from "@/features/print/Certificate";
-import { SheetPages } from "@/features/print/ScoreSheet";
-import { type SheetFormat, sheetFormats, useSheetFormat } from "@/features/print/sheetFormat";
+import { Certificate } from "@/features/print/components/Certificate";
+import { SheetPages } from "@/features/print/components/ScoreSheet";
+import { type SheetFormat, sheetFormats } from "@/features/print/lib/sheetFormat";
+import { useSheetFormat } from "@/features/print/hooks/useSheetFormat";
 import { divisionsQuery } from "@/queries";
 import type { MatchDetails } from "@/types/db";
 

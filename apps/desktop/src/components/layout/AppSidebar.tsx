@@ -26,7 +26,7 @@ import {
   SidebarMenuSubItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { useHiddenPages } from "@/features/settings/pages";
+import { useHiddenPages } from "@/features/settings/hooks/useHiddenPages";
 import { divisionsQuery, openMatchesQuery, tournamentQuery } from "@/queries";
 
 const sections = [

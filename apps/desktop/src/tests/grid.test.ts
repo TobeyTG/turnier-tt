@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { completeRow, doubleBooked } from "@/features/schedule/grid";
+import { completeRow, doubleBooked } from "@/features/schedule/lib/grid";
 import type { MatchDetails } from "@/types/db";
 
 const m = (id: number, p1: number, p2: number, table: number | null = null) =>

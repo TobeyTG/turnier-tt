@@ -2,8 +2,9 @@ import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { commands } from "@/bindings";
-import { contents, newDisplay, useDisplays, type Content } from "@/features/display/displays";
-import { DisplayView } from "@/features/display/DisplayView";
+import { contents, newDisplay, type Content } from "@/features/display/lib/displays";
+import { useDisplays } from "@/features/display/hooks/useDisplays";
+import { DisplayView } from "@/features/display/components/DisplayView";
 
 export const Route = createFileRoute("/display")({
   /** `?id=…` shows a display set up on this computer. Without one, `?interval=20&divisions=1,3&content=ko,tables`. */

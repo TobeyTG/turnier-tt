@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Badge } from "@/components/ui/badge";
-import { releases } from "@/features/changelog/changelog";
-import { version } from "@/features/changelog/version";
+import { releases } from "@/features/changelog/lib/changelog";
+import { version } from "@/features/changelog/lib/version";
 
 export const Route = createFileRoute("/_app/changelog")({
   staticData: { title: "Neuigkeiten" },

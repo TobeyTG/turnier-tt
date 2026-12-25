@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { impactOf, impactText, losesData } from "@/features/matches/impact";
+import { impactOf, impactText, losesData } from "@/features/matches/lib/impact";
 import type { MatchDetails } from "@/types/db";
 
 const m = (done: boolean, table: string | null = null, players = true) =>

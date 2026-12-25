@@ -5,10 +5,10 @@ import { z } from "zod";
 import { commands } from "@/bindings";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Button } from "@/components/ui/button";
-import { GroupSetup } from "@/features/groups/GroupSetup";
-import { GroupsBoard } from "@/features/groups/GroupsBoard";
-import { groupSizeOrder } from "@/features/groups/sizes";
-import { impactOf, impactText } from "@/features/matches/impact";
+import { GroupSetup } from "@/features/groups/components/GroupSetup";
+import { GroupsBoard } from "@/features/groups/components/GroupsBoard";
+import { groupSizeOrder } from "@/features/groups/lib/sizes";
+import { impactOf, impactText } from "@/features/matches/lib/impact";
 import {
   divisionMatchesQuery,
   divisionQuery,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { placements } from "@/features/ko/places";
+import { placements } from "@/features/ko/lib/places";
 import type { MatchDetails } from "@/types/db";
 
 const m = (id: number, parent: number | null, p1: number, p2: number, winner: number, third_place = false) =>

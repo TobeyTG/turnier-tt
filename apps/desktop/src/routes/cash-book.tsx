@@ -3,7 +3,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { euro, useCashRows } from "@/features/cash/rows";
+import { euro } from "@/features/cash/lib/rows";
+import { useCashRows } from "@/features/cash/hooks/useCashRows";
 import { tournamentQuery } from "@/queries";
 import { playerName } from "@/utils/format";
 

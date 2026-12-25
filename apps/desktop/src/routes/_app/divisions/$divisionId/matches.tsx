@@ -2,9 +2,9 @@ import { useSuspenseQueries } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { DataTable } from "@/components/data-table/DataTable";
-import { matchColumns } from "@/features/matches/columns";
-import { matchSearchText } from "@/features/matches/status";
-import { ResultDialog } from "@/features/matches/ResultDialog";
+import { matchColumns } from "@/features/matches/lib/columns";
+import { matchSearchText } from "@/features/matches/lib/status";
+import { ResultDialog } from "@/features/matches/components/ResultDialog";
 import { finishedMatchesQuery, openMatchesQuery } from "@/queries";
 
 export const Route = createFileRoute("/_app/divisions/$divisionId/matches")({

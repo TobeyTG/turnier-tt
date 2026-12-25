@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lastPlayedOf, planFill, restMinutes } from "@/features/hall/fillTables";
+import { lastPlayedOf, planFill, restMinutes } from "@/features/hall/lib/fillTables";
 import type { MatchDetails } from "@/types/db";
 
 const match = (id: number, ...players: number[]) =>

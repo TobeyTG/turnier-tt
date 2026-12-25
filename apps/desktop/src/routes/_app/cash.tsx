@@ -11,7 +11,8 @@ import { OptionSelect } from "@/components/OptionSelect";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { type CashRow as Row, euro, useCashRows } from "@/features/cash/rows";
+import { type CashRow as Row, euro } from "@/features/cash/lib/rows";
+import { useCashRows } from "@/features/cash/hooks/useCashRows";
 import { divisionsQuery, participantsQuery, playersQuery } from "@/queries";
 import { playerName } from "@/utils/format";
 

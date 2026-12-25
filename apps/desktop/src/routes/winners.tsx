@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Copy, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { useRanking } from "@/features/print/ranking";
+import { useRanking } from "@/features/print/hooks/useRanking";
 import { divisionsQuery, tournamentQuery } from "@/queries";
 import { formatDate } from "@/utils/format";
 

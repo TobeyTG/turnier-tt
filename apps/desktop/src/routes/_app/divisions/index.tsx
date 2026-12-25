@@ -7,7 +7,7 @@ import { DataTable } from "@/components/data-table/DataTable";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { divisionTypes, labelOf, phases } from "@/features/divisions/labels";
+import { divisionTypes, labelOf, phases } from "@/features/divisions/lib/labels";
 import { divisionsQuery } from "@/queries";
 import type { Division } from "@/types/db";
 import { formatDate } from "@/utils/format";

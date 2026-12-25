@@ -18,15 +18,15 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
-import { announce, canAnnounce } from "@/features/hall/announce";
+import { announce, canAnnounce } from "@/features/hall/lib/announce";
 import { useStored } from "@/hooks/useStored";
-import { busyPlayersOf, lastPlayedOf, planFill, queueOrder } from "@/features/hall/fillTables";
-import { MatchQueue } from "@/features/hall/MatchQueue";
-import { printMatchSheet } from "@/features/hall/print";
-import { TableCard } from "@/features/hall/TableCard";
-import { ResultDialog } from "@/features/matches/ResultDialog";
+import { busyPlayersOf, lastPlayedOf, planFill, queueOrder } from "@/features/hall/lib/fillTables";
+import { MatchQueue } from "@/features/hall/components/MatchQueue";
+import { printMatchSheet } from "@/features/print/lib/matchSheet";
+import { TableCard } from "@/features/hall/components/TableCard";
+import { ResultDialog } from "@/features/matches/components/ResultDialog";
 import { divisionsQuery, finishedMatchesQuery, openMatchesQuery, tournamentQuery } from "@/queries";
-import { useForecast } from "@/features/schedule/useForecast";
+import { useForecast } from "@/features/schedule/hooks/useForecast";
 import { playerName } from "@/utils/format";
 
 export const Route = createFileRoute("/_app/hall")({

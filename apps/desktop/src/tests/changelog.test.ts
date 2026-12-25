@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseChangelog, releases } from "@/features/changelog/changelog";
+import { parseChangelog, releases } from "@/features/changelog/lib/changelog";
 
 describe("parseChangelog", () => {
   it("reads releases, German section titles and plain item text", () => {
