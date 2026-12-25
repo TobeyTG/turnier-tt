@@ -2,9 +2,9 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ClassSummary } from "@/features/schedule/Schedule";
-import { ScheduleGrid } from "@/features/schedule/ScheduleGrid";
-import { formatTime } from "@/features/schedule/useForecast";
+import { ClassSummary } from "@/features/schedule/components/Schedule";
+import { ScheduleGrid } from "@/features/schedule/components/ScheduleGrid";
+import { formatTime } from "@/features/schedule/lib/formatTime";
 import { useNow } from "@/hooks/useNow";
 import { tournamentQuery } from "@/queries";
 

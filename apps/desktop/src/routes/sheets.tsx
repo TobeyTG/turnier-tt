@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { OptionSelect } from "@/components/OptionSelect";
-import { SheetPages } from "@/features/print/ScoreSheet";
-import { sheetFormatLabels, useSheetFormat } from "@/features/print/sheetFormat";
+import { SheetPages } from "@/features/print/components/ScoreSheet";
+import { sheetFormatLabels } from "@/features/print/lib/sheetFormat";
+import { useSheetFormat } from "@/features/print/hooks/useSheetFormat";
 import { divisionMatchesQuery, matchQuery } from "@/queries";
 import type { MatchDetails } from "@/types/db";
 

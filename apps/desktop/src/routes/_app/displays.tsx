@@ -10,15 +10,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  contentLabels,
-  contents,
-  newDisplay,
-  sizeLabels,
-  useDisplays,
-  type DisplayConfig,
-} from "@/features/display/displays";
-import { DisplayView } from "@/features/display/DisplayView";
+import { contentLabels, contents, newDisplay, sizeLabels, type DisplayConfig } from "@/features/display/lib/displays";
+import { useDisplays } from "@/features/display/hooks/useDisplays";
+import { DisplayView } from "@/features/display/components/DisplayView";
 import { divisionsQuery, monitorsQuery, openDisplaysQuery, tournamentQuery } from "@/queries";
 import { confirm } from "@/utils/confirm";
 

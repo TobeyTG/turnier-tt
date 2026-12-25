@@ -3,8 +3,8 @@ import { Printer } from "lucide-react";
 import { commands } from "@/bindings";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
-import { ClassSummary } from "@/features/schedule/Schedule";
-import { ScheduleGrid } from "@/features/schedule/ScheduleGrid";
+import { ClassSummary } from "@/features/schedule/components/Schedule";
+import { ScheduleGrid } from "@/features/schedule/components/ScheduleGrid";
 import { finishedMatchesQuery } from "@/queries";
 
 export const Route = createFileRoute("/_app/schedule")({

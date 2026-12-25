@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { divisionSchema, formValuesOf } from "@/features/divisions/schema";
-import { playerSchema } from "@/features/players/schema";
+import { divisionSchema, formValuesOf } from "@/features/divisions/lib/schema";
+import { playerSchema } from "@/features/players/lib/schema";
 
 const messages = (result: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } }) =>
   Object.fromEntries((result.error?.issues ?? []).map((issue) => [issue.path.join("."), issue.message]));

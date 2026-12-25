@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { labelOf, phases } from "@/features/divisions/labels";
+import { labelOf, phases } from "@/features/divisions/lib/labels";
 import { divisionsQuery, finishedMatchesQuery, openMatchesQuery, participantsQuery, tournamentQuery } from "@/queries";
 import { cn } from "@/utils/cn";
 

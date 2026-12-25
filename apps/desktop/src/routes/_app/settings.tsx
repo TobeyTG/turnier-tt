@@ -10,14 +10,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
-import { version } from "@/features/changelog/version";
-import { NetworkCard } from "@/features/settings/NetworkCard";
+import { version } from "@/features/changelog/lib/version";
+import { NetworkCard } from "@/features/settings/components/NetworkCard";
 import { OptionSelect } from "@/components/OptionSelect";
-import { sheetFormatLabels, useSheetFormat } from "@/features/print/sheetFormat";
-import { hideablePages, useHiddenPages, type HideablePage } from "@/features/settings/pages";
+import { sheetFormatLabels } from "@/features/print/lib/sheetFormat";
+import { useSheetFormat } from "@/features/print/hooks/useSheetFormat";
+import { hideablePages, type HideablePage } from "@/features/settings/lib/pages";
+import { useHiddenPages } from "@/features/settings/hooks/useHiddenPages";
 import { themeLabels, useThemeChoice } from "@/hooks/useTheme";
-import { TournamentForm } from "@/features/settings/TournamentForm";
-import { impactOf } from "@/features/matches/impact";
+import { TournamentForm } from "@/features/settings/components/TournamentForm";
+import { impactOf } from "@/features/matches/lib/impact";
 import {
   divisionsQuery,
   finishedMatchesQuery,

@@ -11,10 +11,10 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
 import { MenuButton } from "@/components/ActionMenu";
-import { useImportClickTt } from "@/features/players/importClickTt";
-import { useImportCsv } from "@/features/players/importCsv";
-import { useImportRoster } from "@/features/players/importRoster";
-import { PlayerSheet } from "@/features/players/PlayerSheet";
+import { useImportClickTt } from "@/features/players/hooks/useImportClickTt";
+import { useImportCsv } from "@/features/players/hooks/useImportCsv";
+import { useImportRoster } from "@/features/players/hooks/useImportRoster";
+import { PlayerSheet } from "@/features/players/components/PlayerSheet";
 import { divisionsQuery, participantsQuery, playersQuery, individualPlayersQuery, tournamentQuery } from "@/queries";
 import type { Player } from "@/types/db";
 

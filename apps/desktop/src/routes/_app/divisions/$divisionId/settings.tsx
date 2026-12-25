@@ -5,10 +5,10 @@ import { commands } from "@/bindings";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { DivisionForm } from "@/features/divisions/DivisionForm";
-import { labelOf, systems, withGroups } from "@/features/divisions/labels";
-import { formValuesOf, toDivision } from "@/features/divisions/schema";
-import { impactOf, impactText } from "@/features/matches/impact";
+import { DivisionForm } from "@/features/divisions/components/DivisionForm";
+import { labelOf, systems, withGroups } from "@/features/divisions/lib/labels";
+import { formValuesOf, toDivision } from "@/features/divisions/lib/schema";
+import { impactOf, impactText } from "@/features/matches/lib/impact";
 import { divisionMatchesQuery, divisionQuery, groupsQuery } from "@/queries";
 import { confirm } from "@/utils/confirm";
 

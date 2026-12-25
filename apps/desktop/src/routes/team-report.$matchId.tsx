@@ -3,8 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Printer } from "lucide-react";
 import type { TeamSide_Serialize as TeamSide } from "@/bindings";
 import { Button } from "@/components/ui/button";
-import { stageLabel } from "@/features/matches/status";
-import { gamePlayers, slotLabel } from "@/features/teams/labels";
+import { stageLabel } from "@/features/matches/lib/status";
+import { gamePlayers, slotLabel } from "@/features/teams/lib/labels";
 import { matchQuery, teamMatchQuery, tournamentQuery } from "@/queries";
 import { playerName } from "@/utils/format";
 

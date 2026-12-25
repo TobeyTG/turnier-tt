@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { forecast } from "@/features/schedule/forecast";
+import { forecast } from "@/features/schedule/lib/forecast";
 import type { Division, MatchDetails } from "@/types/db";
 
 const NOW = new Date("2026-12-21T10:00").getTime();

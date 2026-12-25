@@ -4,11 +4,11 @@ import { z } from "zod";
 import { commands, type KoDrawMode } from "@/bindings";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Button } from "@/components/ui/button";
-import { Bracket } from "@/features/ko/Bracket";
-import { KoEntrants } from "@/features/ko/KoEntrants";
-import { Placements } from "@/features/ko/Placements";
-import { ResultDialog } from "@/features/matches/ResultDialog";
-import { impactOf, impactText } from "@/features/matches/impact";
+import { Bracket } from "@/features/ko/components/Bracket";
+import { KoEntrants } from "@/features/ko/components/KoEntrants";
+import { Placements } from "@/features/ko/components/Placements";
+import { ResultDialog } from "@/features/matches/components/ResultDialog";
+import { impactOf, impactText } from "@/features/matches/lib/impact";
 import { koEntrantsQuery, koMatchesQuery } from "@/queries";
 import { confirm } from "@/utils/confirm";
 
