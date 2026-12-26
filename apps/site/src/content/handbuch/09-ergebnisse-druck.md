@@ -71,7 +71,20 @@ Mit **Turnier-TT Live** erscheinen Gruppen, KO-Bäume und Ergebnisse auf einer W
 
 ### Meine Spiele
 
-Auf der Turnierseite führt `Meine Spiele` jeden Spieler zu seinem Tag: Er sucht sich einmal mit Namen oder Verein, danach zeigt das Handy, an welchem Tisch er gerade spielt, was als Nächstes kommt und was er schon gespielt hat, über alle Klassen und als Doppelpartner. Mit `Benachrichtigen, wenn ich aufgerufen werde` meldet sich das Handy, sobald du ihn an einen Tisch rufst, solange die Seite offen ist. Das Handy merkt sich den Spieler, der nächste Klick auf `Meine Spiele` führt direkt zu ihm. Unter `Spieler` im Menü `…` druckt `Aushang Live mit QR-Code` ein Blatt für die Halle: Wer den Code scannt, landet auf der Turnierseite.
+Auf der Turnierseite führt `Meine Spiele` jeden Spieler zu seinem Tag: Er sucht sich einmal mit Namen oder Verein, danach zeigt das Handy, an welchem Tisch er gerade spielt, was als Nächstes kommt und was er schon gespielt hat, über alle Klassen und als Doppelpartner. Das Handy merkt sich den Spieler, der nächste Klick auf `Meine Spiele` führt direkt zu ihm. Unter `Spieler` im Menü `…` druckt `Aushang Live mit QR-Code` ein Blatt für die Halle: Wer den Code scannt, landet auf der Turnierseite.
+
+### Nachricht beim Aufruf
+
+Tippt ein Spieler unter `Meine Spiele` auf `Benachrichtigen, wenn ich aufgerufen werde`, meldet sich sein Handy, sobald du ihn an einen Tisch rufst: „Tisch 4: du bist dran“. Das klappt auch, wenn das Handy gesperrt oder die Seite geschlossen ist. Im Doppel bekommen beide Partner die Nachricht, wenn sich beide angemeldet haben. Auch Eltern und Trainer können sich für einen Spieler anmelden. Mit `Nicht mehr benachrichtigen` an derselben Stelle hört es wieder auf. Nach dem Anmelden kommt gleich eine erste Nachricht: So sieht der Spieler, dass es klappt.
+
+- **iPhone und iPad:** Es geht ab iOS 16.4 und nur über den Home-Bildschirm. Der Spieler öffnet `Meine Spiele`, tippt auf `Teilen` (manchmal hinter `…`), dann auf `Zum Home-Bildschirm`, öffnet Turnier-TT von dort und meldet sich an.
+- **Anderer Tisch:** Legst du das Spiel an einen anderen Tisch, kommt eine neue Nachricht. Nimmst du den Aufruf zurück, kommt keine. Sag das in der Halle an.
+- **Sicherung wiederhergestellt:** Dann müssen sich alle Spieler neu anmelden, denn dabei wird das Turnier auf Turnier-TT Live neu angelegt.
+- **Internet:** Turnierrechner und Handy brauchen Internet, und `Ergebnisse live übertragen` muss an sein.
+- **Eigener Server:** Dort muss der Betreiber die Nachrichten erst einrichten. Sonst meldet sich das Handy nur, solange die Seite offen ist.
+- **Datenschutz:** Die Nachrichten laufen verschlüsselt über den Push-Dienst des Browsers, z. B. von Google, Apple oder Mozilla. Turnier-TT Live benutzt die Anmeldung nur für die Aufrufe und löscht sie zwei Tage nach dem Turnier, spätestens nach 30 Tagen. Wer sich noch früher angemeldet hat, muss es also noch einmal tun.
+
+> **Wichtig** Eine Nachricht kann sich verspäten oder ausbleiben. Sie ersetzt die Ansage in der Halle nicht.
 
 ## Spieler melden Ergebnisse selbst
 

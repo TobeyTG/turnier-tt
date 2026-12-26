@@ -41,6 +41,28 @@ $EDITOR .env
 docker compose up -d
 ```
 
+**Push messages (optional)**
+
+With a key pair (VAPID) on the server, players can have their phone tell them when they are called to a
+table, even when it is locked. Without one, the site works as before. Generate the pair once:
+
+```sh
+docker run --rm docker.io/oven/bun:1.5 bunx web-push@4.0.0 generate-vapid-keys
+```
+
+Put both keys into `.env` as `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`, and your address as
+`VAPID_SUBJECT` (`mailto:…` or `https://…`; the push services use it to reach you), then
+`docker compose up -d`. Keep the pair: with a new one, every player has to sign up again. Push needs HTTPS,
+and the server must be able to reach the push services of Google, Apple, Mozilla and Microsoft on port 443.
+
+Messages are encrypted for the player's browser. A sign-up is used for the calls only. It is deleted with the
+tournament, two days after the last sync of a tournament that was played and has no class still to come, and
+after 30 days in any case. Database backups still contain it, so delete those
+after a while too.
+
+To check it, sign up under "Meine Spiele" of any player: a first message arrives at once. If none
+arrives and the page asks to be kept open, push is off; `docker compose logs web` says so when the keys are wrong.
+
 **Update**
 
 1. Read the release's **Upgrade Notes** on GitHub (or in `CHANGELOG.md`).

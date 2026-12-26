@@ -1,45 +1,31 @@
 "use client";
 
-import { useEffect, useReducer, useRef, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { getPlayerMatches } from "@/backend/server";
+import CallNotice from "@/components/CallNotice";
 import MatchCard from "@/components/MatchCard";
 import { Empty, Loading, NotFound, PageHeader } from "@/components/Page";
 import { myPlayerKey } from "@/utils/me";
 
-const noSubscription = () => () => {};
-
-/** One player's day: where they play now, what comes next, what they played. Calls notify. */
-export default function MyMatches({ tournamentId, playerId }: { tournamentId: string; playerId: string }) {
+/** One player's day: where they play now, what comes next, what they played. */
+export default function MyMatches({
+  tournamentId,
+  playerId,
+  pushKey,
+}: {
+  tournamentId: string;
+  playerId: string;
+  pushKey?: string;
+}) {
   const { data, isLoading } = useQuery({
     queryKey: ["player-matches", tournamentId, playerId],
     queryFn: () => getPlayerMatches(tournamentId, playerId),
   });
-  // Re-read after asking: the browser has no event for a changed permission.
-  const [, asked] = useReducer((n: number) => n + 1, 0);
-  const permission = useSyncExternalStore(
-    noSubscription,
-    () => ("Notification" in window ? Notification.permission : "unsupported"),
-    () => "unsupported",
-  );
-  const called = useRef<Set<string> | undefined>(undefined);
-
   useEffect(() => {
     localStorage.setItem(myPlayerKey(tournamentId), playerId);
   }, [tournamentId, playerId]);
-
-  useEffect(() => {
-    if (!data) return;
-    const now = data.matches.filter((m) => !m.match.done && m.match.table_name);
-    // The first load only remembers; a call after that is news.
-    if (called.current && permission === "granted")
-      for (const m of now.filter((m) => !called.current!.has(m.match.id))) {
-        const note = new Notification(`Tisch ${m.match.table_name}: du bist dran`, { body: m.division });
-        note.addEventListener("click", () => window.focus());
-      }
-    called.current = new Set(now.map((m) => m.match.id));
-  }, [data, permission]);
 
   if (isLoading) return <Loading />;
   if (!data) return <NotFound />;
@@ -81,23 +67,11 @@ export default function MyMatches({ tournamentId, playerId }: { tournamentId: st
           <p className="text-sm">Du bist dran · {m.division}</p>
         </div>
       ))}
-      {permission === "default" && (
-        <button
-          type="button"
-          onClick={async () => {
-            await Notification.requestPermission();
-            asked();
-          }}
-          className="mb-8 h-11 w-full rounded-md border font-medium"
-        >
-          Benachrichtigen, wenn ich aufgerufen werde
-        </button>
-      )}
-      {permission === "granted" && (
-        <p className="mb-8 text-sm text-muted-foreground">
-          Du bekommst eine Nachricht, sobald du an einen Tisch gerufen wirst. Lass die Seite dafür geöffnet.
-        </p>
-      )}
+      <CallNotice
+        playerId={playerId}
+        pushKey={pushKey}
+        calls={running.map((m) => ({ id: m.match.id, table: m.match.table_name!, division: m.division }))}
+      />
       {section("Jetzt", running)}
       {section("Als Nächstes", next)}
       {section("Gespielt", played)}

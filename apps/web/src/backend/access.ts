@@ -33,7 +33,7 @@ export function clientIp(headers: Headers) {
 let minute = 0;
 const requests = new Map<string, number>();
 
-function tooMany(ip: string) {
+export function tooMany(ip: string) {
   const now = Math.floor(Date.now() / 60_000);
   if (now !== minute) requests.clear();
   minute = now;

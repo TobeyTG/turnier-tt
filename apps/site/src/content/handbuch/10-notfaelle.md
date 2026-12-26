@@ -9,7 +9,7 @@ lead: Ein Turniertag läuft selten ganz nach Plan. Diese Funktionen helfen, wenn
 
 In den Einstellungen unter **Sicherung** speichert `Sichern…` das ganze Turnier in eine einzige Datei: Spieler, Spielklassen, Gruppen und Ergebnisse. Lege sie auf einen USB-Stick, oder nimm sie mit, um auf einem anderen Rechner weiterzumachen.
 
-`Wiederherstellen…` lädt eine solche Datei und ersetzt damit alles, was gerade im Programm ist. Eine Datei, die keine Turnier-TT-Sicherung ist, wird abgelehnt, die aktuellen Daten bleiben dann unberührt. Läuft Turnier-TT Live, zeigt die Seite danach genau den Stand der Sicherung: Turnier-TT leert sie und schickt alles neu.
+`Wiederherstellen…` lädt eine solche Datei und ersetzt damit alles, was gerade im Programm ist. Eine Datei, die keine Turnier-TT-Sicherung ist, wird abgelehnt, die aktuellen Daten bleiben dann unberührt. Läuft Turnier-TT Live, zeigt die Seite danach genau den Stand der Sicherung: Turnier-TT leert sie und schickt alles neu. Spieler, die sich dort für Nachrichten beim Aufruf angemeldet haben, müssen das noch einmal tun.
 
 Außerdem sichert Turnier-TT von selbst: alle 5 Minuten, wenn sich etwas geändert hat. Es behält die letzten 12 Sicherungen, also etwa die letzte Stunde Turnierbetrieb. `Wiederherstellen…` öffnet gleich ihren Ordner. Die Dateien heißen `auto-` mit Datum und Uhrzeit; eigene Sicherungen, die du dort ablegst, löscht Turnier-TT nicht.
 

@@ -219,3 +219,19 @@ export const tournamentOwnerTable = pgTable(
   },
   (t) => [index().on(t.ip)],
 );
+
+/** A browser that wants to hear when a player is called. One browser may follow several players. */
+export const pushSubscriptionTable = pgTable(
+  "push_subscription",
+  {
+    /** The push service's address for this browser; whoever knows it may unsubscribe. */
+    endpoint: varchar("endpoint", { length: 2000 }).notNull(),
+    player_id: varchar("player_id")
+      .notNull()
+      .references(() => playerTable.id, { onDelete: "cascade" }),
+    p256dh: varchar("p256dh", { length: 100 }).notNull(),
+    auth: varchar("auth", { length: 50 }).notNull(),
+    created_at: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.endpoint, t.player_id] }), index().on(t.player_id)],
+);
