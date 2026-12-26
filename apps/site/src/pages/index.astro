@@ -298,13 +298,9 @@ const questions = [
     color: var(--on-table-muted);
   }
 
-  /* The screenshot stands behind the table: its white edge and the green top run across the page. */
+  /* The screenshot stands on the green of the table. */
   .stand {
-    background: linear-gradient(
-      var(--table-dark) calc(100% - 9rem),
-      #fff calc(100% - 9rem) calc(100% - 8.5rem),
-      var(--table) calc(100% - 8.5rem)
-    );
+    background: linear-gradient(var(--table-dark) calc(100% - 9rem), var(--table) calc(100% - 9rem));
     padding-bottom: 4rem;
     overflow: clip;
   }
@@ -495,11 +491,7 @@ const questions = [
       display: none;
     }
     .stand {
-      background: linear-gradient(
-        var(--table-dark) calc(100% - 5rem),
-        #fff calc(100% - 5rem) calc(100% - 4.7rem),
-        var(--table) calc(100% - 4.7rem)
-      );
+      background: linear-gradient(var(--table-dark) calc(100% - 5rem), var(--table) calc(100% - 5rem));
       padding-bottom: 2rem;
     }
     .points {
