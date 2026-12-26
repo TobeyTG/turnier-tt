@@ -1,14 +1,21 @@
 ---
 import GitHubIcon from "./GitHubIcon.astro";
 
-const repo = "https://github.com/TobeyTG/turnier-tt";
+import { repo } from "../download";
+
+interface Props {
+  /** On the dark green of the start page. */
+  dark?: boolean;
+}
+
+const { dark = false } = Astro.props;
 ---
 
-<header class="wrap bar">
+<header class:list={["wrap bar", { dark }]}>
   <a href="/">
     <picture>
       <source media="(max-width: 30rem)" srcset="/logo-mark.svg" />
-      <img src="/logo.svg" alt="Turnier-TT" height="40" />
+      <img src={dark ? "/logo-dark.svg" : "/logo.svg"} alt="Turnier-TT" height="40" />
     </picture>
   </a>
   <nav>
@@ -49,6 +56,14 @@ const repo = "https://github.com/TobeyTG/turnier-tt";
 
   nav a:hover {
     color: var(--foreground);
+  }
+
+  .dark nav a {
+    color: var(--on-table-muted);
+  }
+
+  .dark nav a:hover {
+    color: #fff;
   }
 
   @media (max-width: 30rem) {
