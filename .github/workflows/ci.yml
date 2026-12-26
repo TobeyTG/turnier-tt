@@ -81,6 +81,9 @@ jobs:
       - run: mkdir -p ../out
       - run: cargo clippy --workspace --locked
       - run: cargo test --workspace --locked
+      # The jobs run on Linux, which skips the code that prints on Windows.
+      - run: rustup target add x86_64-pc-windows-msvc
+      - run: cargo clippy -p printing --target x86_64-pc-windows-msvc --locked
 
   web:
     needs: changes

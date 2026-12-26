@@ -6,7 +6,6 @@ mod backup;
 mod commands;
 mod error;
 mod network;
-mod print;
 mod sync;
 mod triggers;
 
@@ -29,7 +28,6 @@ async fn main() {
 
     let specta = commands::builder();
     let app = tauri::Builder::default()
-        .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .invoke_handler({
