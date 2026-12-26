@@ -22,8 +22,8 @@ export function AnnouncementCard() {
   const canAnnounce = useCanAnnounce();
   const sample = useMutation({ mutationFn: announceSample });
   const voiceOptions: Record<string, string> = {
-    [automatic]: "Automatisch",
-    ...(downloaded.installed && { [downloadedVoice]: "Thorsten (heruntergeladen)" }),
+    [automatic]: canAnnounce ? "Automatisch" : "Keine Stimme vorhanden",
+    ...(downloaded.installed && { [downloadedVoice]: "Supertonic (heruntergeladen)" }),
     ...Object.fromEntries(voices.map((v) => [v.voiceURI, v.name])),
   };
 
@@ -43,20 +43,23 @@ export function AnnouncementCard() {
               options={voiceOptions}
               value={settings.voice && settings.voice in voiceOptions ? settings.voice : automatic}
               onValueChange={(voice) => update({ voice: voice === automatic ? null : voice })}
+              disabled={!canAnnounce}
               aria-label="Stimme"
             />
-            {settings.voice === downloadedVoice && downloaded.supported && !downloaded.installed && (
+            {!downloaded.installed && settings.voice === downloadedVoice ? (
               <FieldDescription>
-                „Thorsten“ ist nicht mehr auf diesem Rechner, zum Beispiel nach einem Update. Lade die Stimme unten neu
-                herunter.
+                Die heruntergeladene Stimme ist nicht mehr auf diesem Rechner, zum Beispiel nach einem Update. Lade sie
+                unten neu herunter.
               </FieldDescription>
-            )}
-            {voices.length === 0 && !downloaded.installed && (
+            ) : !canAnnounce ? (
               <FieldDescription>
-                {downloaded.supported
-                  ? "Keine deutsche Stimme gefunden. Lade unten eine herunter."
-                  : "Keine deutsche Stimme gefunden. Installiere eine in den Spracheinstellungen des Betriebssystems."}
+                Auf diesem Rechner kann noch nichts sprechen. Lade unten eine Stimme herunter.
               </FieldDescription>
+            ) : (
+              voices.length === 0 &&
+              !downloaded.installed && (
+                <FieldDescription>Keine deutsche Stimme gefunden. Lade unten eine herunter.</FieldDescription>
+              )
             )}
           </Field>
           <Field>
@@ -90,7 +93,7 @@ export function AnnouncementCard() {
           {sample.isPending ? <Square /> : <Volume2 />}
           {sample.isPending ? "Stopp" : "Probe hören"}
         </Button>
-        {downloaded.supported && <DownloadedVoice voice={downloaded} />}
+        <DownloadedVoice voice={downloaded} />
       </CardContent>
     </Card>
   );

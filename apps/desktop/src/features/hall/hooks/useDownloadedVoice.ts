@@ -6,7 +6,7 @@ import { downloadedVoiceQuery } from "@/queries";
 import { downloadedVoice } from "../lib/announcementSettings";
 import { useAnnouncementSettings } from "./useAnnouncementSettings";
 
-/** The optional Piper voice: whether it is here, and how to get or remove it. */
+/** The optional voice: whether it is here, and how to get or remove it. */
 export function useDownloadedVoice() {
   const queryClient = useQueryClient();
   // Asks again whenever the page opens: an installation goes on while nobody listens to its progress.
@@ -22,7 +22,8 @@ export function useDownloadedVoice() {
 
   const install = useMutation({
     mutationFn: () => commands.installVoice(),
-    onSuccess: () => {
+    onSuccess: (installed) => {
+      if (!installed) return;
       update({ voice: downloadedVoice });
       toast.success("Die Stimme ist bereit");
     },
@@ -35,5 +36,7 @@ export function useDownloadedVoice() {
     },
   });
 
-  return { ...data, install, remove };
+  const cancel = useMutation({ mutationFn: () => commands.cancelVoice() });
+
+  return { ...data, install, cancel, remove };
 }

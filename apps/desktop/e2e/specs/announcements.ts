@@ -6,6 +6,11 @@ describe("announcements", () => {
     await goTo("/settings");
     await expect($("button=Bessere Stimme herunterladen")).toBeEnabled();
     await expect($("button=Probe hören")).toBeDisabled();
+    await expect($('[aria-label="Stimme"]')).toBeDisabled();
+    await expect($('[aria-label="Stimme"]')).toHaveElementProperty(
+      "textContent",
+      expect.stringContaining("Keine Stimme vorhanden"),
+    );
     await choose($('[aria-label="Tempo"]'), "Schnell");
     await $("label=Zweimal ausrufen").click();
 

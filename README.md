@@ -52,5 +52,5 @@ More: [contributing](CONTRIBUTING.md), [architecture and decisions](docs/README.
 Clubs and federations can use, change and share it for free.
 
 The optional voice for announcements is not part of Turnier-TT: the app downloads
-[Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3.0) only when asked to and starts it as a separate program
-([ADR 0011](docs/decisions/0011-optional-piper-voice.md)).
+[Supertonic 3](https://huggingface.co/Supertone/supertonic-3) only when asked to. It has a license of its own,
+OpenRAIL-M, which is free but sets rules for its use ([ADR 0011](docs/decisions/0011-optional-voice.md)).

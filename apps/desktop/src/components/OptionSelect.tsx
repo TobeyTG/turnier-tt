@@ -6,6 +6,7 @@ interface OptionSelectProps<V extends string> {
   onValueChange: (value: V) => void;
   placeholder?: string;
   className?: string;
+  disabled?: boolean;
   "aria-label"?: string;
 }
 
@@ -15,10 +16,16 @@ export function OptionSelect<V extends string>({
   onValueChange,
   placeholder,
   className,
+  disabled,
   "aria-label": ariaLabel,
 }: OptionSelectProps<V>) {
   return (
-    <Select items={options} value={value ?? null} onValueChange={(next) => next !== null && onValueChange(next as V)}>
+    <Select
+      items={options}
+      value={value ?? null}
+      disabled={disabled}
+      onValueChange={(next) => next !== null && onValueChange(next as V)}
+    >
       <SelectTrigger className={className} aria-label={ariaLabel}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>

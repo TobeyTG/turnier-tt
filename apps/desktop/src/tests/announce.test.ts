@@ -168,7 +168,7 @@ describe("announce", () => {
   });
 
   it("falls back to the system's voice when the downloaded one fails", async () => {
-    settings = { voice: "piper", tempo: "fast" };
+    settings = { voice: "downloaded", tempo: "fast" };
     speak.mockRejectedValue({ kind: "Invalid", message: "Die Stimme ist nicht installiert." });
     const { announce } = await import("@/features/hall/lib/announce");
     announce(doubles, "4");
@@ -179,7 +179,7 @@ describe("announce", () => {
   });
 
   it("plays what the downloaded voice says, and is free for the next call as soon as it is stopped", async () => {
-    settings = { voice: "piper", gong: false };
+    settings = { voice: "downloaded", gong: false };
     const played = vi.fn();
     const node = { connect: (to: unknown) => to, start: played };
     vi.stubGlobal("OfflineAudioContext", function () {

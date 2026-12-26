@@ -14,8 +14,8 @@
     {
       "identifier": "opener:allow-open-url",
       "allow": [
-        { "url": "https://github.com/OHF-Voice/piper1-gpl" },
-        { "url": "https://huggingface.co/rhasspy/piper-voices/*" }
+        { "url": "https://huggingface.co/Supertone/supertonic-3" },
+        { "url": "https://huggingface.co/Supertone/supertonic-3/*" }
       ]
     }
   ]

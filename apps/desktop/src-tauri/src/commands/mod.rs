@@ -121,6 +121,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             print::get_sheet_templates,
             speech::get_downloaded_voice,
             speech::install_voice,
+            speech::cancel_voice,
             speech::remove_voice,
             speech::speak,
             crate::network::get_network,

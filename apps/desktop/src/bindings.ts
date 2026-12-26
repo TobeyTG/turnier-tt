@@ -142,10 +142,13 @@ export const commands = {
 	getScoreSheets: (matchIds: number[], size: SheetSize, options?: InvokeOptions) => __TAURI_INVOKE<Sheet[]>("get_score_sheets", { matchIds, size }, options),
 	getSheetTemplates: (size: SheetSize, options?: InvokeOptions) => __TAURI_INVOKE<SheetTemplates>("get_sheet_templates", { size }, options),
 	getDownloadedVoice: (options?: InvokeOptions) => __TAURI_INVOKE<DownloadedVoice_Serialize>("get_downloaded_voice", undefined, options),
-	installVoice: (options?: InvokeOptions) => __TAURI_INVOKE<null>("install_voice", undefined, options),
+	/** False if the user cancelled it. */
+	installVoice: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("install_voice", undefined, options),
+	/** Ends the download that is running. */
+	cancelVoice: (options?: InvokeOptions) => __TAURI_INVOKE<null>("cancel_voice", undefined, options),
 	removeVoice: (options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_voice", undefined, options),
-	/** A WAV file with the lines read out. */
-	speak: (lines: string[], rate: number | null, options?: InvokeOptions) => __TAURI_INVOKE<number[]>("speak", { lines, rate }, options),
+	/** A WAV file with the phrases read out. */
+	speak: (phrases: string[], rate: number | null, options?: InvokeOptions) => __TAURI_INVOKE<number[]>("speak", { phrases, rate }, options),
 	getNetwork: (options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("get_network", undefined, options),
 	/** Lets other computers connect to this one, or stops that. */
 	setHosting: (hosting: boolean, options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("set_hosting", { hosting }, options),
@@ -366,17 +369,15 @@ export type Division_Serialize = {
 export type DownloadedVoice = DownloadedVoice_Serialize | DownloadedVoice_Deserialize;
 
 export type DownloadedVoice_Deserialize = {
-	supported: boolean,
 	installed: boolean,
-	/**  Of an installation that is running. */
-	progress?: Progress | null,
+	/**  Percent of a download that is running. */
+	progress?: number | null,
 };
 
 export type DownloadedVoice_Serialize = {
-	supported: boolean,
 	installed: boolean,
-	/**  Of an installation that is running. */
-	progress: Progress | null,
+	/**  Percent of a download that is running. */
+	progress: number | null,
 };
 
 export type FontWeight = "normal" | "bold";
@@ -783,10 +784,6 @@ export type Printers = {
 	printers: PrinterInfo[],
 };
 
-export type Progress = { step: "Downloading"; percent: number } | 
-/**  pip loads Piper and its packages and does not say how far it is. */
-{ step: "SettingUp" };
-
 export type ResultPreview = ResultPreview_Serialize | ResultPreview_Deserialize;
 
 export type ResultPreview_Deserialize = {
@@ -1018,7 +1015,7 @@ export type Tournament_Serialize = {
 	self_scoring: boolean,
 };
 
-export type VoiceProgress = Progress;
+export type VoiceProgress = number;
 
 export type Withdrawal = {
 	division_id: number,

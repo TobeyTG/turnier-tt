@@ -1,38 +1,40 @@
 import type { ReactNode } from "react";
-import { Download, Trash2 } from "lucide-react";
+import { Download, Trash2, X } from "lucide-react";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Button } from "@/components/ui/button";
 import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
 import type { useDownloadedVoice } from "../hooks/useDownloadedVoice";
 
 export function DownloadedVoice({ voice }: { voice: ReturnType<typeof useDownloadedVoice> }) {
-  const { installed, progress, install, remove } = voice;
+  const { installed, progress, install, cancel, remove } = voice;
   return (
     <div className="flex flex-col items-start gap-3 border-t pt-4 text-sm">
       <p className="text-muted-foreground">
-        Natürlicher klingt die Stimme „Thorsten“. Sie spricht ohne Internet, die Namen bleiben auf diesem Rechner.
-        Download 150 bis 175 MB, danach bis zu 400 MB auf der Festplatte. Sie kommt nicht mit Turnier-TT, sondern von{" "}
-        <ExternalLink href="https://github.com/OHF-Voice/piper1-gpl">Piper</ExternalLink> (eigenes Programm, Lizenz
-        GPL-3.0, dort auch der Quellcode); die{" "}
-        <ExternalLink href="https://huggingface.co/rhasspy/piper-voices/blob/6992629d6fdfcf57cbf19cae34e747a532a390f6/de/de_DE/thorsten/medium/MODEL_CARD">
-          Aufnahmen
+        Besser zu verstehen ist die computererzeugte Stimme „Supertonic“. Sie spricht ohne Internet, die Namen bleiben
+        auf diesem Rechner. Sie braucht rund 400 MB und kommt nicht mit Turnier-TT, sondern von{" "}
+        <ExternalLink href="https://huggingface.co/Supertone/supertonic-3">Supertone</ExternalLink>. Mit dem
+        Herunterladen nimmst du deren{" "}
+        <ExternalLink href="https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE">
+          Lizenz mit Nutzungsregeln
         </ExternalLink>{" "}
-        sind gemeinfrei (CC0).
+        (OpenRAIL-M) an.
       </p>
-      {progress ? (
-        <Progress className="w-full" value={progress.step === "Downloading" ? progress.percent : null}>
-          <ProgressLabel>
-            {progress.step === "Downloading"
-              ? "Wird heruntergeladen…"
-              : "Weitere Teile werden geladen und eingerichtet, bitte online bleiben…"}
-          </ProgressLabel>
-          {progress.step === "Downloading" && <ProgressValue />}
-        </Progress>
+      {progress !== null ? (
+        <>
+          <Progress className="w-full" value={progress}>
+            <ProgressLabel>Wird heruntergeladen…</ProgressLabel>
+            <ProgressValue />
+          </Progress>
+          <Button variant="outline" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
+            <X />
+            Abbrechen
+          </Button>
+        </>
       ) : installed ? (
         <ConfirmButton
           variant="outline"
           title="Bessere Stimme entfernen?"
-          description="Ansagen spricht dann wieder die Stimme des Betriebssystems, falls es eine hat. Für „Thorsten“ musst du die Dateien neu herunterladen."
+          description="Ansagen spricht dann wieder die Stimme des Betriebssystems, falls es eine hat. Für „Supertonic“ musst du die rund 400 MB neu herunterladen."
           confirmLabel="Entfernen"
           disabled={remove.isPending}
           onConfirm={() => remove.mutate()}

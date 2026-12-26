@@ -1,65 +1,58 @@
-//! What the voice consists of and where it comes from. Nothing of it is part of Turnier-TT: Piper is
-//! GPL-3.0 and only ever downloaded by the user and started as a program of its own.
+//! What the voice consists of and where it comes from: Supertonic 3, whose licence (OpenRAIL-M) the user
+//! accepts by downloading it. Nothing of it is part of Turnier-TT.
 
 use crate::download::Download;
 
-/// Piper and its packages; pip checks their hashes.
-pub const REQUIREMENTS: &str = include_str!("../requirements.txt");
-
-macro_rules! python {
-    ($target:literal, $sha256:literal, $size:literal) => {
-        Some(Download {
+macro_rules! file {
+    ($name:literal, $path:literal, $sha256:literal, $size:literal) => {
+        Download {
+            name: $name,
             url: concat!(
-                "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-",
-                $target,
-                "-install_only_stripped.tar.gz"
+                "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/",
+                $path
             ),
             sha256: $sha256,
             size: $size,
-        })
+        }
     };
 }
 
-/// A Python of the voice's own, so that none has to be installed. None where Piper's packages do not exist.
-pub fn python(os: &str, arch: &str) -> Option<Download> {
-    match (os, arch) {
-        ("windows", "x86_64") => python!(
-            "x86_64-pc-windows-msvc",
-            "8eeb270d51cc9cd544cb6c314719f170b251859b61016ec7915494d016ef5932",
-            22_419_587
-        ),
-        ("macos", "aarch64") => python!(
-            "aarch64-apple-darwin",
-            "d48c41b0e03bb060c3a87e18b00e4b1947671fb0286fa6c9066e1637f40c82c8",
-            22_986_874
-        ),
-        ("linux", "x86_64") => python!(
-            "x86_64-unknown-linux-gnu",
-            "ff74eb4cbfedf13968cb04545b4626bbcd1c05bf976f7dbaa625cb5143ef44b7",
-            31_647_691
-        ),
-        _ => None,
-    }
-}
+pub const CHARACTERS: Download = file!(
+    "unicode_indexer.json",
+    "onnx/unicode_indexer.json",
+    "9bf7346e43883a81f8645c81224f786d43c5b57f3641f6e7671a7d6c493cb24f",
+    277_676
+);
+/// The man's voice "M1".
+pub const STYLE: Download = file!(
+    "voice.json",
+    "voice_styles/M1.json",
+    "e35604687f5d23694b8e91593a93eec0e4eca6c0b02bb8ed69139ab2ea6b0a5b",
+    291_748
+);
+pub const DURATION: Download = file!(
+    "duration_predictor.onnx",
+    "onnx/duration_predictor.onnx",
+    "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+    3_700_147
+);
+pub const TEXT: Download = file!(
+    "text_encoder.onnx",
+    "onnx/text_encoder.onnx",
+    "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+    36_416_150
+);
+pub const VOCODER: Download = file!(
+    "vocoder.onnx",
+    "onnx/vocoder.onnx",
+    "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba",
+    101_424_195
+);
+pub const ESTIMATOR: Download = file!(
+    "vector_estimator.onnx",
+    "onnx/vector_estimator.onnx",
+    "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+    256_534_781
+);
 
-macro_rules! voice {
-    ($file:literal) => {
-        concat!(
-            "https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/de/de_DE/thorsten/medium/",
-            $file
-        )
-    };
-}
-
-/// Thorsten in "medium": all recordings it was trained from are CC0, those of its base voice too. "high" was
-/// trained from the Lessac voice, whose recordings are for research only.
-pub const MODEL: Download = Download {
-    url: voice!("de_DE-thorsten-medium.onnx"),
-    sha256: "fd270eb3d1ebf91d763f8a0f949b1b1bebdfefaea18c3aaf8577dd34536e064f",
-    size: 63_221_984,
-};
-pub const MODEL_CONFIG: Download = Download {
-    url: voice!("de_DE-thorsten-medium.onnx.json"),
-    sha256: "e5bb7410dcbbcc0be6f4544f6bc66612b315ab5cb3099ec44bb46d860bc7cca9",
-    size: 6_455,
-};
+pub const FILES: [Download; 6] = [CHARACTERS, STYLE, DURATION, TEXT, VOCODER, ESTIMATOR];

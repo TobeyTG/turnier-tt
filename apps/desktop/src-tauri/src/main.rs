@@ -60,11 +60,7 @@ async fn main() {
     let handle = app.handle().clone();
     tokio::spawn(async move { handle.state::<speech::Speech>().tidy().await });
 
-    app.run(|app, event| {
-        if let tauri::RunEvent::Exit = event {
-            app.state::<speech::Speech>().stop();
-        }
-    });
+    app.run(|_, _| {});
 }
 
 /// Where the database lives. TURNIER_TT_DATA_DIR gives a second copy on the same computer its own,

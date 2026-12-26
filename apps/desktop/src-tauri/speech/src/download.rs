@@ -6,6 +6,8 @@ use tokio::io::AsyncWriteExt;
 
 #[derive(Clone, Copy)]
 pub struct Download {
+    /// In the folder of the voice.
+    pub name: &'static str,
     pub url: &'static str,
     pub sha256: &'static str,
     pub size: u64,
@@ -56,6 +58,7 @@ mod tests {
 
     /// "Turnier"
     const FILE: Download = Download {
+        name: "",
         url: "",
         sha256: "4ef7848c4dd633bbcd1a6074f0916453d764f19b42e99af4e3154dd914ea541f",
         size: 7,

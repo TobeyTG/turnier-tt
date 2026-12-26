@@ -61,6 +61,7 @@ const LOCAL: &[&str] = &[
     "get_sheet_templates",
     "get_downloaded_voice",
     "install_voice",
+    "cancel_voice",
     "remove_voice",
     "speak",
 ];

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-/** Stands for the Piper voice among the voices of the system. */
-export const downloadedVoice = "piper";
+/** Stands for the downloaded voice among the voices of the system. */
+export const downloadedVoice = "downloaded";
 
 export const tempos = {
   slower: { label: "Sehr langsam", rate: 0.7 },

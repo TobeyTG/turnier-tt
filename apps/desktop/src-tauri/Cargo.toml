@@ -60,3 +60,22 @@ custom-protocol = [ "tauri/custom-protocol" ]
 [target.'cfg(target_os = "linux")'.dependencies]
 # The version Tauri uses.
 gtk = "0.19"
+
+# Unoptimised, the voice takes minutes for a call.
+[profile.dev.package.rten]
+opt-level = 3
+
+[profile.dev.package.rten-base]
+opt-level = 3
+
+[profile.dev.package.rten-gemm]
+opt-level = 3
+
+[profile.dev.package.rten-simd]
+opt-level = 3
+
+[profile.dev.package.rten-tensor]
+opt-level = 3
+
+[profile.dev.package.rten-vecmath]
+opt-level = 3
