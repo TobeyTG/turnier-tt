@@ -9,7 +9,7 @@ export function SheetPages({ sheets, format }: { sheets: ReactNode[]; format: Sh
   );
   return (
     <>
-      <style>{`@page { size: ${f.paper}; margin: 0; }`}</style>
+      <style>{`@page { size: ${f.width}mm ${f.height}mm; margin: 0; }`}</style>
       {pages.map((page, pageIndex) => (
         <div
           key={pageIndex}

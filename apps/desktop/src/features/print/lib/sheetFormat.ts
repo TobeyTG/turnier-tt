@@ -3,11 +3,10 @@
  * printer and its paper belong to the machine, not to the tournament.
  */
 export const sheetFormats = {
-  a5: { label: "2× A5 auf A4", paper: "A4", width: 210, height: 297, columns: 1, perPage: 2, size: "a5" },
-  a6: { label: "4× A6 auf A4", paper: "A4", width: 210, height: 297, columns: 2, perPage: 4, size: "a6" },
+  a5: { label: "2× A5 auf A4", width: 210, height: 297, columns: 1, perPage: 2, size: "a5" },
+  a6: { label: "4× A6 auf A4", width: 210, height: 297, columns: 2, perPage: 4, size: "a6" },
   "a6-single": {
     label: "1× A6 (A6-Papier)",
-    paper: "A6",
     width: 105,
     height: 148,
     columns: 1,
