@@ -1,0 +1,24 @@
+---
+import { repo } from "../download";
+---
+
+<footer class="wrap">
+  <span>
+    Turnier-TT · Open Source · <a href="/handbuch/">Handbuch</a> · <a href={repo}>GitHub</a>
+  </span>
+  <span>
+    Gebaut von <a href="https://tobeytg.de">TobeyTG</a>
+  </span>
+</footer>
+
+<style>
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding: 2rem 0;
+    font-size: 0.9rem;
+    color: var(--on-table-muted);
+  }
+</style>

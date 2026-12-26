@@ -1,6 +1,7 @@
 ---
 import { render } from "astro:content";
-import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import PageHead from "../../components/PageHead.astro";
 import { chapters, pdf } from "../../handbuch";
 import Base from "../../layouts/Base.astro";
 import "../../styles/handbuch.css";
@@ -18,7 +19,7 @@ const { Content } = await render(chapter.entry);
 ---
 
 <Base title={`${chapter.entry.data.title} – Handbuch – Turnier-TT`} description={chapter.entry.data.lead}>
-  <Header />
+  <PageHead title={chapter.entry.data.title} kicker={`Kapitel ${chapter.no}`} lead={chapter.entry.data.lead} />
   <div class="wrap layout">
     <nav class="side" aria-label="Kapitel">
       <a class="home" href="/handbuch/">
@@ -39,9 +40,6 @@ const { Content } = await render(chapter.entry);
     </nav>
 
     <article>
-      <p class="no">Kapitel {chapter.no}</p>
-      <h1>{chapter.entry.data.title}</h1>
-      <p class="lead">{chapter.entry.data.lead}</p>
       <div class="prose">
         <Content />
       </div>
@@ -50,6 +48,9 @@ const { Content } = await render(chapter.entry);
         {next && <a href={`/handbuch/${next.slug}/`}>{next.entry.data.title} →</a>}
       </footer>
     </article>
+  </div>
+  <div class="on-table">
+    <Footer />
   </div>
 </Base>
 
@@ -106,21 +107,8 @@ const { Content } = await render(chapter.entry);
     max-width: 46rem;
   }
 
-  .no {
-    color: var(--primary);
-    font-weight: 600;
-    font-size: 0.9rem;
-  }
-
-  h1 {
-    margin-top: 0.3rem;
-    font-size: clamp(2rem, 5vw, 2.8rem);
-  }
-
-  .lead {
-    margin: 1rem 0 2rem;
-    font-size: 1.15rem;
-    color: var(--muted-foreground);
+  .prose :global(> h2:first-child) {
+    margin-top: 0;
   }
 
   .pager {
@@ -142,7 +130,7 @@ const { Content } = await render(chapter.entry);
     .layout {
       grid-template-columns: minmax(0, 1fr);
       gap: 2rem;
-      padding: 1rem 0 4rem;
+      padding: 1.5rem 0 4rem;
     }
     .side {
       position: static;
