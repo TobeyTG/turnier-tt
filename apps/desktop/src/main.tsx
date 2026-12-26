@@ -1,20 +1,16 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { commands, events } from "./bindings";
 import { LoadError } from "./components/LoadError";
 import { Skeleton } from "./components/ui/skeleton";
+import { queryClient } from "./queryClient";
 import { routeTree } from "./routeTree.gen";
 import { debounce } from "./utils/debounce";
 import { errorMessage } from "./utils/errorMessage";
 import "./styles/index.css";
-
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: Infinity, retry: false } },
-  mutationCache: new MutationCache({ onError: (error) => toast.error(errorMessage(error)) }),
-});
 
 /** Only a new page touches scroll; opening a dialog or filter (search params) keeps the position. */
 let lastPathname = "";
