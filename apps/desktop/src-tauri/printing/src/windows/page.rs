@@ -102,7 +102,7 @@ pub fn draw(dc: HDC, sheet: &Sheet) -> Result<()> {
     Ok(())
 }
 
-/// Arial has the widths of the Helvetica that PDF readers use for the same sheet.
+/// The sheet is laid out with the widths of Arial, see `text_width`.
 fn font(height: i32, weight: Weight) -> HGDIOBJ {
     let weight = match weight {
         Weight::Normal => FW_NORMAL,
@@ -149,11 +149,15 @@ impl Selected {
         }
         // SAFETY: both are valid, and `object` belongs to this value from here on.
         let previous = unsafe { SelectObject(dc, object) };
-        Ok(Self {
+        let selected = Self {
             dc,
             object,
             previous,
-        })
+        };
+        if previous.is_invalid() {
+            return Err(Error::from_thread());
+        }
+        Ok(selected)
     }
 }
 

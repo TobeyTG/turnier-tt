@@ -1,11 +1,8 @@
-import { type ReactNode, Suspense } from "react";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 import { stageLabel } from "@/features/matches/lib/status";
-import { scoreSheetsQuery, sheetTemplatesQuery } from "@/queries";
 import type { MatchDetails } from "@/types/db";
 import { playerName } from "@/utils/format";
 import { cn } from "@/utils/cn";
-import { SheetDrawing } from "./SheetDrawing";
 import { type SheetFormat, sheetFormats } from "../lib/sheetFormat";
 
 const SETS = 5;
@@ -55,40 +52,6 @@ export function WideSheet({ match }: { match: MatchDetails | undefined }) {
         <span className="flex flex-1 gap-2">Unterschrift Schiedsrichter {line()}</span>
       </footer>
     </>
-  );
-}
-
-/** The sheets of these matches in the format; `undefined` is an empty sheet. */
-export function MatchSheets({ matches, format }: { matches: (MatchDetails | undefined)[]; format: SheetFormat }) {
-  if (sheetFormats[format].compact) {
-    return (
-      <Suspense>
-        <CompactSheets matches={matches} format={format} />
-      </Suspense>
-    );
-  }
-  return (
-    <SheetPages
-      format={format}
-      sheets={matches.map((match, index) => (
-        <WideSheet key={index} match={match} />
-      ))}
-    />
-  );
-}
-
-function CompactSheets({ matches, format }: { matches: (MatchDetails | undefined)[]; format: SheetFormat }) {
-  const ids = matches.flatMap((match) => (match ? [match.match.id] : []));
-  const { data: templates } = useSuspenseQuery(sheetTemplatesQuery);
-  const { data: filled } = useSuspenseQuery(scoreSheetsQuery(ids));
-  const sheetOf = new Map(ids.map((id, index) => [id, filled[index]]));
-  return (
-    <SheetPages
-      format={format}
-      sheets={matches.map((match, index) => (
-        <SheetDrawing key={index} sheet={(match && sheetOf.get(match.match.id)) ?? templates.blank} />
-      ))}
-    />
   );
 }
 

@@ -43,7 +43,8 @@ const LOCKOUT: Duration = Duration::from_secs(60);
 /// Stands for the live sync key, which never leaves the host.
 const HIDDEN_KEY: &str = "••••••••";
 
-/// What a connected computer still does itself: its windows and these settings.
+/// What a connected computer still does itself: its windows, these settings
+/// and what is the same everywhere.
 /// Printing without a dialog happens at the host, where the printer is set up.
 const LOCAL: &[&str] = &[
     "close_splashscreen",
@@ -57,6 +58,7 @@ const LOCAL: &[&str] = &[
     "set_hosting",
     "connect_host",
     "disconnect_host",
+    "get_sheet_templates",
 ];
 
 #[derive(Serialize, Deserialize, Default, Clone)]
@@ -607,7 +609,6 @@ async fn dispatch(app: &AppHandle, name: &str, args: Value) -> AppResult<Value> 
         print::print_match_sheet(id: i32, printer: String);
         print::print_test_sheet(printer: String);
         print::get_score_sheets(match_ids: Vec<i32>);
-        print::get_sheet_templates();
     }
 }
 

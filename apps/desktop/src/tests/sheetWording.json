@@ -1,0 +1,22 @@
+{
+  "stages": [
+    { "label": "Gruppe A", "group": "A", "match": {} },
+    { "label": "Gruppe A", "group": "Gruppe A", "match": {} },
+    { "label": "Gruppe B", "group": "group B", "match": {} },
+    { "label": "KO · R2", "match": {} },
+    { "label": "KO · R?", "match": { "round": null } },
+    { "label": "Cup · R2", "match": { "match_type": "cup" } },
+    { "label": "Verliererrunde · R2", "match": { "bracket": "losers" } },
+    { "label": "Finale", "match": { "bracket": "final" } },
+    { "label": "Finale, Rückspiel", "match": { "bracket": "rematch" } },
+    { "label": "Spiel um Platz 3", "match": { "third_place": true, "parent_match_id": null } },
+    { "label": "Spiel um Platz 5", "match": { "place": 5, "parent_match_id": null } },
+    { "label": "Platz 5+ · R2", "match": { "place": 5 } }
+  ],
+  "names": [
+    { "label": "offen", "player": null, "partner": null },
+    { "label": "Boll, Timo", "player": ["Timo", "Boll"], "partner": null },
+    { "label": "TTC Lich I", "player": ["", "TTC Lich I"], "partner": null },
+    { "label": "Boll / Ovtcharov", "player": ["Timo", "Boll"], "partner": ["Dimitrij", "Ovtcharov"] }
+  ]
+}

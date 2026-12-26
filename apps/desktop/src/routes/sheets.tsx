@@ -7,12 +7,15 @@ import { commands } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
+import { Skeleton } from "@/components/ui/skeleton";
 import { OptionSelect } from "@/components/OptionSelect";
-import { MatchSheets } from "@/features/print/components/ScoreSheet";
+import { SheetPages } from "@/features/print/components/ScoreSheet";
 import { useSheetFormat } from "@/features/print/hooks/useSheetFormat";
 import { sheetFormatLabels } from "@/features/print/lib/sheetFormat";
+import { useMatchSheets } from "@/features/print/hooks/useMatchSheets";
 import { divisionMatchesQuery, matchQuery } from "@/queries";
 import type { MatchDetails } from "@/types/db";
+import { errorMessage } from "@/utils/errorMessage";
 
 export const Route = createFileRoute("/sheets")({
   /**
@@ -38,12 +41,12 @@ function Sheets() {
 
 function BlankSheets() {
   const { blank } = Route.useSearch();
-  return <SheetPage sheets={Array.from({ length: blank }, () => undefined)} />;
+  return <SheetPage matches={Array.from({ length: blank }, () => undefined)} />;
 }
 
 function MatchSheet({ matchId }: { matchId: number }) {
   const { data: match } = useSuspenseQuery(matchQuery(matchId));
-  return <SheetPage sheets={[match]} />;
+  return <SheetPage matches={[match]} />;
 }
 
 function DivisionSheets({ divisionId }: { divisionId: number }) {
@@ -67,7 +70,7 @@ function DivisionSheets({ divisionId }: { divisionId: number }) {
     navigate({ search: (s) => ({ ...s, [key]: value === "all" ? undefined : Number(value) }), replace: true });
   return (
     <SheetPage
-      sheets={open}
+      matches={open}
       options={
         <>
           {groups.size > 1 && (
@@ -102,30 +105,39 @@ function DivisionSheets({ divisionId }: { divisionId: number }) {
   );
 }
 
-function SheetPage({ sheets, options }: { sheets: (MatchDetails | undefined)[]; options?: ReactNode }) {
+function SheetPage({ matches, options }: { matches: (MatchDetails | undefined)[]; options?: ReactNode }) {
   const print = async () => {
-    const ids = sheets.flatMap((m) => (m ? [m.match.id] : []));
+    const ids = matches.flatMap((m) => (m ? [m.match.id] : []));
     if (ids.length) await commands.markSheetsPrinted(ids);
     window.print();
   };
   const [format, setFormat] = useSheetFormat();
+  const { sheets, error } = useMatchSheets(matches, format);
   return (
     <div className="p-8 print:p-0">
       <div className="mb-6 flex items-center justify-between gap-4 print:hidden">
         <p className="text-sm text-muted-foreground">
-          {sheets.length ? `${sheets.length} Schiedsrichterzettel` : "Keine offenen Spiele ohne gedruckten Zettel"}
+          {matches.length ? `${matches.length} Schiedsrichterzettel` : "Keine offenen Spiele ohne gedruckten Zettel"}
         </p>
         <div className="flex items-center gap-4">
           {options}
           <OptionSelect options={sheetFormatLabels} value={format} onValueChange={setFormat} aria-label="Format" />
-          <Button disabled={!sheets.length} onClick={() => void print()}>
+          <Button disabled={!sheets?.length} onClick={() => void print()}>
             <Printer />
             Drucken
           </Button>
         </div>
       </div>
       <div className="flex flex-col items-center gap-8 print:block">
-        <MatchSheets matches={sheets} format={format} />
+        {sheets ? (
+          <SheetPages sheets={sheets} format={format} />
+        ) : error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {errorMessage(error)}
+          </p>
+        ) : (
+          <Skeleton className="h-96 w-full print:hidden" />
+        )}
       </div>
     </div>
   );

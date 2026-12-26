@@ -124,10 +124,14 @@ export const resultPreviewQuery = (matchId: number, input: string) =>
     queryFn: () => commands.previewResult(matchId, input),
   });
 
+/** The A6 sheets by match id. */
 export const scoreSheetsQuery = (matchIds: number[]) =>
   queryOptions({
     queryKey: ["score-sheets", matchIds],
-    queryFn: () => commands.getScoreSheets(matchIds),
+    queryFn: async () => {
+      const sheets = await commands.getScoreSheets(matchIds);
+      return Object.fromEntries(matchIds.map((id, index) => [id, sheets[index]]));
+    },
   });
 
 export const sheetTemplatesQuery = queryOptions({

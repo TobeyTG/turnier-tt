@@ -1,7 +1,7 @@
 use crate::PrinterInfo;
 use windows::Win32::Graphics::Gdi::{
-    DEVMODEW, DM_COPIES, DM_DUPLEX, DM_IN_BUFFER, DM_ORIENTATION, DM_OUT_BUFFER, DMDUP_SIMPLEX,
-    DMORIENT_PORTRAIT,
+    DEVMODEW, DM_COPIES, DM_DUPLEX, DM_IN_BUFFER, DM_ORIENTATION, DM_OUT_BUFFER, DM_SCALE,
+    DMDUP_SIMPLEX, DMORIENT_PORTRAIT,
 };
 use windows::Win32::Graphics::Printing::{
     ClosePrinter, DocumentPropertiesW, EnumPrintersW, GetDefaultPrinterW, OpenPrinterW,
@@ -83,7 +83,7 @@ pub fn default_printer() -> Option<String> {
     }
 }
 
-/// The printer's own settings, changed to one portrait copy on one side. The paper stays as it is set.
+/// The printer's own settings, changed to one unscaled portrait copy on one side. The paper stays as it is set.
 pub struct Settings(Buffer);
 
 impl Settings {
@@ -95,9 +95,10 @@ impl Settings {
         handle.document_properties(printer, Some(settings), None)?;
         // SAFETY: the driver filled the settings in; printers use this half of the union.
         unsafe {
-            (*settings).dmFields |= DM_ORIENTATION | DM_COPIES | DM_DUPLEX;
+            (*settings).dmFields |= DM_ORIENTATION | DM_COPIES | DM_DUPLEX | DM_SCALE;
             (*settings).Anonymous1.Anonymous1.dmOrientation = DMORIENT_PORTRAIT as i16;
             (*settings).Anonymous1.Anonymous1.dmCopies = 1;
+            (*settings).Anonymous1.Anonymous1.dmScale = 100;
             (*settings).dmDuplex = DMDUP_SIMPLEX;
         }
         // The driver keeps a second, private copy of the settings and brings both in line here.
