@@ -18,11 +18,15 @@ describe("score sheets", () => {
     expect(await sheetTexts("Nr1, Spieler")).toBe(3);
     await expect($("button=Drucken")).toBeEnabled();
 
-    // No print dialog in the test: printing marks the sheets, then only new ones are offered.
+    // No print dialog in the test. Only confirmed sheets count as printed and are left out.
     await browser.execute(() => {
       window.print = () => {};
     });
     await $("button=Drucken").click();
+    await $("button=Nein, abgebrochen").click();
+    await expect($$('[aria-label="Schiedsrichterzettel"]')).toBeElementsArrayOfSize(6);
+    await $("button=Drucken").click();
+    await $("button=Ja, gedruckt").click();
     await expect($$('[aria-label="Schiedsrichterzettel"]')).toBeElementsArrayOfSize(0);
     await $("label=Auch schon gedruckte").click();
     await expect($$('[aria-label="Schiedsrichterzettel"]')).toBeElementsArrayOfSize(6);

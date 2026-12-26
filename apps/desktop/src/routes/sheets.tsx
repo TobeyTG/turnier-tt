@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { type ReactNode, useState } from "react";
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Printer } from "lucide-react";
 import { z } from "zod";
@@ -106,11 +106,16 @@ function DivisionSheets({ divisionId }: { divisionId: number }) {
 }
 
 function SheetPage({ matches, options }: { matches: (MatchDetails | undefined)[]; options?: ReactNode }) {
-  const print = async () => {
-    const ids = matches.flatMap((m) => (m ? [m.match.id] : []));
-    if (ids.length) await commands.markSheetsPrinted(ids);
+  // The print dialog does not tell whether it was cancelled, so the user is asked.
+  const [unconfirmed, setUnconfirmed] = useState<number[]>([]);
+  const print = () => {
     window.print();
+    setUnconfirmed(matches.flatMap((m) => (m ? [m.match.id] : [])));
   };
+  const markPrinted = useMutation({
+    mutationFn: () => commands.markSheetsPrinted(unconfirmed),
+    onSuccess: () => setUnconfirmed([]),
+  });
   const [format, setFormat] = useSheetFormat();
   const { sheets, error } = useMatchSheets(matches, format);
   return (
@@ -122,12 +127,26 @@ function SheetPage({ matches, options }: { matches: (MatchDetails | undefined)[]
         <div className="flex items-center gap-4">
           {options}
           <OptionSelect options={sheetFormatLabels} value={format} onValueChange={setFormat} aria-label="Format" />
-          <Button disabled={!sheets?.length} onClick={() => void print()}>
+          <Button disabled={!sheets?.length} onClick={print}>
             <Printer />
             Drucken
           </Button>
         </div>
       </div>
+      {unconfirmed.length > 0 && (
+        <div
+          role="status"
+          className="sticky top-4 z-10 mb-6 flex items-center gap-4 rounded-lg border bg-popover p-4 shadow-md print:hidden"
+        >
+          <p className="mr-auto text-sm font-medium">Sind die Zettel gedruckt?</p>
+          <Button variant="outline" onClick={() => setUnconfirmed([])}>
+            Nein, abgebrochen
+          </Button>
+          <Button disabled={markPrinted.isPending} onClick={() => markPrinted.mutate()}>
+            Ja, gedruckt
+          </Button>
+        </div>
+      )}
       <div className="flex flex-col items-center gap-8 print:block">
         {sheets ? (
           <SheetPages sheets={sheets} format={format} />

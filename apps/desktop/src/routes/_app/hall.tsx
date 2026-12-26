@@ -70,8 +70,8 @@ function HallPage() {
     if (!tournament.print_on_shout || !tournament.printer) return;
     // Only after all the calls, so that a printer error does not leave tables empty.
     for (const { matchId } of calls) {
-      const printed = openMatches.find((m) => m.match.id === matchId)?.match.sheet_printed;
-      if (!printed) await printMatchSheet(matchId, tournament.printer);
+      const { match } = await commands.getMatch(matchId);
+      if (!match.sheet_printed) await printMatchSheet(matchId, tournament.printer);
     }
   };
   const call = useMutation({
