@@ -1,4 +1,4 @@
-import { getTableColumns, inArray, sql } from "drizzle-orm";
+import { eq, getTableColumns, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { notifyClients } from "@/backend/live";
@@ -113,6 +113,30 @@ async function saveRun(tx: Tx, uuid: string, events: SyncEvent[]) {
       .filter(([column]) => written.has(column) && !key.includes(column))
       .map(([column, { name }]) => [column, sql`excluded.${sql.identifier(name)}`]),
   );
+  if (name === "match") {
+    const before = await tx
+      .select({ id: matchTable.id, player1: matchTable.player1, player2: matchTable.player2 })
+      .from(matchTable)
+      .innerJoin(reportTable, eq(reportTable.match_id, matchTable.id))
+      .where(
+        inArray(
+          matchTable.id,
+          rows.map((row) => row.id as string),
+        ),
+      );
+    // A report was about the two who played; after a swap in the bracket others do.
+    const swapped = before.filter(({ id, player1, player2 }) => {
+      const row = byKey.get(id)!;
+      return row.player1 !== player1 || row.player2 !== player2;
+    });
+    if (swapped.length)
+      await tx.delete(reportTable).where(
+        inArray(
+          reportTable.match_id,
+          swapped.map((m) => m.id),
+        ),
+      );
+  }
   const insert = tx.insert(table).values(rows);
   await (Object.keys(set).length
     ? insert.onConflictDoUpdate({ target: keyColumns, set })

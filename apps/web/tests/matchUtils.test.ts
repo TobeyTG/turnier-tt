@@ -4,8 +4,10 @@ import {
   calcuateWinLossRatioScore,
   calcuateWinLossRatioSet,
   type MatchEntry,
+  roundLabel,
   setNotation,
   sortPlayers,
+  unsetBrackets,
 } from "../src/utils/matchUtils";
 
 const player = (id: string, ttr = 1500) => ({ id, ttr }) as MatchEntry["player1"] & { id: string; ttr: number };
@@ -13,6 +15,26 @@ const set = (set_number: number, player1_score: number, player2_score: number) =
   ({ set_number, player1_score, player2_score }) as MatchEntry["sets"][number];
 const entry = (a: string, b: string, winner: string | null, sets: MatchEntry["sets"]) =>
   ({ match: { done: winner !== null, winner }, player1: player(a), player2: player(b), sets }) as MatchEntry;
+
+const ko = (division_id: string, player2: string | null, more = {}) =>
+  ({ division_id, match_type: "ko", round: 1, done: false, player1: "a", player2, ...more }) as MatchEntry["match"];
+
+test("a bracket is hidden until every match of its first round has its players", () => {
+  expect([...unsetBrackets([ko("x", "b"), ko("x", null), ko("y", "b")])]).toEqual(["x"]);
+  // A bye, a later round and the match for third place wait for nobody to be set.
+  const complete = [ko("x", null, { done: true }), ko("x", null, { round: 2 }), ko("x", null, { place: 3 })];
+  expect(unsetBrackets(complete).size).toBe(0);
+});
+
+test("rounds have their names from the last sixteen on", () => {
+  expect([1, 2, 3, 4, 5].map((round) => roundLabel(round, 5))).toEqual([
+    "Runde 1",
+    "Achtelfinale",
+    "Viertelfinale",
+    "Halbfinale",
+    "Finale",
+  ]);
+});
 
 test("a 2:0 in a best-of-three class counts as a win", () => {
   const matches = [entry("a", "b", "a", [set(1, 11, 8), set(2, 11, 9)])];
