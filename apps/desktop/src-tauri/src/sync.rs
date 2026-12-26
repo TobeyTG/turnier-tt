@@ -195,6 +195,8 @@ async fn take_over_reports(db: &DatabaseConnection, client: &Client) -> Result<u
     if !tournament.self_scoring {
         return Ok(0);
     }
+    // Live drops the report of a match that got other players, so it has to know about them first.
+    send_pending(db, client).await?;
     let uuid = tournament.uuid.map(|u| u.to_string()).unwrap_or_default();
     let url = live(&tournament, "/api/reports");
     let reports: Vec<Report> = signed(client.get(format!("{url}?tournament={uuid}")), &tournament)
