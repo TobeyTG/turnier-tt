@@ -15,8 +15,11 @@ describe("Cup-System", () => {
     await expect(round1.$("div*=Freilos")).toBeDisplayed();
     await expect($("button=Runde 2 auslosen")).toBeDisabled();
 
+    await expect($("button=Runde 1 zurücknehmen")).toBeEnabled();
+
     await play(4);
     await goTo(`/divisions/${divisionId}/cup`);
+    await expect($("button=Runde 1 zurücknehmen")).toBeDisabled();
     await expect($$('[aria-label="Cup-Tabelle"] tbody tr')).toBeElementsArrayOfSize(9);
     await expect($('[aria-label="Cup-Tabelle"] tbody tr:first-child td:nth-child(3)')).toHaveText("1");
     await $("button=Runde 2 auslosen").click();
