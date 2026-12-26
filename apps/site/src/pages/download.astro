@@ -1,0 +1,106 @@
+---
+import Footer from "../components/Footer.astro";
+import PageHead from "../components/PageHead.astro";
+import { checksums, systems, version } from "../download";
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="Turnier-TT herunterladen für Windows, macOS und Linux"
+  description="Turnier-TT kostenlos herunterladen: Turniersoftware für Tischtennis als Installer für Windows, macOS (Apple-Chip und Intel) und Linux."
+>
+  <PageHead title="Download" lead={`Version ${version}`} />
+  <main class="wrap" id="inhalt">
+    <div class="systems">
+      {systems.map((system) => (
+        <section id={system.id}>
+          <h2>{system.name}</h2>
+          {system.files.map((f, i) => (
+            <a class:list={["file", { main: i === 0 }]} href={f.href}>
+              {f.label} <span>{f.type}</span>
+            </a>
+          ))}
+        </section>
+      ))}
+    </div>
+    <p>
+      <a href="/neuigkeiten/">Was ist neu?</a> · <a href={checksums}>Prüfsummen</a>
+    </p>
+  </main>
+  <div class="on-table">
+    <Footer />
+  </div>
+</Base>
+
+<style>
+  main {
+    padding: 4rem 0 5rem;
+  }
+
+  .systems {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+
+  section {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    scroll-margin-top: 2rem;
+  }
+
+  h2 {
+    margin-bottom: 0.5rem;
+    font-size: 1.6rem;
+  }
+
+  .file {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1.1rem;
+    border-radius: 0.45rem;
+    box-shadow: inset 0 0 0 1px var(--border);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .file:hover {
+    background: var(--muted);
+  }
+
+  .file span {
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+
+  .file.main {
+    background: var(--table);
+    box-shadow: none;
+    color: #fff;
+  }
+
+  .file.main:hover {
+    background: var(--table-dark);
+  }
+
+  .file.main span {
+    color: #fff;
+  }
+
+  p {
+    margin-top: 3rem;
+    font-size: 0.95rem;
+    color: var(--muted-foreground);
+  }
+
+  @media (max-width: 48rem) {
+    main {
+      padding: 2.5rem 0 3.5rem;
+    }
+    .systems {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

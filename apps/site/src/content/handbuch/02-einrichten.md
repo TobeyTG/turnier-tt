@@ -1,5 +1,6 @@
 ---
 title: Turnier einrichten
+searchTitle: "Tischtennisturnier einrichten"
 summary: Name, Tische, Drucker
 lead: "Einmal vor dem Turnier: Name, Ort und wie viele Tische in der Halle stehen."
 ---
@@ -13,11 +14,11 @@ Bei einem neuen Turnier zeigt die `Übersicht` die **Ersten Schritte**: Turnier 
   <figcaption>Turniereinstellungen.</figcaption>
 </figure>
 
-### Turnier
+## Turnier
 
 **Name** und **Ort** erscheinen auf Ausdrucken, Urkunden und den Live-Ergebnissen. **Tische** legt fest, wie viele Tische die Turnierhalle zeigt. Stelle hier die echte Zahl ein, Turnier-TT ruft nie mehr Spiele gleichzeitig auf.
 
-### Drucken
+## Drucken
 
 Turnier-TT druckt Schiedsrichterzettel direkt auf einen Drucker, ohne Druckdialog, unter Windows, macOS und Linux. Wähle den **Drucker** aus und prüfe ihn mit `Testseite drucken`. Der Standarddrucker des Systems steht oben und ist mit „(Standard)“ markiert.
 
@@ -27,13 +28,13 @@ Hast du gerade einen Drucker eingeschaltet oder eingesteckt, hole ihn mit dem Pf
 
 Ist `Zettel beim Aufruf an den Tisch drucken` eingeschaltet, kommt der Zettel automatisch, sobald du ein Spiel an einen Tisch ziehst. Hast du ihn schon vorher über `Schiedsrichterzettel` gedruckt, kommt kein zweiter. Ohne Drucksystem druckst du Zettel über die Druckansicht. Das Zettelformat und eine Druckvorschau mit allen Ausdrucken findest du unter **Druck** (siehe Kapitel 9).
 
-### Turnier-TT Live
+## Turnier-TT Live
 
 Überträgt Ergebnisse auf eine Webseite, die Spieler und Zuschauer am Handy verfolgen können. Details in Kapitel 9.
 
 Klicke zum Schluss auf `Speichern`.
 
-### Netzbetrieb: mehrere Rechner
+## Netzbetrieb: mehrere Rechner
 
 Mehrere Rechner im selben Netz können an einem Turnier arbeiten, z. B. die Turnierleitung und ein zweiter Platz für die Ergebniseingabe. Die Daten liegen auf einem Rechner, dem **Hauptrechner**. Die anderen zeigen und ändern dessen Turnier.
 

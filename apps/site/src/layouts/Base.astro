@@ -5,9 +5,14 @@ import "../styles/global.css";
 interface Props {
   title: string;
   description: string;
+  /** Keeps the page out of search engines. */
+  hidden?: boolean;
+  /** schema.org data about the page, for search engines. */
+  schema?: object;
 }
 
-const { title, description } = Astro.props;
+const { title, description, hidden, schema } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <!doctype html>
@@ -17,10 +22,18 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    {hidden && <meta name="robots" content="noindex" />}
+    <meta property="og:url" content={url} />
+    <meta property="og:locale" content="de_DE" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content={new URL("/og.png", Astro.site).href} />
+    <meta property="og:image:alt" content="Turnier-TT, kostenlose Turniersoftware für Tischtennis" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#15803d" />
+    {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>

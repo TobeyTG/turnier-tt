@@ -1,5 +1,6 @@
 ---
 title: Sicherung und Notfälle
+searchTitle: "Turnier sichern und wiederherstellen"
 summary: Daten sichern, wiederherstellen, Rückzüge
 lead: Ein Turniertag läuft selten ganz nach Plan. Diese Funktionen helfen, wenn etwas schiefgeht.
 ---

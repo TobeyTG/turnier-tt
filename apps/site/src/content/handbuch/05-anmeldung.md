@@ -1,5 +1,6 @@
 ---
 title: Anmeldung und Kasse
+searchTitle: "Anmeldung, Startgeld und Setzliste"
 summary: Startgeld, Anwesenheit, Setzliste, Doppel
 lead: "Am Morgen des Turniers: Wer ist da, wer hat bezahlt, wer wird gesetzt."
 ---

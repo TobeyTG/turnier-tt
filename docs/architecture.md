@@ -125,7 +125,7 @@ Today this is four or more separate calls from the frontend (`saveMatchStats`, `
 
 ## Layout (target)
 
-Paths are relative to `apps/desktop/`; the repository layout is in the [root README](../README.md#repository-layout)
+Paths are relative to `apps/desktop/`; the repository layout is in the [contributing guide](../CONTRIBUTING.md#repository-layout)
 and [ADR 0007](decisions/0007-monorepo.md).
 
 ```

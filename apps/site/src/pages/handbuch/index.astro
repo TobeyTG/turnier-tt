@@ -1,5 +1,6 @@
 ---
-import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import PageHead from "../../components/PageHead.astro";
 import { chapters, pdf } from "../../handbuch";
 import Base from "../../layouts/Base.astro";
 
@@ -7,16 +8,15 @@ const list = await chapters();
 ---
 
 <Base
-  title="Handbuch – Turnier-TT"
-  description="Das Handbuch für die Turnierleitung: Turnier-TT vom ersten Spieler bis zur letzten Urkunde."
+  title="Handbuch: Tischtennisturnier leiten – Turnier-TT"
+  description="Das Handbuch für die Turnierleitung: Spieler melden, Gruppen und KO auslosen, Spiele aufrufen, Ergebnisse eintragen und Urkunden drucken. Auch als PDF."
 >
-  <Header />
-  <main class="wrap page">
-    <h1>Handbuch</h1>
-    <p class="lead">Für die Turnierleitung: Turnier-TT vom ersten Spieler bis zur letzten Urkunde.</p>
-    <a class="pdf" href={pdf} download>
+  <PageHead title="Handbuch" lead="So leitest du ein Turnier mit Turnier-TT.">
+    <a class="more" href={pdf} download>
       Als PDF herunterladen
     </a>
+  </PageHead>
+  <main class="wrap page" id="inhalt">
     <ol class="toc">
       {list.map(({ entry, no, slug }) => (
         <li>
@@ -31,31 +31,20 @@ const list = await chapters();
       ))}
     </ol>
   </main>
+  <div class="on-table">
+    <Footer />
+  </div>
 </Base>
 
 <style>
-  .page {
-    padding: 4rem 0 6rem;
-    max-width: 44rem;
-  }
-
-  h1 {
-    font-size: clamp(2.4rem, 6vw, 3.5rem);
-  }
-
-  .lead {
-    margin: 1rem 0 1.5rem;
-    font-size: 1.15rem;
-    color: var(--muted-foreground);
-  }
-
-  .pdf {
-    color: var(--primary);
+  .more {
+    display: inline-block;
+    margin-top: 1rem;
     font-weight: 600;
   }
 
   .toc {
-    margin: 3rem 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
@@ -66,6 +55,10 @@ const list = await chapters();
     padding: 0.9rem 0;
     border-top: 1px solid var(--border);
     text-decoration: none;
+  }
+
+  .toc li:first-child a {
+    border-top: 0;
   }
 
   .toc a:hover strong {
@@ -84,14 +77,5 @@ const list = await chapters();
     display: block;
     color: var(--muted-foreground);
     font-size: 0.9rem;
-  }
-
-  @media (max-width: 48rem) {
-    .page {
-      padding: 2rem 0 4rem;
-    }
-    .toc {
-      margin-top: 2rem;
-    }
   }
 </style>

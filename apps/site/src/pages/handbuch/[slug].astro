@@ -1,6 +1,7 @@
 ---
 import { render } from "astro:content";
-import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import PageHead from "../../components/PageHead.astro";
 import { chapters, pdf } from "../../handbuch";
 import Base from "../../layouts/Base.astro";
 import "../../styles/handbuch.css";
@@ -15,10 +16,25 @@ export async function getStaticPaths() {
 
 const { chapter, list, prev, next } = Astro.props;
 const { Content } = await render(chapter.entry);
+const { title, searchTitle, summary, lead } = chapter.entry.data;
+const crumbs = [
+  { name: "Handbuch", path: "/handbuch/" },
+  { name: title, path: `/handbuch/${chapter.slug}/` },
+];
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: crumbs.map((c, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: c.name,
+    item: new URL(c.path, Astro.site),
+  })),
+};
 ---
 
-<Base title={`${chapter.entry.data.title} – Handbuch – Turnier-TT`} description={chapter.entry.data.lead}>
-  <Header />
+<Base title={`${searchTitle} – Turnier-TT`} description={`${lead} Im Handbuch: ${summary}.`} schema={schema}>
+  <PageHead {title} kicker={`Kapitel ${chapter.no}`} {lead} />
   <div class="wrap layout">
     <nav class="side" aria-label="Kapitel">
       <a class="home" href="/handbuch/">
@@ -38,18 +54,18 @@ const { Content } = await render(chapter.entry);
       </a>
     </nav>
 
-    <article>
-      <p class="no">Kapitel {chapter.no}</p>
-      <h1>{chapter.entry.data.title}</h1>
-      <p class="lead">{chapter.entry.data.lead}</p>
+    <main id="inhalt">
       <div class="prose">
         <Content />
       </div>
       <footer class="pager">
-        {prev ? <a href={`/handbuch/${prev.slug}/`}>← {prev.entry.data.title}</a> : <span />}
-        {next && <a href={`/handbuch/${next.slug}/`}>{next.entry.data.title} →</a>}
+        {prev ? <a href={`/handbuch/${prev.slug}/`}>←&nbsp;{prev.entry.data.title}</a> : <span />}
+        {next && <a href={`/handbuch/${next.slug}/`}>{next.entry.data.title}&nbsp;→</a>}
       </footer>
-    </article>
+    </main>
+  </div>
+  <div class="on-table">
+    <Footer />
   </div>
 </Base>
 
@@ -102,25 +118,12 @@ const { Content } = await render(chapter.entry);
     font-weight: 600;
   }
 
-  article {
+  main {
     max-width: 46rem;
   }
 
-  .no {
-    color: var(--primary);
-    font-weight: 600;
-    font-size: 0.9rem;
-  }
-
-  h1 {
-    margin-top: 0.3rem;
-    font-size: clamp(2rem, 5vw, 2.8rem);
-  }
-
-  .lead {
-    margin: 1rem 0 2rem;
-    font-size: 1.15rem;
-    color: var(--muted-foreground);
+  .prose :global(> h2:first-child) {
+    margin-top: 0;
   }
 
   .pager {
@@ -130,6 +133,10 @@ const { Content } = await render(chapter.entry);
     margin-top: 3rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--border);
+  }
+
+  .pager * + a {
+    text-align: right;
   }
 
   .pager a {
@@ -142,7 +149,7 @@ const { Content } = await render(chapter.entry);
     .layout {
       grid-template-columns: minmax(0, 1fr);
       gap: 2rem;
-      padding: 1rem 0 4rem;
+      padding: 1.5rem 0 4rem;
     }
     .side {
       position: static;

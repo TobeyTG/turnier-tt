@@ -1,5 +1,5 @@
 ---
-/** The paddle and ball of the app's splash screen (apps/desktop/public/splashscreen.html), with the same animation. */
+/** The paddle and ball of the app's splash screen (apps/desktop/public/splashscreen.html), with the same animation, which stops after a few seconds here. */
 ---
 
 <svg viewBox="0 -56 86 132" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -21,12 +21,12 @@
   .ball {
     transform-box: fill-box;
     transform-origin: 50% 100%;
-    animation: bounce 0.9s infinite;
+    animation: bounce 0.9s 5;
   }
   .paddle {
     transform-box: view-box;
     transform-origin: 8px 70px;
-    animation: tap 0.9s infinite;
+    animation: tap 0.9s 5;
   }
   @keyframes tap {
     0%,
