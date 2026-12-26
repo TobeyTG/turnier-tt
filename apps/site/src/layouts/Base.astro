@@ -7,9 +7,11 @@ interface Props {
   description: string;
   /** Keeps the page out of search engines. */
   hidden?: boolean;
+  /** schema.org data about the page, for search engines. */
+  schema?: object;
 }
 
-const { title, description, hidden } = Astro.props;
+const { title, description, hidden, schema } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
@@ -31,6 +33,7 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:image:alt" content="Turnier-TT, kostenlose Turniersoftware für Tischtennis" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#15803d" />
+    {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>

@@ -1,5 +1,6 @@
 ---
 title: Kurzreferenz
+searchTitle: "Kurzreferenz: Ergebnisse und Tastenkürzel"
 summary: Ergebnis-Schreibweise, Tastenkürzel
 lead: Zum Ausdrucken und Neben-die-Tastatur-Legen.
 ---

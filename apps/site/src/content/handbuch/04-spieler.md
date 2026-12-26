@@ -1,5 +1,6 @@
 ---
 title: Spieler
+searchTitle: "Spieler aus click-TT und CSV importieren"
 summary: Anlegen, click-TT- und CSV-Import, Startnummern
 lead: Spieler gibt es einmal pro Turnier. Für welche Klassen sie spielen, legst du beim Anlegen fest.
 ---

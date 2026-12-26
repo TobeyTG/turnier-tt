@@ -1,5 +1,6 @@
 ---
 title: KO-Runde und Cup-System
+searchTitle: "KO, Doppel-KO und Cup-System im Tischtennis"
 summary: Auslosen, Platzierungsspiele, Doppel-KO, Folgeklassen
 lead: Nach den Gruppen geht es im KO weiter. Kleine Felder können stattdessen im Cup-System spielen.
 ---

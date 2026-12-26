@@ -1,5 +1,6 @@
 ---
 title: Spielklassen
+searchTitle: "Spielklassen und Spielsysteme im Tischtennis"
 summary: Altersklassen, TTR-Grenzen, Spielmodus
 lead: Eine Spielklasse beschreibt, wer mitspielen darf und wie gespielt wird.
 ---

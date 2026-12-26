@@ -1,5 +1,6 @@
 ---
 title: Turnier einrichten
+searchTitle: "Tischtennisturnier einrichten"
 summary: Name, Tische, Drucker
 lead: "Einmal vor dem Turnier: Name, Ort und wie viele Tische in der Halle stehen."
 ---
