@@ -82,7 +82,7 @@ CI runs these; run them before pushing:
 ```sh
 bun run lint && bun run fmt:check
 bun run typecheck && bun run test
-cd apps/desktop/src-tauri && cargo clippy --workspace && cargo test --workspace
+(cd apps/desktop/src-tauri && cargo clippy --workspace && cargo test --workspace)
 bun run e2e        # when the desktop app changed
 ```
 
