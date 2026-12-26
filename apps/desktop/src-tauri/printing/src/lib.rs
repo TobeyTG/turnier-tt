@@ -46,7 +46,8 @@ pub fn printers() -> Result<Option<Vec<PrinterInfo>>, PrintError> {
     Ok(printers)
 }
 
-/// Prints one copy, one-sided and unscaled, from the top left corner of the paper the printer is set to.
+/// Prints one copy, one-sided and unscaled, on the paper the printer is set to: on Windows from its top left
+/// corner, while CUPS puts a smaller sheet where its filters want it, on Linux in the middle.
 /// Without a name it goes to the default printer.
 pub fn print(sheet: &Sheet, printer: &str) -> Result<(), PrintError> {
     system::print(sheet, printer)

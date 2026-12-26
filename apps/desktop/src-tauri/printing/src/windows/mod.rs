@@ -3,13 +3,13 @@ mod page;
 mod spooler;
 
 use crate::{PrintError, PrinterInfo, Sheet};
-use ::windows::core::HSTRING;
+use ::windows::core::{Error, HSTRING};
 use job::Job;
 
 pub fn printers() -> Result<Option<Vec<PrinterInfo>>, PrintError> {
     spooler::printers()
         .map(Some)
-        .map_err(|err| PrintError::List(err.message()))
+        .map_err(|err| PrintError::List(reason(&err)))
 }
 
 pub fn print(sheet: &Sheet, printer: &str) -> Result<(), PrintError> {
@@ -32,7 +32,16 @@ fn print_to(sheet: &Sheet, printer: &str, output: Option<&HSTRING>) -> Result<()
         job.page(|dc| page::draw(dc, sheet))?;
         job.finish()
     };
-    print().map_err(|err: ::windows::core::Error| PrintError::Job(err.message()))
+    print().map_err(|err| PrintError::Job(reason(&err)))
+}
+
+/// Drawing functions fail without saying why; Windows would call that a success.
+fn reason(err: &Error) -> String {
+    if err.code().is_ok() {
+        "Der Drucker hat den Auftrag nicht angenommen.".to_string()
+    } else {
+        err.message()
+    }
 }
 
 #[cfg(test)]
@@ -44,6 +53,11 @@ mod tests {
     fn lists_at_most_one_default_printer() {
         let printers = printers().unwrap().unwrap();
         assert!(printers.iter().filter(|printer| printer.default).count() <= 1);
+    }
+
+    #[test]
+    fn a_failure_without_a_reason_is_not_called_a_success() {
+        assert!(reason(&Error::empty()).contains("nicht angenommen"));
     }
 
     #[test]

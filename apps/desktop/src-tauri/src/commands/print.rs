@@ -6,7 +6,7 @@ use service::r#match::MatchService;
 use service::{blank_sheet, sample_sheet, score_sheet};
 use tauri::State;
 
-// The network mode hands the state to every command, also to those that need none.
+// The network mode hands the state to every command the host runs, also to those that need none.
 
 #[derive(Serialize, specta::Type)]
 pub struct Printers {
@@ -66,11 +66,11 @@ pub struct SheetTemplates {
 }
 
 #[tauri::command]
-pub async fn get_sheet_templates(_state: State<'_, AppState>) -> AppResult<SheetTemplates> {
-    Ok(SheetTemplates {
+pub fn get_sheet_templates() -> SheetTemplates {
+    SheetTemplates {
         blank: blank_sheet(),
         sample: sample_sheet(),
-    })
+    }
 }
 
 #[tauri::command]

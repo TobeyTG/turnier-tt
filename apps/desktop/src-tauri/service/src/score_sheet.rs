@@ -215,6 +215,8 @@ fn group_label(name: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use printing::Element;
+    use serde_json::{Value, json};
 
     #[test]
     fn long_names_stay_in_their_cell() {
@@ -231,7 +233,7 @@ mod tests {
             name_cell(&mut sheet, name, 50.0, 100.0);
             assert_eq!(sheet.elements.len(), lines, "{name}");
             for element in &sheet.elements {
-                let printing::Element::Text { text, size, .. } = element else {
+                let Element::Text { text, size, .. } = element else {
                     panic!("only text expected");
                 };
                 assert!(text_width(text, *size) <= NAME_COLUMN, "{text}");
@@ -239,49 +241,86 @@ mod tests {
         }
     }
 
+    fn details(fields: &Value) -> MatchDetails {
+        let mut game = json!({
+            "match_type": "ko", "round": 2, "done": false, "walkover": false,
+            "third_place": false, "sheet_printed": false, "parent_match_id": 9,
+        });
+        for (key, value) in fields.as_object().unwrap() {
+            game[key] = value.clone();
+        }
+        MatchDetails {
+            r#match: serde_json::from_value(game).unwrap(),
+            player1: None,
+            player2: None,
+            partner1: None,
+            partner2: None,
+            group: None,
+            division: None,
+            sets: Vec::new(),
+        }
+    }
+
+    fn group(name: &str) -> entity::group::Model {
+        entity::group::Model {
+            id: 1,
+            name: name.to_string(),
+            division_id: 1,
+        }
+    }
+
+    /// From `["Timo", "Boll"]`.
+    fn player(name: &Value) -> Option<player::Model> {
+        let name = name.as_array()?;
+        let player = json!({
+            "first_name": name[0], "last_name": name[1],
+            "birth_year": 1990, "ttr": 1500, "gender": "m",
+        });
+        Some(serde_json::from_value(player).unwrap())
+    }
+
+    /// The frontend words the same things for its other views and is tested with the same cases.
     #[test]
-    fn names_the_round_like_the_print_view() {
-        let label = |fields: serde_json::Value| {
-            let mut game = serde_json::json!({
-                "match_type": "ko", "round": 2, "done": false, "walkover": false,
-                "third_place": false, "sheet_printed": false, "parent_match_id": 9,
-            });
-            for (key, value) in fields.as_object().unwrap() {
-                game[key] = value.clone();
-            }
-            stage_label(&MatchDetails {
-                r#match: serde_json::from_value(game).unwrap(),
-                player1: None,
-                player2: None,
-                partner1: None,
-                partner2: None,
-                group: None,
-                division: None,
-                sets: Vec::new(),
-            })
-        };
-        assert_eq!(label(serde_json::json!({})), "KO · R2");
-        assert_eq!(
-            label(serde_json::json!({ "match_type": "cup" })),
-            "Cup · R2"
-        );
-        assert_eq!(
-            label(serde_json::json!({ "bracket": "losers" })),
-            "Verliererrunde · R2"
-        );
-        assert_eq!(label(serde_json::json!({ "bracket": "final" })), "Finale");
-        assert_eq!(
-            label(serde_json::json!({ "third_place": true, "parent_match_id": null })),
-            "Spiel um Platz 3"
-        );
-        assert_eq!(label(serde_json::json!({ "place": 5 })), "Platz 5+ · R2");
+    fn words_rounds_and_names_like_the_frontend() {
+        let wording: Value =
+            serde_json::from_str(include_str!("../../../src/tests/sheetWording.json")).unwrap();
+        for case in wording["stages"].as_array().unwrap() {
+            let mut details = details(&case["match"]);
+            details.group = case["group"].as_str().map(group);
+            assert_eq!(stage_label(&details), case["label"].as_str().unwrap());
+        }
+        for case in wording["names"].as_array().unwrap() {
+            let (player, partner) = (player(&case["player"]), player(&case["partner"]));
+            assert_eq!(
+                entrant_name(player.as_ref(), partner.as_ref()),
+                case["label"].as_str().unwrap()
+            );
+        }
     }
 
     #[test]
-    fn names_a_group_once() {
-        for name in ["A", "Gruppe A", "group A"] {
-            assert_eq!(group_label(name), "Gruppe A");
+    fn every_entry_is_in_its_place() {
+        let mut details = details(&json!({ "table_name": "7" }));
+        details.r#match.id = 142;
+        details.group = Some(group("D"));
+        details.player1 = player(&json!(["Felix", "Beck"]));
+        details.player2 = player(&json!(["Philip", "Raderkopp"]));
+        let sheet = score_sheet(&details);
+        let position = |wanted: &str| {
+            sheet
+                .elements
+                .iter()
+                .find_map(|element| match element {
+                    Element::Text { text, x, y, .. } if text == wanted => Some((*x, *y)),
+                    _ => None,
+                })
+                .unwrap_or_else(|| panic!("{wanted} is missing"))
+        };
+        for (label, entry) in [("Runde", "Gruppe D"), ("Spiel", "142"), ("Tisch", "7")] {
+            assert_eq!(position(label).1, position(entry).1, "{entry}");
+            assert!(position(label).0 < position(entry).0, "{entry}");
         }
+        assert!(position("Beck, Felix").0 < position("Raderkopp, Philip").0);
     }
 
     #[test]

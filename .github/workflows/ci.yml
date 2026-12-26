@@ -38,6 +38,7 @@ jobs:
               - 'apps/desktop/**'
             rust:
               - 'apps/desktop/src-tauri/**'
+              - 'apps/desktop/src/tests/sheetWording.json'
               - '.github/workflows/ci.yml'
               - '.github/actions/setup-tauri/**'
             web:
@@ -83,7 +84,7 @@ jobs:
       - run: cargo test --workspace --locked
       # The jobs run on Linux, which skips the code that prints on Windows.
       - run: rustup target add x86_64-pc-windows-msvc
-      - run: cargo clippy -p printing --target x86_64-pc-windows-msvc --locked
+      - run: cargo clippy -p printing --all-targets --target x86_64-pc-windows-msvc --locked
 
   web:
     needs: changes
