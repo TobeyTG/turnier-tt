@@ -76,6 +76,11 @@ impl KoService {
             None => None,
         };
 
+        for (index, _) in [from, to].into_iter().flatten() {
+            if bracket.is_locked(&bracket.matches[index]) {
+                return Err(KoError::Started);
+            }
+        }
         if setting {
             let entrants: HashSet<i32> = Self::entrants(&txn, division_id)
                 .await?
@@ -126,11 +131,6 @@ impl KoService {
             return Ok(());
         }
         let before = bracket.matches.clone();
-        for (index, _) in [from, to] {
-            if bracket.is_locked(&bracket.matches[index]) {
-                return Err(KoError::Started);
-            }
-        }
         let mut reset = HashSet::new();
         for (index, _) in [from, to] {
             bracket.reopen(index, &mut reset);
