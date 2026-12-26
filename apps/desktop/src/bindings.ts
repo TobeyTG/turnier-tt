@@ -141,7 +141,7 @@ export const commands = {
 	/** The sheets of these matches for the print view. */
 	getScoreSheets: (matchIds: number[], size: SheetSize, options?: InvokeOptions) => __TAURI_INVOKE<Sheet[]>("get_score_sheets", { matchIds, size }, options),
 	getSheetTemplates: (size: SheetSize, options?: InvokeOptions) => __TAURI_INVOKE<SheetTemplates>("get_sheet_templates", { size }, options),
-	getDownloadedVoice: (options?: InvokeOptions) => __TAURI_INVOKE<DownloadedVoice>("get_downloaded_voice", undefined, options),
+	getDownloadedVoice: (options?: InvokeOptions) => __TAURI_INVOKE<DownloadedVoice_Serialize>("get_downloaded_voice", undefined, options),
 	installVoice: (options?: InvokeOptions) => __TAURI_INVOKE<null>("install_voice", undefined, options),
 	removeVoice: (options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_voice", undefined, options),
 	/** A WAV file with the lines read out. */
@@ -363,9 +363,20 @@ export type Division_Serialize = {
 	play_all: boolean,
 };
 
-export type DownloadedVoice = {
+export type DownloadedVoice = DownloadedVoice_Serialize | DownloadedVoice_Deserialize;
+
+export type DownloadedVoice_Deserialize = {
 	supported: boolean,
 	installed: boolean,
+	/**  Of an installation that is running. */
+	progress?: Progress | null,
+};
+
+export type DownloadedVoice_Serialize = {
+	supported: boolean,
+	installed: boolean,
+	/**  Of an installation that is running. */
+	progress: Progress | null,
 };
 
 export type FontWeight = "normal" | "bold";
@@ -772,6 +783,10 @@ export type Printers = {
 	printers: PrinterInfo[],
 };
 
+export type Progress = { step: "Downloading"; percent: number } | 
+/**  pip loads Piper and its packages and does not say how far it is. */
+{ step: "SettingUp" };
+
 export type ResultPreview = ResultPreview_Serialize | ResultPreview_Deserialize;
 
 export type ResultPreview_Deserialize = {
@@ -1003,9 +1018,7 @@ export type Tournament_Serialize = {
 	self_scoring: boolean,
 };
 
-export type VoiceProgress = { step: "Downloading"; percent: number } | { step: "SettingUp" } | 
-/**  Installed or failed. */
-{ step: "Ended" };
+export type VoiceProgress = Progress;
 
 export type Withdrawal = {
 	division_id: number,

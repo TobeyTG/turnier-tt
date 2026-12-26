@@ -9,56 +9,71 @@ import {
 } from "./announcementSettings";
 import { decodeWav, pause, playGong, playRecording, speakPhrase } from "./audio";
 import { callPhrases } from "./callText";
-import { pickVoice, systemSpeaks, systemVoices } from "./voices";
+import { germanVoices, loadedVoices, pickVoice } from "./voices";
 
 const phrasePauseMs = 250;
 const repeatPauseMs = 1000;
 
-type Speaker = () => Promise<void>;
+type Speaker = (signal: AbortSignal) => Promise<void>;
 
-function systemSpeaker(phrases: string[], { voice: chosen, tempo }: AnnouncementSettings): Speaker {
-  return async () => {
-    const voices = systemVoices();
-    const voice = pickVoice(voices, chosen);
-    if (voices.length > 0 && !voice) throw new Error("Auf diesem Rechner ist keine Stimme installiert.");
+function systemSpeaker(phrases: string[], voice: SpeechSynthesisVoice, rate: number): Speaker {
+  return async (signal) => {
     for (const phrase of phrases) {
-      await speakPhrase(phrase, { voice, rate: tempos[tempo].rate });
-      await pause(phrasePauseMs);
+      await speakPhrase(phrase, { voice, rate }, signal);
+      await pause(phrasePauseMs, signal);
     }
   };
 }
 
-async function downloadedSpeaker(phrases: string[], { tempo }: AnnouncementSettings): Promise<Speaker> {
-  const recording = await decodeWav(await commands.speak(phrases, tempos[tempo].rate));
-  return () => playRecording(recording);
+async function downloadedSpeaker(phrases: string[], rate: number): Promise<Speaker> {
+  const recording = await decodeWav(await commands.speak(phrases, rate));
+  return (signal) => playRecording(recording, signal);
 }
 
-async function speakerFor(phrases: string[], settings: AnnouncementSettings): Promise<Speaker> {
-  if (systemSpeaks && settings.voice !== downloadedVoice) return systemSpeaker(phrases, settings);
+/** The downloaded voice where it is chosen or the system has no German one; the system's voice if that fails. */
+async function speakerFor(phrases: string[], { voice: chosen, tempo }: AnnouncementSettings): Promise<Speaker> {
+  const { rate } = tempos[tempo];
+  const voices = await loadedVoices();
+  const voice = pickVoice(voices, chosen);
+  if (voice && chosen !== downloadedVoice && germanVoices(voices).length > 0) {
+    return systemSpeaker(phrases, voice, rate);
+  }
   try {
-    return await downloadedSpeaker(phrases, settings);
+    return await downloadedSpeaker(phrases, rate);
   } catch (error) {
-    if (!systemSpeaks) throw error;
+    if (!voice) throw error;
     console.error("The system's voice steps in for the downloaded one:", error);
-    return systemSpeaker(phrases, settings);
+    return systemSpeaker(phrases, voice, rate);
   }
 }
 
-async function perform(phrases: string[]) {
+async function perform(phrases: string[], signal: AbortSignal) {
   const settings = parseAnnouncementSettings(localStorage.getItem(announcementSettingsKey));
+  const speaker = speakerFor(phrases, settings);
   // The downloaded voice takes a moment, which the gong covers. Without a sound card the gong fails, the call goes on.
-  const [speak] = await Promise.all([speakerFor(phrases, settings), settings.gong && playGong().catch(() => {})]);
-  await speak();
+  // Waits for the gong in any case: a call that fails must not let the next gong start into it.
+  await Promise.allSettled([speaker, settings.gong && playGong(signal)]);
+  signal.throwIfAborted();
+  const speak = await speaker;
+  await speak(signal);
   if (!settings.twice) return;
-  await pause(repeatPauseMs);
-  await speak();
+  await pause(repeatPauseMs, signal);
+  await speak(signal);
 }
 
 let queue = Promise.resolve();
+let stopping = new AbortController();
 
 /** Calls wait for each other, so that „Freie Tische füllen“ does not mix gongs and names. Rejects if nothing can speak. */
 function enqueue(phrases: string[]) {
-  const call = queue.then(() => perform(phrases));
+  const { signal } = stopping;
+  const call = queue
+    .then(() => {
+      if (!signal.aborted) return perform(phrases, signal);
+    })
+    .catch((error: unknown) => {
+      if (!signal.aborted) throw error;
+    });
   queue = call.catch(() => {});
   return call;
 }
@@ -67,3 +82,9 @@ function enqueue(phrases: string[]) {
 export const announce = (m: MatchDetails, table: string) => enqueue(callPhrases(m, table));
 
 export const announceSample = () => enqueue(["Tisch 4", "Timo Boll", "gegen Dang Qiu", "Herren A"]);
+
+/** Silences the call that is being read out and drops those that wait. */
+export function stopAnnouncements() {
+  stopping.abort();
+  stopping = new AbortController();
+}

@@ -1,12 +1,25 @@
-export const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+/** Rejects when `signal` aborts, as everything here does. */
+export const pause = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    signal.throwIfAborted();
+    const stop = () => {
+      clearTimeout(timer);
+      reject(signal.reason as Error);
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", stop);
+      resolve();
+    }, ms);
+    signal.addEventListener("abort", stop, { once: true });
+  });
 
 /** Plays what `schedule` sets up. Ends by the clock, so that a computer without sound output does not hang. */
-async function play(seconds: number, schedule: (context: AudioContext) => void) {
+async function play(seconds: number, signal: AbortSignal, schedule: (context: AudioContext) => void) {
   const context = new AudioContext();
   try {
     void context.resume().catch(() => {});
     schedule(context);
-    await pause(seconds * 1000);
+    await pause(seconds * 1000, signal);
   } finally {
     void context.close().catch(() => {});
   }
@@ -18,8 +31,8 @@ const gongTones = [
 ];
 const toneSeconds = 1.2;
 
-export const playGong = () =>
-  play(gongTones[1].start + toneSeconds, (context) => {
+export const playGong = (signal: AbortSignal) =>
+  play(gongTones[1].start + toneSeconds, signal, (context) => {
     for (const { frequency, start } of gongTones) {
       const from = context.currentTime + start;
       const tone = new OscillatorNode(context, { frequency });
@@ -36,34 +49,45 @@ export const playGong = () =>
 export const decodeWav = (bytes: number[]) =>
   new OfflineAudioContext(1, 1, 44_100).decodeAudioData(new Uint8Array(bytes).buffer);
 
-export const playRecording = (recording: AudioBuffer) =>
-  play(recording.duration, (context) => {
+/** Bluetooth loudspeakers start late; the last word must not be cut off. */
+const outputDelaySeconds = 0.5;
+
+export const playRecording = (recording: AudioBuffer, signal: AbortSignal) =>
+  play(recording.duration + outputDelaySeconds, signal, (context) => {
     const source = new AudioBufferSourceNode(context, { buffer: recording });
     source.connect(context.destination);
     source.start();
   });
 
-/** Some speech engines never report the end; the next call must not wait for them forever. */
-const longestPhraseMs = 20_000;
+/** Some speech engines never report the end; the next phrase must not wait for them long. */
+const longestPhraseMs = (text: string, rate: number) => (3000 + 150 * text.length) / rate;
 
-export function speakPhrase(text: string, { voice, rate }: { voice: SpeechSynthesisVoice | undefined; rate: number }) {
+/** Chromium drops the `end` of an utterance nobody refers to any more. */
+const speaking = new Set<SpeechSynthesisUtterance>();
+
+export async function speakPhrase(
+  text: string,
+  { voice, rate }: { voice: SpeechSynthesisVoice; rate: number },
+  signal: AbortSignal,
+) {
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = voice?.lang ?? "de-DE";
-  utterance.voice = voice ?? null;
+  utterance.lang = voice.lang;
+  utterance.voice = voice;
   utterance.rate = rate;
-  return new Promise<void>((resolve) => {
-    // The timer also keeps the utterance alive: Chromium drops `end` once it is garbage collected.
-    const timer = setTimeout(() => {
-      utterance.removeEventListener("end", done);
-      speechSynthesis.cancel();
-      resolve();
-    }, longestPhraseMs);
-    const done = () => {
-      clearTimeout(timer);
-      resolve();
-    };
-    utterance.addEventListener("end", done);
-    utterance.addEventListener("error", done);
-    speechSynthesis.speak(utterance);
+  const ended = new Promise<"ended">((resolve, reject) => {
+    utterance.addEventListener("end", () => resolve("ended"));
+    utterance.addEventListener("error", ({ error }) =>
+      reject(new Error(`Die Stimme des Betriebssystems konnte nicht sprechen (${error}).`)),
+    );
   });
+  speaking.add(utterance);
+  try {
+    speechSynthesis.speak(utterance);
+    if ((await Promise.race([ended, pause(longestPhraseMs(text, rate), signal)])) !== "ended") speechSynthesis.cancel();
+  } catch (error) {
+    speechSynthesis.cancel();
+    throw error;
+  } finally {
+    speaking.delete(utterance);
+  }
 }

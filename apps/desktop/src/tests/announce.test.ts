@@ -70,12 +70,16 @@ describe("announce", () => {
   const spoken: string[] = [];
   let settings: object;
   let ends = true;
+  let voices: SpeechSynthesisVoice[];
+  const cancel = vi.fn();
 
   beforeEach(() => {
     vi.useFakeTimers();
     vi.resetModules();
     spoken.length = 0;
     ends = true;
+    voices = [voice("anna", "de-DE")];
+    cancel.mockReset();
     settings = { twice: true };
     speak.mockReset();
     class Utterance extends EventTarget {
@@ -84,12 +88,12 @@ describe("announce", () => {
       }
     }
     const speechSynthesis = {
-      getVoices: () => [voice("anna", "de-DE")],
+      getVoices: () => voices,
       speak: (utterance: Utterance) => {
         spoken.push(utterance.text);
         if (ends) setTimeout(() => utterance.dispatchEvent(new Event("end")), 500);
       },
-      cancel: () => {},
+      cancel,
     };
     vi.stubGlobal("window", { speechSynthesis });
     vi.stubGlobal("speechSynthesis", speechSynthesis);
@@ -114,8 +118,45 @@ describe("announce", () => {
   it("goes on when the speech engine never reports the end", async () => {
     ends = false;
     const { announce } = await import("@/features/hall/lib/announce");
-    void announce(doubles, "4");
+    let seconds = 0;
+    const started = Date.now();
+    void announce(doubles, "4").then(() => (seconds = (Date.now() - started) / 1000));
     await vi.runAllTimersAsync();
+    expect(spoken).toHaveLength(8);
+    expect(cancel).toHaveBeenCalledTimes(8);
+    expect(seconds).toBeGreaterThan(0);
+    expect(seconds).toBeLessThan(50);
+  });
+
+  it("falls silent and drops the waiting calls when stopped, and takes new ones", async () => {
+    const { announce, stopAnnouncements } = await import("@/features/hall/lib/announce");
+    const calls = Promise.all([announce(doubles, "4"), announce(doubles, "5")]);
+    await vi.advanceTimersByTimeAsync(100);
+    stopAnnouncements();
+    await vi.runAllTimersAsync();
+    await calls;
+    expect(spoken).toEqual(["Tisch 4"]);
+    expect(cancel).toHaveBeenCalled();
+    void announce(doubles, "6");
+    await vi.runAllTimersAsync();
+    expect(spoken).toContain("Tisch 6");
+  });
+
+  it("waits for voices that load late, and never speaks with an online one", async () => {
+    speak.mockRejectedValue({ kind: "Invalid", message: "Die Stimme ist nicht installiert." });
+    const { announce } = await import("@/features/hall/lib/announce");
+    voices = [];
+    void announce(doubles, "4");
+    await vi.advanceTimersByTimeAsync(300);
+    expect(spoken).toEqual([]);
+    voices = [voice("anna", "de-DE")];
+    await vi.runAllTimersAsync();
+    expect(spoken).toHaveLength(8);
+
+    voices = [voice("online", "de-DE", { localService: false })];
+    const call = Promise.allSettled([announce(doubles, "5")]);
+    await vi.runAllTimersAsync();
+    expect((await call)[0].status).toBe("rejected");
     expect(spoken).toHaveLength(8);
   });
 

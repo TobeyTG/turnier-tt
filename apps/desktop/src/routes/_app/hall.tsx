@@ -11,7 +11,7 @@ import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
 import { useCanAnnounce } from "@/features/hall/hooks/useCanAnnounce";
-import { announce } from "@/features/hall/lib/announce";
+import { announce, stopAnnouncements } from "@/features/hall/lib/announce";
 import { useStored } from "@/hooks/useStored";
 import { busyPlayersOf, lastPlayedOf, planFill, queueOrder } from "@/features/hall/lib/fillTables";
 import { ArrangeTables } from "@/features/hall/components/ArrangeTables";
@@ -146,7 +146,10 @@ function HallPage() {
             aria-label="Aufrufe ansagen"
             title="Aufrufe ansagen (Sprachausgabe dieses Rechners)"
             pressed={!!announcing}
-            onPressedChange={(on) => setAnnouncing(on ? "on" : null)}
+            onPressedChange={(on) => {
+              setAnnouncing(on ? "on" : null);
+              if (!on) stopAnnouncements();
+            }}
           >
             <Megaphone />
             Ansagen

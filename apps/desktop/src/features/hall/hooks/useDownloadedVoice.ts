@@ -1,24 +1,24 @@
-import { useEffect, useState } from "react";
-import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { commands, events, type VoiceProgress } from "@/bindings";
+import { commands, events } from "@/bindings";
 import { downloadedVoiceQuery } from "@/queries";
 import { downloadedVoice } from "../lib/announcementSettings";
 import { useAnnouncementSettings } from "./useAnnouncementSettings";
 
 /** The optional Piper voice: whether it is here, and how to get or remove it. */
 export function useDownloadedVoice() {
-  const { data } = useSuspenseQuery(downloadedVoiceQuery);
+  const queryClient = useQueryClient();
+  // Asks again whenever the page opens: an installation goes on while nobody listens to its progress.
+  const { data } = useSuspenseQuery({ ...downloadedVoiceQuery, refetchOnMount: "always" });
   const [settings, update] = useAnnouncementSettings();
-  const [reported, setReported] = useState<VoiceProgress>();
 
-  // Also shows an installation that was started before this page was opened again.
   useEffect(() => {
-    const listening = events.voiceProgress.listen(({ payload }) =>
-      setReported(payload.step === "Ended" ? undefined : payload),
+    const listening = events.voiceProgress.listen(({ payload: progress }) =>
+      queryClient.setQueryData(downloadedVoiceQuery.queryKey, (voice) => voice && { ...voice, progress }),
     );
     return () => void listening.then((stop) => stop());
-  }, []);
+  }, [queryClient]);
 
   const install = useMutation({
     mutationFn: () => commands.installVoice(),
@@ -35,6 +35,5 @@ export function useDownloadedVoice() {
     },
   });
 
-  const progress = reported ?? (install.isPending ? { step: "SettingUp" as const } : undefined);
-  return { ...data, progress, install, remove };
+  return { ...data, install, remove };
 }

@@ -51,8 +51,8 @@ macro_rules! voice {
     };
 }
 
-/// Thorsten in "medium": its recordings and the voice it was trained from are CC0. "high" was trained
-/// from the Lessac voice, whose recordings are for research only.
+/// Thorsten in "medium": all recordings it was trained from are CC0, those of its base voice too. "high" was
+/// trained from the Lessac voice, whose recordings are for research only.
 pub const MODEL: Download = Download {
     url: voice!("de_DE-thorsten-medium.onnx"),
     sha256: "fd270eb3d1ebf91d763f8a0f949b1b1bebdfefaea18c3aaf8577dd34536e064f",

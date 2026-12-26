@@ -14,7 +14,7 @@ export function DownloadedVoice({ voice }: { voice: ReturnType<typeof useDownloa
         Download rund 170 MB, danach etwa 400 MB auf der Festplatte. Sie kommt nicht mit Turnier-TT, sondern von{" "}
         <ExternalLink href="https://github.com/OHF-Voice/piper1-gpl">Piper</ExternalLink> (eigenes Programm, Lizenz
         GPL-3.0, dort auch der Quellcode); die{" "}
-        <ExternalLink href="https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/medium">
+        <ExternalLink href="https://huggingface.co/rhasspy/piper-voices/blob/6992629d6fdfcf57cbf19cae34e747a532a390f6/de/de_DE/thorsten/medium/MODEL_CARD">
           Aufnahmen
         </ExternalLink>{" "}
         sind gemeinfrei (CC0).
@@ -39,7 +39,7 @@ export function DownloadedVoice({ voice }: { voice: ReturnType<typeof useDownloa
           Bessere Stimme entfernen
         </ConfirmButton>
       ) : (
-        <Button variant="outline" onClick={() => install.mutate()}>
+        <Button variant="outline" disabled={install.isPending} onClick={() => install.mutate()}>
           <Download />
           Bessere Stimme herunterladen
         </Button>

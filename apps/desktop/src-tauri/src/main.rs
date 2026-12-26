@@ -54,10 +54,14 @@ async fn main() {
     backup::spawn_auto_backup(&app_state, data_dir(app.handle()).join("backups"));
 
     app.manage(app_state);
-    app.manage(speech::Speech::new(data_dir(app.handle()).join("voice")));
+    app.manage(speech::Speech::new(voice_dir(app.handle())));
     network::init(app.handle());
 
-    app.run(|_, _| {});
+    app.run(|app, event| {
+        if let tauri::RunEvent::Exit = event {
+            app.state::<speech::Speech>().stop();
+        }
+    });
 }
 
 /// Where the database lives. TURNIER_TT_DATA_DIR gives a second copy on the same computer its own,
@@ -70,6 +74,15 @@ pub fn data_dir(app: &tauri::AppHandle) -> std::path::PathBuf {
                 .app_data_dir()
                 .expect("Could not get app_data_dir")
         })
+}
+
+/// Not with the database: Windows copies that folder to the server in some club and school networks.
+fn voice_dir(app: &tauri::AppHandle) -> std::path::PathBuf {
+    let local = match std::env::var_os("TURNIER_TT_DATA_DIR") {
+        Some(_) => None,
+        None => app.path().app_local_data_dir().ok(),
+    };
+    local.unwrap_or_else(|| data_dir(app)).join("voice")
 }
 
 async fn setup_db(app: &App) -> (DatabaseConnection, bool) {

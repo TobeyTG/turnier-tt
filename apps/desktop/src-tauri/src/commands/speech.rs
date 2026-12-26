@@ -1,7 +1,7 @@
 use crate::app_state::Changed;
 use crate::error::AppResult;
 use serde::Serialize;
-use speech::{Progress, Speech, SpeechError};
+use speech::{Progress, Speech};
 use tauri::{AppHandle, State};
 use tauri_specta::Event;
 
@@ -11,50 +11,38 @@ use tauri_specta::Event;
 pub struct DownloadedVoice {
     supported: bool,
     installed: bool,
+    /// Of an installation that is running.
+    progress: Option<Progress>,
 }
 
 #[derive(Serialize, Clone, specta::Type, Event)]
-#[serde(tag = "step")]
-pub enum VoiceProgress {
-    Downloading {
-        percent: u8,
-    },
-    SettingUp,
-    /// Installed or failed.
-    Ended,
-}
+pub struct VoiceProgress(Progress);
 
 #[tauri::command]
-pub fn get_downloaded_voice(speech: State<'_, Speech>) -> DownloadedVoice {
-    DownloadedVoice {
+pub async fn get_downloaded_voice(speech: State<'_, Speech>) -> AppResult<DownloadedVoice> {
+    Ok(DownloadedVoice {
         supported: speech.supported(),
         installed: speech.installed(),
-    }
+        progress: speech.progress(),
+    })
 }
 
 #[tauri::command]
 pub async fn install_voice(app: AppHandle, speech: State<'_, Speech>) -> AppResult<()> {
-    let report = |progress| {
-        let progress = match progress {
-            Progress::Downloading { percent } => VoiceProgress::Downloading { percent },
-            Progress::SettingUp => VoiceProgress::SettingUp,
-        };
-        let _ = progress.emit(&app);
-    };
-    let result = speech.install(report).await;
-    // A second click must not hide the progress of the installation that is still running.
-    if !matches!(result, Err(SpeechError::Busy)) {
-        let _ = VoiceProgress::Ended.emit(&app);
-        let _ = Changed.emit(&app);
-    }
+    let result = speech
+        .install(|progress| {
+            let _ = VoiceProgress(progress).emit(&app);
+        })
+        .await;
+    let _ = Changed.emit(&app);
     Ok(result?)
 }
 
 #[tauri::command]
 pub async fn remove_voice(app: AppHandle, speech: State<'_, Speech>) -> AppResult<()> {
-    speech.remove().await?;
+    let result = speech.remove().await;
     let _ = Changed.emit(&app);
-    Ok(())
+    Ok(result?)
 }
 
 /// A WAV file with the lines read out.
