@@ -88,7 +88,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             r#match::plan_matches,
             r#match::get_plan_rows,
             r#match::add_plan_row,
-            r#match::remove_plan_rows,
+            r#match::clear_plan,
             r#match::get_match,
             r#match::get_ko_matches_by_division_id,
             r#match::preview_result,

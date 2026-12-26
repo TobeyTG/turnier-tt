@@ -11,7 +11,14 @@ import { setDetails, setScore, stageLabel } from "@/features/matches/lib/status"
 import { PlayerSheet } from "@/features/players/components/PlayerSheet";
 import { usePlayerMatches } from "@/features/players/hooks/usePlayerMatches";
 import { formatTime } from "@/features/schedule/lib/formatTime";
-import { divisionsQuery, finishedMatchesQuery, participantsQuery, playersQuery } from "@/queries";
+import {
+  divisionsQuery,
+  finishedMatchesQuery,
+  hallTablesQuery,
+  participantsQuery,
+  playersQuery,
+  teamsQuery,
+} from "@/queries";
 import type { MatchDetails } from "@/types/db";
 import { groupLabel, playerName } from "@/utils/format";
 
@@ -27,7 +34,9 @@ export const Route = createFileRoute("/_app/players_/$playerId")({
     await Promise.all([
       queryClient.query(playersQuery),
       queryClient.query(finishedMatchesQuery),
+      queryClient.query(hallTablesQuery),
       ...divisions.map((d) => queryClient.query(participantsQuery(d.id))),
+      ...divisions.filter((d) => d.division_type === "team").map((d) => queryClient.query(teamsQuery(d.id))),
     ]);
   },
   component: PlayerPage,

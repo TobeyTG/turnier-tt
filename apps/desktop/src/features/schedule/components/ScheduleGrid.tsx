@@ -12,7 +12,14 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { queueOrder } from "@/features/hall/lib/fillTables";
 import { stageLabel } from "@/features/matches/lib/status";
-import { divisionsQuery, finishedMatchesQuery, openMatchesQuery, planRowsQuery, tournamentQuery } from "@/queries";
+import {
+  divisionsQuery,
+  finishedMatchesQuery,
+  hallTablesQuery,
+  openMatchesQuery,
+  planRowsQuery,
+  tournamentQuery,
+} from "@/queries";
 import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
 import { dragUnderPointer } from "@/utils/dragUnderPointer";
@@ -38,14 +45,16 @@ export function ScheduleGrid({ readOnly = false }: { readOnly?: boolean }) {
   const [draggedId, setDraggedId] = useState<number>();
   const plan = useMutation({ mutationFn: (slots: PlanSlot_Deserialize[]) => commands.planMatches(slots) });
   const addRow = useMutation({ mutationFn: (at: string) => commands.addPlanRow(at) });
-  /** Takes the matches out and the emptied row with them, or every empty row. */
+  /** Takes the matches out, and with them the rows that are empty then. */
   const clear = useMutation({
-    mutationFn: async ({ matches, row }: { matches: MatchDetails[]; row: string | null }) => {
-      const movable = matches.filter((m) => !isFixed(m));
-      await commands.planMatches(movable.map((m) => ({ match_id: m.match.id, at: null, table: null })));
-      await commands.removePlanRows(row);
-    },
+    mutationFn: ({ matches, rows }: { matches: MatchDetails[]; rows: string[] }) =>
+      commands.clearPlan(
+        matches.map((m) => m.match.id),
+        rows,
+      ),
   });
+  const { data: hallTables } = useSuspenseQuery(hallTablesQuery);
+  const locked = new Set(hallTables.flatMap((t) => (t.locked ? [t.number] : [])));
 
   const tableCount = tournament.table_number || 10;
   const tables = Array.from({ length: tableCount }, (_, index) => index + 1);
@@ -56,6 +65,9 @@ export function ScheduleGrid({ readOnly = false }: { readOnly?: boolean }) {
     .filter((m) => !m.match.planned_at && !m.match.table_name && m.match.bracket !== "rematch" && inFilter(m))
     .toSorted(queueOrder);
   const rows = [...new Set([...planned.map((m) => m.match.planned_at!), ...(readOnly ? [] : emptyRows)])].toSorted();
+  const clearable = planned.filter((m) => inFilter(m) && !isFixed(m));
+  // An empty row belongs to no class, so clearing a single class leaves the other empty ones.
+  const clearableRows = [...(division === "all" ? emptyRows : []), ...clearable.map((m) => m.match.planned_at!)];
   const rowOf = (at: string) => planned.filter((m) => m.match.planned_at === at);
   const days = [...new Set(rows.map((at) => at.slice(0, 10)))];
 
@@ -115,11 +127,11 @@ export function ScheduleGrid({ readOnly = false }: { readOnly?: boolean }) {
             Vorschlag übernehmen
           </Button>
           <ConfirmButton
-            disabled={emptyRows.length === 0 && !planned.some((m) => inFilter(m) && !isFixed(m))}
+            disabled={clearableRows.length === 0}
             title="Zeitplan leeren?"
             description="Die offenen Spiele werden aus dem Zeitplan genommen. Laufende und gespielte Spiele bleiben stehen."
             confirmLabel="Leeren"
-            onConfirm={() => clear.mutate({ matches: planned.filter(inFilter), row: null })}
+            onConfirm={() => clear.mutate({ matches: clearable, rows: clearableRows })}
           >
             Zeitplan leeren
           </ConfirmButton>
@@ -141,6 +153,7 @@ export function ScheduleGrid({ readOnly = false }: { readOnly?: boolean }) {
                   {tables.map((table) => (
                     <th key={table} className="min-w-36 font-medium text-muted-foreground">
                       Tisch {table}
+                      {locked.has(table) && <span className="font-normal"> · gesperrt</span>}
                     </th>
                   ))}
                 </tr>
@@ -159,7 +172,8 @@ export function ScheduleGrid({ readOnly = false }: { readOnly?: boolean }) {
                     .map((at) => {
                       const row = rowOf(at);
                       const clashes = doubleBooked(row.filter((m) => !m.match.done));
-                      const fill = (from: number) => plan.mutate(completeRow(at, row, from, tableCount, unplanned));
+                      const fill = (from: number) =>
+                        plan.mutate(completeRow(at, row, from, tableCount, unplanned, locked));
                       return (
                         <tr key={at} data-testid={`row-${at.slice(11)}`}>
                           <th className="pr-2 text-left align-middle font-semibold tabular-nums">
@@ -172,7 +186,7 @@ export function ScheduleGrid({ readOnly = false }: { readOnly?: boolean }) {
                                     { label: "Zeile vervollständigen", onSelect: () => fill(1) },
                                     {
                                       label: "Zeile leeren",
-                                      onSelect: () => clear.mutate({ matches: row, row: at }),
+                                      onSelect: () => clear.mutate({ matches: row, rows: [at] }),
                                     },
                                   ]}
                                 />

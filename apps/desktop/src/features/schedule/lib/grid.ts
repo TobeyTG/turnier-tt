@@ -46,7 +46,7 @@ export function doubleBooked(row: MatchDetails[]) {
 
 /**
  * MKTT's "Runde vervollständigen": the empty tables from `fromTable` on get the next unplanned
- * matches, skipping those whose players are already in the row.
+ * matches, skipping those whose players are already in the row. Locked tables stay empty.
  */
 export function completeRow(
   at: string,
@@ -54,13 +54,14 @@ export function completeRow(
   fromTable: number,
   tableCount: number,
   unplanned: MatchDetails[],
+  locked: ReadonlySet<number>,
 ): PlanSlot_Deserialize[] {
   const taken = new Set(row.map((m) => m.match.planned_table));
   const busy = new Set(row.flatMap(playersOf));
   const left = [...unplanned];
   const slots: PlanSlot_Deserialize[] = [];
   for (let table = fromTable; table <= tableCount; table++) {
-    if (taken.has(table)) continue;
+    if (taken.has(table) || locked.has(table)) continue;
     const index = left.findIndex((m) => !playersOf(m).some((id) => busy.has(id)));
     if (index < 0) break;
     const [match] = left.splice(index, 1);
@@ -81,6 +82,7 @@ export function proposal(unplanned: MatchDetails[], plan: Forecast, planned: Mat
     if (!next || m.match.table_name) return [];
     let start = roundUp(next.start);
     while (taken.has(`${slotOf(start)}|${next.table}`)) start += 300_000;
+    taken.add(`${slotOf(start)}|${next.table}`);
     return [{ match_id: m.match.id, at: slotOf(start), table: next.table }];
   });
 }

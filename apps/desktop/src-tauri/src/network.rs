@@ -605,7 +605,7 @@ async fn dispatch(app: &AppHandle, name: &str, args: Value) -> AppResult<Value> 
         r#match::plan_matches(slots: Vec<service::r#match::PlanSlot>);
         r#match::get_plan_rows();
         r#match::add_plan_row(at: String);
-        r#match::remove_plan_rows(at: Option<String>);
+        r#match::clear_plan(match_ids: Vec<i32>, rows: Vec<String>);
         r#match::get_match(id: i32);
         r#match::get_ko_matches_by_division_id(division_id: i32);
         r#match::preview_result(match_id: i32, input: String);
