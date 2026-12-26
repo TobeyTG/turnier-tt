@@ -6,18 +6,24 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
 import { useAnnouncementSettings } from "../hooks/useAnnouncementSettings";
+import { useCanAnnounce } from "../hooks/useCanAnnounce";
+import { useDownloadedVoice } from "../hooks/useDownloadedVoice";
 import { useGermanVoices } from "../hooks/useGermanVoices";
+import { DownloadedVoice } from "./DownloadedVoice";
 import { announceSample } from "../lib/announce";
-import { tempoLabels } from "../lib/announcementSettings";
+import { downloadedVoice, tempoLabels } from "../lib/announcementSettings";
 
 const automatic = "automatic";
 
 export function AnnouncementCard() {
   const [settings, update] = useAnnouncementSettings();
   const voices = useGermanVoices();
+  const downloaded = useDownloadedVoice();
+  const canAnnounce = useCanAnnounce();
   const sample = useMutation({ mutationFn: announceSample });
   const voiceOptions: Record<string, string> = {
     [automatic]: "Automatisch",
+    ...(downloaded.installed && { [downloadedVoice]: "Thorsten (heruntergeladen)" }),
     ...Object.fromEntries(voices.map((v) => [v.voiceURI, v.name])),
   };
 
@@ -39,9 +45,11 @@ export function AnnouncementCard() {
               onValueChange={(voice) => update({ voice: voice === automatic ? null : voice })}
               aria-label="Stimme"
             />
-            {voices.length === 0 && (
+            {voices.length === 0 && !downloaded.installed && (
               <FieldDescription>
-                Keine deutsche Stimme gefunden. Installiere eine in den Spracheinstellungen des Betriebssystems.
+                {downloaded.supported
+                  ? "Keine deutsche Stimme gefunden. Lade unten eine herunter."
+                  : "Keine deutsche Stimme gefunden. Installiere eine in den Spracheinstellungen des Betriebssystems."}
               </FieldDescription>
             )}
           </Field>
@@ -67,10 +75,16 @@ export function AnnouncementCard() {
             Zweimal ausrufen
           </FieldLabel>
         </Field>
-        <Button variant="outline" className="self-start" disabled={sample.isPending} onClick={() => sample.mutate()}>
+        <Button
+          variant="outline"
+          className="self-start"
+          disabled={!canAnnounce || sample.isPending}
+          onClick={() => sample.mutate()}
+        >
           <Volume2 />
           Probe hören
         </Button>
+        {downloaded.supported && <DownloadedVoice voice={downloaded} />}
       </CardContent>
     </Card>
   );

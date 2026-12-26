@@ -10,7 +10,8 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
-import { announce, canAnnounce } from "@/features/hall/lib/announce";
+import { useCanAnnounce } from "@/features/hall/hooks/useCanAnnounce";
+import { announce } from "@/features/hall/lib/announce";
 import { useStored } from "@/hooks/useStored";
 import { busyPlayersOf, lastPlayedOf, planFill, queueOrder } from "@/features/hall/lib/fillTables";
 import { ArrangeTables } from "@/features/hall/components/ArrangeTables";
@@ -66,10 +67,11 @@ function HallPage() {
   const layout = layoutOf(tables.length, hallTables);
   const draggedMatch = openMatches.find((m) => m.match.id === dragged);
 
+  const canAnnounce = useCanAnnounce();
   const [announcing, setAnnouncing] = useStored("announce-calls");
   const called = (matchId: number, table: number) => {
     const m = openMatches.find((o) => o.match.id === matchId);
-    if (announcing && m) announce(m, String(table));
+    if (canAnnounce && announcing && m) void announce(m, String(table));
   };
   const callMatches = async (calls: { matchId: number; table: number }[]) => {
     for (const { matchId, table } of calls) {

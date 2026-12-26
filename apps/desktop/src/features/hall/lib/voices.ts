@@ -1,3 +1,8 @@
+/** False on many Linux systems, whose web view has no speech output. */
+export const systemSpeaks = typeof window !== "undefined" && "speechSynthesis" in window;
+
+export const systemVoices = () => (systemSpeaks ? speechSynthesis.getVoices() : []);
+
 const isGerman = (voice: SpeechSynthesisVoice) => voice.lang.toLowerCase().startsWith("de");
 
 /** Online voices would send the players' names to a server, so only voices on this computer count. */

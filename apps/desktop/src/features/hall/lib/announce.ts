@@ -1,41 +1,66 @@
+import { commands } from "@/bindings";
 import type { MatchDetails } from "@/types/db";
-import { announcementSettingsKey, parseAnnouncementSettings, tempos } from "./announcementSettings";
-import { pause, playGong, speak } from "./audio";
+import {
+  type AnnouncementSettings,
+  announcementSettingsKey,
+  downloadedVoice,
+  parseAnnouncementSettings,
+  tempos,
+} from "./announcementSettings";
+import { decodeWav, pause, playGong, playRecording, speakPhrase } from "./audio";
 import { callPhrases } from "./callText";
-import { pickVoice } from "./voices";
-
-export const canAnnounce = typeof window !== "undefined" && "speechSynthesis" in window;
+import { pickVoice, systemSpeaks, systemVoices } from "./voices";
 
 const phrasePauseMs = 250;
 const repeatPauseMs = 1000;
 
-async function perform(phrases: string[]) {
-  const {
-    voice: chosen,
-    tempo,
-    gong,
-    twice,
-  } = parseAnnouncementSettings(localStorage.getItem(announcementSettingsKey));
-  const voices = speechSynthesis.getVoices();
-  const voice = pickVoice(voices, chosen);
-  if (voices.length > 0 && !voice) return;
-  if (gong) await playGong().catch(() => {});
-  for (let round = 0; round < (twice ? 2 : 1); round++) {
-    if (round > 0) await pause(repeatPauseMs);
+type Speaker = () => Promise<void>;
+
+function systemSpeaker(phrases: string[], { voice: chosen, tempo }: AnnouncementSettings): Speaker {
+  return async () => {
+    const voices = systemVoices();
+    const voice = pickVoice(voices, chosen);
+    if (voices.length > 0 && !voice) throw new Error("Auf diesem Rechner ist keine Stimme installiert.");
     for (const phrase of phrases) {
-      await speak(phrase, { voice, rate: tempos[tempo].rate });
+      await speakPhrase(phrase, { voice, rate: tempos[tempo].rate });
       await pause(phrasePauseMs);
     }
+  };
+}
+
+async function downloadedSpeaker(phrases: string[], { tempo }: AnnouncementSettings): Promise<Speaker> {
+  const recording = await decodeWav(await commands.speak(phrases, tempos[tempo].rate));
+  return () => playRecording(recording);
+}
+
+async function speakerFor(phrases: string[], settings: AnnouncementSettings): Promise<Speaker> {
+  if (systemSpeaks && settings.voice !== downloadedVoice) return systemSpeaker(phrases, settings);
+  try {
+    return await downloadedSpeaker(phrases, settings);
+  } catch (error) {
+    if (!systemSpeaks) throw error;
+    console.error("The system's voice steps in for the downloaded one:", error);
+    return systemSpeaker(phrases, settings);
   }
+}
+
+async function perform(phrases: string[]) {
+  const settings = parseAnnouncementSettings(localStorage.getItem(announcementSettingsKey));
+  // The downloaded voice takes a moment, which the gong covers. Without a sound card the gong fails, the call goes on.
+  const [speak] = await Promise.all([speakerFor(phrases, settings), settings.gong && playGong().catch(() => {})]);
+  await speak();
+  if (!settings.twice) return;
+  await pause(repeatPauseMs);
+  await speak();
 }
 
 let queue = Promise.resolve();
 
-/** Calls wait for each other, so that „Freie Tische füllen“ does not mix gongs and names. */
+/** Calls wait for each other, so that „Freie Tische füllen“ does not mix gongs and names. Rejects if nothing can speak. */
 function enqueue(phrases: string[]) {
-  if (!canAnnounce) return queue;
-  queue = queue.then(() => perform(phrases)).catch(() => {});
-  return queue;
+  const call = queue.then(() => perform(phrases));
+  queue = call.catch(() => {});
+  return call;
 }
 
 /** Reads the call out, e.g. over the hall's loudspeakers. */

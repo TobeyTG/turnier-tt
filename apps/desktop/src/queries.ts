@@ -188,6 +188,12 @@ export const liveUrlQuery = queryOptions({
   select: (url: string | null) => url?.replace(/\/melden$/, ""),
 });
 
+/** The optional voice for announcements, on this computer. */
+export const downloadedVoiceQuery = queryOptions({
+  queryKey: ["downloaded-voice"],
+  queryFn: () => commands.getDownloadedVoice(),
+});
+
 export const networkQuery = queryOptions({
   queryKey: ["network"],
   queryFn: () => commands.getNetwork(),

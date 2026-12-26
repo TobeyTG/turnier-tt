@@ -30,6 +30,7 @@ async fn main() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_opener::init())
         .invoke_handler({
             let handler = specta.invoke_handler();
             move |invoke| network::forward(invoke, &handler)
@@ -53,6 +54,7 @@ async fn main() {
     backup::spawn_auto_backup(&app_state, data_dir(app.handle()).join("backups"));
 
     app.manage(app_state);
+    app.manage(speech::Speech::new(data_dir(app.handle()).join("voice")));
     network::init(app.handle());
 
     app.run(|_, _| {});

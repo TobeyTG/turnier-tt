@@ -129,3 +129,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 ## License
 
 [MIT](LICENSE). Free to use, change and pass on, also for clubs and federations.
+
+The optional voice for announcements is not part of Turnier-TT: the app downloads
+[Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3.0) only when asked to and starts it as a separate program
+([ADR 0011](docs/decisions/0011-optional-piper-voice.md)).

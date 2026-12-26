@@ -10,6 +10,13 @@
     "dialog:allow-open",
     "fs:default",
     "dialog:default",
-    "dialog:allow-save"
+    "dialog:allow-save",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        { "url": "https://github.com/OHF-Voice/piper1-gpl" },
+        { "url": "https://huggingface.co/rhasspy/piper-voices/*" }
+      ]
+    }
   ]
 }

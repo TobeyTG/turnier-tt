@@ -1,7 +1,21 @@
-import { byLabel, goTo, invoke, seedDivisionWithPlayers } from "../helpers.ts";
+import { byLabel, choose, goTo, invoke, seedDivisionWithPlayers } from "../helpers.ts";
 
-// The settings under „Ansagen“ are missing here: WebKitGTK in the test container has no speech output.
+// WebKitGTK in the test container has no speech output, and the voice to download is too large for a test here.
 describe("announcements", () => {
+  it("offers a voice to download where the system has none, and keeps the settings", async () => {
+    await goTo("/settings");
+    await expect($("button=Bessere Stimme herunterladen")).toBeEnabled();
+    await expect($("button=Probe hören")).toBeDisabled();
+    await choose($('[aria-label="Tempo"]'), "Schnell");
+    await $("label=Zweimal ausrufen").click();
+
+    await goTo("/hall");
+    await expect($('[aria-label="Aufrufe ansagen"]')).not.toBeExisting();
+    await goTo("/settings");
+    await expect($('[aria-label="Tempo"]')).toHaveElementProperty("textContent", expect.stringContaining("Schnell"));
+    await expect($("#announcement-twice")).toHaveElementProperty("checked", true);
+  });
+
   it("saves how a name is pronounced", async () => {
     await seedDivisionWithPlayers("Aussprache", 1);
     await goTo("/players");

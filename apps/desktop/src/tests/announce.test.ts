@@ -63,8 +63,12 @@ describe("parseAnnouncementSettings", () => {
   });
 });
 
+const speak = vi.hoisted(() => vi.fn<(lines: string[], rate: number) => Promise<number[]>>());
+vi.mock("@/bindings", () => ({ commands: { speak } }));
+
 describe("announce", () => {
   const spoken: string[] = [];
+  let settings: object;
   let ends = true;
 
   beforeEach(() => {
@@ -72,6 +76,8 @@ describe("announce", () => {
     vi.resetModules();
     spoken.length = 0;
     ends = true;
+    settings = { twice: true };
+    speak.mockReset();
     class Utterance extends EventTarget {
       constructor(readonly text: string) {
         super();
@@ -89,7 +95,7 @@ describe("announce", () => {
     vi.stubGlobal("speechSynthesis", speechSynthesis);
     vi.stubGlobal("SpeechSynthesisUtterance", Utterance);
     // No AudioContext here: the gong fails, as without a sound card, and the call must still come.
-    vi.stubGlobal("localStorage", { getItem: () => '{"twice":true}' });
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(settings) });
   });
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -111,5 +117,26 @@ describe("announce", () => {
     void announce(doubles, "4");
     await vi.runAllTimersAsync();
     expect(spoken).toHaveLength(8);
+  });
+
+  it("falls back to the system's voice when the downloaded one fails", async () => {
+    settings = { voice: "piper", tempo: "fast" };
+    speak.mockRejectedValue({ kind: "Invalid", message: "Die Stimme ist nicht installiert." });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { announce } = await import("@/features/hall/lib/announce");
+    void announce(doubles, "4");
+    await vi.runAllTimersAsync();
+    expect(speak).toHaveBeenCalledWith(callPhrases(doubles, "4"), 1.2);
+    expect(spoken).toEqual(callPhrases(doubles, "4"));
+  });
+
+  it("says so when nothing on this computer can speak, and still takes the next call", async () => {
+    vi.stubGlobal("window", {});
+    speak.mockRejectedValue({ kind: "Invalid", message: "Die Stimme ist nicht installiert." });
+    const { announce } = await import("@/features/hall/lib/announce");
+    const calls = Promise.allSettled([announce(doubles, "4"), announce(doubles, "5")]);
+    await vi.runAllTimersAsync();
+    expect((await calls).map((call) => call.status)).toEqual(["rejected", "rejected"]);
+    expect(speak).toHaveBeenCalledTimes(2);
   });
 });

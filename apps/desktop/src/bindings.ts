@@ -141,6 +141,11 @@ export const commands = {
 	/** The sheets of these matches for the print view. */
 	getScoreSheets: (matchIds: number[], size: SheetSize, options?: InvokeOptions) => __TAURI_INVOKE<Sheet[]>("get_score_sheets", { matchIds, size }, options),
 	getSheetTemplates: (size: SheetSize, options?: InvokeOptions) => __TAURI_INVOKE<SheetTemplates>("get_sheet_templates", { size }, options),
+	getDownloadedVoice: (options?: InvokeOptions) => __TAURI_INVOKE<DownloadedVoice>("get_downloaded_voice", undefined, options),
+	installVoice: (options?: InvokeOptions) => __TAURI_INVOKE<null>("install_voice", undefined, options),
+	removeVoice: (options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_voice", undefined, options),
+	/** A WAV file with the lines read out. */
+	speak: (lines: string[], rate: number | null, options?: InvokeOptions) => __TAURI_INVOKE<number[]>("speak", { lines, rate }, options),
 	getNetwork: (options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("get_network", undefined, options),
 	/** Lets other computers connect to this one, or stops that. */
 	setHosting: (hosting: boolean, options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("set_hosting", { hosting }, options),
@@ -154,6 +159,7 @@ export const commands = {
 export const events = {
 	changed: makeEvent<Changed, Changed>("changed"),
 	hostStopped: makeEvent<HostStopped, HostStopped>("host-stopped"),
+	voiceProgress: makeEvent<VoiceProgress, VoiceProgress>("voice-progress"),
 };
 
 /** Built-in Tauri events */
@@ -355,6 +361,11 @@ export type Division_Serialize = {
 	team_system: string | null,
 	/**  Team matches play every game, also after the win point. */
 	play_all: boolean,
+};
+
+export type DownloadedVoice = {
+	supported: boolean,
+	installed: boolean,
 };
 
 export type FontWeight = "normal" | "bold";
@@ -991,6 +1002,10 @@ export type Tournament_Serialize = {
 	/**  Players report their results on Turnier-TT Live with their PIN. */
 	self_scoring: boolean,
 };
+
+export type VoiceProgress = { step: "Downloading"; percent: number } | { step: "SettingUp" } | 
+/**  Installed or failed. */
+{ step: "Ended" };
 
 export type Withdrawal = {
 	division_id: number,

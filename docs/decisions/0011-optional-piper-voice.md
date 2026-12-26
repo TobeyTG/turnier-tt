@@ -1,0 +1,46 @@
+# 0011: A better voice as an optional download, run as a separate program
+
+Status: accepted, 2026-12-26.
+
+## Context
+
+Announcements use the operating system's voice. It is hard to understand in a loud hall, and on many Linux systems
+the web view has no speech output at all. Player names must stay on the computer, and the hall has no reliable
+internet, so an online voice is out.
+
+[Piper](https://github.com/OHF-Voice/piper1-gpl) speaks German well and works offline. It is GPL-3.0; Turnier-TT is
+and stays MIT.
+
+## Decision
+
+The user can download Piper in the settings. Turnier-TT starts it as its own process, hands it the text and gets a
+WAV file back.
+
+- **Nothing of Piper is in the repository or the installer**, and we do not host it. The app downloads it from the
+  projects that publish it. So we neither link nor distribute GPL code.
+- **The `speech` crate** owns the download, the checks and the process. It knows neither Tauri nor the tournament.
+- **Piper only exists as a Python package.** The voice gets a Python of its own
+  ([python-build-standalone](https://github.com/astral-sh/python-build-standalone)) in the app's data folder. Its pip
+  installs Piper from PyPI. Nothing is installed on the system.
+- **Everything is pinned.** Python and the voice by SHA-256 in `speech/src/sources.rs`, every package by the hashes in
+  `speech/requirements.txt`. pip takes ready-made packages only and runs no build scripts.
+- **The voice is Thorsten, "medium".** Its recordings and the voice it was trained from are CC0. "high" was trained
+  from the Lessac voice, whose recordings are licensed for research only.
+- **If the voice is missing or fails, the system's voice speaks.** If there is none either, the app says so.
+
+Rejected:
+
+- The standalone programs of the archived `rhasspy/piper` (2023): they crash on the current Thorsten voice, and the
+  macOS ones lack their libraries.
+- Building and hosting our own programs: we would distribute GPL code and take on its duties, for four systems.
+- A permanently running Piper: starting it for each call takes about half a second, less than the gong before it.
+
+## Consequences
+
+- About 170 MB to download and 400 MB on disk, for those who want it.
+- Available on Windows x64, Linux x64 and Macs with Apple silicon from macOS 14. ONNX Runtime has no current package
+  for Intel Macs.
+- A virus scanner may look twice at a program that downloads and starts another one. It only happens on request.
+- To update Piper, change the pinned files. The app then offers the download again, since the installed voice
+  no longer matches.
+- CI downloads the voice on all three systems and lets it speak whenever the crate changes.

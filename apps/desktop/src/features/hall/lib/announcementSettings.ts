@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/** Stands for the Piper voice among the voices of the system. */
+export const downloadedVoice = "piper";
+
 export const tempos = {
   slower: { label: "Sehr langsam", rate: 0.7 },
   slow: { label: "Langsam", rate: 0.85 },
@@ -14,7 +17,7 @@ export const tempoLabels = Object.fromEntries(
 ) as Record<Tempo, string>;
 
 const schema = z.object({
-  /** `voiceURI` of the chosen voice; null takes a German one. */
+  /** `voiceURI` of a voice of the system, or `downloadedVoice`; null picks one. */
   voice: z.string().nullable().catch(null),
   tempo: z.enum(Object.keys(tempos) as [Tempo, ...Tempo[]]).catch("normal"),
   gong: z.boolean().catch(true),

@@ -59,6 +59,10 @@ const LOCAL: &[&str] = &[
     "connect_host",
     "disconnect_host",
     "get_sheet_templates",
+    "get_downloaded_voice",
+    "install_voice",
+    "remove_voice",
+    "speak",
 ];
 
 #[derive(Serialize, Deserialize, Default, Clone)]
