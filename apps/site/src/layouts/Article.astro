@@ -1,0 +1,41 @@
+---
+import DownloadButton from "../components/DownloadButton.astro";
+import Footer from "../components/Footer.astro";
+import PageHead from "../components/PageHead.astro";
+import "../styles/handbuch.css";
+import Base from "./Base.astro";
+
+interface Props {
+  frontmatter: { title: string; heading: string; description: string; lead: string };
+}
+
+const { title, heading, description, lead } = Astro.props.frontmatter;
+---
+
+<Base {title} {description}>
+  <PageHead title={heading} {lead} />
+  <main class="wrap" id="inhalt">
+    <div class="prose">
+      <slot />
+    </div>
+    <DownloadButton />
+  </main>
+  <div class="on-table">
+    <Footer />
+  </div>
+</Base>
+
+<style>
+  main {
+    padding: 3rem 0 5rem;
+  }
+
+  .prose {
+    max-width: 46rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .prose :global(a) {
+    color: var(--primary);
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 title: Ergebnisse, Anzeige, Druck
+searchTitle: "Ergebnisse, click-TT-Export und Urkunden"
 summary: Korrigieren, Beamer, Urkunden, Live
 lead: "Alles, was nach außen geht: an die Wand, aufs Papier und ins Netz."
 ---

@@ -1,5 +1,6 @@
 ---
 title: Der Turniertag im Überblick
+searchTitle: "Ablauf eines Tischtennisturniers"
 summary: Ablauf, Oberfläche, Suche
 lead: Turnier-TT läuft auf einem Rechner an der Turnierleitung. Alle Daten bleiben auf diesem Rechner, eine Internetverbindung brauchst du nur für die Live-Ergebnisse.
 ---

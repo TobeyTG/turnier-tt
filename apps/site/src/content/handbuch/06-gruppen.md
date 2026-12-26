@@ -1,5 +1,6 @@
 ---
 title: Gruppenphase
+searchTitle: "Tischtennis-Gruppen auslosen"
 summary: Gruppen bilden, auslosen, Tabellen lesen
 lead: Gruppen bilden, auslosen und die Tabellen lesen.
 ---

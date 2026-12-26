@@ -1,5 +1,6 @@
 ---
 title: Die Turnierhalle
+searchTitle: "Spiele aufrufen und Zeitplan erstellen"
 summary: Spiele aufrufen, Ergebnisse eintragen, Zeitplan, Zettel
 lead: Hier verbringst du den Turniertag. Links warten die Spiele, rechts stehen die Tische.
 ---

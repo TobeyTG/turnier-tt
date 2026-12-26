@@ -20,6 +20,7 @@ const points = [
   {
     title: "Was du von MKTT kennst",
     text: "Gruppen, KO, Doppel, click-TT und Urkunden. Fast alles ist schon drin.",
+    link: { href: "/mktt-alternative/", text: "Vergleich mit MKTT" },
   },
 ];
 
@@ -103,11 +104,34 @@ const questions = [
       "Speichere zwischendurch eine Sicherung auf einen USB-Stick. Damit machst du auf einem anderen Rechner weiter. Auf dem Rechner selbst sichert Turnier-TT alle 5 Minuten, wenn sich etwas geändert hat.",
   },
 ];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", name: "Turnier-TT", url: Astro.site, inLanguage: "de" },
+    {
+      "@type": "SoftwareApplication",
+      name: "Turnier-TT",
+      description: "Kostenlose Open-Source-Turniersoftware für Tischtennis",
+      url: Astro.site,
+      image: new URL("/og.png", Astro.site),
+      screenshot: new URL("/handbuch/hall.png", Astro.site),
+      applicationCategory: "SportsApplication",
+      operatingSystem: "Windows, macOS, Linux",
+      softwareVersion: version,
+      downloadUrl: new URL("/download/", Astro.site),
+      license: "https://opensource.org/license/mit",
+      inLanguage: "de",
+      offers: { "@type": "Offer", price: 0, priceCurrency: "EUR" },
+    },
+  ],
+};
 ---
 
 <Base
-  title="Turnier-TT – kostenlose Open-Source-Turniersoftware für Tischtennis"
-  description="Turnier-TT kann fast alles, was du von MKTT kennst, und ist kostenlos und Open Source. Gruppen, KO, Cup-System, Doppel, Schiedsrichterzettel, Urkunden und Live-Ergebnisse."
+  title="Kostenlose Turniersoftware für Tischtennis – Turnier-TT"
+  description="Tischtennisturniere auslosen, leiten und auswerten: Gruppen, KO, click-TT, Schiedsrichterzettel, Urkunden und Live-Ergebnisse. Kostenlos für Windows, macOS und Linux."
+  schema={schema}
 >
   <div class="on-table">
     <Header />
@@ -119,8 +143,8 @@ const questions = [
           <span>Offen für alle.</span>
         </h1>
         <p class="lead">
-          Für Vereine, die Turniere ausrichten: Auslosung, Halle, Ergebnisse und Urkunden in einem Programm. Kostenlos,
-          ohne Internet, mit fast allem, was du von MKTT kennst.
+          Damit leitest du das Turnier deines Vereins von der Auslosung bis zur Urkunde. Kostenlos und auch ohne
+          Internet.
         </p>
         <div class="actions">
           <DownloadButton />
@@ -155,7 +179,9 @@ const questions = [
       {points.map((p) => (
         <div>
           <h2>{p.title}</h2>
-          <p>{p.text}</p>
+          <p>
+            {p.text} {p.link && <a href={p.link.href}>{p.link.text}</a>}
+          </p>
         </div>
       ))}
     </section>
@@ -216,19 +242,22 @@ const questions = [
         ))}
       </dl>
     </section>
+
+    <div class="try">
+      <section class="wrap final">
+        <h2>Probier es beim nächsten Turnier.</h2>
+        <p>Installieren, Turnier benennen, Spieler eintragen. Das Handbuch führt durch den Rest.</p>
+        <div class="actions">
+          <DownloadButton />
+          <a class="button outline" href="/handbuch/">
+            Handbuch lesen
+          </a>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <div class="on-table bottom">
-    <section class="wrap final">
-      <h2>Probier es beim nächsten Turnier.</h2>
-      <p>Installieren, Turnier benennen, Spieler eintragen. Das Handbuch führt durch den Rest.</p>
-      <div class="actions">
-        <DownloadButton />
-        <a class="button outline" href="/handbuch/">
-          Handbuch lesen
-        </a>
-      </div>
-    </section>
+  <div class="on-table">
     <Footer />
   </div>
 </Base>
@@ -337,9 +366,13 @@ const questions = [
     background: var(--table);
   }
 
+  .all,
+  .try {
+    background: oklch(0.975 0.02 155);
+  }
+
   .all {
     padding: 5rem 0;
-    background: oklch(0.975 0.02 155);
   }
 
   .stages {
@@ -394,10 +427,6 @@ const questions = [
     margin: 0.25rem 0 0;
   }
 
-  .bottom {
-    border-top: 0.5rem solid var(--table);
-  }
-
   .final {
     display: flex;
     flex-direction: column;
@@ -409,7 +438,7 @@ const questions = [
 
   .final p {
     max-width: 30rem;
-    color: var(--on-table-muted);
+    color: var(--muted-foreground);
   }
 
   .final .actions {

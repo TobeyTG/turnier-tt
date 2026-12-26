@@ -16,10 +16,25 @@ export async function getStaticPaths() {
 
 const { chapter, list, prev, next } = Astro.props;
 const { Content } = await render(chapter.entry);
+const { title, searchTitle, summary, lead } = chapter.entry.data;
+const crumbs = [
+  { name: "Handbuch", path: "/handbuch/" },
+  { name: title, path: `/handbuch/${chapter.slug}/` },
+];
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: crumbs.map((c, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: c.name,
+    item: new URL(c.path, Astro.site),
+  })),
+};
 ---
 
-<Base title={`${chapter.entry.data.title} – Handbuch – Turnier-TT`} description={chapter.entry.data.lead}>
-  <PageHead title={chapter.entry.data.title} kicker={`Kapitel ${chapter.no}`} lead={chapter.entry.data.lead} />
+<Base title={`${searchTitle} – Turnier-TT`} description={`${lead} Im Handbuch: ${summary}.`} schema={schema}>
+  <PageHead {title} kicker={`Kapitel ${chapter.no}`} {lead} />
   <div class="wrap layout">
     <nav class="side" aria-label="Kapitel">
       <a class="home" href="/handbuch/">
