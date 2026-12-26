@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prints the built manual (/handbuch/drucken/) to dist/Turnier-TT-Handbuch.pdf. Run after `astro build`.
-# With an e2e run in apps/desktop/e2e/results, the screenshots in public/handbuch are re-cropped first.
+# With --screenshots it crops the images in public/handbuch from `e2e/run.sh --spec specs/handbuch.ts` instead.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -11,7 +11,8 @@ if [ "${1:-}" = "--screenshots" ]; then
   crop screen-groups.png 1344x490+256+205 groups.png
   crop screen-players.png 1344x290+256+56 players.png
   crop screen-dialog-open.png 512x380+544+310 result.png
-  crop ko-places.png 1344x900+256+56 ko.png
+  crop screen-ko.png 1344x900+256+56 ko.png
+  crop screen-ko-edit.png 1344x620+256+56 ko-edit.png
   crop screen-settings.png 820x940+256+56 settings.png
   exit
 fi
