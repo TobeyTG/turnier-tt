@@ -40,6 +40,16 @@ export async function dragTo(source: ChainablePromiseElement, target: ChainableP
     .perform();
 }
 
+/** Without a mouse: Space picks up, the arrow keys choose the target, Space drops. */
+export async function dragByKeys(source: ChainablePromiseElement, ...arrows: string[]) {
+  await browser.execute((element) => (element as HTMLElement).focus(), await source);
+  for (const key of [" ", ...arrows, " "]) {
+    await browser.keys(key);
+    // The next key counts from where this one has moved the card, once it is drawn there.
+    await browser.pause(80);
+  }
+}
+
 export async function seedDivisionWithPlayers(
   name: string,
   players: number,
