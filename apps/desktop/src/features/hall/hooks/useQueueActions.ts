@@ -14,13 +14,15 @@ interface QueueActionsOptions {
 export function useQueueActions({ nextTable, busyPlayers, calling, onCall, onOpenResult }: QueueActionsOptions) {
   const matchActions = useMatchActions(onOpenResult);
   return (match: MatchDetails): Actions => [
-    nextTable === undefined
-      ? { label: "Kein Tisch frei", disabled: true, onSelect: () => {} }
-      : {
-          label: `An Tisch ${nextTable} aufrufen`,
-          disabled: calling || isBusy(match, busyPlayers),
-          onSelect: () => onCall({ matchId: match.match.id, table: nextTable }),
-        },
+    isBusy(match, busyPlayers)
+      ? { label: "Aufrufen: ein Spieler spielt noch", disabled: true, onSelect: () => {} }
+      : nextTable === undefined
+        ? { label: "Aufrufen: kein Tisch frei", disabled: true, onSelect: () => {} }
+        : {
+            label: `An Tisch ${nextTable} aufrufen`,
+            disabled: calling,
+            onSelect: () => onCall({ matchId: match.match.id, table: nextTable }),
+          },
     ...matchActions(match),
   ];
 }

@@ -29,6 +29,22 @@ pub struct MatchDetails {
     pub group: Option<group::Model>,
     pub division: Option<division::Model>,
     pub sets: Vec<set::Model>,
+    /// How many rounds the KO bracket for the title has; only set for its matches.
+    pub ko_rounds: Option<i32>,
+}
+
+/// The matches that lead to the title: no placement matches, no losers bracket, no final of a
+/// double KO.
+fn in_main_bracket() -> Condition {
+    Condition::all()
+        .add(r#match::Column::MatchType.eq("ko"))
+        .add(r#match::Column::Bracket.is_null())
+        .add(r#match::Column::ThirdPlace.eq(false))
+        .add(
+            Condition::any()
+                .add(r#match::Column::Place.is_null())
+                .add(r#match::Column::Place.eq(1)),
+        )
 }
 
 pub struct MatchService;
@@ -87,6 +103,27 @@ impl MatchService {
         Ok(set_map)
     }
 
+    /// The number of rounds of every division's main bracket.
+    async fn fetch_ko_rounds(
+        db: &DatabaseConnection,
+        division_ids: Vec<i32>,
+    ) -> Result<HashMap<i32, i32>, DbErr> {
+        let rounds: Vec<(i32, Option<i32>)> = r#match::Entity::find()
+            .select_only()
+            .column(r#match::Column::DivisionId)
+            .column_as(r#match::Column::Round.max(), "rounds")
+            .filter(r#match::Column::DivisionId.is_in(division_ids))
+            .filter(in_main_bracket())
+            .group_by(r#match::Column::DivisionId)
+            .into_tuple()
+            .all(db)
+            .await?;
+        Ok(rounds
+            .into_iter()
+            .filter_map(|(division, rounds)| Some((division, rounds?)))
+            .collect())
+    }
+
     async fn get_match_data(
         db: &DatabaseConnection,
         match_filter: Option<Condition>,
@@ -105,6 +142,7 @@ impl MatchService {
         let division_ids: Vec<i32> = matches.iter().filter_map(|m| m.division_id).collect();
         let match_ids: Vec<i32> = matches.iter().map(|m| m.id).collect();
 
+        let ko_rounds = Self::fetch_ko_rounds(db, division_ids.clone()).await?;
         let player_map = Self::fetch_players(db, player_ids).await?;
         let group_map = Self::fetch_groups(db, group_ids).await?;
         let division_map = Self::fetch_divisions(db, division_ids).await?;
@@ -133,7 +171,15 @@ impl MatchService {
                         .get(&(match_item.division_id?, player?))
                         .cloned()
                 };
+                let main_bracket = match_item.match_type == "ko"
+                    && match_item.bracket.is_none()
+                    && !match_item.third_place
+                    && match_item.place.unwrap_or(1) == 1;
                 MatchDetails {
+                    ko_rounds: match_item
+                        .division_id
+                        .filter(|_| main_bracket)
+                        .and_then(|id| ko_rounds.get(&id).copied()),
                     partner1: partner(match_item.player1),
                     partner2: partner(match_item.player2),
                     r#match: match_item,

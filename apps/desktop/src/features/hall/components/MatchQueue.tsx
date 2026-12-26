@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { useDraggable } from "@dnd-kit/core";
+import { Search } from "lucide-react";
 import { type Actions, ContextActions } from "@/components/ActionMenu";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
 import { playerName } from "@/utils/format";
-import { stageLabel } from "@/features/matches/lib/status";
+import { matchesSearch } from "@/utils/search";
+import { matchSearchText, stageLabel } from "@/features/matches/lib/status";
 import { formatTime } from "@/features/schedule/lib/formatTime";
 import type { Planned } from "@/features/schedule/lib/forecast";
 import { isBusy, restMinutes } from "../lib/fillTables";
@@ -27,17 +30,30 @@ export function MatchQueue({ matches, actionsOf, busyPlayers, lastPlayed, planne
     const id = setInterval(() => setNow(Date.now() / 1000), 30_000);
     return () => clearInterval(id);
   }, []);
+  const [search, setSearch] = useState("");
+  const shown = search.trim() ? matches.filter((m) => matchesSearch(matchSearchText(m), search)) : matches;
   return (
     <Card className="flex w-96 shrink-0 flex-col self-stretch">
       <CardHeader>
         <CardTitle>Warteschlange</CardTitle>
         <CardDescription>{matches.length} Spiele bereit</CardDescription>
         {toolbar}
+        <InputGroup>
+          <InputGroupAddon>
+            <Search />
+          </InputGroupAddon>
+          <InputGroupInput
+            placeholder="Spieler oder Verein suchen…"
+            aria-label="Warteschlange durchsuchen"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </InputGroup>
       </CardHeader>
       <CardContent className="min-h-0 flex-1">
         <ScrollArea className="h-full">
           <div className="flex flex-col gap-1.5 pr-3">
-            {matches.map((match) => (
+            {shown.map((match) => (
               <QueueItem
                 key={match.match.id}
                 match={match}
@@ -47,8 +63,10 @@ export function MatchQueue({ matches, actionsOf, busyPlayers, lastPlayed, planne
                 planned={planned.get(match.match.id)}
               />
             ))}
-            {matches.length === 0 && (
-              <p className="py-6 text-center text-sm text-muted-foreground">Keine Spiele offen</p>
+            {shown.length === 0 && (
+              <p className="py-6 text-center text-sm text-muted-foreground">
+                {matches.length === 0 ? "Keine Spiele offen" : `Kein Treffer für „${search.trim()}“`}
+              </p>
             )}
           </div>
         </ScrollArea>
@@ -72,6 +90,7 @@ function QueueItem({
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `match-${match.match.id}`,
+    data: { label: `${playerName(match.player1, match.partner1)} – ${playerName(match.player2, match.partner2)}` },
     disabled: busy,
   });
   return (
@@ -100,7 +119,7 @@ function QueueItem({
           {busy ? (
             <StatusBadge tone="warning">Spieler beschäftigt</StatusBadge>
           ) : (
-            rest !== undefined && <StatusBadge tone="neutral">Pause {rest} min</StatusBadge>
+            rest !== undefined && <StatusBadge tone="neutral">{restLabel(rest)}</StatusBadge>
           )}
         </div>
       </div>
@@ -123,5 +142,7 @@ function QueueItem({
     </ContextActions>
   );
 }
+
+const restLabel = (minutes: number) => (minutes === 0 ? "gerade gespielt" : `seit ${minutes} min Pause`);
 
 const sameClub = ({ player1, player2 }: MatchDetails) => !!player1?.club && player1.club === player2?.club;
