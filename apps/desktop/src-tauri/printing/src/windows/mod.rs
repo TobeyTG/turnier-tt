@@ -55,7 +55,7 @@ fn reason(err: &Error) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::Weight;
+    use crate::{SheetSize, Weight};
 
     #[test]
     fn lists_at_most_one_default_printer() {
@@ -70,14 +70,17 @@ mod tests {
 
     #[test]
     fn an_unknown_printer_is_an_error() {
-        let result = print(&Sheet::a6("Test"), "Turnier-TT: no such printer");
+        let result = print(
+            &Sheet::new("Test", SheetSize::A6),
+            "Turnier-TT: no such printer",
+        );
         assert!(matches!(result, Err(PrintError::Job(message)) if !message.is_empty()));
     }
 
     #[test]
     #[ignore = "needs the printer Microsoft Print to PDF"]
     fn prints_without_a_dialog() {
-        let mut sheet = Sheet::a6("Test");
+        let mut sheet = Sheet::new("Test", SheetSize::A6);
         sheet.text("Müller Łukasz", 12.0, 5.0, 140.0, Weight::Bold);
         sheet.text("_____", 8.0, 38.0, 120.0, Weight::Normal);
         sheet.rect(5.0, 40.0, 85.0, 60.0);

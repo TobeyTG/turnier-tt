@@ -1,4 +1,4 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 const BORDER: f32 = 0.75;
 const LINE: f32 = 0.5;
@@ -63,11 +63,22 @@ pub enum Weight {
     Bold,
 }
 
+/// A5 lies on its side, so both are equally high and A5 is twice as wide.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "snake_case")]
+pub enum SheetSize {
+    A5,
+    A6,
+}
+
 impl Sheet {
-    pub fn a6(title: &str) -> Self {
+    pub fn new(title: &str, size: SheetSize) -> Self {
         Self {
             title: title.to_string(),
-            width: 105.0,
+            width: match size {
+                SheetSize::A5 => 210.0,
+                SheetSize::A6 => 105.0,
+            },
             height: 148.0,
             elements: Vec::new(),
         }
