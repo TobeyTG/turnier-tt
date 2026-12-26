@@ -663,6 +663,8 @@ export type Player_Deserialize = {
 	/**  Euros collected at the cash desk, and when (Unix seconds). */
 	paid_amount?: number | null,
 	paid_at?: number | null,
+	/**  The name as the announcements should say it, when the speech output reads it wrong. */
+	pronunciation?: string | null,
 };
 
 export type Player_Serialize = {
@@ -686,6 +688,8 @@ export type Player_Serialize = {
 	/**  Euros collected at the cash desk, and when (Unix seconds). */
 	paid_amount: number | null,
 	paid_at: number | null,
+	/**  The name as the announcements should say it, when the speech output reads it wrong. */
+	pronunciation: string | null,
 };
 
 export type PrinterInfo = {

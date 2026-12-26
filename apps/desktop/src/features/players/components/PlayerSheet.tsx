@@ -18,7 +18,7 @@ import {
 import { confirm } from "@/utils/confirm";
 import { PlayerForm } from "./PlayerForm";
 import { RosterSearch } from "./RosterSearch";
-import { formValuesOf } from "../lib/schema";
+import { formValuesOf, playerOf } from "../lib/schema";
 import { useDeletePlayer } from "../hooks/useDeletePlayer";
 
 interface PlayerSheetProps {
@@ -69,8 +69,8 @@ function NewPlayer({ onSaved }: { onSaved: () => void }) {
             : values
         }
         submitLabel="Spieler anlegen"
-        onSubmit={async ({ division_ids, ...player }) => {
-          await commands.savePlayer(null, { ...player, club: player.club || null }, division_ids);
+        onSubmit={async ({ division_ids, ...values }) => {
+          await commands.savePlayer(null, playerOf(values), division_ids);
           toast.success("Spieler wurde erstellt");
           onSaved();
         }}
@@ -124,7 +124,7 @@ function EditPlayer({ playerId, onSaved }: { playerId: number; onSaved: () => vo
             }))
           )
             return;
-          await commands.savePlayer(playerId, { ...values, club: values.club || null }, division_ids);
+          await commands.savePlayer(playerId, playerOf(values), division_ids);
           toast.success("Spieler wurde aktualisiert");
           onSaved();
         }}

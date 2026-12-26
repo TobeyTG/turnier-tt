@@ -18,6 +18,8 @@ lead: Spieler gibt es einmal pro Turnier. Für welche Klassen sie spielen, legst
 
 Passt ein Spieler nicht in eine Klasse, etwa weil sein TTR zu hoch ist oder sein Jahrgang nicht passt, lehnt Turnier-TT die Meldung ab und sagt warum. Ein Klick auf eine Zeile öffnet den Spieler zum Bearbeiten oder Löschen. Löschen geht auch per Rechtsklick auf die Zeile.
 
+Liest die Ansage in der Halle einen Namen falsch, schreib unter **Aussprache** den ganzen Namen so, wie er klingen soll, zum Beispiel „Dang Tschiu“ für Dang Qiu. Das Feld wirkt nur auf die Ansagen: Listen, Zettel und Turnier-TT Live zeigen weiter den richtigen Namen.
+
 ## Meldungen aus click-TT übernehmen
 
 Wurde das Turnier in click-TT ausgeschrieben, lade dort die Teilnehmerdatei herunter (`Turnierteilnehmer.xml`, im Turnierbereich des Verbands) und lies sie unter `Importieren` mit `click-TT-Teilnehmerdatei` ein. Turnier-TT übernimmt:

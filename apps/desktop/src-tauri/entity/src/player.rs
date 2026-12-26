@@ -39,6 +39,9 @@ pub struct Model {
     #[serde(default)]
     #[specta(type = Option<f64>)]
     pub paid_at: Option<i64>,
+    /// The name as the announcements should say it, when the speech output reads it wrong.
+    #[serde(default)]
+    pub pronunciation: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

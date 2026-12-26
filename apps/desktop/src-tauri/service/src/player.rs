@@ -90,6 +90,7 @@ impl PlayerService {
         active.club = Set(data.club);
         active.ttr = Set(data.ttr);
         active.gender = Set(data.gender);
+        active.pronunciation = Set(data.pronunciation);
         let player = active.save(&txn).await?.try_into_model()?;
 
         let removed: Vec<i32> = player_division::Entity::find()

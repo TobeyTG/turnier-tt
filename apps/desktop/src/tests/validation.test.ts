@@ -50,6 +50,7 @@ describe("player validation", () => {
       first_name: "T",
       last_name: "",
       club: "",
+      pronunciation: "",
       birth_year: 1850,
       ttr: 4000,
       gender: "men",

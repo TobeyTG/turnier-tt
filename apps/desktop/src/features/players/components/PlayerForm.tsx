@@ -41,6 +41,15 @@ export function PlayerForm({ defaultValues, submitLabel, onSubmit, fromClickTt =
         <InputField label="Vorname" readOnly={fromClickTt} error={errors.first_name} {...register("first_name")} />
         <InputField label="Nachname" readOnly={fromClickTt} error={errors.last_name} {...register("last_name")} />
         <div className="col-span-2">
+          <InputField
+            label="Aussprache (optional)"
+            placeholder="z. B. Dang Tschiu"
+            description="Der ganze Name, wie ihn die Ansage sprechen soll, falls sie ihn falsch liest."
+            error={errors.pronunciation}
+            {...register("pronunciation")}
+          />
+        </div>
+        <div className="col-span-2">
           <CreatableComboboxField
             control={control}
             name="club"
