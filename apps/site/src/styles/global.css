@@ -8,6 +8,10 @@
   --primary: oklch(0.527 0.154 150.069);
   --primary-foreground: oklch(0.982 0.018 155.826);
   --logo-green: #6aec96;
+  /* The dark green of the banner (.github/banner.html), with the table in it. */
+  --table-dark: #0c3d22;
+  --table: #15803d;
+  --on-table-muted: #c9f7d8;
   --font-sans: "Figtree Variable", sans-serif;
 }
 
