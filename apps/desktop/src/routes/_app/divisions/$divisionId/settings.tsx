@@ -10,20 +10,27 @@ import { labelOf, systems, withGroups } from "@/features/divisions/lib/labels";
 import { formValuesOf, toDivision } from "@/features/divisions/lib/schema";
 import { useDeleteDivision } from "@/features/divisions/hooks/useDeleteDivision";
 import { impactOf, impactText } from "@/features/matches/lib/impact";
-import { divisionMatchesQuery, divisionQuery, groupsQuery } from "@/queries";
+import { divisionMatchesQuery, koMatchesQuery, divisionQuery, groupsQuery } from "@/queries";
 import { confirm } from "@/utils/confirm";
 
 export const Route = createFileRoute("/_app/divisions/$divisionId/settings")({
   staticData: { title: "Einstellungen" },
   loader: ({ context: { queryClient }, params: { divisionId } }) =>
-    Promise.all([queryClient.query(divisionMatchesQuery(divisionId)), queryClient.query(groupsQuery(divisionId))]),
+    Promise.all([
+      queryClient.query(divisionMatchesQuery(divisionId)),
+      queryClient.query(koMatchesQuery(divisionId)),
+      queryClient.query(groupsQuery(divisionId)),
+    ]),
   component: DivisionSettings,
 });
 
 function DivisionSettings() {
   const { divisionId } = Route.useParams();
   const { data: division } = useSuspenseQuery(divisionQuery(divisionId));
-  const { data: matches } = useSuspenseQuery(divisionMatchesQuery(divisionId));
+  const { data: played } = useSuspenseQuery(divisionMatchesQuery(divisionId));
+  // Asked for on its own: the other list leaves out a bracket that is still being set.
+  const { data: ko } = useSuspenseQuery(koMatchesQuery(divisionId));
+  const matches = [...played.filter((m) => m.match.match_type !== "ko"), ...ko];
   const { data: groups } = useSuspenseQuery(groupsQuery(divisionId));
   const impact = impactText(impactOf(matches));
   const remove = useDeleteDivision();
@@ -38,7 +45,6 @@ function DivisionSettings() {
         onSubmit={async (values) => {
           const switches = values.system !== division.system;
           const keepsGroups = withGroups(values.system) && withGroups(division.system);
-          const ko = matches.filter((m) => m.match.match_type === "ko");
           const lost = keepsGroups ? ko : matches;
           if (
             switches &&

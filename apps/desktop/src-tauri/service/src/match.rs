@@ -1,12 +1,15 @@
+use crate::ko_edit::{awaits_players, is_being_set};
 use ::entity::division;
 use ::entity::group;
+use ::entity::hall_table;
 use ::entity::r#match;
+use ::entity::plan_row;
 use ::entity::player;
 use ::entity::set;
-use sea_orm::sea_query::Expr;
+use sea_orm::sea_query::{Expr, OnConflict};
 use sea_orm::*;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// A match put into (or, without time and table, taken out of) the Zeitplan.
 #[derive(Clone, Debug, Deserialize, specta::Type)]
@@ -28,6 +31,58 @@ pub struct MatchDetails {
     pub group: Option<group::Model>,
     pub division: Option<division::Model>,
     pub sets: Vec<set::Model>,
+    /// How many rounds the KO bracket for the title has; only set for its matches.
+    pub ko_rounds: Option<i32>,
+}
+
+/// Rows of the Zeitplan are times like `2026-12-21T10:00`.
+fn is_row(at: &str) -> bool {
+    at.len() == 16
+        && at.char_indices().all(|(i, c)| match i {
+            4 | 7 => c == '-',
+            10 => c == 'T',
+            13 => c == ':',
+            _ => c.is_ascii_digit(),
+        })
+}
+
+async fn keep_row(db: &impl ConnectionTrait, at: String) -> Result<(), DbErr> {
+    plan_row::Entity::insert(plan_row::ActiveModel { at: Set(at) })
+        .on_conflict(
+            OnConflict::column(plan_row::Column::At)
+                .do_nothing()
+                .to_owned(),
+        )
+        .exec_without_returning(db)
+        .await?;
+    Ok(())
+}
+
+/// The matches that lead to the title: no placement matches, no losers bracket, no final of a
+/// double KO.
+fn in_main_bracket() -> Condition {
+    Condition::all()
+        .add(r#match::Column::MatchType.eq("ko"))
+        .add(r#match::Column::Bracket.is_null())
+        .add(r#match::Column::ThirdPlace.eq(false))
+        .add(
+            Condition::any()
+                .add(r#match::Column::Place.is_null())
+                .add(r#match::Column::Place.eq(1)),
+        )
+}
+
+/// Drops the KO matches of classes whose bracket is still being set by hand: nobody can be
+/// called, planned or given a sheet before the draw stands. `open` holds all open matches of a
+/// class.
+fn without_unset_brackets(mut open: Vec<MatchDetails>) -> Vec<MatchDetails> {
+    let unset: HashSet<Option<i32>> = open
+        .iter()
+        .filter(|m| awaits_players(&m.r#match))
+        .map(|m| m.r#match.division_id)
+        .collect();
+    open.retain(|m| m.r#match.match_type != "ko" || !unset.contains(&m.r#match.division_id));
+    open
 }
 
 pub struct MatchService;
@@ -86,6 +141,27 @@ impl MatchService {
         Ok(set_map)
     }
 
+    /// The number of rounds of every division's main bracket.
+    async fn fetch_ko_rounds(
+        db: &DatabaseConnection,
+        division_ids: Vec<i32>,
+    ) -> Result<HashMap<i32, i32>, DbErr> {
+        let rounds: Vec<(i32, Option<i32>)> = r#match::Entity::find()
+            .select_only()
+            .column(r#match::Column::DivisionId)
+            .column_as(r#match::Column::Round.max(), "rounds")
+            .filter(r#match::Column::DivisionId.is_in(division_ids))
+            .filter(in_main_bracket())
+            .group_by(r#match::Column::DivisionId)
+            .into_tuple()
+            .all(db)
+            .await?;
+        Ok(rounds
+            .into_iter()
+            .filter_map(|(division, rounds)| Some((division, rounds?)))
+            .collect())
+    }
+
     async fn get_match_data(
         db: &DatabaseConnection,
         match_filter: Option<Condition>,
@@ -104,6 +180,7 @@ impl MatchService {
         let division_ids: Vec<i32> = matches.iter().filter_map(|m| m.division_id).collect();
         let match_ids: Vec<i32> = matches.iter().map(|m| m.id).collect();
 
+        let ko_rounds = Self::fetch_ko_rounds(db, division_ids.clone()).await?;
         let player_map = Self::fetch_players(db, player_ids).await?;
         let group_map = Self::fetch_groups(db, group_ids).await?;
         let division_map = Self::fetch_divisions(db, division_ids).await?;
@@ -132,7 +209,15 @@ impl MatchService {
                         .get(&(match_item.division_id?, player?))
                         .cloned()
                 };
+                let main_bracket = match_item.match_type == "ko"
+                    && match_item.bracket.is_none()
+                    && !match_item.third_place
+                    && match_item.place.unwrap_or(1) == 1;
                 MatchDetails {
+                    ko_rounds: match_item
+                        .division_id
+                        .filter(|_| main_bracket)
+                        .and_then(|id| ko_rounds.get(&id).copied()),
                     partner1: partner(match_item.player1),
                     partner2: partner(match_item.player2),
                     r#match: match_item,
@@ -152,7 +237,9 @@ impl MatchService {
         db: &DatabaseConnection,
     ) -> Result<Vec<MatchDetails>, DbErr> {
         let filter = Condition::all().add(r#match::Column::Done.eq(false));
-        Self::get_match_data(db, Some(filter)).await
+        Ok(without_unset_brackets(
+            Self::get_match_data(db, Some(filter)).await?,
+        ))
     }
 
     pub async fn get_all_matches_done(db: &DatabaseConnection) -> Result<Vec<MatchDetails>, DbErr> {
@@ -205,7 +292,9 @@ impl MatchService {
         let filter = Condition::all()
             .add(r#match::Column::DivisionId.eq(division_id))
             .add(r#match::Column::Done.eq(false));
-        Self::get_match_data(db, Some(filter)).await
+        Ok(without_unset_brackets(
+            Self::get_match_data(db, Some(filter)).await?,
+        ))
     }
 
     pub async fn get_matches_by_division_id_done(
@@ -219,20 +308,42 @@ impl MatchService {
     }
 
     /// Puts matches into the Zeitplan in one go. A match placed into a taken cell takes it over;
-    /// the one there before is no longer planned.
+    /// the one there before is no longer planned. The row a match leaves stays, even if empty.
     pub async fn plan(db: &DatabaseConnection, slots: Vec<PlanSlot>) -> Result<(), DbErr> {
         let txn = db.begin().await?;
         for slot in slots {
+            let fixed = Condition::any()
+                .add(r#match::Column::Done.eq(true))
+                .add(r#match::Column::TableName.is_not_null());
+            let mut touched = Condition::any().add(r#match::Column::Id.eq(slot.match_id));
+            if let (Some(at), Some(table)) = (&slot.at, slot.table) {
+                touched = touched.add(
+                    Condition::all()
+                        .add(r#match::Column::PlannedAt.eq(at.as_str()))
+                        .add(r#match::Column::PlannedTable.eq(table)),
+                );
+            }
+            if r#match::Entity::find()
+                .filter(fixed)
+                .filter(touched)
+                .count(&txn)
+                .await?
+                > 0
+            {
+                return Err(DbErr::Custom(
+                    "Laufende und gespielte Spiele behalten ihren Platz im Zeitplan".into(),
+                ));
+            }
+            let left = r#match::Entity::find_by_id(slot.match_id)
+                .one(&txn)
+                .await?
+                .and_then(|m| m.planned_at);
+            if let Some(at) = left {
+                keep_row(&txn, at).await?;
+            }
             let cell = match (slot.at, slot.table) {
                 (Some(at), Some(table)) => {
-                    let valid = at.len() == 16
-                        && at.char_indices().all(|(i, c)| match i {
-                            4 | 7 => c == '-',
-                            10 => c == 'T',
-                            13 => c == ':',
-                            _ => c.is_ascii_digit(),
-                        });
-                    if !valid || table < 1 {
+                    if !is_row(&at) || table < 1 {
                         return Err(DbErr::Custom(format!(
                             "Ungültiger Platz im Zeitplan: {at}, Tisch {table}"
                         )));
@@ -262,6 +373,53 @@ impl MatchService {
                 .exec(&txn)
                 .await?;
         }
+        txn.commit().await
+    }
+
+    /// The rows of the Zeitplan that stay without a match, in order.
+    pub async fn plan_rows(db: &DatabaseConnection) -> Result<Vec<String>, DbErr> {
+        Ok(plan_row::Entity::find()
+            .order_by_asc(plan_row::Column::At)
+            .all(db)
+            .await?
+            .into_iter()
+            .map(|row| row.at)
+            .collect())
+    }
+
+    pub async fn add_plan_row(db: &DatabaseConnection, at: String) -> Result<(), DbErr> {
+        if !is_row(&at) {
+            return Err(DbErr::Custom(format!("Ungültige Uhrzeit: {at}")));
+        }
+        keep_row(db, at).await
+    }
+
+    /// Takes matches out of the Zeitplan and these rows with them. Running and finished matches
+    /// keep their place, and with it their row.
+    pub async fn clear_plan(
+        db: &DatabaseConnection,
+        match_ids: Vec<i32>,
+        rows: Vec<String>,
+    ) -> Result<(), DbErr> {
+        let txn = db.begin().await?;
+        r#match::Entity::update_many()
+            .col_expr(
+                r#match::Column::PlannedAt,
+                Expr::value(Option::<String>::None),
+            )
+            .col_expr(
+                r#match::Column::PlannedTable,
+                Expr::value(Option::<i32>::None),
+            )
+            .filter(r#match::Column::Id.is_in(match_ids))
+            .filter(r#match::Column::Done.eq(false))
+            .filter(r#match::Column::TableName.is_null())
+            .exec(&txn)
+            .await?;
+        plan_row::Entity::delete_many()
+            .filter(plan_row::Column::At.is_in(rows))
+            .exec(&txn)
+            .await?;
         txn.commit().await
     }
 
@@ -303,6 +461,11 @@ impl MatchService {
                     "Das Spiel hat noch keine zwei Spieler".into(),
                 ));
             }
+            if is_being_set(&txn, &m).await? {
+                return Err(DbErr::Custom(
+                    "Der KO-Baum ist noch nicht fertig gesetzt".into(),
+                ));
+            }
             let busy = r#match::Entity::find()
                 .filter(r#match::Column::TableName.eq(table.as_str()))
                 .filter(r#match::Column::Done.eq(false))
@@ -311,6 +474,16 @@ impl MatchService {
                 .await?;
             if busy > 0 {
                 return Err(DbErr::Custom(format!("Tisch {table} ist belegt")));
+            }
+            let locked = match table.parse::<i32>() {
+                Ok(number) => hall_table::Entity::find_by_id(number)
+                    .one(&txn)
+                    .await?
+                    .is_some_and(|t| t.locked),
+                Err(_) => false,
+            };
+            if locked {
+                return Err(DbErr::Custom(format!("Tisch {table} ist gesperrt")));
             }
         }
         let sheet_fits = table.is_none() || m.sheet_table.is_none() || m.sheet_table == table;

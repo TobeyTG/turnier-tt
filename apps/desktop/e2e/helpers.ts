@@ -40,6 +40,26 @@ export async function dragTo(source: ChainablePromiseElement, target: ChainableP
     .perform();
 }
 
+/** With text cut off by CSS: WebKit's `getText` leaves out everything that has `overflow: hidden`. */
+export const textOf = async (element: ChainablePromiseElement) =>
+  browser.execute((el) => (el as HTMLElement).textContent ?? "", await element);
+
+export async function expectText(element: ChainablePromiseElement, text: string) {
+  await browser.waitUntil(async () => (await element.isExisting()) && (await textOf(element)).includes(text), {
+    timeoutMsg: `"${text}" never showed up`,
+  });
+}
+
+/** Without a mouse: Space picks up,the arrow keys choose the target, Space drops. */
+export async function dragByKeys(source: ChainablePromiseElement, ...arrows: string[]) {
+  await browser.execute((element) => (element as HTMLElement).focus(), await source);
+  for (const key of [" ", ...arrows, " "]) {
+    await browser.keys(key);
+    // The next key counts from where this one has moved the card, once it is drawn there.
+    await browser.pause(80);
+  }
+}
+
 export async function seedDivisionWithPlayers(
   name: string,
   players: number,

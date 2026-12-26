@@ -14,6 +14,8 @@ describe("wording shared with the A6 sheet", () => {
     const details = {
       match: { match_type: "ko", round: 2, parent_match_id: 9, third_place: false, place: null, ...match },
       group: "group" in stage ? { name: stage.group } : null,
+      division: "system" in stage ? { system: stage.system } : null,
+      ko_rounds: "ko_rounds" in stage ? stage.ko_rounds : null,
     } as unknown as MatchDetails;
     expect(stageLabel(details)).toBe(label);
   });

@@ -11,6 +11,8 @@ pub enum KoDrawMode {
     /// Group winners on the seed positions, the others away from their group.
     Seeded,
     Random,
+    /// Nobody placed yet: the players are put in by hand.
+    Empty,
 }
 
 #[derive(Clone, Debug, Serialize, specta::Type)]
@@ -31,6 +33,22 @@ pub enum KoError {
     TooFewPlayers,
     #[error("Für ein Doppel-KO werden mindestens drei Spieler gebraucht")]
     TooFewForDoubleKo,
+    #[error("Getauscht wird nur in der ersten Runde")]
+    NotInFirstRound,
+    #[error("Der Spieler ist nicht für die KO-Runde qualifiziert")]
+    NotQualified,
+    #[error(
+        "Die Qualifizierten haben sich geändert. Zieh Spieler, die nicht mehr dabei sind, aus dem Baum oder leg ihn neu an."
+    )]
+    QualifiersChanged,
+    #[error(
+        "Es sind mehr Spieler qualifiziert, als der Baum Plätze hat. Bitte leg den leeren Baum neu an."
+    )]
+    BracketTooSmall,
+    #[error("Das Spiel läuft oder ist gespielt, hier lässt sich nicht mehr tauschen")]
+    Started,
+    #[error("In einem Spiel stünden dann zwei Freilose")]
+    TwoByes,
     #[error(transparent)]
     Result(#[from] crate::ResultError),
 }
@@ -58,6 +76,7 @@ impl KoService {
 
         if groups.is_empty() {
             let partners = PlayerDivisionService::partners(db, division_id).await?;
+            let doubles = crate::player_division::is_doubles(&division);
             let mut players: Vec<(player_division::Model, player::Model)> =
                 player_division::Entity::find()
                     .filter(player_division::Column::DivisionId.eq(division_id))
@@ -66,6 +85,8 @@ impl KoService {
                     .await?
                     .into_iter()
                     .filter_map(|(entry, player)| Some((entry, player?)))
+                    // Nobody to play with yet: registered late, while the bracket is being set.
+                    .filter(|(_, player)| !doubles || partners.contains_key(&player.id))
                     .collect();
             players.sort_by_key(|(entry, player)| {
                 (
@@ -124,15 +145,7 @@ impl KoService {
     ) -> Result<(), KoError> {
         let txn = db.begin().await?;
         PlayerDivisionService::ensure_paired(&txn, division_id).await?;
-        let open_group_matches = r#match::Entity::find()
-            .filter(r#match::Column::DivisionId.eq(division_id))
-            .filter(r#match::Column::MatchType.eq("group"))
-            .filter(r#match::Column::Done.eq(false))
-            .count(&txn)
-            .await?;
-        if open_group_matches > 0 {
-            return Err(KoError::GroupStageOpen);
-        }
+        ensure_groups_done(&txn, division_id).await?;
 
         let entrants = Self::entrants(&txn, division_id).await?;
         let division = division::Entity::find_by_id(division_id).one(&txn).await?;
@@ -162,6 +175,7 @@ impl KoService {
             KoDrawMode::Random => {
                 ko::draw_random(&qualifiers.iter().map(|q| q.id).collect::<Vec<_>>(), rng)
             }
+            KoDrawMode::Empty => vec![None; ko::bracket_size(qualifiers.len())],
         };
 
         delete_bracket(&txn, division_id).await?;
@@ -180,12 +194,9 @@ impl KoService {
             active.player2 = Set(slots[index * 2 + 1]);
             active.update(&txn).await?;
         }
-        // A qualifier who withdrew keeps their place in the draw; the opponent goes on kampflos.
-        for m in &levels[0] {
-            let m = crate::result::find_match(&txn, m.id).await?;
-            crate::result::walkover_if_withdrawn(&txn, m).await?;
+        if mode != KoDrawMode::Empty {
+            crate::result::settle_draw(&txn, division_id).await?;
         }
-        crate::result::settle_byes(&txn, division_id).await?;
 
         if let Some(division) = division {
             let mut active: division::ActiveModel = division.into();
@@ -201,6 +212,22 @@ impl KoService {
         delete_bracket(&txn, division_id).await?;
         txn.commit().await
     }
+}
+
+pub(crate) async fn ensure_groups_done(
+    db: &impl ConnectionTrait,
+    division_id: i32,
+) -> Result<(), KoError> {
+    let open = r#match::Entity::find()
+        .filter(r#match::Column::DivisionId.eq(division_id))
+        .filter(r#match::Column::MatchType.eq("group"))
+        .filter(r#match::Column::Done.eq(false))
+        .count(db)
+        .await?;
+    if open > 0 {
+        return Err(KoError::GroupStageOpen);
+    }
+    Ok(())
 }
 
 async fn delete_bracket(txn: &DatabaseTransaction, division_id: i32) -> Result<(), DbErr> {

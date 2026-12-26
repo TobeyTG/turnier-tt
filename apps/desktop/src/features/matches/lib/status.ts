@@ -32,20 +32,37 @@ export function roundLabel(round: number, rounds: number): string {
   return ["Finale", "Halbfinale", "Viertelfinale", "Achtelfinale"][fromEnd] ?? `Runde ${round}`;
 }
 
-/** Group name, `KO · R2`, `Spiel um Platz 3` or a placement round like `Platz 5+ · R1`. */
+/** Group name, `Viertelfinale`, `Spiel um Platz 3` or a placement round like `Platz 5+ · Runde 1`. */
 export function stageLabel(m: MatchDetails): string {
   if (m.group) return groupLabel(m.group.name);
-  if (m.match.match_type === "cup") return `Cup · R${m.match.round ?? "?"}`;
-  if (m.match.bracket === "losers") return `Verliererrunde · R${m.match.round ?? "?"}`;
+  if (m.match.match_type === "cup") return `Cup · Runde ${m.match.round ?? "?"}`;
+  if (m.match.bracket === "losers") return `Verliererrunde · Runde ${m.match.round ?? "?"}`;
   if (m.match.bracket === "final") return "Finale";
   if (m.match.bracket === "rematch") return "Finale, Rückspiel";
   const place = m.match.place ?? (m.match.third_place ? 3 : 1);
-  if (place === 1) return `KO · R${m.match.round ?? "?"}`;
-  return m.match.parent_match_id === null ? `Spiel um Platz ${place}` : `Platz ${place}+ · R${m.match.round ?? "?"}`;
+  if (place === 1) {
+    const doubleKo = m.division?.system === "double_ko";
+    const round = m.match.round !== null && m.ko_rounds ? roundLabel(m.match.round, m.ko_rounds) : undefined;
+    if (round && !round.startsWith("Runde") && !doubleKo) return round;
+    return `${doubleKo ? "Hauptrunde" : "KO"} · ${round ?? `Runde ${m.match.round ?? "?"}`}`;
+  }
+  return m.match.parent_match_id === null
+    ? `Spiel um Platz ${place}`
+    : `Platz ${place}+ · Runde ${m.match.round ?? "?"}`;
 }
+
+/** The brackets of a KO in the order they are read: rounds count anew in each of them. */
+function bracketOrder({ match }: MatchDetails) {
+  if (match.bracket) return { losers: 2, final: 4, rematch: 5 }[match.bracket] ?? 2;
+  return (match.place ?? (match.third_place ? 3 : 1)) === 1 ? 1 : 3;
+}
+
+/** Sorts groups by name, then the KO by bracket and round, so the names of the rounds do not end up in alphabetical order. */
+export const stageOrder = (m: MatchDetails) =>
+  m.group ? `0 ${groupLabel(m.group.name)}` : `${bracketOrder(m)} ${m.match.round ?? 0} ${stageLabel(m)}`;
 
 export const matchSearchText = (m: MatchDetails) =>
   [m.player1, m.partner1, m.player2, m.partner2]
     .map((p) => (p ? `${p.first_name} ${p.last_name} ${p.club ?? ""}` : ""))
-    .concat(m.division?.name ?? "", stageLabel(m), String(m.match.id))
+    .concat(m.division?.name ?? "", stageLabel(m), m.match.match_type === "ko" ? "KO" : "", String(m.match.id))
     .join(" ");

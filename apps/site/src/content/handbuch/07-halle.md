@@ -7,11 +7,11 @@ lead: Hier verbringst du den Turniertag. Links warten die Spiele, rechts stehen 
 
 ## Spiele aufrufen
 
-Die **Warteschlange** zeigt alle Spiele, die jetzt gespielt werden können, aus allen Klassen. Über das Auswahlfeld darüber siehst du nur eine Klasse. Steht bei einem Spiel `Spieler beschäftigt`, sitzt einer der Spieler gerade an einem anderen Tisch. Bei wartenden Spielen siehst du außerdem, wie lange die Spieler schon Pause haben. So kommt niemand direkt nach einem Fünfsatzspiel wieder an den Tisch.
+Die **Warteschlange** zeigt alle Spiele, die jetzt gespielt werden können, aus allen Klassen. Über das Auswahlfeld darüber siehst du nur eine Klasse, das Suchfeld findet Spiele nach Spieler oder Verein. Steht bei einem Spiel `Spieler beschäftigt`, sitzt einer der Spieler gerade an einem anderen Tisch. Bei wartenden Spielen siehst du außerdem, wie lange die Spieler schon Pause haben, zum Beispiel „seit 4 min Pause“. So kommt niemand direkt nach einem Fünfsatzspiel wieder an den Tisch.
 
 - **Einzeln:** Ziehe ein Spiel aus der Warteschlange auf einen freien Tisch.
 - **Per Rechtsklick:** `An Tisch … aufrufen` ruft das Spiel an den nächsten freien Tisch. Im selben Menü trägst du ein Ergebnis direkt ein oder druckst den Schiedsrichterzettel.
-- **Alle auf einmal:** `Freie Tische füllen` verteilt jedes Spiel, dessen Spieler frei sind, auf die freien Tische. Gesperrte Tische bleiben leer.
+- **Alle auf einmal:** `Freie Tische füllen` verteilt jedes Spiel, dessen Spieler frei sind, auf die freien Tische. Gesperrte Tische bleiben leer. Das Suchfeld spielt dabei keine Rolle.
 
 Auf dem Tisch stehen dann die Namen beider Spieler, oben rechts läuft die Spielzeit mit. Ist in den Einstellungen `Zettel beim Aufruf an den Tisch drucken` an, kommt der Schiedsrichterzettel automatisch. Ist er schon gedruckt, kommt kein zweiter, außer auf dem ersten steht ein anderer Tisch.
 
@@ -44,21 +44,25 @@ Tritt ein Spieler nicht an, klicke im Ergebnisdialog auf `Kampflos (w.o.)` und w
 
 ## Rechtsklick auf einen Tisch
 
-| Aktion                         | Wofür                                                                                                                           |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `Spiel zurücknehmen`           | Das Spiel geht zurück in die Warteschlange, der Tisch wird frei. Für falsch aufgerufene Spiele.                                 |
-| `Schiedsrichterzettel drucken` | Druckt den Zettel des laufenden Spiels noch einmal, etwa wenn er verloren gegangen ist.                                         |
-| `Tisch sperren`                | Der Tisch bekommt keine Spiele mehr, etwa wenn er wackelt oder für ein Training gebraucht wird. `Tisch freigeben` hebt das auf. |
+| Aktion                         | Wofür                                                                                                                                                          |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Spiel zurücknehmen`           | Das Spiel geht zurück in die Warteschlange, der Tisch wird frei. Für falsch aufgerufene Spiele.                                                                |
+| `Schiedsrichterzettel drucken` | Druckt den Zettel des laufenden Spiels noch einmal, etwa wenn er verloren gegangen ist.                                                                        |
+| `Tisch sperren`                | Der Tisch bekommt keine Spiele mehr, etwa wenn er wackelt oder für ein Training gebraucht wird. `Tisch freigeben` hebt das auf. Gilt für alle Rechner im Netz. |
 
 `Leere Zettel` öffnet unbeschriebene Schiedsrichterzettel zum Ausdrucken, als Vorrat für die Tische.
+
+## Tische anordnen
+
+Von selbst stehen die Tische der Nummer nach nebeneinander. Mit `Anordnen` stellst du sie so hin, wie sie in der Halle stehen: Ziehe jeden Tisch in sein Feld. Steht dort schon ein Tisch, tauschen beide den Platz. Freie Spalten und Zeilen werden zum Gang, damit trennst du auch zwei Hallen. Jede Änderung ist sofort gespeichert und gilt für alle Rechner im Netz. `Nach Nummern ordnen` stellt die Reihenfolge wieder her.
 
 ## Zeitplan
 
 Unter `Zeitplan` planst du wie in MKTT, welches Spiel wann an welchem Tisch läuft. Das Raster hat eine Zeile je Uhrzeit und eine Spalte je Tisch.
 
 1. Wähle oben die **Klasse**, deren Spiele du einplanen willst, oder lass „Alle Klassen“ stehen. Links stehen ihre Spiele, die noch nicht eingeplant sind.
-2. Lege mit `Uhrzeit hinzufügen` eine Zeile an. Vorgeschlagen wird die nächste Zeit nach der letzten Zeile.
-3. Zieh ein Spiel in ein Feld, oder klicke ein leeres Feld an und wähle das Spiel aus. Ein eingeplantes Spiel ziehst du in ein anderes Feld oder zurück nach links.
+2. Lege mit `Uhrzeit hinzufügen` eine Zeile an. Vorgeschlagen wird die nächste Zeit nach der letzten Zeile. Auch leere Zeilen sind gespeichert und stehen auf allen Rechnern im Netz. `Zeile leeren` im Menü der Zeile nimmt sie wieder heraus.
+3. Zieh ein Spiel in ein Feld, oder klicke ein leeres Feld an und wähle das Spiel aus. Ein eingeplantes Spiel ziehst du in ein anderes Feld oder zurück nach links. Steht im Feld schon ein eingeplantes Spiel, tauschen beide den Platz. Kommt das neue Spiel von links, geht das alte dorthin zurück. Laufende und gespielte Spiele bleiben, wo sie sind.
 4. **Schnell füllen:** Rechtsklick auf ein Feld und `Zeile ab hier vervollständigen`. Die freien Tische rechts davon bekommen die nächsten Spiele der Liste. Spiele, deren Spieler schon in der Zeile stehen, überspringt Turnier-TT.
 
 Mit `Vorschlag übernehmen` füllt Turnier-TT den Plan selbst. Es beachtet dabei:

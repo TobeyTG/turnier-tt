@@ -2,7 +2,7 @@ import { columnHelper } from "@/components/data-table/columns";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { MatchDetails } from "@/types/db";
 import { playerName } from "@/utils/format";
-import { matchStatus, setDetails, setScore, stageLabel } from "./status";
+import { matchStatus, setDetails, setScore, stageLabel, stageOrder } from "./status";
 
 const column = columnHelper<MatchDetails>();
 
@@ -12,6 +12,7 @@ export const matchColumns = {
   stage: column.accessor(stageLabel, {
     id: "stage",
     header: "Runde",
+    sortFn: (a, b) => stageOrder(a.original).localeCompare(stageOrder(b.original), "de", { numeric: true }),
   }),
   player1: column.accessor((m) => playerName(m.player1, m.partner1), { id: "player1", header: "Spieler 1" }),
   player2: column.accessor((m) => playerName(m.player2, m.partner2), { id: "player2", header: "Spieler 2" }),

@@ -1,5 +1,6 @@
 import { roundLabel } from "@/features/matches/lib/status";
 import { groupLetter } from "@/utils/format";
+import { isBeingSet } from "@/features/ko/lib/beingSet";
 import { bracketColumns, bracketPages, bracketRoots, type BracketPage } from "@/features/ko/lib/columns";
 import type { Division, Group, MatchDetails } from "@/types/db";
 import type { DisplayConfig } from "./displays";
@@ -96,8 +97,10 @@ export function slidesOf({ config, page, divisions, tables, waiting, live }: Sli
   const shows = (content: DisplayConfig["content"][number]) => config.content.includes(content);
   const height = page.height - CHROME;
 
-  const pagesOf = ({ division, groups, matches, ko, entries }: DivisionData): SlideBody[] => {
-    if (groups.length === 0 && matches.length === 0) {
+  const pagesOf = ({ division, groups, matches, ko: bracket, entries }: DivisionData): SlideBody[] => {
+    // Nobody should see a bracket before every player has their place in it.
+    const ko = isBeingSet(bracket) ? [] : bracket;
+    if (groups.length === 0 && (matches.length === 0 || ko !== bracket)) {
       if (!shows("entries")) return [];
       const columns = columnsOf(page, 520);
       const rows = rowsOf(height - 60, 36);

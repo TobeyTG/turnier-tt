@@ -19,6 +19,10 @@ lead: Spieler gibt es einmal pro Turnier. Für welche Klassen sie spielen, legst
 
 Passt ein Spieler nicht in eine Klasse, etwa weil sein TTR zu hoch ist oder sein Jahrgang nicht passt, lehnt Turnier-TT die Meldung ab und sagt warum. Ein Klick auf eine Zeile öffnet den Spieler zum Bearbeiten oder Löschen. Löschen geht auch per Rechtsklick auf die Zeile.
 
+## Wann spiele ich als Nächstes?
+
+Suche den Spieler mit <kbd>Strg</kbd> + <kbd>K</kbd>, oder wähle in der Liste per Rechtsklick `Spiele und Ergebnisse`. Seine Seite zeigt das laufende oder nächste Spiel mit Tisch oder Uhrzeit, alle offenen Spiele, die Ergebnisse und seine Plätze in den Gruppen. Spiele im Doppel und mit der Mannschaft stehen mit dabei.
+
 ## Meldungen aus click-TT übernehmen
 
 Wurde das Turnier in click-TT ausgeschrieben, lade dort die Teilnehmerdatei herunter (`Turnierteilnehmer.xml`, im Turnierbereich des Verbands) und lies sie unter `Importieren` mit `click-TT-Teilnehmerdatei` ein. Turnier-TT übernimmt:

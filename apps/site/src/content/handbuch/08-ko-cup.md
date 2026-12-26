@@ -17,9 +17,29 @@ Im Reiter `KO` stehen rechts die qualifizierten Spieler mit ihrer Setzung: Grupp
   <figcaption>Ein KO-Baum mit „Im KO alle Plätze ausspielen“: Unter dem Hauptfeld laufen die Spiele um Platz 3 und Platz 5.</figcaption>
 </figure>
 
+In der ersten Runde steht vor jedem Namen der Gruppenplatz: `A1` ist der Sieger von Gruppe A. Nach der Auslosung heißen die Knöpfe `Neu auslosen`, und Turnier-TT fragt vorher nach.
+
 Die KO-Spiele erscheinen in der Warteschlange, sobald beide Spieler feststehen. Der Sieger rückt nach dem Ergebnis automatisch in die nächste Runde. Unter dem Baum stehen am Ende die **Platzierungen**.
 
 Bei „Nur KO“ gibt es keine Gruppen: Im Reiter `KO` stehen gleich alle Teilnehmer, gesetzt nach Setzung und TTR.
+
+### Den Baum von Hand ändern
+
+Zwei aus demselben Verein treffen gleich aufeinander, oder jemand ist falsch gesetzt? Schalte über dem Baum `Bearbeiten` ein und zieh einen Spieler der ersten Runde auf einen anderen: Beide tauschen den Platz. Ziehst du ihn auf ein Freilos, wandert das Freilos an seinen alten Platz. Doppelpaare und Mannschaften bewegen sich als Ganzes.
+
+<figure>
+  <img src="/handbuch/ko-edit.png" alt="KO-Baum beim Bearbeiten" />
+  <figcaption>Beim Bearbeiten hat jeder Spieler der ersten Runde einen Griff. Laufende und gespielte Spiele haben ein Schloss.</figcaption>
+</figure>
+
+- Über einem Spiel steht ein Hinweis, wenn beide aus demselben Verein oder derselben Gruppe kommen oder wenn sich im Zeitplan etwas überschneidet. Verboten ist das nicht.
+- Zeiten im Zeitplan bleiben stehen. Schiedsrichterzettel der geänderten Spiele gelten wieder als ungedruckt.
+- Läuft ein Spiel oder ist es gespielt, ist es gesperrt. Ein Freilos ist gesperrt, sobald das nächste Spiel des Spielers läuft oder gespielt ist. Die übrigen Spiele der ersten Runde kannst du weiter tauschen.
+- In späteren Runden wird nicht getauscht: Wer dort steht, ergibt sich aus den Ergebnissen. Korrigiere dafür das Ergebnis.
+
+### Selbst setzen
+
+Wird mit Losen am Turniertisch gelost, klicke auf `Leeren Baum anlegen` und zieh die Spieler aus der Liste `Noch zu setzen` auf ihre Plätze. Zurück in die Liste geht es genauso. Die Spiele kommen erst in die Warteschlange, wenn alle gesetzt sind; Plätze, die dann frei sind, werden zu Freilosen. In jedem Spiel muss mindestens ein Spieler stehen. Bis dahin zeigt auch Turnier-TT Live noch keinen Baum.
 
 ## Doppel-KO
 

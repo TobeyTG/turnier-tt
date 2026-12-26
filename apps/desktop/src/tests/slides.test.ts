@@ -45,6 +45,15 @@ describe("slidesOf", () => {
     expect(slides(["ko"], drawn({ ko: [] }))).toEqual([]);
   });
 
+  it("keeps showing the groups while players are still being put into the bracket", () => {
+    const ko = bracket(8);
+    ko[0] = { ...ko[0], match: { ...ko[0].match, round: 1, done: false }, player2: null };
+    expect(new Set(slides(["groups", "ko"], drawn({ ko })).map((s) => s.kind))).toEqual(new Set(["groups"]));
+    expect(slides(["entries", "ko"], drawn({ ko, groups: [] }))[0].kind).toBe("entries");
+    ko[0].match.done = true;
+    expect(slides(["groups", "ko"], drawn({ ko })).map((s) => s.kind)).toEqual(["bracket"]);
+  });
+
   it("cuts a big bracket into branches and the rounds where they meet, every match on some page", () => {
     const ko = bracket(64);
     const pages = slides(["ko"], drawn({ ko })).flatMap((s) => (s.kind === "bracket" && s.page ? [s.page] : []));
