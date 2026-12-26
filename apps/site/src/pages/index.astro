@@ -58,31 +58,6 @@ const features = [
   },
 ];
 
-const views = [
-  {
-    title: "Auslosen mit einem Klick",
-    text: "Turnier-TT setzt nach TTR, verteilt die Gruppen und hält Spieler aus demselben Verein möglichst auseinander. Wer weiterkommt, siehst du in jeder Tabelle.",
-    image: { src: "/handbuch/groups.png", alt: "Zwei Gruppen mit ihren Tabellen", width: 1344, height: 490 },
-    view: { x: 0, y: 45, w: 900, h: 325 },
-    phone: { x: 0, y: 45, w: 450, h: 325 },
-  },
-  {
-    title: "Ergebnisse in Sekunden",
-    text: "Je Satz eine Zahl, Enter, fertig. Der Tisch ist wieder frei, und die Tabelle ist neu berechnet.",
-    image: { src: "/handbuch/result.png", alt: "Der Dialog Ergebnis eingeben", width: 512, height: 380 },
-    // Without the rounded corners, which show the window behind the dialog.
-    view: { x: 7, y: 7, w: 498, h: 366 },
-    phone: { x: 7, y: 7, w: 498, h: 366 },
-  },
-  {
-    title: "Der KO-Baum läuft von selbst",
-    text: "Sieger rücken in die nächste Runde, Freilose sind verteilt. Auf Wunsch wird jeder Platz ausgespielt.",
-    image: { src: "/handbuch/ko.png", alt: "Ein KO-Baum mit Platzierungsspielen", width: 1344, height: 900 },
-    view: { x: 0, y: 195, w: 830, h: 365 },
-    phone: { x: 0, y: 195, w: 560, h: 365 },
-  },
-];
-
 const questions = [
   {
     question: "Brauche ich Internet in der Halle?",
@@ -168,6 +143,7 @@ const schema = {
           alt="Die Turnierhalle: links die wartenden Spiele, rechts die Tische mit den laufenden Spielen"
           width={1600}
           height={1000}
+          view={{ x: 0, y: 0, w: 1600, h: 845 }}
           phone={{ x: 270, y: 150, w: 710, h: 500 }}
         />
       </div>
@@ -186,18 +162,26 @@ const schema = {
       ))}
     </section>
 
-    <section class="wrap views">
-      {views.map((view) => (
-        <div class="view">
-          <div>
-            <h2>{view.title}</h2>
-            <p>{view.text}</p>
-          </div>
-          <div class="frame">
-            <Shot {...view.image} view={view.view} phone={view.phone} lazy />
-          </div>
+    <section class="wrap live">
+      <div>
+        <h2>Live-Ergebnisse auf dem Handy</h2>
+        <p>
+          Spieler sehen auf dem Handy, an welchem Tisch sie dran sind und gegen wen es danach geht. Dazu alle Gruppen,
+          KO-Bäume und Ergebnisse. Das kostet nichts, und einen eigenen Server brauchst du nicht.
+        </p>
+      </div>
+      <div class="frame">
+        <div class="handset">
+          <Shot
+            src="/meine-spiele.png"
+            alt="Meine Spiele auf dem Handy: Max Mustermann 5 ist an Tisch 1 dran, darunter sein nächstes Spiel"
+            width={780}
+            height={1688}
+            view={{ x: 0, y: 0, w: 780, h: 1650 }}
+            lazy
+          />
         </div>
-      ))}
+      </div>
     </section>
 
     <section class="all">
@@ -219,15 +203,13 @@ const schema = {
     </section>
 
     <section class="wrap split">
-      <h2>Die Zukunft ist offen</h2>
+      <h2>Warum nicht einfach MKTT?</h2>
       <div class="text">
         <p>
-          Geschlossene Software hängt an einer Person oder einer Firma. Hört die auf, steht dein Verein ohne Updates da,
-          und deine Turnierdaten in einem Format, das niemand mehr lesen kann.
+          Fast alle Tischtennisturniere laufen mit MKTT, und das gibt es nur für Windows. Turnier-TT läuft auch auf Mac
+          und Linux und soll einfacher zu bedienen sein.
         </p>
-        <p>
-          Offener Code gehört allen. Er kann geprüft, verbessert und weitergegeben werden. Heute und in zehn Jahren.
-        </p>
+        <p>Der Quellcode ist offen. Fehlt deinem Verein etwas, könnt ihr es anfragen oder selbst einbauen.</p>
       </div>
     </section>
 
@@ -246,7 +228,7 @@ const schema = {
     <div class="try">
       <section class="wrap final">
         <h2>Probier es beim nächsten Turnier.</h2>
-        <p>Installieren, Turnier benennen, Spieler eintragen. Das Handbuch führt durch den Rest.</p>
+        <p>Installieren, Turnier benennen, Spieler eintragen. Bei Fragen hilft das Handbuch.</p>
         <div class="actions">
           <DownloadButton />
           <a class="button outline" href="/handbuch/">
@@ -328,34 +310,21 @@ const schema = {
   }
 
   .points p,
-  .view p,
+  .live p,
   .text,
   dd {
     color: var(--muted-foreground);
   }
 
-  .views {
-    display: grid;
-    gap: 6rem;
-    padding: 2rem 0 6rem;
-  }
-
-  .view {
+  .live {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
     align-items: center;
     gap: 3.5rem;
+    padding: 2rem 0 6rem;
   }
 
-  .view:nth-child(even) {
-    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-  }
-
-  .view:nth-child(even) .frame {
-    order: -1;
-  }
-
-  .view p {
+  .live p {
     margin-top: 1rem;
     font-size: 1.1rem;
   }
@@ -364,6 +333,49 @@ const schema = {
     padding: 2rem;
     border-radius: 1rem;
     background: var(--table);
+  }
+
+  .handset {
+    zoom: 0.65;
+    position: relative;
+    max-width: 18rem;
+    margin-inline: auto;
+    padding-top: 2.25rem;
+    border: 0.6rem solid #111;
+    border-radius: 3rem;
+    background: #fff;
+    box-shadow:
+      0 0 0 2px #4a4a4a,
+      0 0.5rem 1.25rem rgb(0 0 0 / 0.3);
+  }
+
+  .handset > :global(.shot) {
+    border-radius: 0 0 2.4rem 2.4rem;
+  }
+
+  /* The camera. */
+  .handset::before {
+    content: "";
+    position: absolute;
+    top: 0.6rem;
+    left: 50%;
+    width: 5rem;
+    height: 1.4rem;
+    border-radius: 1rem;
+    background: #111;
+    translate: -50%;
+  }
+
+  /* The power button. */
+  .handset::after {
+    content: "";
+    position: absolute;
+    top: 8rem;
+    right: calc(-0.6rem - 5px);
+    width: 3px;
+    height: 4rem;
+    border-radius: 0 2px 2px 0;
+    background: #4a4a4a;
   }
 
   .all,
@@ -449,8 +461,7 @@ const schema = {
     .hero,
     .points,
     .split,
-    .view,
-    .view:nth-child(even) {
+    .live {
       grid-template-columns: minmax(0, 1fr);
     }
     .hero {
@@ -467,15 +478,9 @@ const schema = {
       gap: 2rem;
       padding: 3rem 0;
     }
-    .views {
-      gap: 3.5rem;
-      padding: 1rem 0 3.5rem;
-    }
-    .view {
+    .live {
       gap: 1.5rem;
-    }
-    .view:nth-child(even) .frame {
-      order: 0;
+      padding: 1rem 0 3.5rem;
     }
     .frame {
       padding: 1rem;
