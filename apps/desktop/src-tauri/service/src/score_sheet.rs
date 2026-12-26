@@ -213,18 +213,43 @@ fn stage_label(details: &MatchDetails) -> String {
         .round
         .map_or("?".to_string(), |round| round.to_string());
     if game.match_type == "cup" {
-        return format!("Cup · R{round}");
+        return format!("Cup · Runde {round}");
     }
     match game.bracket.as_deref() {
-        Some("losers") => return format!("Verliererrunde · R{round}"),
+        Some("losers") => return format!("Verliererrunde · Runde {round}"),
         Some("final") => return "Finale".to_string(),
         Some("rematch") => return "Finale, Rückspiel".to_string(),
         _ => {}
     }
     match game.place.unwrap_or(if game.third_place { 3 } else { 1 }) {
-        1 => format!("KO · R{round}"),
+        1 => main_round_label(details, &round),
         place if game.parent_match_id.is_none() => format!("Spiel um Platz {place}"),
-        place => format!("Platz {place}+ · R{round}"),
+        place => format!("Platz {place}+ · Runde {round}"),
+    }
+}
+
+/// `Viertelfinale`, or `KO · Runde 1` before the last sixteen.
+fn main_round_label(details: &MatchDetails, round: &str) -> String {
+    let double_ko = details
+        .division
+        .as_ref()
+        .is_some_and(|d| d.system == "double_ko");
+    let stage = if double_ko { "Hauptrunde" } else { "KO" };
+    let to_go = details
+        .ko_rounds
+        .zip(details.r#match.round)
+        .map(|(rounds, round)| rounds - round);
+    let name = match to_go {
+        Some(0) => "Finale",
+        Some(1) => "Halbfinale",
+        Some(2) => "Viertelfinale",
+        Some(3) => "Achtelfinale",
+        _ => return format!("{stage} · Runde {round}"),
+    };
+    if double_ko {
+        format!("{stage} · {name}")
+    } else {
+        name.to_string()
     }
 }
 
@@ -288,6 +313,7 @@ mod tests {
             group: None,
             division: None,
             sets: Vec::new(),
+            ko_rounds: None,
         }
     }
 
@@ -317,6 +343,10 @@ mod tests {
         for case in wording["stages"].as_array().unwrap() {
             let mut details = details(&case["match"]);
             details.group = case["group"].as_str().map(group);
+            details.ko_rounds = case["ko_rounds"].as_i64().map(|rounds| rounds as i32);
+            details.division = case["system"].as_str().map(|system| {
+                serde_json::from_value(json!({ "name": "Herren", "system": system })).unwrap()
+            });
             assert_eq!(stage_label(&details), case["label"].as_str().unwrap());
         }
         for case in wording["names"].as_array().unwrap() {

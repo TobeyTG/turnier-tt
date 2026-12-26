@@ -2,6 +2,7 @@ pub mod cup;
 pub mod division;
 pub mod general;
 pub mod group;
+pub mod hall;
 pub mod ko;
 pub mod r#match;
 pub mod player;
@@ -73,12 +74,21 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             ko::get_ko_entrants,
             ko::draw_ko,
             ko::delete_ko,
+            ko::get_ko_editing,
+            ko::place_ko_player,
+            hall::get_hall_tables,
+            hall::set_table_locked,
+            hall::arrange_tables,
+            hall::move_table,
             r#match::get_all_matches_not_done,
             r#match::get_all_matches_done,
             r#match::get_matches_by_division_id_not_done,
             r#match::get_matches_by_division_id_done,
             r#match::assign_table,
             r#match::plan_matches,
+            r#match::get_plan_rows,
+            r#match::add_plan_row,
+            r#match::clear_plan,
             r#match::get_match,
             r#match::get_ko_matches_by_division_id,
             r#match::preview_result,

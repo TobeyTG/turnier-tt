@@ -3,6 +3,7 @@ import { getKoMatchesByDivisionID } from "@/backend/server";
 import { useQuery } from "@tanstack/react-query";
 import { Empty, Loading } from "@/components/Page";
 import MatchCard from "@/components/MatchCard";
+import { roundLabel } from "@/utils/matchUtils";
 import { useParams } from "next/navigation";
 
 export default function Page() {
@@ -42,16 +43,7 @@ export default function Page() {
   );
   const rounds = Math.max(...main.map((match) => match.match.round ?? 0));
 
-  const roundName = (round: number) =>
-    double
-      ? `Hauptrunde · ${round === rounds ? "Finale" : round === rounds - 1 ? "Halbfinale" : `Runde ${round}`}`
-      : round === rounds
-        ? "Finale"
-        : round === rounds - 1
-          ? "Halbfinale"
-          : round === rounds - 2
-            ? "Viertelfinale"
-            : `Runde ${round}`;
+  const roundName = (round: number) => (double ? "Hauptrunde · " : "") + roundLabel(round, rounds);
 
   return (
     <>

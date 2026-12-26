@@ -1,30 +1,30 @@
-import {
-  DndContext,
-  PointerSensor,
-  pointerWithin,
-  useDraggable,
-  useDroppable,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
+import { DragOverlay, useDraggable, useDroppable, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { Plus, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { commands, type PlanSlot_Deserialize } from "@/bindings";
 import { ContextActions, MoreActions } from "@/components/ActionMenu";
 import { ConfirmButton } from "@/components/ConfirmButton";
+import { DragArea } from "@/components/DragArea";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { queueOrder } from "@/features/hall/lib/fillTables";
 import { stageLabel } from "@/features/matches/lib/status";
-import { divisionsQuery, finishedMatchesQuery, openMatchesQuery, tournamentQuery } from "@/queries";
+import {
+  divisionsQuery,
+  finishedMatchesQuery,
+  hallTablesQuery,
+  openMatchesQuery,
+  planRowsQuery,
+  tournamentQuery,
+} from "@/queries";
 import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
+import { dragUnderPointer } from "@/utils/dragUnderPointer";
 import { divisionStart, matchMinutes } from "../lib/forecast";
-import { completeRow, doubleBooked, proposal, roundUp, slotOf, timeOf } from "../lib/grid";
+import { completeRow, doubleBooked, isFixed, moveTo, proposal, roundUp, slotOf, timeOf } from "../lib/grid";
 import { useNow } from "@/hooks/useNow";
 import { useForecast } from "../hooks/useForecast";
 
@@ -38,12 +38,23 @@ export function ScheduleGrid({ readOnly = false }: { readOnly?: boolean }) {
   const { data: divisions } = useSuspenseQuery(divisionsQuery);
   const { data: open } = useSuspenseQuery(openMatchesQuery);
   const { data: finished } = useSuspenseQuery(finishedMatchesQuery);
+  const { data: emptyRows } = useSuspenseQuery(planRowsQuery);
   const forecast = useForecast();
   const now = useNow(60_000);
   const [division, setDivision] = useState("all");
-  const [extraRows, setExtraRows] = useState<string[]>([]);
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  const [draggedId, setDraggedId] = useState<number>();
   const plan = useMutation({ mutationFn: (slots: PlanSlot_Deserialize[]) => commands.planMatches(slots) });
+  const addRow = useMutation({ mutationFn: (at: string) => commands.addPlanRow(at) });
+  /** Takes the matches out, and with them the rows that are empty then. */
+  const clear = useMutation({
+    mutationFn: ({ matches, rows }: { matches: MatchDetails[]; rows: string[] }) =>
+      commands.clearPlan(
+        matches.map((m) => m.match.id),
+        rows,
+      ),
+  });
+  const { data: hallTables } = useSuspenseQuery(hallTablesQuery);
+  const locked = new Set(hallTables.flatMap((t) => (t.locked ? [t.number] : [])));
 
   const tableCount = tournament.table_number || 10;
   const tables = Array.from({ length: tableCount }, (_, index) => index + 1);
@@ -53,7 +64,10 @@ export function ScheduleGrid({ readOnly = false }: { readOnly?: boolean }) {
   const unplanned = open
     .filter((m) => !m.match.planned_at && !m.match.table_name && m.match.bracket !== "rematch" && inFilter(m))
     .toSorted(queueOrder);
-  const rows = [...new Set([...planned.map((m) => m.match.planned_at!), ...extraRows])].toSorted();
+  const rows = [...new Set([...planned.map((m) => m.match.planned_at!), ...(readOnly ? [] : emptyRows)])].toSorted();
+  const clearable = planned.filter((m) => inFilter(m) && !isFixed(m));
+  // An empty row belongs to no class, so clearing a single class leaves the other empty ones.
+  const clearableRows = [...(division === "all" ? emptyRows : []), ...clearable.map((m) => m.match.planned_at!)];
   const rowOf = (at: string) => planned.filter((m) => m.match.planned_at === at);
   const days = [...new Set(rows.map((at) => at.slice(0, 10)))];
 
@@ -70,19 +84,30 @@ export function ScheduleGrid({ readOnly = false }: { readOnly?: boolean }) {
     return slotOf(starts.length > 0 ? Math.min(...starts) : roundUp(now));
   };
 
-  const onDragEnd = ({ active, over }: DragEndEvent) => {
-    if (!over) return;
-    const matchId = Number(String(active.id).replace("plan-", ""));
+  const dragged = all.find((m) => m.match.id === draggedId);
+  const onDragStart = ({ active }: DragStartEvent) => setDraggedId(Number(String(active.id).replace("plan-", "")));
+  const onDragEnd = ({ over }: DragEndEvent) => {
+    setDraggedId(undefined);
+    if (!over || !dragged) return;
     const [kind, at, table] = String(over.id).split("|");
-    plan.mutate([
-      kind === "cell" ? { match_id: matchId, at, table: Number(table) } : { match_id: matchId, at: null, table: null },
-    ]);
+    const slots =
+      kind === "cell"
+        ? moveTo(dragged, at, Number(table), planned)
+        : dragged.match.planned_at
+          ? [{ match_id: dragged.match.id, at: null, table: null }]
+          : [];
+    if (slots.length > 0) plan.mutate(slots);
   };
 
   const divisionOptions = { all: "Alle Klassen", ...Object.fromEntries(divisions.map((d) => [String(d.id), d.name])) };
 
   return (
-    <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragEnd={onDragEnd}>
+    <DragArea
+      modifiers={[dragUnderPointer]}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      onDragCancel={() => setDraggedId(undefined)}
+    >
       {!readOnly && (
         <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
           <OptionSelect
@@ -92,24 +117,21 @@ export function ScheduleGrid({ readOnly = false }: { readOnly?: boolean }) {
             className="w-56"
             aria-label="Klasse für den Zeitplan"
           />
-          <AddRow defaultValue={nextRow()} onAdd={(at) => setExtraRows((list) => [...list, at])} />
+          <AddRow defaultValue={nextRow()} onAdd={addRow.mutate} />
           <Button
             variant="outline"
             disabled={unplanned.length === 0 || plan.isPending}
-            onClick={() => plan.mutate(proposal(unplanned, forecast))}
+            onClick={() => plan.mutate(proposal(unplanned, forecast, planned))}
           >
             <Sparkles />
             Vorschlag übernehmen
           </Button>
           <ConfirmButton
-            disabled={!planned.some(inFilter)}
+            disabled={clearableRows.length === 0}
             title="Zeitplan leeren?"
-            description="Die Spiele werden aus dem Zeitplan genommen. Ergebnisse und laufende Spiele bleiben."
+            description="Die offenen Spiele werden aus dem Zeitplan genommen. Laufende und gespielte Spiele bleiben stehen."
             confirmLabel="Leeren"
-            onConfirm={() => {
-              setExtraRows([]);
-              plan.mutate(planned.filter(inFilter).map((m) => ({ match_id: m.match.id, at: null, table: null })));
-            }}
+            onConfirm={() => clear.mutate({ matches: clearable, rows: clearableRows })}
           >
             Zeitplan leeren
           </ConfirmButton>
@@ -131,6 +153,7 @@ export function ScheduleGrid({ readOnly = false }: { readOnly?: boolean }) {
                   {tables.map((table) => (
                     <th key={table} className="min-w-36 font-medium text-muted-foreground">
                       Tisch {table}
+                      {locked.has(table) && <span className="font-normal"> · gesperrt</span>}
                     </th>
                   ))}
                 </tr>
@@ -149,7 +172,8 @@ export function ScheduleGrid({ readOnly = false }: { readOnly?: boolean }) {
                     .map((at) => {
                       const row = rowOf(at);
                       const clashes = doubleBooked(row.filter((m) => !m.match.done));
-                      const fill = (from: number) => plan.mutate(completeRow(at, row, from, tableCount, unplanned));
+                      const fill = (from: number) =>
+                        plan.mutate(completeRow(at, row, from, tableCount, unplanned, locked));
                       return (
                         <tr key={at} data-testid={`row-${at.slice(11)}`}>
                           <th className="pr-2 text-left align-middle font-semibold tabular-nums">
@@ -162,10 +186,7 @@ export function ScheduleGrid({ readOnly = false }: { readOnly?: boolean }) {
                                     { label: "Zeile vervollständigen", onSelect: () => fill(1) },
                                     {
                                       label: "Zeile leeren",
-                                      onSelect: () => {
-                                        setExtraRows((list) => list.filter((x) => x !== at));
-                                        plan.mutate(row.map((m) => ({ match_id: m.match.id, at: null, table: null })));
-                                      },
+                                      onSelect: () => clear.mutate({ matches: row, rows: [at] }),
                                     },
                                   ]}
                                 />
@@ -184,9 +205,9 @@ export function ScheduleGrid({ readOnly = false }: { readOnly?: boolean }) {
                                 unplanned={unplanned}
                                 onPick={(id) => plan.mutate([{ match_id: id, at, table }])}
                                 onFill={() => fill(table)}
-                                onRemove={() =>
-                                  match && plan.mutate([{ match_id: match.match.id, at: null, table: null }])
-                                }
+                                onRemove={() => {
+                                  if (match) plan.mutate([{ match_id: match.match.id, at: null, table: null }]);
+                                }}
                               />
                             );
                           })}
@@ -199,7 +220,14 @@ export function ScheduleGrid({ readOnly = false }: { readOnly?: boolean }) {
           )}
         </div>
       </div>
-    </DndContext>
+      <DragOverlay dropAnimation={null}>
+        {dragged && (
+          <div className="w-56 cursor-grabbing rounded-md border bg-popover px-2 py-1 text-xs shadow-lg">
+            <ChipText match={dragged} />
+          </div>
+        )}
+      </DragOverlay>
+    </DragArea>
   );
 }
 
@@ -240,7 +268,7 @@ function AddRow({ defaultValue, onAdd }: { defaultValue: string; onAdd: (at: str
 }
 
 function Unplanned({ matches }: { matches: MatchDetails[] }) {
-  const { setNodeRef, isOver } = useDroppable({ id: "unplanned" });
+  const { setNodeRef, isOver } = useDroppable({ id: "unplanned", data: { label: "Nicht eingeplant" } });
   return (
     <div
       ref={setNodeRef}
@@ -268,7 +296,8 @@ function PlanChip({
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `plan-${match.match.id}`,
-    disabled: readOnly || match.match.done || !!match.match.table_name,
+    data: { label: short(match) },
+    disabled: readOnly || isFixed(match),
   });
   return (
     <div
@@ -279,18 +308,26 @@ function PlanChip({
       title={clash ? "Ein Spieler ist in dieser Zeile doppelt eingeplant" : undefined}
       className={cn(
         "touch-none rounded-md border bg-card px-2 py-1 text-left text-xs select-none",
-        !readOnly && "cursor-grab active:cursor-grabbing",
+        !readOnly && !isFixed(match) && "cursor-grab active:cursor-grabbing",
         match.match.done && "opacity-50",
         clash && "border-destructive bg-destructive/10",
         isDragging && "opacity-40",
       )}
     >
+      <ChipText match={match} />
+    </div>
+  );
+}
+
+function ChipText({ match }: { match: MatchDetails }) {
+  return (
+    <>
       <div className="truncate text-muted-foreground">
         {match.division?.name} · {stageLabel(match)}
         {match.match.table_name && " · läuft"}
       </div>
       <div className="truncate font-medium">{short(match)}</div>
-    </div>
+    </>
   );
 }
 
@@ -306,12 +343,16 @@ type CellProps = {
 };
 
 function Cell({ id, match, clash, readOnly, unplanned, onPick, onFill, onRemove }: CellProps) {
-  const { setNodeRef, isOver } = useDroppable({ id, disabled: readOnly });
-  const [open, setOpen] = useState(false);
   const label = `Tisch ${id.split("|")[2]} um ${id.split("|")[1].slice(11)}`;
+  const { setNodeRef, isOver } = useDroppable({
+    id,
+    data: { label },
+    disabled: readOnly || (!!match && isFixed(match)),
+  });
+  const [open, setOpen] = useState(false);
   const actions = [
     { label: "Zeile ab hier vervollständigen", onSelect: onFill },
-    match && { label: "Aus dem Zeitplan nehmen", onSelect: onRemove },
+    match && !isFixed(match) && { label: "Aus dem Zeitplan nehmen", onSelect: onRemove },
   ];
   return (
     <td
@@ -325,7 +366,7 @@ function Cell({ id, match, clash, readOnly, unplanned, onPick, onFill, onRemove 
           {match ? (
             <>
               <PlanChip match={match} clash={clash} />
-              {!match.match.done && (
+              {!isFixed(match) && (
                 <button
                   type="button"
                   aria-label={`${label} leeren`}

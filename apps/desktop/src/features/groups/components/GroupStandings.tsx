@@ -24,7 +24,11 @@ export function GroupStandings({ group, qualifying = 0, editable = false, size =
   // Team tables: points 2:0 per win, 1:1 per draw; a "set" of a team match is one game.
   const { data: division } = useSuspenseQuery(divisionQuery(group.division_id));
   const team = !!division.team_system;
-  const { setNodeRef, isOver } = useDroppable({ id: `group-${group.id}`, disabled: !editable });
+  const { setNodeRef, isOver } = useDroppable({
+    id: `group-${group.id}`,
+    data: { label: groupLabel(group.name) },
+    disabled: !editable,
+  });
   const queryClient = useQueryClient();
   const remove = useMutation({
     mutationFn: async ({ playerId, name }: { playerId: number; name: string }) => {

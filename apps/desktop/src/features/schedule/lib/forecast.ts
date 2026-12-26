@@ -39,6 +39,7 @@ export function divisionStart(division: Division) {
  * takes the first match whose class has begun, whose players are free and whose earlier
  * matches (the KO feeders) are over. Running matches keep their table until they are due.
  * Matches in the Zeitplan keep their table and time, the others fill the gaps around them.
+ * A `locked` table takes no match once the one running there is over.
  * A class still in its groups gets its KO estimated: one round after the other, after the groups.
  */
 export function forecast(
@@ -47,6 +48,7 @@ export function forecast(
   divisions: Division[],
   tableCount: number,
   now: number,
+  locked: ReadonlySet<number> = new Set(),
 ): Forecast {
   const byId = new Map(divisions.map((d) => [d.id, d]));
   const relevant = open.filter((m) => m.match.bracket !== "rematch" && byId.has(m.match.division_id ?? -1));
@@ -112,6 +114,8 @@ export function forecast(
     occupy(job, called, Math.max(called + job.minutes * MINUTE, now), table);
   }
 
+  for (const table of locked) if (table <= tables.length) tables[table - 1] = Infinity;
+
   const reserved = new Map<number, Planned[]>();
   for (const m of relevant) {
     const table = m.match.planned_table ?? 0;
@@ -134,6 +138,7 @@ export function forecast(
   while (pending.length > 0) {
     const index = tables.indexOf(Math.min(...tables));
     const at = tables[index];
+    if (!Number.isFinite(at)) break;
     const next = pending.findIndex((job) => readyAt(job) <= at);
     if (next >= 0) {
       const end = at + pending[next].minutes * MINUTE;

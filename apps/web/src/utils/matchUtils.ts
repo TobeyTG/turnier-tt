@@ -9,6 +9,18 @@ export interface MatchEntry {
 
 type Ratio = [number, number];
 
+/** A match of the first round that waits for a player: only while a bracket is being set by hand. */
+const awaitsPlayers = ({ match_type, round, bracket, place, done, player1, player2 }: Match) =>
+  match_type === "ko" && round === 1 && !bracket && (place ?? 1) === 1 && !done && !(player1 && player2);
+
+/** The classes whose bracket is still being set; nobody should see it before the draw stands. */
+export const unsetBrackets = (matches: Match[]) =>
+  new Set(matches.filter(awaitsPlayers).map((match) => match.division_id));
+
+/** `Halbfinale`, or `Runde 1` before the last sixteen. */
+export const roundLabel = (round: number, rounds: number) =>
+  ["Finale", "Halbfinale", "Viertelfinale", "Achtelfinale"][rounds - round] ?? `Runde ${round}`;
+
 /** Sums, over the player's matches, what `count` gives from their side: [own, opponent's]. */
 function tally(entries: MatchEntry[], playerId: string, count: (entry: MatchEntry, first: boolean) => Ratio): Ratio {
   let own = 0;

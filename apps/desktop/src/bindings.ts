@@ -79,12 +79,26 @@ export const commands = {
 	getKoEntrants: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<KoEntrant_Serialize[]>("get_ko_entrants", { divisionId }, options),
 	drawKo: (divisionId: number, mode: KoDrawMode, options?: InvokeOptions) => __TAURI_INVOKE<null>("draw_ko", { divisionId, mode }, options),
 	deleteKo: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_ko", { divisionId }, options),
+	getKoEditing: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<KoEditing>("get_ko_editing", { divisionId }, options),
+	placeKoPlayer: (divisionId: number, playerId: number, target: KoSlot | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("place_ko_player", { divisionId, playerId, target }, options),
+	getHallTables: (options?: InvokeOptions) => __TAURI_INVOKE<HallTable_Serialize[]>("get_hall_tables", undefined, options),
+	/** A locked table gets no matches until it is unlocked again. */
+	setTableLocked: (number: number, locked: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_table_locked", { number, locked }, options),
+	/** Where the tables stand in the hall; empty for the order of their numbers. */
+	arrangeTables: (positions: TablePosition[], options?: InvokeOptions) => __TAURI_INVOKE<null>("arrange_tables", { positions }, options),
+	/** Moves one table in the layout of the hall; `shown` is the layout the user sees. */
+	moveTable: (table: TablePosition, shown: TablePosition[], options?: InvokeOptions) => __TAURI_INVOKE<null>("move_table", { table, shown }, options),
 	getAllMatchesNotDone: (options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_all_matches_not_done", undefined, options),
 	getAllMatchesDone: (options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_all_matches_done", undefined, options),
 	getMatchesByDivisionIdNotDone: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_matches_by_division_id_not_done", { divisionId }, options),
 	getMatchesByDivisionIdDone: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_matches_by_division_id_done", { divisionId }, options),
 	assignTable: (matchId: number, table: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("assign_table", { matchId, table }, options),
 	planMatches: (slots: PlanSlot_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<null>("plan_matches", { slots }, options),
+	/** Rows of the Zeitplan that are there without a match. */
+	getPlanRows: (options?: InvokeOptions) => __TAURI_INVOKE<string[]>("get_plan_rows", undefined, options),
+	addPlanRow: (at: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("add_plan_row", { at }, options),
+	/** Takes matches out of the Zeitplan, and these rows if nothing is left in them. */
+	clearPlan: (matchIds: number[], rows: string[], options?: InvokeOptions) => __TAURI_INVOKE<null>("clear_plan", { matchIds, rows }, options),
 	getMatch: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize>("get_match", { id }, options),
 	getKoMatchesByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_ko_matches_by_division_id", { divisionId }, options),
 	previewResult: (matchId: number, input: string, options?: InvokeOptions) => __TAURI_INVOKE<ResultPreview_Serialize>("preview_result", { matchId, input }, options),
@@ -374,6 +388,24 @@ export type Group_Serialize = {
 	division_id: number,
 };
 
+export type HallTable = HallTable_Serialize | HallTable_Deserialize;
+
+export type HallTable_Deserialize = {
+	number: number,
+	locked: boolean,
+	/**  Where the table stands in the hall, from 0; `None` without a layout of its own. */
+	grid_column?: number | null,
+	grid_row?: number | null,
+};
+
+export type HallTable_Serialize = {
+	number: number,
+	locked: boolean,
+	/**  Where the table stands in the hall, from 0; `None` without a layout of its own. */
+	grid_column: number | null,
+	grid_row: number | null,
+};
+
 /**  The host switched the network mode off: this computer works on its own data again. */
 export type HostStopped = {
 	host: string,
@@ -381,7 +413,21 @@ export type HostStopped = {
 
 export type KoDrawMode = 
 /**  Group winners on the seed positions, the others away from their group. */
-"seeded" | "random";
+"seeded" | "random" | 
+/**  Nobody placed yet: the players are put in by hand. */
+"empty";
+
+export type KoEditing = {
+	/**  Players are still being put into an empty bracket; its matches wait until all are in. */
+	setting: boolean,
+	/**
+	 *  First-round matches that can no longer change: they, or what followed from them, were
+	 *  played or are running.
+	 */
+	locked: number[],
+	/**  Whether any first-round match can still change. */
+	editable: boolean,
+};
 
 export type KoEntrant = KoEntrant_Serialize | KoEntrant_Deserialize;
 
@@ -397,6 +443,12 @@ export type KoEntrant_Serialize = {
 	partner: Player_Serialize | null,
 	group: string | null,
 	place: number,
+};
+
+/**  A place in the first round. */
+export type KoSlot = {
+	match_id: number,
+	side: Side,
 };
 
 export type Lineup = {
@@ -418,6 +470,8 @@ export type MatchDetails_Deserialize = {
 	group?: Group_Deserialize | null,
 	division?: Division_Deserialize | null,
 	sets: MatchSet_Deserialize[],
+	/**  How many rounds the KO bracket for the title has; only set for its matches. */
+	ko_rounds?: number | null,
 };
 
 export type MatchDetails_Serialize = {
@@ -430,6 +484,8 @@ export type MatchDetails_Serialize = {
 	group: Group_Serialize | null,
 	division: Division_Serialize | null,
 	sets: MatchSet_Serialize[],
+	/**  How many rounds the KO bracket for the title has; only set for its matches. */
+	ko_rounds: number | null,
 };
 
 export type MatchSet = MatchSet_Serialize | MatchSet_Deserialize;
@@ -781,6 +837,12 @@ export type Side = "player1" | "player2";
 
 /**  One game of a team match. Numbers are the place in the lineup (1 = A1/B1) or the double. */
 export type Slot = { kind: "single"; home: number; away: number } | { kind: "double"; home: number; away: number };
+
+export type TablePosition = {
+	number: number,
+	column: number,
+	row: number,
+};
 
 export type Team = Team_Serialize | Team_Deserialize;
 

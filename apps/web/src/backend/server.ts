@@ -12,6 +12,7 @@ import {
   tournamentTable,
 } from "@/db/schema";
 import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
+import { unsetBrackets } from "@/utils/matchUtils";
 const db = drizzle(process.env.DATABASE_URL!);
 
 // What the public pages may see of a player: no birth year, no gender.
@@ -147,6 +148,7 @@ export async function getKoMatchesByDivisionID(division_id: string) {
     .select()
     .from(matchTable)
     .where(and(eq(matchTable.division_id, division_id), eq(matchTable.match_type, "ko")));
+  if (unsetBrackets(matches).size > 0) return [];
   const matchData = await Promise.all(
     matches.map(async (match) => {
       const [sets, player1, player2, games] = await Promise.all([
@@ -220,8 +222,17 @@ export async function getPlayerMatches(tournament_id: string, player_id: string)
         or(inArray(matchTable.player1, ids), inArray(matchTable.player2, ids)),
       ),
     );
+  const divisions = [...new Set(rows.map(({ division }) => division.id))];
+  const firstRounds = divisions.length
+    ? await db
+        .select()
+        .from(matchTable)
+        .where(and(inArray(matchTable.division_id, divisions), eq(matchTable.round, 1), eq(matchTable.done, false)))
+    : [];
+  const unset = unsetBrackets(firstRounds);
+  const visible = rows.filter(({ match }) => match.match_type !== "ko" || !unset.has(match.division_id));
   const matches = await Promise.all(
-    rows.map(async ({ match, division }) => {
+    visible.map(async ({ match, division }) => {
       const [sets, player1, player2, games] = await Promise.all([
         db.select().from(matchSetTable).where(eq(matchSetTable.match_id, match.id)),
         db

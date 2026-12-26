@@ -5,6 +5,8 @@ describe("match for 3rd place", () => {
     const divisionId = await seedDivisionWithPlayers("Damen", 4, { settings: { play_out_third_place: true } });
     await goTo(`/divisions/${divisionId}/ko`);
     await $("button=KO auslosen (gesetzt)").click();
+    await expect($("button=Neu auslosen (gesetzt)")).toBeDisplayed();
+    await expect($$('[data-testid="bracket-line"]')).toBeElementsArrayOfSize(2);
     await expect($("h3=Spiel um Platz 3")).toBeDisplayed();
 
     await play(4);

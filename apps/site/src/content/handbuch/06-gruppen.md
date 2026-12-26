@@ -18,11 +18,13 @@ lead: Gruppen bilden, auslosen und die Tabellen lesen.
 
 Jede Gruppe zeigt Spieler, Spiele, Sätze und Bälle. Die Tabelle rechnet bei jedem Ergebnis neu. Alles oberhalb der gestrichelten Linie kommt weiter, die Plätze sind grün markiert. Über der Tabelle stehen die Zahl der Spieler und der TTR-Schnitt der Gruppe, so siehst du sofort, ob die Gruppen ausgeglichen sind.
 
+Mit `Kreuztabelle` schaltest du um und siehst, wer gegen wen wie gespielt hat. Jede Zeile zählt aus Sicht ihres Spielers. Hältst du die Maus auf ein Ergebnis, erscheinen die einzelnen Sätze.
+
 ## Von Hand ändern
 
 - Spieler lassen sich per Ziehen in eine andere Gruppe verschieben.
 - Ein Rechtsklick auf einen Spieler bietet `Aus Gruppe entfernen`. Läuft gerade ein Spiel dieses Spielers, sagt Turnier-TT das vorher.
 - `Gruppen leeren` nimmt alle Spieler aus den Gruppen, die Gruppen selbst bleiben. `Gruppen löschen` entfernt auch die Gruppen.
-- Erneutes `Auslosen` verteilt alle neu. Gespielte Ergebnisse gehen dabei verloren, die Rückfrage sagt wie viele.
+- `Neu auslosen` verteilt alle neu. Gespielte Ergebnisse gehen dabei verloren, die Rückfrage sagt wie viele.
 
 Nach dem letzten Gruppenspiel meldet Turnier-TT, dass die Gruppenphase beendet ist, und bietet direkt `KO auslosen` an.

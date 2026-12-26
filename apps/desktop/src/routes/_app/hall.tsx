@@ -1,19 +1,11 @@
 import { useState } from "react";
-import {
-  DndContext,
-  type DragEndEvent,
-  DragOverlay,
-  type DragStartEvent,
-  PointerSensor,
-  pointerWithin,
-  useSensor,
-  useSensors,
-} from "@dnd-kit/core";
-import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { type DragEndEvent, DragOverlay, type DragStartEvent } from "@dnd-kit/core";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { FileText, ListPlus, Megaphone } from "lucide-react";
+import { FileText, LayoutGrid, ListPlus, Megaphone } from "lucide-react";
 import { z } from "zod";
 import { commands } from "@/bindings";
+import { DragArea } from "@/components/DragArea";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
@@ -21,32 +13,48 @@ import { Toggle } from "@/components/ui/toggle";
 import { announce, canAnnounce } from "@/features/hall/lib/announce";
 import { useStored } from "@/hooks/useStored";
 import { busyPlayersOf, lastPlayedOf, planFill, queueOrder } from "@/features/hall/lib/fillTables";
+import { ArrangeTables } from "@/features/hall/components/ArrangeTables";
+import { layoutOf, tracks } from "@/features/hall/lib/layout";
 import { MatchQueue } from "@/features/hall/components/MatchQueue";
 import { printMatchSheet } from "@/features/print/lib/matchSheet";
 import { TableCard } from "@/features/hall/components/TableCard";
 import { useQueueActions } from "@/features/hall/hooks/useQueueActions";
 import { ResultDialog } from "@/features/matches/components/ResultDialog";
-import { divisionsQuery, finishedMatchesQuery, openMatchesQuery, tournamentQuery } from "@/queries";
+import { divisionsQuery, finishedMatchesQuery, hallTablesQuery, openMatchesQuery, tournamentQuery } from "@/queries";
 import { useForecast } from "@/features/schedule/hooks/useForecast";
 import { playerName } from "@/utils/format";
 
 export const Route = createFileRoute("/_app/hall")({
   staticData: { title: "Turnierhalle" },
-  validateSearch: z.object({ division: z.number().optional(), match: z.number().optional() }),
-  loader: ({ context: { queryClient } }) => queryClient.query(finishedMatchesQuery),
+  validateSearch: z.object({
+    division: z.number().optional(),
+    match: z.number().optional(),
+    arrange: z.boolean().optional(),
+  }),
+  loader: ({ context: { queryClient } }) =>
+    Promise.all([queryClient.query(finishedMatchesQuery), queryClient.query(hallTablesQuery)]),
   component: HallPage,
 });
 
 function HallPage() {
-  const { division, match } = Route.useSearch();
+  const { division, match, arrange } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const { data: tournament } = useSuspenseQuery(tournamentQuery);
   const { data: divisions } = useSuspenseQuery(divisionsQuery);
   const { data: openMatches } = useSuspenseQuery(openMatchesQuery);
   const { data: lastPlayed } = useSuspenseQuery({ ...finishedMatchesQuery, select: lastPlayedOf });
-  const [locked, setLocked] = useState<ReadonlySet<number>>(new Set());
+  const { data: hallTables } = useSuspenseQuery(hallTablesQuery);
+  const queryClient = useQueryClient();
+  const lock = useMutation({
+    mutationFn: async ({ number, locked }: { number: number; locked: boolean }) => {
+      await commands.setTableLocked(number, locked);
+      await queryClient.refetchQueries(hallTablesQuery);
+    },
+  });
+  const locked = new Set(hallTables.flatMap((t) => (t.locked ? [t.number] : [])));
+  // Counts at once, so that filling the tables right after it leaves this one out.
+  if (lock.isPending) locked[lock.variables.locked ? "add" : "delete"](lock.variables.number);
   const [dragged, setDragged] = useState<number>();
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
   const onTable = openMatches.filter((m) => m.match.table_name);
   const busyPlayers = busyPlayersOf(onTable);
@@ -55,6 +63,7 @@ function HallPage() {
     .filter((m) => division === undefined || m.match.division_id === division)
     .toSorted(queueOrder);
   const tables = Array.from({ length: tournament.table_number || 10 }, (_, index) => index + 1);
+  const layout = layoutOf(tables.length, hallTables);
   const draggedMatch = openMatches.find((m) => m.match.id === dragged);
 
   const [announcing, setAnnouncing] = useStored("announce-calls");
@@ -106,8 +115,28 @@ function HallPage() {
   };
   const divisionOptions = { all: "Alle Klassen", ...Object.fromEntries(divisions.map((d) => [String(d.id), d.name])) };
 
+  if (arrange)
+    return (
+      <ArrangeTables
+        count={tables.length}
+        layout={layout}
+        onDone={() => navigate({ search: (s) => ({ ...s, arrange: undefined }) })}
+      />
+    );
+
+  const cards = tables.map((number) => (
+    <TableCard
+      key={number}
+      number={number}
+      match={onTable.find((m) => m.match.table_name === String(number))}
+      locked={locked.has(number)}
+      onToggleLock={() => lock.mutate({ number, locked: !locked.has(number) })}
+      onOpen={openResult}
+    />
+  ));
+
   return (
-    <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragStart={onDragStart} onDragEnd={onDragEnd}>
+    <DragArea onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragged(undefined)}>
       <PageHeader title="Turnierhalle" description={`${onTable.length} von ${tables.length} Tischen belegt`}>
         {canAnnounce && (
           <Toggle
@@ -121,6 +150,10 @@ function HallPage() {
             Ansagen
           </Toggle>
         )}
+        <Button variant="outline" onClick={() => navigate({ search: (s) => ({ ...s, arrange: true }) })}>
+          <LayoutGrid />
+          Anordnen
+        </Button>
         <Button
           variant="outline"
           onClick={() => commands.createWindow("/sheets?blank=8", "sheets-blank", "Leere Schiedsrichterzettel")}
@@ -155,24 +188,38 @@ function HallPage() {
             />
           }
         />
-        <div className="grid flex-1 auto-rows-min grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-6">
-          {tables.map((number) => (
-            <TableCard
-              key={number}
-              number={number}
-              match={onTable.find((m) => m.match.table_name === String(number))}
-              locked={locked.has(number)}
-              onToggleLock={() =>
-                setLocked((current) => {
-                  const next = new Set(current);
-                  if (!next.delete(number)) next.add(number);
-                  return next;
-                })
-              }
-              onOpen={openResult}
-            />
-          ))}
-        </div>
+        {layout ? (
+          <div className="-m-1 min-w-0 flex-1 overflow-x-auto p-1">
+            <div
+              data-testid="hall-layout"
+              className="grid gap-x-3 gap-y-6"
+              style={{
+                gridTemplateColumns: tracks(
+                  layout.columns,
+                  layout.positions.map((p) => p.column),
+                  "minmax(9rem, 1fr)",
+                  "1rem",
+                ),
+                gridTemplateRows: tracks(
+                  layout.rows,
+                  layout.positions.map((p) => p.row),
+                  "auto",
+                  "1rem",
+                ),
+              }}
+            >
+              {layout.positions
+                .toSorted((a, b) => a.row - b.row || a.column - b.column)
+                .map(({ number, column, row }) => (
+                  <div key={number} className="min-w-0" style={{ gridColumn: column + 1, gridRow: row + 1 }}>
+                    {cards[number - 1]}
+                  </div>
+                ))}
+            </div>
+          </div>
+        ) : (
+          <div className="grid flex-1 auto-rows-min grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-6">{cards}</div>
+        )}
       </div>
       <DragOverlay>
         {draggedMatch && (
@@ -183,6 +230,6 @@ function HallPage() {
         )}
       </DragOverlay>
       <ResultDialog matchId={match} onClose={() => navigate({ search: (s) => ({ ...s, match: undefined }) })} />
-    </DndContext>
+    </DragArea>
   );
 }
