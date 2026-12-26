@@ -10,6 +10,6 @@ describe("rest times", () => {
 
     await goTo("/hall");
     await expect($$('[data-testid^="match-"]')).toBeElementsArrayOfSize(2);
-    await expect($$("span=Pause 0 min")).toBeElementsArrayOfSize(2);
+    await expect($$("span=gerade gespielt")).toBeElementsArrayOfSize(2);
   });
 });

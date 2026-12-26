@@ -443,6 +443,8 @@ export type MatchDetails_Deserialize = {
 	group?: Group_Deserialize | null,
 	division?: Division_Deserialize | null,
 	sets: MatchSet_Deserialize[],
+	/**  How many rounds the KO bracket for the title has; only set for its matches. */
+	ko_rounds?: number | null,
 };
 
 export type MatchDetails_Serialize = {
@@ -455,6 +457,8 @@ export type MatchDetails_Serialize = {
 	group: Group_Serialize | null,
 	division: Division_Serialize | null,
 	sets: MatchSet_Serialize[],
+	/**  How many rounds the KO bracket for the title has; only set for its matches. */
+	ko_rounds: number | null,
 };
 
 export type MatchSet = MatchSet_Serialize | MatchSet_Deserialize;
