@@ -4,6 +4,7 @@ import { QrCode } from "@/components/QrCode";
 import { CupTable } from "@/features/cup/components/CupTable";
 import { GroupStandings } from "@/features/groups/components/GroupStandings";
 import { Bracket, PlacementBrackets, Rounds } from "@/features/ko/components/Bracket";
+import { useGroupPlaces } from "@/features/ko/hooks/useGroupPlaces";
 import { roundLabel, stageLabel } from "@/features/matches/lib/status";
 import {
   cupQuery,
@@ -238,6 +239,7 @@ const columnsOf = (count: number) => `repeat(${count}, minmax(0, 1fr))`;
 
 function BracketSlide({ slide }: { slide: Slide & { kind: "bracket" } }) {
   const { data: matches } = useSuspenseQuery(koMatchesQuery(slide.division.id));
+  const places = useGroupPlaces(slide.division.id);
   const page = slide.page;
   return (
     <div className="flex flex-col gap-10">
@@ -246,6 +248,7 @@ function BracketSlide({ slide }: { slide: Slide & { kind: "bracket" } }) {
           columns={page.columns}
           label={(index) => roundLabel(page.from + index + 1, slide.rounds)}
           note={(id) => slide.origins?.get(id)}
+          places={page.from === 0 ? places : undefined}
         />
       )}
       <PlacementBrackets roots={slide.placements} matches={matches} />
