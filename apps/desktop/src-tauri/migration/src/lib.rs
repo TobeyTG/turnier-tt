@@ -38,6 +38,7 @@ mod m20261222_000023_add_roster;
 mod m20261222_000024_add_payment;
 mod m20261222_000025_add_live_url;
 mod m20261223_000026_add_live_secret;
+mod m20261226_000027_add_sheet_table;
 
 pub struct Migrator;
 
@@ -81,6 +82,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261222_000024_add_payment::Migration),
             Box::new(m20261222_000025_add_live_url::Migration),
             Box::new(m20261223_000026_add_live_secret::Migration),
+            Box::new(m20261226_000027_add_sheet_table::Migration),
         ]
     }
 }

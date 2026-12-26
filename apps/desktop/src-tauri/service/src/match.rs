@@ -272,6 +272,10 @@ impl MatchService {
     ) -> Result<(), DbErr> {
         r#match::Entity::update_many()
             .col_expr(r#match::Column::SheetPrinted, Expr::value(true))
+            .col_expr(
+                r#match::Column::SheetTable,
+                Expr::col(r#match::Column::TableName),
+            )
             .filter(r#match::Column::Id.is_in(match_ids.iter().copied()))
             .exec(db)
             .await?;
@@ -279,6 +283,7 @@ impl MatchService {
     }
 
     /// Calls a match to a table (stamping the time) or takes it off again with `None`.
+    /// A sheet printed with another table on it no longer counts.
     pub async fn assign_table(
         db: &DatabaseConnection,
         match_id: i32,
@@ -308,6 +313,7 @@ impl MatchService {
                 return Err(DbErr::Custom(format!("Tisch {table} ist belegt")));
             }
         }
+        let sheet_fits = table.is_none() || m.sheet_table.is_none() || m.sheet_table == table;
         let called_at = match table {
             Some(_) => Expr::cust("strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"),
             None => Expr::value(Option::<String>::None),
@@ -315,6 +321,10 @@ impl MatchService {
         r#match::Entity::update_many()
             .col_expr(r#match::Column::TableName, Expr::value(table))
             .col_expr(r#match::Column::MatchDate, called_at)
+            .col_expr(
+                r#match::Column::SheetPrinted,
+                Expr::value(m.sheet_printed && sheet_fits),
+            )
             .filter(r#match::Column::Id.eq(match_id))
             .exec(&txn)
             .await?;
