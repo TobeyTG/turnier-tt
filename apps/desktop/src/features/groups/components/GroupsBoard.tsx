@@ -46,7 +46,7 @@ export function GroupsBoard({
         losesData(impact) &&
         !(await confirm({
           title: `${label ?? "Spieler"} in eine andere Gruppe verschieben?`,
-          description: `Die Spiele in der bisherigen Gruppe werden gelöscht. ${impactText(impact)}`,
+          description: `Der Spieler verlässt seine bisherige Gruppe. ${impactText(impact)}`,
           confirmLabel: "Verschieben",
         }))
       )
