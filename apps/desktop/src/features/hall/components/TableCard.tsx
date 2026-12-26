@@ -5,6 +5,7 @@ import { useMatchCommands } from "@/features/matches/hooks/useMatchCommands";
 import { useNow } from "@/hooks/useNow";
 import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
+import { playerName } from "@/utils/format";
 import { announce, canAnnounce } from "../lib/announce";
 
 interface TableCardProps {
@@ -64,9 +65,12 @@ export function TableCard({ number, match, locked, onToggleLock, onOpen }: Table
 
 function TableSide({ player, partner }: { player: MatchDetails["player1"]; partner: MatchDetails["partner1"] }) {
   return (
-    <span className="relative z-10 grid min-w-0 place-items-center px-2">
-      <span className="flex max-w-full flex-col rounded-md bg-black/45 px-2 py-1 leading-tight">
-        <span className="truncate font-semibold">{player?.last_name}</span>
+    <span className="relative z-10 flex min-w-0 items-center justify-center px-1">
+      <span
+        title={playerName(player, partner)}
+        className="flex min-w-0 flex-col rounded-md bg-black/45 px-1.5 py-1 leading-tight"
+      >
+        <span className="truncate text-sm font-semibold">{player?.last_name}</span>
         <span className="truncate text-xs text-white/80">{partner ? partner.last_name : player?.first_name}</span>
       </span>
     </span>
