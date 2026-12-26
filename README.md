@@ -47,4 +47,6 @@ More: [contributing](CONTRIBUTING.md), [architecture and decisions](docs/README.
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE)
+
+Clubs and federations can use, change and share it for free.
