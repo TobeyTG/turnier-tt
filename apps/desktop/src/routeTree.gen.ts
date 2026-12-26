@@ -36,6 +36,7 @@ import { Route as TeamReportMatchIdRouteImport } from './routes/team-report.$mat
 import { Route as AppDivisionsIndexRouteImport } from './routes/_app/divisions/index'
 import { Route as AppDivisionsDivisionIdRouteImport } from './routes/_app/divisions/$divisionId'
 import { Route as AppDivisionsNewRouteImport } from './routes/_app/divisions/new'
+import { Route as AppPlayersPlayerIdRouteImport } from './routes/_app/players_.$playerId'
 import { Route as AppDivisionsDivisionIdIndexRouteImport } from './routes/_app/divisions/$divisionId/index'
 import { Route as AppDivisionsDivisionIdCupRouteImport } from './routes/_app/divisions/$divisionId/cup'
 import { Route as AppDivisionsDivisionIdGroupsRouteImport } from './routes/_app/divisions/$divisionId/groups'
@@ -178,6 +179,11 @@ const AppDivisionsNewRoute = AppDivisionsNewRouteImport.update({
   path: '/new',
   getParentRoute: () => AppDivisionsRoute,
 } as any)
+const AppPlayersPlayerIdRoute = AppPlayersPlayerIdRouteImport.update({
+  id: '/players_/$playerId',
+  path: '/players/$playerId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDivisionsDivisionIdIndexRoute =
   AppDivisionsDivisionIdIndexRouteImport.update({
     id: '/',
@@ -247,6 +253,7 @@ export interface FileRoutesByFullPath {
   '/team-report/$matchId': typeof TeamReportMatchIdRoute
   '/divisions/$divisionId': typeof AppDivisionsDivisionIdRouteWithChildren
   '/divisions/new': typeof AppDivisionsNewRoute
+  '/players/$playerId': typeof AppPlayersPlayerIdRoute
   '/divisions/': typeof AppDivisionsIndexRoute
   '/divisions/$divisionId/cup': typeof AppDivisionsDivisionIdCupRoute
   '/divisions/$divisionId/groups': typeof AppDivisionsDivisionIdGroupsRoute
@@ -280,6 +287,7 @@ export interface FileRoutesByTo {
   '/team-report/$matchId': typeof TeamReportMatchIdRoute
   '/': typeof AppIndexRoute
   '/divisions/new': typeof AppDivisionsNewRoute
+  '/players/$playerId': typeof AppPlayersPlayerIdRoute
   '/divisions': typeof AppDivisionsIndexRoute
   '/divisions/$divisionId/cup': typeof AppDivisionsDivisionIdCupRoute
   '/divisions/$divisionId/groups': typeof AppDivisionsDivisionIdGroupsRoute
@@ -317,6 +325,7 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/divisions/$divisionId': typeof AppDivisionsDivisionIdRouteWithChildren
   '/_app/divisions/new': typeof AppDivisionsNewRoute
+  '/_app/players_/$playerId': typeof AppPlayersPlayerIdRoute
   '/_app/divisions/': typeof AppDivisionsIndexRoute
   '/_app/divisions/$divisionId/cup': typeof AppDivisionsDivisionIdCupRoute
   '/_app/divisions/$divisionId/groups': typeof AppDivisionsDivisionIdGroupsRoute
@@ -354,6 +363,7 @@ export interface FileRouteTypes {
     | '/team-report/$matchId'
     | '/divisions/$divisionId'
     | '/divisions/new'
+    | '/players/$playerId'
     | '/divisions/'
     | '/divisions/$divisionId/cup'
     | '/divisions/$divisionId/groups'
@@ -387,6 +397,7 @@ export interface FileRouteTypes {
     | '/team-report/$matchId'
     | '/'
     | '/divisions/new'
+    | '/players/$playerId'
     | '/divisions'
     | '/divisions/$divisionId/cup'
     | '/divisions/$divisionId/groups'
@@ -423,6 +434,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/divisions/$divisionId'
     | '/_app/divisions/new'
+    | '/_app/players_/$playerId'
     | '/_app/divisions/'
     | '/_app/divisions/$divisionId/cup'
     | '/_app/divisions/$divisionId/groups'
@@ -641,6 +653,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDivisionsNewRouteImport
       parentRoute: typeof AppDivisionsRoute
     }
+    '/_app/players_/$playerId': {
+      id: '/_app/players_/$playerId'
+      path: '/players/$playerId'
+      fullPath: '/players/$playerId'
+      preLoaderRoute: typeof AppPlayersPlayerIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/divisions/$divisionId/': {
       id: '/_app/divisions/$divisionId/'
       path: '/'
@@ -746,6 +765,7 @@ interface AppRouteChildren {
   AppScheduleRoute: typeof AppScheduleRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppPlayersPlayerIdRoute: typeof AppPlayersPlayerIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -759,6 +779,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppScheduleRoute: AppScheduleRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
+  AppPlayersPlayerIdRoute: AppPlayersPlayerIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

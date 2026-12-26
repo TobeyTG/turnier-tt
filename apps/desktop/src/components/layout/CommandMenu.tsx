@@ -98,7 +98,7 @@ export function CommandMenu() {
                 <CommandItem
                   key={player.id}
                   value={`spieler ${player.last_name} ${player.first_name} ${player.club ?? ""}`}
-                  onSelect={select(() => navigate({ to: "/players", search: { player: player.id } }))}
+                  onSelect={select(() => navigate({ to: "/players/$playerId", params: { playerId: player.id } }))}
                 >
                   <User />
                   {player.last_name}, {player.first_name}
