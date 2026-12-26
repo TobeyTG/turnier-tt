@@ -20,9 +20,12 @@ describe("Zeitplan grid", () => {
   it("completes a row to the right, skipping players already in it", () => {
     const row = [m(1, 1, 2, 1)];
     const unplanned = [m(2, 1, 3), m(3, 4, 5), m(4, 3, 4), m(5, 6, 7)];
-    expect(completeRow("2026-12-21T10:00", row, 2, 4, unplanned)).toEqual([
+    expect(completeRow("2026-12-21T10:00", row, 2, 4, unplanned, new Set())).toEqual([
       { match_id: 3, at: "2026-12-21T10:00", table: 2 },
       { match_id: 5, at: "2026-12-21T10:00", table: 3 },
+    ]);
+    expect(completeRow("2026-12-21T10:00", row, 1, 4, unplanned, new Set([2, 4]))).toEqual([
+      { match_id: 3, at: "2026-12-21T10:00", table: 3 },
     ]);
   });
 
@@ -40,6 +43,13 @@ describe("Zeitplan grid", () => {
     expect(proposal([placed(1, null, null)], plan, [placed(2, at, 1)])).toEqual([{ match_id: 1, at, table: 1 }]);
     expect(proposal([placed(1, null, null)], plan, [placed(2, at, 1, { done: true })])).toEqual([
       { match_id: 1, at: "2026-12-21T10:25", table: 1 },
+    ]);
+    // Two matches moved out of the way do not end up in the same cell.
+    plan.matches.set(2, { start: timeOf("2026-12-21T10:25"), end: 0, table: 1 });
+    const done = placed(3, at, 1, { done: true });
+    expect(proposal([placed(1, null, null), placed(2, null, null)], plan, [done]).map((s) => s.at)).toEqual([
+      "2026-12-21T10:25",
+      "2026-12-21T10:30",
     ]);
   });
 

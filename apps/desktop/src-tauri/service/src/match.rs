@@ -394,17 +394,33 @@ impl MatchService {
         keep_row(db, at).await
     }
 
-    /// Takes one row out of the Zeitplan, or all of them. Rows with matches stay for these.
-    pub async fn remove_plan_rows(
+    /// Takes matches out of the Zeitplan and these rows with them. Running and finished matches
+    /// keep their place, and with it their row.
+    pub async fn clear_plan(
         db: &DatabaseConnection,
-        at: Option<String>,
+        match_ids: Vec<i32>,
+        rows: Vec<String>,
     ) -> Result<(), DbErr> {
-        let mut rows = plan_row::Entity::delete_many();
-        if let Some(at) = at {
-            rows = rows.filter(plan_row::Column::At.eq(at));
-        }
-        rows.exec(db).await?;
-        Ok(())
+        let txn = db.begin().await?;
+        r#match::Entity::update_many()
+            .col_expr(
+                r#match::Column::PlannedAt,
+                Expr::value(Option::<String>::None),
+            )
+            .col_expr(
+                r#match::Column::PlannedTable,
+                Expr::value(Option::<i32>::None),
+            )
+            .filter(r#match::Column::Id.is_in(match_ids))
+            .filter(r#match::Column::Done.eq(false))
+            .filter(r#match::Column::TableName.is_null())
+            .exec(&txn)
+            .await?;
+        plan_row::Entity::delete_many()
+            .filter(plan_row::Column::At.is_in(rows))
+            .exec(&txn)
+            .await?;
+        txn.commit().await
     }
 
     /// Remembers that these score sheets went to the printer.

@@ -5,12 +5,16 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { ClassSummary } from "@/features/schedule/components/Schedule";
 import { ScheduleGrid } from "@/features/schedule/components/ScheduleGrid";
-import { finishedMatchesQuery, planRowsQuery } from "@/queries";
+import { finishedMatchesQuery, hallTablesQuery, planRowsQuery } from "@/queries";
 
 export const Route = createFileRoute("/_app/schedule")({
   staticData: { title: "Zeitplan" },
   loader: ({ context: { queryClient } }) =>
-    Promise.all([queryClient.query(finishedMatchesQuery), queryClient.query(planRowsQuery)]),
+    Promise.all([
+      queryClient.query(finishedMatchesQuery),
+      queryClient.query(planRowsQuery),
+      queryClient.query(hallTablesQuery),
+    ]),
   component: SchedulePage,
 });
 

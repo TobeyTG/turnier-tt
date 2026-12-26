@@ -96,10 +96,25 @@ async fn a_row_stays_when_its_last_match_leaves_until_it_is_removed() {
         .unwrap();
     assert_eq!(MatchService::plan_rows(&db).await.unwrap(), [ten, eleven]);
 
-    MatchService::remove_plan_rows(&db, Some(ten.into()))
+    // Clearing takes only the rows it is told to, and leaves running matches where they are.
+    let (a, b) = (add_player(&db, "A").await, add_player(&db, "B").await);
+    let running = add_match(&db, division, "group", (Some(a), Some(b)), None).await;
+    MatchService::plan(
+        &db,
+        vec![
+            slot(id, Some(ten), Some(1)),
+            slot(running, Some(ten), Some(2)),
+        ],
+    )
+    .await
+    .unwrap();
+    MatchService::assign_table(&db, running, Some("2".into()))
+        .await
+        .unwrap();
+    MatchService::clear_plan(&db, vec![id, running], vec![ten.into()])
         .await
         .unwrap();
     assert_eq!(MatchService::plan_rows(&db).await.unwrap(), [eleven]);
-    MatchService::remove_plan_rows(&db, None).await.unwrap();
-    assert!(MatchService::plan_rows(&db).await.unwrap().is_empty());
+    assert_eq!(get_match(&db, id).await.planned_at, None);
+    assert_eq!(get_match(&db, running).await.planned_table, Some(2));
 }

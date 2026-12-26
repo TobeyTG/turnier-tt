@@ -50,10 +50,14 @@ pub async fn add_plan_row(state: State<'_, AppState>, at: String) -> AppResult<(
     Ok(())
 }
 
-/// Takes the empty row at this time out of the Zeitplan; without a time all of them.
+/// Takes matches out of the Zeitplan, and these rows if nothing is left in them.
 #[tauri::command]
-pub async fn remove_plan_rows(state: State<'_, AppState>, at: Option<String>) -> AppResult<()> {
-    MatchService::remove_plan_rows(&state.db, at).await?;
+pub async fn clear_plan(
+    state: State<'_, AppState>,
+    match_ids: Vec<i32>,
+    rows: Vec<String>,
+) -> AppResult<()> {
+    MatchService::clear_plan(&state.db, match_ids, rows).await?;
     state.changed();
     Ok(())
 }
