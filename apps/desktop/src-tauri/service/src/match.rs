@@ -2,9 +2,10 @@ use ::entity::division;
 use ::entity::group;
 use ::entity::hall_table;
 use ::entity::r#match;
+use ::entity::plan_row;
 use ::entity::player;
 use ::entity::set;
-use sea_orm::sea_query::Expr;
+use sea_orm::sea_query::{Expr, OnConflict};
 use sea_orm::*;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -31,6 +32,29 @@ pub struct MatchDetails {
     pub sets: Vec<set::Model>,
     /// How many rounds the KO bracket for the title has; only set for its matches.
     pub ko_rounds: Option<i32>,
+}
+
+/// Rows of the Zeitplan are times like `2026-12-21T10:00`.
+fn is_row(at: &str) -> bool {
+    at.len() == 16
+        && at.char_indices().all(|(i, c)| match i {
+            4 | 7 => c == '-',
+            10 => c == 'T',
+            13 => c == ':',
+            _ => c.is_ascii_digit(),
+        })
+}
+
+async fn keep_row(db: &impl ConnectionTrait, at: String) -> Result<(), DbErr> {
+    plan_row::Entity::insert(plan_row::ActiveModel { at: Set(at) })
+        .on_conflict(
+            OnConflict::column(plan_row::Column::At)
+                .do_nothing()
+                .to_owned(),
+        )
+        .exec_without_returning(db)
+        .await?;
+    Ok(())
 }
 
 /// The matches that lead to the title: no placement matches, no losers bracket, no final of a
@@ -266,20 +290,42 @@ impl MatchService {
     }
 
     /// Puts matches into the Zeitplan in one go. A match placed into a taken cell takes it over;
-    /// the one there before is no longer planned.
+    /// the one there before is no longer planned. The row a match leaves stays, even if empty.
     pub async fn plan(db: &DatabaseConnection, slots: Vec<PlanSlot>) -> Result<(), DbErr> {
         let txn = db.begin().await?;
         for slot in slots {
+            let fixed = Condition::any()
+                .add(r#match::Column::Done.eq(true))
+                .add(r#match::Column::TableName.is_not_null());
+            let mut touched = Condition::any().add(r#match::Column::Id.eq(slot.match_id));
+            if let (Some(at), Some(table)) = (&slot.at, slot.table) {
+                touched = touched.add(
+                    Condition::all()
+                        .add(r#match::Column::PlannedAt.eq(at.as_str()))
+                        .add(r#match::Column::PlannedTable.eq(table)),
+                );
+            }
+            if r#match::Entity::find()
+                .filter(fixed)
+                .filter(touched)
+                .count(&txn)
+                .await?
+                > 0
+            {
+                return Err(DbErr::Custom(
+                    "Laufende und gespielte Spiele behalten ihren Platz im Zeitplan".into(),
+                ));
+            }
+            let left = r#match::Entity::find_by_id(slot.match_id)
+                .one(&txn)
+                .await?
+                .and_then(|m| m.planned_at);
+            if let Some(at) = left {
+                keep_row(&txn, at).await?;
+            }
             let cell = match (slot.at, slot.table) {
                 (Some(at), Some(table)) => {
-                    let valid = at.len() == 16
-                        && at.char_indices().all(|(i, c)| match i {
-                            4 | 7 => c == '-',
-                            10 => c == 'T',
-                            13 => c == ':',
-                            _ => c.is_ascii_digit(),
-                        });
-                    if !valid || table < 1 {
+                    if !is_row(&at) || table < 1 {
                         return Err(DbErr::Custom(format!(
                             "Ungültiger Platz im Zeitplan: {at}, Tisch {table}"
                         )));
@@ -310,6 +356,37 @@ impl MatchService {
                 .await?;
         }
         txn.commit().await
+    }
+
+    /// The rows of the Zeitplan that stay without a match, in order.
+    pub async fn plan_rows(db: &DatabaseConnection) -> Result<Vec<String>, DbErr> {
+        Ok(plan_row::Entity::find()
+            .order_by_asc(plan_row::Column::At)
+            .all(db)
+            .await?
+            .into_iter()
+            .map(|row| row.at)
+            .collect())
+    }
+
+    pub async fn add_plan_row(db: &DatabaseConnection, at: String) -> Result<(), DbErr> {
+        if !is_row(&at) {
+            return Err(DbErr::Custom(format!("Ungültige Uhrzeit: {at}")));
+        }
+        keep_row(db, at).await
+    }
+
+    /// Takes one row out of the Zeitplan, or all of them. Rows with matches stay for these.
+    pub async fn remove_plan_rows(
+        db: &DatabaseConnection,
+        at: Option<String>,
+    ) -> Result<(), DbErr> {
+        let mut rows = plan_row::Entity::delete_many();
+        if let Some(at) = at {
+            rows = rows.filter(plan_row::Column::At.eq(at));
+        }
+        rows.exec(db).await?;
+        Ok(())
     }
 
     /// Remembers that these score sheets went to the printer.

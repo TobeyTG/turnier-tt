@@ -92,6 +92,11 @@ export const commands = {
 	getMatchesByDivisionIdDone: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_matches_by_division_id_done", { divisionId }, options),
 	assignTable: (matchId: number, table: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("assign_table", { matchId, table }, options),
 	planMatches: (slots: PlanSlot_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<null>("plan_matches", { slots }, options),
+	/** Rows of the Zeitplan that are there without a match. */
+	getPlanRows: (options?: InvokeOptions) => __TAURI_INVOKE<string[]>("get_plan_rows", undefined, options),
+	addPlanRow: (at: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("add_plan_row", { at }, options),
+	/** Takes the empty row at this time out of the Zeitplan; without a time all of them. */
+	removePlanRows: (at: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_plan_rows", { at }, options),
 	getMatch: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize>("get_match", { id }, options),
 	getKoMatchesByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_ko_matches_by_division_id", { divisionId }, options),
 	previewResult: (matchId: number, input: string, options?: InvokeOptions) => __TAURI_INVOKE<ResultPreview_Serialize>("preview_result", { matchId, input }, options),
