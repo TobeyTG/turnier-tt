@@ -11,7 +11,8 @@ import {
   teamGameTable,
   tournamentTable,
 } from "@/db/schema";
-import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
+import { playedBy } from "@/backend/playerMatches";
 import { unsetBrackets } from "@/utils/matchUtils";
 const db = drizzle(process.env.DATABASE_URL!);
 
@@ -201,27 +202,11 @@ export async function getTournamentPlayers(tournament_id: string) {
 export async function getPlayerMatches(tournament_id: string, player_id: string) {
   const [player] = await db.select(publicPlayer).from(playerTable).where(eq(playerTable.id, player_id));
   if (!player || player.tournament_id !== tournament_id) return undefined;
-  const entries = await db
-    .select()
-    .from(playerDivisionTable)
-    .where(
-      and(
-        eq(playerDivisionTable.tournament_id, tournament_id),
-        or(eq(playerDivisionTable.player_id, player_id), eq(playerDivisionTable.partner_id, player_id)),
-      ),
-    );
-  const ids = [...new Set(entries.map((e) => e.player_id))];
-  if (ids.length === 0) return { player, matches: [] };
   const rows = await db
     .select({ match: matchTable, division: divisionTable })
     .from(matchTable)
     .innerJoin(divisionTable, eq(matchTable.division_id, divisionTable.id))
-    .where(
-      and(
-        eq(divisionTable.tournament_id, tournament_id),
-        or(inArray(matchTable.player1, ids), inArray(matchTable.player2, ids)),
-      ),
-    );
+    .where(and(eq(divisionTable.tournament_id, tournament_id), playedBy(db, player_id)));
   const divisions = [...new Set(rows.map(({ division }) => division.id))];
   const firstRounds = divisions.length
     ? await db
