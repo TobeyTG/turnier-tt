@@ -28,9 +28,11 @@ page, but as an image or through a second window, and the score sheet needs neit
 
 - No foreign program, no temp files and no PowerShell on Windows. The installer shrinks by SumatraPDF's size.
 - `tauri-plugin-shell` is gone, and with it the permission for the web view to run `sh`.
-- The sheet looks like the compact A6 sheet of the print view, but is laid out a second time, in
-  `service/src/score_sheet.rs`. A change to one needs the same change in the other.
+- `service/src/score_sheet.rs` is the only layout of the A6 sheet. The print view asks for it with
+  `get_score_sheets` and draws the same elements as SVG.
+- The PDF for CUPS embeds Liberation Sans (OFL, 0.8 MB in the macOS and Linux builds), since the fonts built into
+  PDF lack letters such as Ł.
 - The crate holds the app's `unsafe` code, all of it in `printing/src/windows`.
-- A new kind of element (a logo, a barcode) needs drawing code in both `windows/page.rs` and `pdf.rs`.
+- A new kind of element (a logo, a barcode) needs drawing code in `windows/page.rs`, `pdf.rs` and the print view's `SheetDrawing.tsx`.
 - CI runs on Linux and checks the Windows half with `cargo clippy --target x86_64-pc-windows-msvc`. What comes out
   of a printer is checked on Windows with `cargo test -p printing -- --ignored`.

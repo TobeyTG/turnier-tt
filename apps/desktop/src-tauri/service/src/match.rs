@@ -169,6 +169,24 @@ impl MatchService {
             .ok_or_else(|| DbErr::RecordNotFound(format!("No match found with id: {id}")))
     }
 
+    /// In the order of `ids`.
+    pub async fn get_matches_by_ids(
+        db: &DatabaseConnection,
+        ids: &[i32],
+    ) -> Result<Vec<MatchDetails>, DbErr> {
+        let filter = Condition::all().add(r#match::Column::Id.is_in(ids.iter().copied()));
+        let matches = Self::get_match_data(db, Some(filter)).await?;
+        let mut by_id: HashMap<i32, MatchDetails> =
+            matches.into_iter().map(|m| (m.r#match.id, m)).collect();
+        ids.iter()
+            .map(|id| {
+                by_id
+                    .remove(id)
+                    .ok_or_else(|| DbErr::RecordNotFound(format!("No match found with id: {id}")))
+            })
+            .collect()
+    }
+
     pub async fn get_ko_matches_by_division_id(
         db: &DatabaseConnection,
         division_id: i32,

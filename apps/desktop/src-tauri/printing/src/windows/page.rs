@@ -1,4 +1,3 @@
-use crate::sheet::{BORDER_POINTS, LINE_POINTS};
 use crate::{Element, Sheet, Weight};
 use windows::Win32::Foundation::COLORREF;
 use windows::Win32::Graphics::Gdi::{
@@ -76,15 +75,21 @@ pub fn draw(dc: HDC, sheet: &Sheet) -> Result<()> {
                 y,
                 width,
                 height,
+                stroke,
             } => {
-                let _pen = Selected::new(dc, pen(scale.points(BORDER_POINTS)))?;
+                let _pen = Selected::new(dc, pen(scale.points(*stroke)))?;
                 let (left, right) = (scale.x(*x), scale.x(x + width));
                 let (top, bottom) = (scale.y(y + height), scale.y(*y));
                 // SAFETY: the context is valid.
                 unsafe { Rectangle(dc, left, top, right, bottom) }.ok()?;
             }
-            Element::Line { x, y, width } => {
-                let _pen = Selected::new(dc, pen(scale.points(LINE_POINTS)))?;
+            Element::Line {
+                x,
+                y,
+                width,
+                stroke,
+            } => {
+                let _pen = Selected::new(dc, pen(scale.points(*stroke)))?;
                 let y = scale.y(*y);
                 // SAFETY: the context is valid.
                 unsafe {
