@@ -106,6 +106,17 @@ a {
   background: rgb(255 255 255 / 0.1);
 }
 
+/* On a short page the footer stays at the bottom of the window. */
+body:has(> .on-table:last-child) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+body > .on-table:last-child {
+  margin-top: auto;
+}
+
 /* Text under a page's title starts where the title does. */
 .page {
   padding: 3rem 0 5rem;
