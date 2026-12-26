@@ -1,13 +1,15 @@
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ListTree, Shuffle, ZoomIn, ZoomOut } from "lucide-react";
+import { Grid3x3, ListTree, Shuffle, ZoomIn, ZoomOut } from "lucide-react";
 import { z } from "zod";
 import { commands } from "@/bindings";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Button } from "@/components/ui/button";
+import { Toggle } from "@/components/ui/toggle";
+import { GroupMatrix } from "@/features/groups/components/GroupMatrix";
 import { GroupSetup } from "@/features/groups/components/GroupSetup";
 import { GroupsBoard } from "@/features/groups/components/GroupsBoard";
-import { groupSizeOrder } from "@/features/groups/lib/sizes";
+import { groupSizeOrder, groupSizes } from "@/features/groups/lib/sizes";
 import { impactOf, impactText } from "@/features/matches/lib/impact";
 import {
   divisionMatchesQuery,
@@ -21,7 +23,7 @@ import { confirm } from "@/utils/confirm";
 
 export const Route = createFileRoute("/_app/divisions/$divisionId/groups")({
   staticData: { title: "Gruppen" },
-  validateSearch: z.object({ size: z.enum(["s", "m", "l"]).optional() }),
+  validateSearch: z.object({ size: z.enum(["s", "m", "l"]).optional(), matrix: z.boolean().optional() }),
   loader: async ({ context: { queryClient }, params: { divisionId } }) => {
     const [groups] = await Promise.all([
       queryClient.query(groupsQuery(divisionId)),
@@ -35,11 +37,11 @@ export const Route = createFileRoute("/_app/divisions/$divisionId/groups")({
 
 function GroupsPage() {
   const { divisionId } = Route.useParams();
-  const { size = "m" } = Route.useSearch();
+  const { size = "m", matrix = false } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const zoom = (step: number) => {
     const next = groupSizeOrder[groupSizeOrder.indexOf(size) + step];
-    if (next) void navigate({ search: { size: next === "m" ? undefined : next }, replace: true });
+    if (next) void navigate({ search: (s) => ({ ...s, size: next === "m" ? undefined : next }), replace: true });
   };
   const { data: division } = useSuspenseQuery(divisionQuery(divisionId));
   const { data: groups } = useSuspenseQuery(groupsQuery(divisionId));
@@ -73,9 +75,13 @@ function GroupsPage() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={() => draw.mutate()} disabled={draw.isPending}>
+        <Button
+          variant={groupMatches.length > 0 ? "outline" : "default"}
+          onClick={() => draw.mutate()}
+          disabled={draw.isPending}
+        >
           <Shuffle />
-          Auslosen
+          {groupMatches.length > 0 ? "Neu auslosen" : "Auslosen"}
         </Button>
         <ConfirmButton
           variant="outline"
@@ -106,6 +112,15 @@ function GroupsPage() {
           </>
         )}
         <div className="ml-auto flex items-center">
+          <Toggle
+            variant="outline"
+            className="mr-2"
+            pressed={matrix}
+            onPressedChange={(on) => navigate({ search: (s) => ({ ...s, matrix: on || undefined }), replace: true })}
+          >
+            <Grid3x3 />
+            Kreuztabelle
+          </Toggle>
           <Button variant="ghost" size="icon-sm" aria-label="Kleiner" onClick={() => zoom(-1)} disabled={size === "s"}>
             <ZoomOut />
           </Button>
@@ -114,7 +129,18 @@ function GroupsPage() {
           </Button>
         </div>
       </div>
-      <GroupsBoard divisionId={divisionId} groups={groups} qualifying={division.qualifying_places ?? 0} size={size} />
+      {matrix ? (
+        <div
+          className="grid gap-x-10 gap-y-8"
+          style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(${groupSizes[size].matrix}, 100%), 1fr))` }}
+        >
+          {groups.map((group) => (
+            <GroupMatrix key={group.id} group={group} qualifying={division.qualifying_places ?? 0} size={size} />
+          ))}
+        </div>
+      ) : (
+        <GroupsBoard divisionId={divisionId} groups={groups} qualifying={division.qualifying_places ?? 0} size={size} />
+      )}
     </div>
   );
 }
