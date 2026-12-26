@@ -71,4 +71,3 @@ One use case at a time, each a single transactional command with tests on in-mem
 | Multi-step operations (draw, KO creation, result + KO advance) are not atomic | 3     |
 | 2nd-screen results window never refreshes                                     | 2     |
 | Matches header "Gruppe" overlaps "TYP" (9-column grid too narrow)             | 5     |
-| Score sheet printing only works on Windows                                    | later |

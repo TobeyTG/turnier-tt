@@ -34,5 +34,6 @@ page, but as an image or through a second window, and the score sheet needs neit
   PDF lack letters such as Ł.
 - The crate holds the app's `unsafe` code, all of it in `printing/src/windows`.
 - A new kind of element (a logo, a barcode) needs drawing code in `windows/page.rs`, `pdf.rs` and the print view's `SheetDrawing.tsx`.
-- CI runs on Linux and checks the Windows half with `cargo clippy --target x86_64-pc-windows-msvc`. What comes out
-  of a printer is checked on Windows with `cargo test -p printing -- --ignored`.
+- CI runs on Linux and checks the Windows half with `cargo clippy --target x86_64-pc-windows-msvc`. Its tests
+  run on a Windows computer only: `cargo test -p printing`, with `-- --ignored` also a print to a PDF file. How a
+  sheet looks on paper still has to be looked at.

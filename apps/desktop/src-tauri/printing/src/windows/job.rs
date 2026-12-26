@@ -1,3 +1,4 @@
+use super::clear_last_error;
 use super::spooler::Settings;
 use windows::Win32::Graphics::Gdi::{CreateDCW, DeleteDC, HDC};
 use windows::Win32::Storage::Xps::{AbortDoc, DOCINFOW, EndDoc, EndPage, StartDocW, StartPage};
@@ -33,6 +34,7 @@ impl Job {
             lpszOutput: output.map_or(PCWSTR::null(), |path| PCWSTR(path.as_ptr())),
             ..Default::default()
         };
+        clear_last_error();
         // SAFETY: the context is valid and the strings live through the call.
         check(unsafe { StartDocW(dc.0, &info) })?;
         Ok(Self {
@@ -42,13 +44,16 @@ impl Job {
     }
 
     pub fn page(&self, draw: impl FnOnce(HDC) -> Result<()>) -> Result<()> {
+        clear_last_error();
         // SAFETY: the context is valid as long as `self`.
         check(unsafe { StartPage(self.dc.0) })?;
         draw(self.dc.0)?;
+        clear_last_error();
         check(unsafe { EndPage(self.dc.0) })
     }
 
     pub fn finish(mut self) -> Result<()> {
+        clear_last_error();
         // SAFETY: the context is valid as long as `self`.
         check(unsafe { EndDoc(self.dc.0) })?;
         self.finished = true;

@@ -3,6 +3,7 @@ mod page;
 mod spooler;
 
 use crate::{PrintError, PrinterInfo, Sheet};
+use ::windows::Win32::Foundation::{ERROR_SUCCESS, SetLastError};
 use ::windows::core::{Error, HSTRING};
 use job::Job;
 
@@ -35,7 +36,14 @@ fn print_to(sheet: &Sheet, printer: &str, output: Option<&HSTRING>) -> Result<()
     print().map_err(|err| PrintError::Job(reason(&err)))
 }
 
-/// Drawing functions fail without saying why; Windows would call that a success.
+/// Drawing functions may fail without saying why. Clearing the last error before them keeps the reason of an
+/// earlier, unrelated call from being taken for theirs.
+fn clear_last_error() {
+    // SAFETY: only writes a number of this thread.
+    unsafe { SetLastError(ERROR_SUCCESS) };
+}
+
+/// A failure without a reason carries the code of a success, whose text would mislead.
 fn reason(err: &Error) -> String {
     if err.code().is_ok() {
         "Der Drucker hat den Auftrag nicht angenommen.".to_string()
