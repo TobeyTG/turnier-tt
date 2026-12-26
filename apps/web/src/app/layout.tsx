@@ -8,12 +8,7 @@ export const metadata: Metadata = {
   title: "Turnier-TT Live",
   description:
     "Live-Ergebnisse von Tischtennis-Turnieren, die mit Turnier-TT gespielt werden: Gruppen, KO-Baum und Teilnehmer.",
-  icons: [
-    {
-      url: "/favicon.ico",
-      sizes: "any",
-    },
-  ],
+  icons: { icon: { url: "/favicon.ico", sizes: "any" }, apple: "/icon-192.png" },
 };
 
 export default function RootLayout({

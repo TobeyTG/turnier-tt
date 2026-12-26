@@ -89,6 +89,22 @@ const keySchemas: Record<string, z.ZodType<Record<string, unknown>>> = {
   group_player: z.object({ group_id: id, player_id: id }),
 };
 
+/** Only real push services: the server sends requests to this address. Chrome Beta uses jmt17. */
+const PUSH_HOSTS =
+  /^(fcm\.googleapis\.com|jmt17\.google\.com|([a-z0-9-]+\.)*(push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com))$/;
+
+export const pushSubscriptionSchema = z.object({
+  endpoint: z
+    .url({ protocol: /^https$/, hostname: PUSH_HOSTS })
+    // No port, no login and one spelling per address, or one browser could sign up many times.
+    .regex(/^https:\/\/[a-z0-9.-]+\/(([\w:=~+-]+\/)*[\w:=~+-]+|w\/\?token=[^&#]+)$/)
+    .max(2000),
+  keys: z.object({
+    p256dh: z.string().regex(/^[\w-]{87}=?$/),
+    auth: z.string().regex(/^[\w-]{22}(==)?$/),
+  }),
+});
+
 const eventSchema = z
   .object({
     destination_table: text(50),
