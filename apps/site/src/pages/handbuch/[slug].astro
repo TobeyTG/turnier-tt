@@ -59,8 +59,8 @@ const schema = {
         <Content />
       </div>
       <footer class="pager">
-        {prev ? <a href={`/handbuch/${prev.slug}/`}>← {prev.entry.data.title}</a> : <span />}
-        {next && <a href={`/handbuch/${next.slug}/`}>{next.entry.data.title} →</a>}
+        {prev ? <a href={`/handbuch/${prev.slug}/`}>←&nbsp;{prev.entry.data.title}</a> : <span />}
+        {next && <a href={`/handbuch/${next.slug}/`}>{next.entry.data.title}&nbsp;→</a>}
       </footer>
     </main>
   </div>
@@ -133,6 +133,10 @@ const schema = {
     margin-top: 3rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--border);
+  }
+
+  .pager * + a {
+    text-align: right;
   }
 
   .pager a {

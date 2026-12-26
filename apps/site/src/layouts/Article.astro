@@ -35,6 +35,10 @@ const { title, heading, description, lead } = Astro.props.frontmatter;
     margin-bottom: 2.5rem;
   }
 
+  .prose :global(> h2:first-child) {
+    margin-top: 0;
+  }
+
   .prose :global(a) {
     color: var(--primary);
   }

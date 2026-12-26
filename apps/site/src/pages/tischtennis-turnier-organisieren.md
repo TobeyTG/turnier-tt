@@ -67,6 +67,6 @@ Plane mindestens eine halbe Stunde Puffer ein. Spielen manche in zwei Klassen, d
 4. **Ergebnisse eintragen:** Sofort, wenn der Zettel kommt. Dann stimmen Tabellen und Aushang.
 5. **Ehren:** Siegerliste und Urkunden drucken, solange die letzten Spiele laufen.
 
-## Weniger Arbeit mit Turnier-TT
+## Weniger Arbeit mit Turnier-&NoBreak;TT
 
 [Turnier-TT](/) ist eine kostenlose Turniersoftware für Tischtennis. Sie lost aus, schlägt einen Zeitplan vor, rechnet Tabellen und KO-Baum und druckt Zettel und Urkunden, auch ohne Internet. Wie das geht, zeigt das [Handbuch](/handbuch/).
