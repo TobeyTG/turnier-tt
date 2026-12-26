@@ -108,6 +108,12 @@ export const hallTablesQuery = queryOptions({
   queryFn: () => commands.getHallTables(),
 });
 
+/** Rows of the Zeitplan that stay without a match. */
+export const planRowsQuery = queryOptions({
+  queryKey: ["plan-rows"],
+  queryFn: () => commands.getPlanRows(),
+});
+
 export const openMatchesQuery = queryOptions({
   queryKey: ["matches", "open"],
   queryFn: () => commands.getAllMatchesNotDone(),

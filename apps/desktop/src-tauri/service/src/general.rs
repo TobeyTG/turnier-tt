@@ -16,6 +16,7 @@ impl GeneralService {
             "team_member",
             "set",
             "match",
+            "plan_row",
             "group_player",
             "player_division",
             "player",
@@ -76,6 +77,7 @@ impl GeneralService {
             "DELETE FROM \"division\"",
             "DELETE FROM \"tournament\"",
             "DELETE FROM \"hall_table\"",
+            "DELETE FROM \"plan_row\"",
             "DELETE FROM \"event_consumer\"",
             "DELETE FROM \"event\"",
         ];

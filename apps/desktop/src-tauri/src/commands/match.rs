@@ -37,6 +37,27 @@ pub async fn plan_matches(state: State<'_, AppState>, slots: Vec<PlanSlot>) -> A
     Ok(())
 }
 
+/// Rows of the Zeitplan that are there without a match.
+#[tauri::command]
+pub async fn get_plan_rows(state: State<'_, AppState>) -> AppResult<Vec<String>> {
+    Ok(MatchService::plan_rows(&state.db).await?)
+}
+
+#[tauri::command]
+pub async fn add_plan_row(state: State<'_, AppState>, at: String) -> AppResult<()> {
+    MatchService::add_plan_row(&state.db, at).await?;
+    state.changed();
+    Ok(())
+}
+
+/// Takes the empty row at this time out of the Zeitplan; without a time all of them.
+#[tauri::command]
+pub async fn remove_plan_rows(state: State<'_, AppState>, at: Option<String>) -> AppResult<()> {
+    MatchService::remove_plan_rows(&state.db, at).await?;
+    state.changed();
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn assign_table(
     state: State<'_, AppState>,

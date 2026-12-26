@@ -56,6 +56,15 @@ describe("forecast", () => {
     ]);
   });
 
+  it("plans nothing on a locked table, and nothing at all when every table is locked", () => {
+    const open = [match(1, [1, 2]), match(2, [3, 4])];
+    expect(times(forecast(open, [], [division(1, { system: "groups" })], 2, NOW, new Set([1])))).toEqual([
+      [1, "10:00", 2],
+      [2, "10:20", 2],
+    ]);
+    expect(times(forecast(open, [], [division(1, { system: "groups" })], 2, NOW, new Set([1, 2])))).toEqual([]);
+  });
+
   it("keeps a running match on its table and waits for a class to begin", () => {
     const running = match(1, [1, 2], { table_name: "1", match_date: new Date(NOW - 5 * 60_000).toISOString() });
     const later = { ...match(2, [3, 4]), match: { ...match(2, [3, 4]).match, division_id: 2 } } as MatchDetails;
