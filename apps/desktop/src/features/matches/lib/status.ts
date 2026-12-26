@@ -64,5 +64,5 @@ export const stageOrder = (m: MatchDetails) =>
 export const matchSearchText = (m: MatchDetails) =>
   [m.player1, m.partner1, m.player2, m.partner2]
     .map((p) => (p ? `${p.first_name} ${p.last_name} ${p.club ?? ""}` : ""))
-    .concat(m.division?.name ?? "", stageLabel(m), String(m.match.id))
+    .concat(m.division?.name ?? "", stageLabel(m), m.match.match_type === "ko" ? "KO" : "", String(m.match.id))
     .join(" ");

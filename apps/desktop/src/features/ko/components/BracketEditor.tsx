@@ -104,7 +104,11 @@ function EditableMatch({ match, places, locked, setting, qualified, notes }: Edi
           <Slot
             key={side}
             id={slotId(match.match.id, side)}
-            label={`Platz von ${player ? playerName(player) : setting ? "niemandem" : "einem Freilos"}`}
+            label={
+              player
+                ? `Platz von ${playerName(player)}`
+                : `${setting ? "Freier Platz" : "Freilos"} ${side === "player1" ? "oben" : "unten"} in Spiel ${match.match.id}`
+            }
             first={side === "player1"}
             locked={locked}
           >
@@ -201,7 +205,10 @@ function Pool({ entrants, ko, pending, onFinish }: PoolProps) {
     <Card
       ref={setNodeRef}
       data-testid={poolId}
-      className={cn("w-72 shrink-0 self-start", isOver && "ring-2 ring-primary")}
+      className={cn(
+        "sticky top-4 max-h-[calc(100vh-2rem)] w-72 shrink-0 self-start overflow-y-auto",
+        isOver && "ring-2 ring-primary",
+      )}
     >
       <CardHeader>
         <CardTitle>Noch zu setzen</CardTitle>
