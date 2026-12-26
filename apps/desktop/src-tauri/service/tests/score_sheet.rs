@@ -1,7 +1,7 @@
 mod common;
 
 use common::*;
-use service::MatchService;
+use service::{MatchService, ResultService};
 
 #[tokio::test]
 async fn matches_come_in_the_order_asked_for() {
@@ -24,4 +24,32 @@ async fn matches_come_in_the_order_asked_for() {
             .await
             .is_err()
     );
+}
+
+#[tokio::test]
+async fn a_printed_sheet_counts_until_the_match_gets_another_player() {
+    let db = db().await;
+    let division = add_division(&db, Some(3)).await;
+    let mut players = Vec::new();
+    for name in ["A", "B", "C", "D"] {
+        players.push(Some(add_player(&db, name).await));
+    }
+    let last = add_match(&db, division, "ko", (None, None), None).await;
+    let semi = add_match(&db, division, "ko", (players[0], players[1]), Some(last)).await;
+    let other = add_match(&db, division, "ko", (players[2], players[3]), Some(last)).await;
+    for id in [semi, other] {
+        ResultService::enter_result(&db, id, "1 2 3").await.unwrap();
+    }
+    MatchService::mark_sheets_printed(&db, &[last])
+        .await
+        .unwrap();
+
+    ResultService::enter_result(&db, semi, "1 2 4")
+        .await
+        .unwrap();
+    assert!(get_match(&db, last).await.sheet_printed);
+    ResultService::enter_result(&db, semi, "-1 -2 -3")
+        .await
+        .unwrap();
+    assert!(!get_match(&db, last).await.sheet_printed);
 }

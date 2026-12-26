@@ -359,6 +359,21 @@ async fn first_slot(
     Ok(first == Some((feeder_id, loser)))
 }
 
+/// The match with this player in a slot. A sheet printed with somebody else no longer counts.
+fn with_player(m: r#match::Model, first: bool, player_id: i32) -> r#match::ActiveModel {
+    let before = if first { m.player1 } else { m.player2 };
+    let mut next: r#match::ActiveModel = m.into();
+    if before != Some(player_id) {
+        next.sheet_printed = Set(false);
+    }
+    if first {
+        next.player1 = Set(Some(player_id));
+    } else {
+        next.player2 = Set(Some(player_id));
+    }
+    next
+}
+
 async fn advance_winner(
     txn: &DatabaseTransaction,
     parent_id: i32,
@@ -379,13 +394,7 @@ async fn advance_winner(
         }
         return Err(ResultError::NextMatchPlayed);
     }
-    let mut next: r#match::ActiveModel = parent.into();
-    if first {
-        next.player1 = Set(Some(winner_id));
-    } else {
-        next.player2 = Set(Some(winner_id));
-    }
-    let next = next.update(txn).await?;
+    let next = with_player(parent, first, winner_id).update(txn).await?;
     walkover_if_withdrawn(txn, next).await
 }
 
@@ -412,13 +421,7 @@ async fn advance_loser(
         }
         return Err(ResultError::NextMatchPlayed);
     }
-    let mut next: r#match::ActiveModel = target.into();
-    if first {
-        next.player1 = Set(Some(loser_id));
-    } else {
-        next.player2 = Set(Some(loser_id));
-    }
-    let next = next.update(txn).await?;
+    let next = with_player(target, first, loser_id).update(txn).await?;
     walkover_if_withdrawn(txn, next).await
 }
 
@@ -445,6 +448,7 @@ async fn reset_rematch(
     empty.player2 = Set(None);
     empty.winner = Set(None);
     empty.done = Set(false);
+    empty.sheet_printed = Set(false);
     empty.update(txn).await?;
     Ok(())
 }

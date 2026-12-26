@@ -12,7 +12,7 @@ Die **Warteschlange** zeigt alle Spiele, die jetzt gespielt werden können, aus 
 - **Per Rechtsklick:** `An Tisch … aufrufen` ruft das Spiel an den nächsten freien Tisch. Im selben Menü trägst du ein Ergebnis direkt ein oder druckst den Schiedsrichterzettel.
 - **Alle auf einmal:** `Freie Tische füllen` verteilt jedes Spiel, dessen Spieler frei sind, auf die freien Tische. Gesperrte Tische bleiben leer.
 
-Auf dem Tisch stehen dann die Namen beider Spieler, oben rechts läuft die Spielzeit mit. Ist ein Drucker eingerichtet, kommt der Schiedsrichterzettel automatisch.
+Auf dem Tisch stehen dann die Namen beider Spieler, oben rechts läuft die Spielzeit mit. Ist in den Einstellungen `Zettel beim Aufruf an den Tisch drucken` an, kommt der Schiedsrichterzettel automatisch, außer er ist schon gedruckt.
 
 Hängt der Rechner an der Hallenlautsprecher-Anlage, schalte oben `Ansagen` ein: Dann liest der Rechner jeden Aufruf vor, zum Beispiel „Tisch 4. Timo Boll gegen Dang Qiu. Herren A“. Kommt jemand nicht, ruft `Noch einmal ausrufen` im Menü des Tisches ihn erneut auf. Die Einstellung gilt für diesen Rechner, und die Stimme kommt aus der Sprachausgabe des Betriebssystems.
 
@@ -46,7 +46,7 @@ Tritt ein Spieler nicht an, klicke im Ergebnisdialog auf `Kampflos (w.o.)` und w
 | Aktion                         | Wofür                                                                                                                           |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | `Spiel zurücknehmen`           | Das Spiel geht zurück in die Warteschlange, der Tisch wird frei. Für falsch aufgerufene Spiele.                                 |
-| `Schiedsrichterzettel drucken` | Druckt den Zettel des laufenden Spiels noch einmal.                                                                             |
+| `Schiedsrichterzettel drucken` | Druckt den Zettel des laufenden Spiels noch einmal, etwa wenn das Spiel an einen anderen Tisch umgezogen ist.                   |
 | `Tisch sperren`                | Der Tisch bekommt keine Spiele mehr, etwa wenn er wackelt oder für ein Training gebraucht wird. `Tisch freigeben` hebt das auf. |
 
 `Leere Zettel` öffnet unbeschriebene Schiedsrichterzettel zum Ausdrucken, als Vorrat für die Tische.

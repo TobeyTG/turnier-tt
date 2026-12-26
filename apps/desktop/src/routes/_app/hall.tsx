@@ -62,12 +62,20 @@ function HallPage() {
     const m = openMatches.find((o) => o.match.id === matchId);
     if (announcing && m) announce(m, String(table));
   };
-  const call = useMutation({
-    mutationFn: async ({ matchId, table }: { matchId: number; table: number }) => {
+  const callMatches = async (calls: { matchId: number; table: number }[]) => {
+    for (const { matchId, table } of calls) {
       await commands.assignTable(matchId, String(table));
       called(matchId, table);
-      if (tournament.print_on_shout && tournament.printer) await printMatchSheet(matchId, tournament.printer);
-    },
+    }
+    if (!tournament.print_on_shout || !tournament.printer) return;
+    // Only after all the calls, so that a printer error does not leave tables empty.
+    for (const { matchId } of calls) {
+      const printed = openMatches.find((m) => m.match.id === matchId)?.match.sheet_printed;
+      if (!printed) await printMatchSheet(matchId, tournament.printer);
+    }
+  };
+  const call = useMutation({
+    mutationFn: (request: { matchId: number; table: number }) => callMatches([request]),
   });
 
   const freeTables = tables.filter(
@@ -84,13 +92,7 @@ function HallPage() {
   const plan = planFill(queue, freeTables, busyPlayers);
   const schedule = useForecast();
   const fill = useMutation({
-    mutationFn: async () => {
-      for (const call of plan) {
-        await commands.assignTable(call.matchId, String(call.table));
-        called(call.matchId, call.table);
-        if (tournament.print_on_shout && tournament.printer) await printMatchSheet(call.matchId, tournament.printer);
-      }
-    },
+    mutationFn: () => callMatches(plan),
   });
 
   const onDragStart = ({ active }: DragStartEvent) => setDragged(Number(String(active.id).replace("match-", "")));

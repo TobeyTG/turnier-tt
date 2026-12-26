@@ -25,7 +25,7 @@ Gedruckt wird in Originalgröße auf das Papier, das beim Drucker eingestellt is
 
 Hast du gerade einen Drucker eingeschaltet oder eingesteckt, hole ihn mit dem Pfeil neben der Liste dazu. Ist der gewählte Drucker offline oder nicht mehr installiert, steht das rot darunter. Unter Linux braucht der direkte Druck das Drucksystem CUPS, das fast jede Distribution mitbringt. Fehlt es, steht das in den Einstellungen, und Zettel öffnen sich im Druckdialog.
 
-Ist `Zettel beim Aufruf an den Tisch drucken` eingeschaltet, kommt der Zettel automatisch, sobald du ein Spiel an einen Tisch ziehst. Ohne Drucksystem druckst du Zettel über die Druckansicht. Das Zettelformat und eine Druckvorschau mit allen Ausdrucken findest du unter **Druck** (siehe Kapitel 9).
+Ist `Zettel beim Aufruf an den Tisch drucken` eingeschaltet, kommt der Zettel automatisch, sobald du ein Spiel an einen Tisch ziehst. Hast du ihn schon vorher über `Schiedsrichterzettel` gedruckt, kommt kein zweiter. Ohne Drucksystem druckst du Zettel über die Druckansicht. Das Zettelformat und eine Druckvorschau mit allen Ausdrucken findest du unter **Druck** (siehe Kapitel 9).
 
 ### Turnier-TT Live
 

@@ -116,12 +116,7 @@ pub async fn set_direct_ko(
 /// Remembers that these score sheets went to the printer.
 #[tauri::command]
 pub async fn mark_sheets_printed(state: State<'_, AppState>, match_ids: Vec<i32>) -> AppResult<()> {
-    use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, sea_query::Expr};
-    entity::r#match::Entity::update_many()
-        .col_expr(entity::r#match::Column::SheetPrinted, Expr::value(true))
-        .filter(entity::r#match::Column::Id.is_in(match_ids))
-        .exec(state.db.as_ref())
-        .await?;
+    MatchService::mark_sheets_printed(&state.db, &match_ids).await?;
     state.changed();
     Ok(())
 }
