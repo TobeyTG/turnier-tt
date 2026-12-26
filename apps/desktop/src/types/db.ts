@@ -2,6 +2,7 @@ export type {
   AppError,
   Division_Serialize as Division,
   Group_Serialize as Group,
+  HallTable_Serialize as HallTable,
   MatchDetails_Serialize as MatchDetails,
   MatchSet_Serialize as MatchSet,
   Match_Serialize as Match,

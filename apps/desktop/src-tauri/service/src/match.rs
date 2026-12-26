@@ -1,5 +1,6 @@
 use ::entity::division;
 use ::entity::group;
+use ::entity::hall_table;
 use ::entity::r#match;
 use ::entity::player;
 use ::entity::set;
@@ -311,6 +312,16 @@ impl MatchService {
                 .await?;
             if busy > 0 {
                 return Err(DbErr::Custom(format!("Tisch {table} ist belegt")));
+            }
+            let locked = match table.parse::<i32>() {
+                Ok(number) => hall_table::Entity::find_by_id(number)
+                    .one(&txn)
+                    .await?
+                    .is_some_and(|t| t.locked),
+                Err(_) => false,
+            };
+            if locked {
+                return Err(DbErr::Custom(format!("Tisch {table} ist gesperrt")));
             }
         }
         let sheet_fits = table.is_none() || m.sheet_table.is_none() || m.sheet_table == table;

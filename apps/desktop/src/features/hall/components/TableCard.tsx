@@ -17,7 +17,11 @@ interface TableCardProps {
 }
 
 export function TableCard({ number, match, locked, onToggleLock, onOpen }: TableCardProps) {
-  const { setNodeRef, isOver } = useDroppable({ id: `table-${number}`, disabled: locked || !!match });
+  const { setNodeRef, isOver } = useDroppable({
+    id: `table-${number}`,
+    data: { label: `Tisch ${number}` },
+    disabled: locked || !!match,
+  });
   const { release, printSheet } = useMatchCommands();
 
   const actions = [

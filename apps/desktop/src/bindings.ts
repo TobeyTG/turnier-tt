@@ -79,6 +79,13 @@ export const commands = {
 	getKoEntrants: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<KoEntrant_Serialize[]>("get_ko_entrants", { divisionId }, options),
 	drawKo: (divisionId: number, mode: KoDrawMode, options?: InvokeOptions) => __TAURI_INVOKE<null>("draw_ko", { divisionId, mode }, options),
 	deleteKo: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_ko", { divisionId }, options),
+	getHallTables: (options?: InvokeOptions) => __TAURI_INVOKE<HallTable_Serialize[]>("get_hall_tables", undefined, options),
+	/** A locked table gets no matches until it is unlocked again. */
+	setTableLocked: (number: number, locked: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_table_locked", { number, locked }, options),
+	/** Where the tables stand in the hall; empty for the order of their numbers. */
+	arrangeTables: (positions: TablePosition[], options?: InvokeOptions) => __TAURI_INVOKE<null>("arrange_tables", { positions }, options),
+	/** Moves one table in the layout of the hall; `shown` is the layout the user sees. */
+	moveTable: (table: TablePosition, shown: TablePosition[], options?: InvokeOptions) => __TAURI_INVOKE<null>("move_table", { table, shown }, options),
 	getAllMatchesNotDone: (options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_all_matches_not_done", undefined, options),
 	getAllMatchesDone: (options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_all_matches_done", undefined, options),
 	getMatchesByDivisionIdNotDone: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<MatchDetails_Serialize[]>("get_matches_by_division_id_not_done", { divisionId }, options),
@@ -372,6 +379,24 @@ export type Group_Serialize = {
 	id: number,
 	name: string,
 	division_id: number,
+};
+
+export type HallTable = HallTable_Serialize | HallTable_Deserialize;
+
+export type HallTable_Deserialize = {
+	number: number,
+	locked: boolean,
+	/**  Where the table stands in the hall, from 0; `None` without a layout of its own. */
+	grid_column?: number | null,
+	grid_row?: number | null,
+};
+
+export type HallTable_Serialize = {
+	number: number,
+	locked: boolean,
+	/**  Where the table stands in the hall, from 0; `None` without a layout of its own. */
+	grid_column: number | null,
+	grid_row: number | null,
 };
 
 /**  The host switched the network mode off: this computer works on its own data again. */
@@ -777,6 +802,12 @@ export type Side = "player1" | "player2";
 
 /**  One game of a team match. Numbers are the place in the lineup (1 = A1/B1) or the double. */
 export type Slot = { kind: "single"; home: number; away: number } | { kind: "double"; home: number; away: number };
+
+export type TablePosition = {
+	number: number,
+	column: number,
+	row: number,
+};
 
 export type Team = Team_Serialize | Team_Deserialize;
 
