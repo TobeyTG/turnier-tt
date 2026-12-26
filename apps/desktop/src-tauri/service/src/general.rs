@@ -75,6 +75,7 @@ impl GeneralService {
             "DELETE FROM \"group\"",
             "DELETE FROM \"division\"",
             "DELETE FROM \"tournament\"",
+            "DELETE FROM \"hall_table\"",
             "DELETE FROM \"event_consumer\"",
             "DELETE FROM \"event\"",
         ];

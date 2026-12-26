@@ -591,6 +591,10 @@ async fn dispatch(app: &AppHandle, name: &str, args: Value) -> AppResult<Value> 
         ko::get_ko_entrants(division_id: i32);
         ko::draw_ko(division_id: i32, mode: KoDrawMode);
         ko::delete_ko(division_id: i32);
+        hall::get_hall_tables();
+        hall::set_table_locked(number: i32, locked: bool);
+        hall::arrange_tables(positions: Vec<service::TablePosition>);
+        hall::move_table(table: service::TablePosition, shown: Vec<service::TablePosition>);
         r#match::get_all_matches_not_done();
         r#match::get_all_matches_done();
         r#match::get_matches_by_division_id_not_done(division_id: i32);

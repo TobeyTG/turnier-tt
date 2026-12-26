@@ -7,6 +7,7 @@ pub mod event;
 pub mod event_consumer;
 pub mod group;
 pub mod group_player;
+pub mod hall_table;
 pub mod r#match;
 pub mod player;
 pub mod player_division;

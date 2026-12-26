@@ -102,6 +102,12 @@ export const cupQuery = (divisionId: number) =>
     queryFn: () => commands.getCupState(divisionId),
   });
 
+/** Locked or placed tables only; every other one is free and stands in order. */
+export const hallTablesQuery = queryOptions({
+  queryKey: ["hall-tables"],
+  queryFn: () => commands.getHallTables(),
+});
+
 export const openMatchesQuery = queryOptions({
   queryKey: ["matches", "open"],
   queryFn: () => commands.getAllMatchesNotDone(),
