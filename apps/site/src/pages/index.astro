@@ -71,7 +71,7 @@ const questions = [
   {
     question: "Geht es mit click-TT?",
     answer:
-      "Ja. Du liest die Teilnehmerdatei aus click-TT ein und speicherst am Ende eine Datei mit den Ergebnissen für click-TT.",
+      "Ja. Du liest die Teilnehmerdatei aus click-\u2060TT ein und speicherst am Ende eine Datei mit den Ergebnissen für click-\u2060TT.",
   },
   {
     question: "Was, wenn der Rechner ausfällt?",
@@ -129,7 +129,7 @@ const schema = {
           </a>
         </div>
         <p class="meta">
-          Version {version} · Windows, macOS, Linux · <a href="/download/">Alle Dateien</a>
+          Version {version} · Windows, macOS, Linux · <a href="/download/">Alle&nbsp;Dateien</a>
         </p>
       </div>
       <div class="juggle">
@@ -206,8 +206,8 @@ const schema = {
       <h2>Warum nicht einfach MKTT?</h2>
       <div class="text">
         <p>
-          Fast alle Tischtennisturniere laufen mit MKTT, und das gibt es nur für Windows. Turnier-TT läuft auch auf Mac
-          und Linux und soll einfacher zu bedienen sein.
+          Fast alle Tischtennisturniere laufen mit MKTT, und das gibt es nur für Windows. Turnier-&NoBreak;TT läuft auch
+          auf Mac und Linux und soll einfacher zu bedienen sein.
         </p>
         <p>Der Quellcode ist offen. Fehlt deinem Verein etwas, könnt ihr es anfragen oder selbst einbauen.</p>
       </div>
@@ -451,6 +451,10 @@ const schema = {
   .final p {
     max-width: 30rem;
     color: var(--muted-foreground);
+  }
+
+  .final .outline {
+    box-shadow: inset 0 0 0 1px var(--primary);
   }
 
   .final .actions {

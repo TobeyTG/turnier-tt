@@ -24,7 +24,8 @@ Dieses Handbuch folgt genau diesem Ablauf. Wer ein Turnier zum ersten Mal leitet
 
 ## Die Oberfläche
 
-<figure class="annotated">
+<figure>
+  <div class="annotated">
   <img src="/handbuch/hall.png" alt="Turnier-TT mit geöffneter Turnierhalle" />
   <span class="pin" style="left: 14.5%; top: 15.5%">1</span>
   <span class="pin" style="left: 27%; top: 2.7%">2</span>
@@ -32,6 +33,7 @@ Dieses Handbuch folgt genau diesem Ablauf. Wer ein Turnier zum ersten Mal leitet
   <span class="pin" style="left: 28.8%; top: 19%">4</span>
   <span class="pin" style="left: 42.8%; top: 13.3%">5</span>
   <span class="pin" style="left: 10.5%; top: 93.5%">6</span>
+  </div>
   <figcaption>Das Hauptfenster, hier mit der Turnierhalle.</figcaption>
 </figure>
 
