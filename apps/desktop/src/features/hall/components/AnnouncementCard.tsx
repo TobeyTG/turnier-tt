@@ -1,0 +1,77 @@
+import { useMutation } from "@tanstack/react-query";
+import { Volume2 } from "lucide-react";
+import { OptionSelect } from "@/components/OptionSelect";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Switch } from "@/components/ui/switch";
+import { useAnnouncementSettings } from "../hooks/useAnnouncementSettings";
+import { useGermanVoices } from "../hooks/useGermanVoices";
+import { announceSample } from "../lib/announce";
+import { tempoLabels } from "../lib/announcementSettings";
+
+const automatic = "automatic";
+
+export function AnnouncementCard() {
+  const [settings, update] = useAnnouncementSettings();
+  const voices = useGermanVoices();
+  const sample = useMutation({ mutationFn: announceSample });
+  const voiceOptions: Record<string, string> = {
+    [automatic]: "Automatisch",
+    ...Object.fromEntries(voices.map((v) => [v.voiceURI, v.name])),
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Ansagen</CardTitle>
+        <CardDescription>
+          Wie dieser Rechner Aufrufe vorliest. Ein- und ausschalten lassen sie sich in der Turnierhalle.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field>
+            <FieldLabel>Stimme</FieldLabel>
+            <OptionSelect
+              options={voiceOptions}
+              value={settings.voice && settings.voice in voiceOptions ? settings.voice : automatic}
+              onValueChange={(voice) => update({ voice: voice === automatic ? null : voice })}
+              aria-label="Stimme"
+            />
+            {voices.length === 0 && (
+              <FieldDescription>
+                Keine deutsche Stimme gefunden. Installiere eine in den Spracheinstellungen des Betriebssystems.
+              </FieldDescription>
+            )}
+          </Field>
+          <Field>
+            <FieldLabel>Tempo</FieldLabel>
+            <OptionSelect
+              options={tempoLabels}
+              value={settings.tempo}
+              onValueChange={(tempo) => update({ tempo })}
+              aria-label="Tempo"
+            />
+          </Field>
+        </div>
+        <Field orientation="horizontal">
+          <Switch id="announcement-gong" checked={settings.gong} onCheckedChange={(gong) => update({ gong })} />
+          <FieldLabel htmlFor="announcement-gong" className="font-normal">
+            Gong vor der Ansage
+          </FieldLabel>
+        </Field>
+        <Field orientation="horizontal">
+          <Switch id="announcement-twice" checked={settings.twice} onCheckedChange={(twice) => update({ twice })} />
+          <FieldLabel htmlFor="announcement-twice" className="font-normal">
+            Zweimal ausrufen
+          </FieldLabel>
+        </Field>
+        <Button variant="outline" className="self-start" disabled={sample.isPending} onClick={() => sample.mutate()}>
+          <Volume2 />
+          Probe hören
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}

@@ -56,6 +56,8 @@ Steht oben rot `Keine Verbindung zu …`, ist der Hauptrechner aus oder nicht er
 
 Unter **Aussehen** stellst du Turnier-TT an diesem Rechner auf `Hell`, `Dunkel` oder `Wie das System`. Gedrucktes und die Hallenanzeige bleiben immer hell.
 
+Unter **Ansagen** stellst du ein, wie dieser Rechner Aufrufe vorliest: **Stimme**, **Tempo**, `Gong vor der Ansage` und `Zweimal ausrufen`. `Probe hören` spielt ein Beispiel ab. Zur Wahl stehen die deutschen Stimmen, die auf dem Rechner installiert sind. Weitere installierst du in den Spracheinstellungen des Betriebssystems. Online-Stimmen bietet Turnier-TT nicht an, damit die Namen der Spieler auf dem Rechner bleiben. Unter Linux fehlt die Sprachausgabe oft ganz. Dann gibt es dort keine Ansagen und auch diese Einstellungen nicht.
+
 Unter **Seiten in der Leiste** schaltest du Seiten links aus, die an diesem Rechner keiner braucht. An der Kasse reichen oft `Spieler` und `Kasse`, am Ergebnistisch `Turnierhalle` und `Ergebnisse`. Das gilt nur für diesen Rechner. Ausgeblendete Seiten öffnest du weiter über die Suche (`Strg+K`).
 
 In jeder Tabelle wählst du unter `Spalten` aus, welche Spalten du sehen willst. Auch das merkt sich jeder Rechner für sich.
