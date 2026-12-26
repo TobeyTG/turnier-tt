@@ -18,8 +18,9 @@ describe("Zeitplan", () => {
 
     await $("button=Uhrzeit hinzufügen").click();
     await $("button=Hinzufügen").click();
-    const row = $('[data-testid^="row-"]');
-    const time = (await row.getAttribute("data-testid")).replace("row-", "");
+    await expect(rows()).toBeElementsArrayOfSize(1);
+    const time = (await rows()[0].getAttribute("data-testid")).replace("row-", "");
+    const row = $(`[data-testid="row-${time}"]`);
     await $(`[aria-label="Tisch 1 um ${time}"]`).click();
     await $$('[data-testid^="pick-"]')[0].click();
     await expect(row.$$('[data-testid^="plan-"]')).toBeElementsArrayOfSize(1);

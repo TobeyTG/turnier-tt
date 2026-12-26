@@ -1,4 +1,4 @@
-import { goTo, invoke, openMatches, seedDivisionWithPlayers } from "../helpers.ts";
+import { expectText, goTo, invoke, openMatches, seedDivisionWithPlayers } from "../helpers.ts";
 
 type Game = { match: { id: number; player1: number; player2: number } };
 
@@ -25,8 +25,8 @@ describe("player page", () => {
     await goTo(`/players/${playerId}`);
     await expect($('[data-testid="next-match"]')).toHaveText(expect.stringContaining("Spielt gerade an Tisch 7"));
     const results = $('[aria-label="Ergebnisse"]');
-    await expect(results).toHaveText(expect.stringContaining("0:3"));
-    await expect(results).toHaveText(expect.stringContaining("Niederlage"));
+    await expectText(results, "0:3");
+    await expectText(results, "Niederlage");
     await expect($('[aria-label="Spielklassen"]')).toHaveText(expect.stringContaining("Gruppe A · Platz"));
     await $("button=Bearbeiten").click();
     await expect($("h2=Spieler bearbeiten")).toBeDisplayed();
@@ -40,6 +40,8 @@ describe("player page", () => {
     await $('[role="dialog"] input').setValue("Nr2");
     await $('[role="option"]*=Nr2').click();
     await expect($("h1*=Nr2")).toBeDisplayed();
+    // Its backdrop would take the next click.
+    await expect($('[role="dialog"]')).not.toBeExisting();
   });
 
   it("shows in the group who played whom", async () => {
@@ -47,7 +49,6 @@ describe("player page", () => {
     await expect($("button=Neu auslosen")).toBeDisplayed();
     await $("button=Kreuztabelle").click();
     const matrix = $('[aria-label="Kreuztabelle Gruppe A"]');
-    for (const text of ["0:3", "3:0", "Tisch 7", "offen"])
-      await expect(matrix).toHaveText(expect.stringContaining(text));
+    for (const text of ["0:3", "3:0", "Tisch 7", "offen"]) await expectText(matrix, text);
   });
 });

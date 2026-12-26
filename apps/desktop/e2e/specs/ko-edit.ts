@@ -1,4 +1,13 @@
-import { dragByKeys, dragTo, goTo, invoke, openMatches, seedDivisionWithPlayers } from "../helpers.ts";
+import {
+  dragByKeys,
+  dragTo,
+  expectText,
+  goTo,
+  invoke,
+  openMatches,
+  seedDivisionWithPlayers,
+  textOf,
+} from "../helpers.ts";
 
 const at = (testId: string) => $(`[data-testid="${testId}"]`);
 const slotName = (matchId: number, side: 1 | 2) => `ko-slot|${matchId}|player${side}`;
@@ -18,23 +27,25 @@ describe("editing the KO bracket by hand", () => {
     const [a, b] = (await openMatches(divisionId)).filter((m) => m.player1 && m.player2) as any[];
     const [from, to] = [slotName(a.match.id, 1), slotName(b.match.id, 2)];
     await dragTo(playerIn(from), at(to));
-    await expect(at(to)).toHaveText(expect.stringContaining(a.player1.last_name));
-    await expect(at(from)).toHaveText(expect.stringContaining(b.player2.last_name));
+    await expectText(at(to), a.player1.last_name);
+    await expectText(at(from), b.player2.last_name);
 
-    const slots = await $$('[data-testid^="ko-slot"]').map((s) => s.getAttribute("data-testid"));
-    const texts = await $$('[data-testid^="ko-slot"]').map((s) => s.getText());
-    const bye = slots[texts.indexOf("Freilos")]!;
+    const slots = await $$('[data-testid^="ko-slot"]').map(async (s) => ({
+      id: await s.getAttribute("data-testid"),
+      text: await s.getProperty("textContent"),
+    }));
+    const bye = slots.find((s) => s.text === "Freilos")!.id!;
     await dragTo(playerIn(to), at(bye));
-    await expect(at(bye)).toHaveText(expect.stringContaining(a.player1.last_name));
-    await expect(at(to)).toHaveText("Freilos");
+    await expectText(at(bye), a.player1.last_name);
+    await expectText(at(to), "Freilos");
     expect(await invoke("get_ko_editing", { divisionId })).toMatchObject({ locked: [], setting: false });
 
     // By keyboard: the two of one match change sides.
     const other = slotName(a.match.id, 2);
-    const [name, otherName] = [await at(from).getText(), await at(other).getText()];
+    const [name, otherName] = [await textOf(at(from)), await textOf(at(other))];
     await dragByKeys(playerIn(from), "ArrowDown");
-    await expect(at(from)).toHaveText(otherName);
-    await expect(at(other)).toHaveText(name);
+    await expectText(at(from), otherName);
+    await expectText(at(other), name);
 
     // Grabbed at the right end of the row, the card still hangs on the pointer.
     const grabbed = playerIn(from);
@@ -58,12 +69,13 @@ describe("editing the KO bracket by hand", () => {
     const pointer = row.left + row.width / 2 + x + 60;
     expect(card.left).toBeLessThan(pointer);
     expect(card.right).toBeGreaterThan(pointer);
-    await browser.releaseActions();
+    await browser.action("pointer").up().perform();
+    await expect(at("drag-card")).not.toBeExisting();
 
     // A running match is locked, the others are not.
     await invoke("assign_table", { matchId: a.match.id, table: "1" });
-    await expect(at(`edit-${a.match.id}`)).toHaveAttribute("title");
-    await expect(at(`edit-${b.match.id}`)).not.toHaveAttribute("title");
+    await expect($(`[data-testid="edit-${a.match.id}"][title]`)).toBeExisting();
+    await expect($(`[data-testid="edit-${b.match.id}"]:not([title])`)).toBeExisting();
     await $("button=Bearbeiten").click();
     await expect($$('[data-testid^="ko-slot"]')).toBeElementsArrayOfSize(0);
   });
@@ -71,6 +83,8 @@ describe("editing the KO bracket by hand", () => {
   it("fills an empty bracket, and only then has matches to play", async () => {
     const divisionId = await seedDivisionWithPlayers("Lose", 3, { settings: { system: "ko" } });
     await goTo(`/divisions/${divisionId}/ko`);
+    // The class of the test before has the same button.
+    await expect($("h1=Lose")).toBeDisplayed();
     await $("button=Leeren Baum anlegen").click();
     await expect(pool()).toBeElementsArrayOfSize(3);
     const slots = (await $$('[data-testid^="ko-slot"]').map((s) => s.getAttribute("data-testid"))) as string[];
