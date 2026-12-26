@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { type DragEndEvent, DragOverlay, type DragStartEvent } from "@dnd-kit/core";
-import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { FileText, LayoutGrid, ListPlus, Megaphone } from "lucide-react";
 import { z } from "zod";
@@ -44,10 +44,16 @@ function HallPage() {
   const { data: openMatches } = useSuspenseQuery(openMatchesQuery);
   const { data: lastPlayed } = useSuspenseQuery({ ...finishedMatchesQuery, select: lastPlayedOf });
   const { data: hallTables } = useSuspenseQuery(hallTablesQuery);
-  const locked = new Set(hallTables.flatMap((t) => (t.locked ? [t.number] : [])));
+  const queryClient = useQueryClient();
   const lock = useMutation({
-    mutationFn: ({ number, locked }: { number: number; locked: boolean }) => commands.setTableLocked(number, locked),
+    mutationFn: async ({ number, locked }: { number: number; locked: boolean }) => {
+      await commands.setTableLocked(number, locked);
+      await queryClient.refetchQueries(hallTablesQuery);
+    },
   });
+  const locked = new Set(hallTables.flatMap((t) => (t.locked ? [t.number] : [])));
+  // Counts at once, so that filling the tables right after it leaves this one out.
+  if (lock.isPending) locked[lock.variables.locked ? "add" : "delete"](lock.variables.number);
   const [dragged, setDragged] = useState<number>();
 
   const onTable = openMatches.filter((m) => m.match.table_name);
