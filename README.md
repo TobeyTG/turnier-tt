@@ -14,8 +14,6 @@
   <a href="https://turnier-tt.tobeytg.de/handbuch/">Handbook (German)</a>
 </p>
 
-![The hall: waiting matches on the left, the tables on the right](apps/site/public/handbuch/hall.png)
-
 Turnier-TT runs a whole tournament on one laptop at the venue, on Windows, macOS and Linux. It works without
 internet. The app is in German and made for clubs that use MKTT today.
 
@@ -27,8 +25,6 @@ internet. The app is in German and made for clubs that use MKTT today.
 - **On paper:** score sheets, brackets, certificates
 - **Online, if you like:** live results on players' phones, and players can report their own results
 - **Afterwards:** export the results to click-TT
-
-![A KO bracket with matches for 3rd and 5th place](apps/site/public/handbuch/ko.png)
 
 ## Development
 
