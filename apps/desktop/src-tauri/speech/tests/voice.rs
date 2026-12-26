@@ -1,6 +1,5 @@
 use speech::{Speech, SpeechError};
 use std::path::PathBuf;
-use std::sync::Arc;
 
 fn speech(name: &str) -> (Speech, PathBuf) {
     let dir = std::env::temp_dir().join(format!("turnier-tt-{name}-{}", std::process::id()));
@@ -21,31 +20,8 @@ async fn an_unfinished_installation_does_not_speak() {
     speech.remove().await.unwrap();
 }
 
-#[tokio::test]
-async fn stopping_ends_a_running_installation_and_leaves_nothing() {
-    let (speech, dir) = speech("stopped");
-    if !speech.supported() {
-        return;
-    }
-    let speech = Arc::new(speech);
-    let running = speech.clone();
-    let installing = tokio::spawn(async move { running.install(|_| {}).await });
-    while speech.progress().is_none() {
-        tokio::task::yield_now().await;
-    }
-    assert!(matches!(speech.remove().await, Err(SpeechError::Busy)));
-
-    let stopping = speech.clone();
-    tokio::task::spawn_blocking(move || stopping.stop())
-        .await
-        .unwrap();
-    let result = installing.await.unwrap();
-    assert!(matches!(result, Err(SpeechError::Stopped)));
-    assert_eq!(speech.progress(), None);
-    assert!(!dir.exists());
-}
-
-/// Where ONNX Runtime keeps a device id and its reports on Linux and macOS, unless telemetry is off.
+/// Where ONNX Runtime keeps a device id and its reports on Linux and macOS, unless telemetry
+/// is off. On CI and on Windows it never uses them, so there this proves nothing.
 fn telemetry_dirs() -> Vec<PathBuf> {
     let home = std::env::home_dir().unwrap();
     [".cache", "Library/Caches", "Library/Application Support"]

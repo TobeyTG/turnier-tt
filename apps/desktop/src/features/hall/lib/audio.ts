@@ -13,6 +13,15 @@ export const pause = (ms: number, signal: AbortSignal) =>
     signal.addEventListener("abort", stop, { once: true });
   });
 
+/** What `work` gives, unless `signal` aborts first; the work itself goes on unheard. */
+export function orStop<T>(work: Promise<T>, signal: AbortSignal) {
+  const stopped = new Promise<never>((_, reject) => {
+    signal.throwIfAborted();
+    signal.addEventListener("abort", () => reject(signal.reason as Error), { once: true });
+  });
+  return Promise.race([work, stopped]);
+}
+
 /** Plays what `schedule` sets up. Ends by the clock, so that a computer without sound output does not hang. */
 async function play(seconds: number, signal: AbortSignal, schedule: (context: AudioContext) => void) {
   const context = new AudioContext();

@@ -1,5 +1,7 @@
+import { toast } from "sonner";
 import { commands } from "@/bindings";
 import type { MatchDetails } from "@/types/db";
+import { errorMessage } from "@/utils/errorMessage";
 import {
   type AnnouncementSettings,
   announcementSettingsKey,
@@ -7,7 +9,7 @@ import {
   parseAnnouncementSettings,
   tempos,
 } from "./announcementSettings";
-import { decodeWav, pause, playGong, playRecording, speakPhrase } from "./audio";
+import { decodeWav, orStop, pause, playGong, playRecording, speakPhrase } from "./audio";
 import { callPhrases } from "./callText";
 import { germanVoices, loadedVoices, pickVoice } from "./voices";
 
@@ -33,23 +35,26 @@ async function downloadedSpeaker(phrases: string[], rate: number): Promise<Speak
 /** The downloaded voice where it is chosen or the system has no German one; the system's voice if that fails. */
 async function speakerFor(phrases: string[], { voice: chosen, tempo }: AnnouncementSettings): Promise<Speaker> {
   const { rate } = tempos[tempo];
-  const voices = await loadedVoices();
-  const voice = pickVoice(voices, chosen);
-  if (voice && chosen !== downloadedVoice && germanVoices(voices).length > 0) {
-    return systemSpeaker(phrases, voice, rate);
+  if (chosen !== downloadedVoice) {
+    const voices = await loadedVoices();
+    const voice = pickVoice(voices, chosen);
+    if (voice && germanVoices(voices).length > 0) return systemSpeaker(phrases, voice, rate);
   }
   try {
     return await downloadedSpeaker(phrases, rate);
   } catch (error) {
+    const voice = pickVoice(await loadedVoices(), chosen);
     if (!voice) throw error;
-    console.error("The system's voice steps in for the downloaded one:", error);
+    if (chosen === downloadedVoice) {
+      toast.warning(`Die Stimme des Betriebssystems springt ein. ${errorMessage(error)}`, { id: "announcement" });
+    }
     return systemSpeaker(phrases, voice, rate);
   }
 }
 
 async function perform(phrases: string[], signal: AbortSignal) {
   const settings = parseAnnouncementSettings(localStorage.getItem(announcementSettingsKey));
-  const speaker = speakerFor(phrases, settings);
+  const speaker = orStop(speakerFor(phrases, settings), signal);
   // The downloaded voice takes a moment, which the gong covers. Without a sound card the gong fails, the call goes on.
   // Waits for the gong in any case: a call that fails must not let the next gong start into it.
   await Promise.allSettled([speaker, settings.gong && playGong(signal)]);
@@ -65,11 +70,11 @@ let queue = Promise.resolve();
 let stopping = new AbortController();
 
 /** Calls wait for each other, so that „Freie Tische füllen“ does not mix gongs and names. Rejects if nothing can speak. */
-function enqueue(phrases: string[]) {
+function enqueue(phrases: string[], isCurrent = async () => true) {
   const { signal } = stopping;
   const call = queue
-    .then(() => {
-      if (!signal.aborted) return perform(phrases, signal);
+    .then(async () => {
+      if (!signal.aborted && (await isCurrent())) await perform(phrases, signal);
     })
     .catch((error: unknown) => {
       if (!signal.aborted) throw error;
@@ -78,8 +83,23 @@ function enqueue(phrases: string[]) {
   return call;
 }
 
-/** Reads the call out, e.g. over the hall's loudspeakers. */
-export const announce = (m: MatchDetails, table: string) => enqueue(callPhrases(m, table));
+/** False once the match was taken back, moved or finished while its call was waiting. */
+async function stillAt(matchId: number, table: string) {
+  try {
+    const { match } = await commands.getMatch(matchId);
+    return match.table_name === table && !match.done;
+  } catch {
+    return true;
+  }
+}
+
+/** Reads the call out, e.g. over the hall's loudspeakers, and says on the screen if that failed. */
+export function announce(m: MatchDetails, table: string) {
+  enqueue(callPhrases(m, table), () => stillAt(m.match.id, table)).catch((error: unknown) =>
+    // One message, however many calls fail.
+    toast.error(`Ansage fehlgeschlagen: ${errorMessage(error)}`, { id: "announcement" }),
+  );
+}
 
 export const announceSample = () => enqueue(["Tisch 4", "Timo Boll", "gegen Dang Qiu", "Herren A"]);
 

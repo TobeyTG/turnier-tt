@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { Volume2 } from "lucide-react";
+import { Square, Volume2 } from "lucide-react";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,7 +10,7 @@ import { useCanAnnounce } from "../hooks/useCanAnnounce";
 import { useDownloadedVoice } from "../hooks/useDownloadedVoice";
 import { useGermanVoices } from "../hooks/useGermanVoices";
 import { DownloadedVoice } from "./DownloadedVoice";
-import { announceSample } from "../lib/announce";
+import { announceSample, stopAnnouncements } from "../lib/announce";
 import { downloadedVoice, tempoLabels } from "../lib/announcementSettings";
 
 const automatic = "automatic";
@@ -78,11 +78,11 @@ export function AnnouncementCard() {
         <Button
           variant="outline"
           className="self-start"
-          disabled={!canAnnounce || sample.isPending}
-          onClick={() => sample.mutate()}
+          disabled={!canAnnounce}
+          onClick={() => (sample.isPending ? stopAnnouncements() : sample.mutate())}
         >
-          <Volume2 />
-          Probe hören
+          {sample.isPending ? <Square /> : <Volume2 />}
+          {sample.isPending ? "Stopp" : "Probe hören"}
         </Button>
         {downloaded.supported && <DownloadedVoice voice={downloaded} />}
       </CardContent>

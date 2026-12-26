@@ -71,7 +71,7 @@ function HallPage() {
   const [announcing, setAnnouncing] = useStored("announce-calls");
   const called = (matchId: number, table: number) => {
     const m = openMatches.find((o) => o.match.id === matchId);
-    if (canAnnounce && announcing && m) void announce(m, String(table));
+    if (canAnnounce && announcing && m) announce(m, String(table));
   };
   const callMatches = async (calls: { matchId: number; table: number }[]) => {
     for (const { matchId, table } of calls) {

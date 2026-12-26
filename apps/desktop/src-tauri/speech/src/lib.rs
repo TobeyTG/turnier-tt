@@ -9,7 +9,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::path::PathBuf;
 use std::process::{Output, Stdio};
-use std::sync::{LazyLock, Mutex};
+use std::sync::{Arc, LazyLock, Mutex};
 use std::time::Duration;
 use tokio::io::AsyncWriteExt;
 use tokio::process::Command;
@@ -31,6 +31,10 @@ pub enum SpeechError {
     Offline,
     #[error("Die Einrichtung wurde abgebrochen.")]
     Stopped,
+    #[error(
+        "Die Stimme hat zu lange gebraucht. Versuche es noch einmal, wenn der Rechner weniger zu tun hat."
+    )]
+    TooSlow,
     #[error("Die heruntergeladene Datei ist nicht die erwartete und wurde verworfen.")]
     Checksum,
     #[error("Die Stimme ließ sich nicht speichern oder starten: {0}")]
@@ -56,16 +60,12 @@ const LONGEST_CALL: Duration = Duration::from_secs(20);
 const LONGEST_FIRST_CALL: Duration = Duration::from_secs(120);
 const LONGEST_SETUP: Duration = Duration::from_secs(30 * 60);
 
-/// ONNX Runtime, which Piper computes with, reports its use to Microsoft unless told not to: on Windows by
-/// this call, elsewhere by ORT_DISABLE_TELEMETRY.
+/// ONNX Runtime, which Piper computes with, reports its use to Microsoft unless told not to. Which switch counts
+/// depends on the system, so both are set: this call and ORT_DISABLE_TELEMETRY.
 const START_PIPER: &str = "import onnxruntime; onnxruntime.disable_telemetry_events(); \
      from piper_tts.__main__ import main; main()";
 
-const MISSING_RUNTIME_HINT: &str = if cfg!(windows) {
-    " – Vielleicht fehlt „Microsoft Visual C++ Redistributable (x64)“. Installiere es von microsoft.com und versuche es noch einmal."
-} else {
-    ""
-};
+const MISSING_RUNTIME: &str = "Es fehlt „Microsoft Visual C++ Redistributable (x64)“. Installiere es von microsoft.com und versuche es noch einmal.";
 
 /// ONNX Runtime needs macOS 14.
 static SYSTEM_IS_RECENT: LazyLock<bool> = LazyLock::new(|| {
@@ -90,6 +90,8 @@ pub struct Speech {
     /// Of the installation that is running.
     progress: Mutex<Option<Progress>>,
     stopped: watch::Sender<bool>,
+    /// Held by the thread that unpacks: it cannot be cancelled, and nothing may be deleted while it writes.
+    unpacking: Arc<tokio::sync::Mutex<()>>,
 }
 
 impl Speech {
@@ -101,6 +103,7 @@ impl Speech {
             lock: RwLock::new(()),
             progress: Mutex::new(None),
             stopped: watch::Sender::new(false),
+            unpacking: Arc::default(),
         }
     }
 
@@ -126,12 +129,9 @@ impl Speech {
             *self.progress.lock().unwrap() = Some(progress);
             report(progress);
         };
-        let mut stopped = self.stopped.subscribe();
-        // Whichever ends first drops the other, and with it a running pip.
-        let result = tokio::select! {
-            result = self.download_and_set_up(python, progress) => result,
-            _ = stopped.wait_for(|stopped| *stopped) => Err(SpeechError::Stopped),
-        };
+        let result = self
+            .until_stopped(self.download_and_set_up(python, progress))
+            .await;
         if result.is_err() {
             let _ = self.clear().await;
         }
@@ -139,10 +139,31 @@ impl Speech {
         result
     }
 
-    /// Ends a running installation before the app exits, which would leave pip working on its own.
+    /// Dropping the work also ends the program it runs.
+    async fn until_stopped<T>(
+        &self,
+        work: impl Future<Output = Result<T, SpeechError>>,
+    ) -> Result<T, SpeechError> {
+        let mut stopped = self.stopped.subscribe();
+        tokio::select! {
+            result = work => result,
+            _ = stopped.wait_for(|stopped| *stopped) => Err(SpeechError::Stopped),
+        }
+    }
+
+    /// Deletes what cannot speak: an installation cut short by a crash, or a voice of an older Turnier-TT.
+    pub async fn tidy(&self) {
+        if let Ok(_changing) = self.lock.try_write()
+            && !self.installed()
+        {
+            let _ = self.clear().await;
+        }
+    }
+
+    /// Ends whatever runs before the app exits, which would leave pip or Piper working on its own.
     pub fn stop(&self) {
         self.stopped.send_replace(true);
-        for _ in 0..20 {
+        for _ in 0..60 {
             if self.lock.try_write().is_ok() {
                 return;
             }
@@ -184,13 +205,18 @@ impl Speech {
         }
 
         progress(Progress::SettingUp);
-        unpack(archive.clone(), self.dir.clone()).await?;
+        self.unpack(archive.clone()).await?;
         tokio::fs::remove_file(archive).await?;
         self.install_packages().await?;
         // A missing system library or a virus scanner only shows when Piper really runs.
         self.synthesize(&["Tisch 1".into()], 1.0, LONGEST_FIRST_CALL)
             .await
-            .map_err(|err| SpeechError::Setup(format!("{err}{MISSING_RUNTIME_HINT}")))?;
+            .map_err(|err| match err {
+                SpeechError::Speak(reason) if reason.contains("DLL load failed") => {
+                    SpeechError::Setup(MISSING_RUNTIME.into())
+                }
+                other => other,
+            })?;
         // Last, so that an interrupted installation does not count as one.
         tokio::fs::write(self.marker(), version()).await?;
         Ok(())
@@ -234,9 +260,38 @@ impl Speech {
         Ok(())
     }
 
+    async fn unpack(&self, archive: PathBuf) -> Result<(), SpeechError> {
+        let unpacking = self.unpacking.clone().lock_owned().await;
+        let (to, stopped) = (self.dir.clone(), self.stopped.subscribe());
+        tokio::task::spawn_blocking(move || {
+            let _unpacking = unpacking;
+            let file = std::io::BufReader::new(std::fs::File::open(archive)?);
+            let mut archive = tar::Archive::new(flate2::read::GzDecoder::new(file));
+            // On Windows this form of the path has no length limit.
+            let to = std::fs::canonicalize(to)?;
+            for entry in archive.entries()? {
+                if *stopped.borrow() {
+                    return Err(SpeechError::Stopped);
+                }
+                entry?.unpack_in(&to)?;
+            }
+            Ok(())
+        })
+        .await
+        .map_err(|err| SpeechError::Setup(err.to_string()))?
+    }
+
     async fn clear(&self) -> std::io::Result<()> {
+        let _idle = self.unpacking.lock().await;
         // First, so that a deletion that stops halfway does not leave a voice that counts as installed.
         ignore_missing(tokio::fs::remove_file(self.marker()).await)?;
+        // Windows keeps the files of a program locked for a moment after it was ended.
+        for _ in 0..10 {
+            if ignore_missing(tokio::fs::remove_dir_all(&self.dir).await).is_ok() {
+                return Ok(());
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
         ignore_missing(tokio::fs::remove_dir_all(&self.dir).await)
     }
 
@@ -246,7 +301,8 @@ impl Speech {
         if !self.installed() {
             return Err(SpeechError::NotInstalled);
         }
-        self.synthesize(lines, rate, LONGEST_CALL).await
+        self.until_stopped(self.synthesize(lines, rate, LONGEST_CALL))
+            .await
     }
 
     async fn synthesize(
@@ -317,17 +373,7 @@ fn ignore_missing(result: std::io::Result<()>) -> std::io::Result<()> {
     }
 }
 
-async fn unpack(archive: PathBuf, to: PathBuf) -> Result<(), SpeechError> {
-    tokio::task::spawn_blocking(move || {
-        let file = std::io::BufReader::new(std::fs::File::open(archive)?);
-        tar::Archive::new(flate2::read::GzDecoder::new(file)).unpack(to)
-    })
-    .await
-    .map_err(|err| SpeechError::Setup(err.to_string()))??;
-    Ok(())
-}
-
-async fn run(mut command: Command, input: &str, limit: Duration) -> std::io::Result<Output> {
+async fn run(mut command: Command, input: &str, limit: Duration) -> Result<Output, SpeechError> {
     let mut child = command
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -341,9 +387,8 @@ async fn run(mut command: Command, input: &str, limit: Duration) -> std::io::Res
         drop(stdin);
         child.wait_with_output().await
     };
-    tokio::time::timeout(limit, work)
-        .await
-        .map_err(|_| std::io::Error::from(std::io::ErrorKind::TimedOut))?
+    let output = tokio::time::timeout(limit, work).await;
+    Ok(output.map_err(|_| SpeechError::TooSlow)??)
 }
 
 fn last_line(output: &[u8]) -> String {
@@ -354,10 +399,82 @@ fn last_line(output: &[u8]) -> String {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    fn speech(name: &str) -> Arc<Speech> {
+        let name = format!("turnier-tt-{name}-{}", std::process::id());
+        let speech = Speech::new(std::env::temp_dir().join(name));
+        std::fs::create_dir_all(&speech.dir).unwrap();
+        Arc::new(speech)
+    }
+
+    #[tokio::test]
+    async fn stopping_while_unpacking_leaves_nothing() {
+        let speech = speech("unpacking");
+        let archive = speech.dir.join("python.tar.gz");
+        let gzip = flate2::write::GzEncoder::new(
+            std::fs::File::create(&archive).unwrap(),
+            flate2::Compression::fast(),
+        );
+        let mut tar = tar::Builder::new(gzip);
+        for i in 0..50_000 {
+            let mut header = tar::Header::new_gnu();
+            header.set_size(3);
+            header.set_mode(0o644);
+            tar.append_data(&mut header, format!("python/{}/{i}", i % 100), &b"abc"[..])
+                .unwrap();
+        }
+        tar.into_inner().unwrap().finish().unwrap();
+
+        let running = speech.clone();
+        let work =
+            tokio::spawn(async move { running.until_stopped(running.unpack(archive)).await });
+        while !speech.dir.join("python/50").exists() {
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
+        speech.stopped.send_replace(true);
+        assert!(matches!(work.await.unwrap(), Err(SpeechError::Stopped)));
+        assert!(speech.dir.join("python").exists());
+        speech.clear().await.unwrap();
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        assert!(!speech.dir.exists());
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn stopping_ends_the_running_program() {
+        let speech = speech("program");
+        let mut program = Command::new("sh");
+        program
+            .args(["-c", "sleep 1; touch survived"])
+            .current_dir(&speech.dir);
+        let work = speech.until_stopped(run(program, "", Duration::from_secs(10)));
+        let stop = async {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+            speech.stopped.send_replace(true);
+        };
+        let (result, ()) = tokio::join!(work, stop);
+        assert!(matches!(result, Err(SpeechError::Stopped)));
+        tokio::time::sleep(Duration::from_millis(1200)).await;
+        assert!(!speech.dir.join("survived").exists());
+        speech.clear().await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn tidying_deletes_only_what_cannot_speak() {
+        let speech = speech("tidy");
+        std::fs::write(speech.marker(), version()).unwrap();
+        speech.tidy().await;
+        assert!(speech.installed());
+        std::fs::write(speech.marker(), "an older version").unwrap();
+        speech.tidy().await;
+        assert!(!speech.dir.exists());
+    }
+
     #[test]
     fn reads_the_major_version_of_macos() {
-        assert_eq!(super::major("14.6.1\n"), 14);
-        assert_eq!(super::major("26\n"), 26);
-        assert_eq!(super::major(""), 0);
+        assert_eq!(major("14.6.1\n"), 14);
+        assert_eq!(major("26\n"), 26);
+        assert_eq!(major(""), 0);
     }
 }

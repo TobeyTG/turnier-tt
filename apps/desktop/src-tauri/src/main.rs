@@ -57,6 +57,9 @@ async fn main() {
     app.manage(speech::Speech::new(voice_dir(app.handle())));
     network::init(app.handle());
 
+    let handle = app.handle().clone();
+    tokio::spawn(async move { handle.state::<speech::Speech>().tidy().await });
+
     app.run(|app, event| {
         if let tauri::RunEvent::Exit = event {
             app.state::<speech::Speech>().stop();

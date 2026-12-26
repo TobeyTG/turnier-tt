@@ -11,6 +11,7 @@ const person = (first_name: string, last_name: string, pronunciation: string | n
 });
 
 const doubles = {
+  match: { id: 1 },
   player1: person("Timo", "Boll"),
   partner1: person("Patrick", "Franziska"),
   player2: person("Dang", "Qiu", "Dang Tschiu"),
@@ -64,7 +65,10 @@ describe("parseAnnouncementSettings", () => {
 });
 
 const speak = vi.hoisted(() => vi.fn<(lines: string[], rate: number) => Promise<number[]>>());
-vi.mock("@/bindings", () => ({ commands: { speak } }));
+const getMatch = vi.hoisted(() => vi.fn<() => Promise<{ match: { table_name: string | null; done: boolean } }>>());
+const toast = vi.hoisted(() => ({ error: vi.fn(), warning: vi.fn() }));
+vi.mock("@/bindings", () => ({ commands: { speak, getMatch } }));
+vi.mock("sonner", () => ({ toast }));
 
 describe("announce", () => {
   const spoken: string[] = [];
@@ -82,6 +86,9 @@ describe("announce", () => {
     cancel.mockReset();
     settings = { twice: true };
     speak.mockReset();
+    getMatch.mockReset().mockRejectedValue(new Error("not asked about"));
+    toast.error.mockReset();
+    toast.warning.mockReset();
     class Utterance extends EventTarget {
       constructor(readonly text: string) {
         super();
@@ -108,8 +115,8 @@ describe("announce", () => {
 
   it("finishes a call, said twice, before the next one starts", async () => {
     const { announce } = await import("@/features/hall/lib/announce");
-    void announce(doubles, "4");
-    void announce(doubles, "5");
+    announce(doubles, "4");
+    announce(doubles, "5");
     await vi.runAllTimersAsync();
     expect(spoken.filter((text) => text.startsWith("Tisch"))).toEqual(["Tisch 4", "Tisch 4", "Tisch 5", "Tisch 5"]);
     expect(spoken).toHaveLength(16);
@@ -118,26 +125,26 @@ describe("announce", () => {
   it("goes on when the speech engine never reports the end", async () => {
     ends = false;
     const { announce } = await import("@/features/hall/lib/announce");
-    let seconds = 0;
     const started = Date.now();
-    void announce(doubles, "4").then(() => (seconds = (Date.now() - started) / 1000));
+    announce(doubles, "4");
     await vi.runAllTimersAsync();
+    const seconds = (Date.now() - started) / 1000;
     expect(spoken).toHaveLength(8);
     expect(cancel).toHaveBeenCalledTimes(8);
-    expect(seconds).toBeGreaterThan(0);
     expect(seconds).toBeLessThan(50);
   });
 
   it("falls silent and drops the waiting calls when stopped, and takes new ones", async () => {
     const { announce, stopAnnouncements } = await import("@/features/hall/lib/announce");
-    const calls = Promise.all([announce(doubles, "4"), announce(doubles, "5")]);
+    announce(doubles, "4");
+    announce(doubles, "5");
     await vi.advanceTimersByTimeAsync(100);
     stopAnnouncements();
     await vi.runAllTimersAsync();
-    await calls;
     expect(spoken).toEqual(["Tisch 4"]);
+    expect(toast.error).not.toHaveBeenCalled();
     expect(cancel).toHaveBeenCalled();
-    void announce(doubles, "6");
+    announce(doubles, "6");
     await vi.runAllTimersAsync();
     expect(spoken).toContain("Tisch 6");
   });
@@ -146,7 +153,7 @@ describe("announce", () => {
     speak.mockRejectedValue({ kind: "Invalid", message: "Die Stimme ist nicht installiert." });
     const { announce } = await import("@/features/hall/lib/announce");
     voices = [];
-    void announce(doubles, "4");
+    announce(doubles, "4");
     await vi.advanceTimersByTimeAsync(300);
     expect(spoken).toEqual([]);
     voices = [voice("anna", "de-DE")];
@@ -154,30 +161,71 @@ describe("announce", () => {
     expect(spoken).toHaveLength(8);
 
     voices = [voice("online", "de-DE", { localService: false })];
-    const call = Promise.allSettled([announce(doubles, "5")]);
+    announce(doubles, "5");
     await vi.runAllTimersAsync();
-    expect((await call)[0].status).toBe("rejected");
+    expect(toast.error).toHaveBeenCalledOnce();
     expect(spoken).toHaveLength(8);
   });
 
   it("falls back to the system's voice when the downloaded one fails", async () => {
     settings = { voice: "piper", tempo: "fast" };
     speak.mockRejectedValue({ kind: "Invalid", message: "Die Stimme ist nicht installiert." });
-    vi.spyOn(console, "error").mockImplementation(() => {});
     const { announce } = await import("@/features/hall/lib/announce");
-    void announce(doubles, "4");
+    announce(doubles, "4");
     await vi.runAllTimersAsync();
     expect(speak).toHaveBeenCalledWith(callPhrases(doubles, "4"), 1.2);
     expect(spoken).toEqual(callPhrases(doubles, "4"));
+    expect(toast.warning).toHaveBeenCalledOnce();
+  });
+
+  it("plays what the downloaded voice says, and is free for the next call as soon as it is stopped", async () => {
+    settings = { voice: "piper", gong: false };
+    const played = vi.fn();
+    const node = { connect: (to: unknown) => to, start: played };
+    vi.stubGlobal("OfflineAudioContext", function () {
+      return { decodeAudioData: () => Promise.resolve({ duration: 3 }) };
+    });
+    vi.stubGlobal("AudioContext", function () {
+      return { resume: () => Promise.resolve(), close: () => Promise.resolve() };
+    });
+    vi.stubGlobal("AudioBufferSourceNode", function () {
+      return node;
+    });
+    const { announce, stopAnnouncements } = await import("@/features/hall/lib/announce");
+    speak.mockReturnValueOnce(new Promise(() => {})).mockResolvedValue([]);
+    announce(doubles, "4");
+    await vi.runAllTimersAsync();
+    stopAnnouncements();
+    announce(doubles, "5");
+    await vi.runAllTimersAsync();
+    expect(speak).toHaveBeenCalledTimes(2);
+    expect(played).toHaveBeenCalledOnce();
+    expect(spoken).toEqual([]);
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it("skips a waiting call whose match is no longer at that table", async () => {
+    getMatch
+      .mockResolvedValueOnce({ match: { table_name: "4", done: false } })
+      .mockResolvedValueOnce({ match: { table_name: null, done: false } })
+      .mockResolvedValueOnce({ match: { table_name: "6", done: true } });
+    const { announce } = await import("@/features/hall/lib/announce");
+    announce(doubles, "4");
+    announce(doubles, "5");
+    announce(doubles, "6");
+    await vi.runAllTimersAsync();
+    expect(spoken.filter((text) => text.startsWith("Tisch"))).toEqual(["Tisch 4", "Tisch 4"]);
   });
 
   it("says so when nothing on this computer can speak, and still takes the next call", async () => {
     vi.stubGlobal("window", {});
     speak.mockRejectedValue({ kind: "Invalid", message: "Die Stimme ist nicht installiert." });
     const { announce } = await import("@/features/hall/lib/announce");
-    const calls = Promise.allSettled([announce(doubles, "4"), announce(doubles, "5")]);
+    announce(doubles, "4");
+    announce(doubles, "5");
     await vi.runAllTimersAsync();
-    expect((await calls).map((call) => call.status)).toEqual(["rejected", "rejected"]);
+    expect(toast.error).toHaveBeenCalledTimes(2);
+    expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("Ansage fehlgeschlagen"), { id: "announcement" });
     expect(speak).toHaveBeenCalledTimes(2);
   });
 });

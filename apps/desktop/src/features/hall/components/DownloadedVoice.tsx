@@ -11,7 +11,7 @@ export function DownloadedVoice({ voice }: { voice: ReturnType<typeof useDownloa
     <div className="flex flex-col items-start gap-3 border-t pt-4 text-sm">
       <p className="text-muted-foreground">
         Natürlicher klingt die Stimme „Thorsten“. Sie spricht ohne Internet, die Namen bleiben auf diesem Rechner.
-        Download rund 170 MB, danach etwa 400 MB auf der Festplatte. Sie kommt nicht mit Turnier-TT, sondern von{" "}
+        Download 150 bis 175 MB, danach bis zu 400 MB auf der Festplatte. Sie kommt nicht mit Turnier-TT, sondern von{" "}
         <ExternalLink href="https://github.com/OHF-Voice/piper1-gpl">Piper</ExternalLink> (eigenes Programm, Lizenz
         GPL-3.0, dort auch der Quellcode); die{" "}
         <ExternalLink href="https://huggingface.co/rhasspy/piper-voices/blob/6992629d6fdfcf57cbf19cae34e747a532a390f6/de/de_DE/thorsten/medium/MODEL_CARD">
@@ -22,7 +22,9 @@ export function DownloadedVoice({ voice }: { voice: ReturnType<typeof useDownloa
       {progress ? (
         <Progress className="w-full" value={progress.step === "Downloading" ? progress.percent : null}>
           <ProgressLabel>
-            {progress.step === "Downloading" ? "Wird heruntergeladen…" : "Wird eingerichtet, das dauert einen Moment…"}
+            {progress.step === "Downloading"
+              ? "Wird heruntergeladen…"
+              : "Weitere Teile werden geladen und eingerichtet, bitte online bleiben…"}
           </ProgressLabel>
           {progress.step === "Downloading" && <ProgressValue />}
         </Progress>
@@ -30,7 +32,7 @@ export function DownloadedVoice({ voice }: { voice: ReturnType<typeof useDownloa
         <ConfirmButton
           variant="outline"
           title="Bessere Stimme entfernen?"
-          description="Ansagen spricht dann wieder die Stimme des Betriebssystems, falls es eine hat. Für „Thorsten“ musst du die rund 170 MB neu herunterladen."
+          description="Ansagen spricht dann wieder die Stimme des Betriebssystems, falls es eine hat. Für „Thorsten“ musst du die Dateien neu herunterladen."
           confirmLabel="Entfernen"
           disabled={remove.isPending}
           onConfirm={() => remove.mutate()}
