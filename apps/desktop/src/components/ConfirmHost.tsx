@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { useLastDefined } from "@/hooks/useLastDefined";
 import { confirmStore } from "@/utils/confirm";
 import {
   AlertDialog,
@@ -12,6 +13,7 @@ import {
 
 export function ConfirmHost() {
   const request = useSyncExternalStore(confirmStore.subscribe, confirmStore.get);
+  const shown = useLastDefined(request);
   const answer = (ok: boolean) => {
     request?.resolve(ok);
     confirmStore.set(undefined);
@@ -20,13 +22,13 @@ export function ConfirmHost() {
     <AlertDialog open={!!request} onOpenChange={(open) => !open && answer(false)}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{request?.title}</AlertDialogTitle>
-          <AlertDialogDescription>{request?.description}</AlertDialogDescription>
+          <AlertDialogTitle>{shown?.title}</AlertDialogTitle>
+          <AlertDialogDescription>{shown?.description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={() => answer(false)}>Abbrechen</AlertDialogCancel>
           <AlertDialogCancel variant="destructive" onClick={() => answer(true)}>
-            {request?.confirmLabel}
+            {shown?.confirmLabel}
           </AlertDialogCancel>
         </AlertDialogFooter>
       </AlertDialogContent>
