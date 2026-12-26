@@ -1,4 +1,10 @@
 export const divisionTypes = { single: "Einzel", double: "Doppel", mixed: "Mixed", team: "Mannschaft" } as const;
+export const entrantOf = (divisionType: string | null | undefined) =>
+  divisionType === "team"
+    ? "Die Mannschaft"
+    : divisionType === "double" || divisionType === "mixed"
+      ? "Das Paar"
+      : "Der Spieler";
 /** The team systems of the Wettspielordnung (WO E 6), as in `domain::team`. */
 export const teamSystems = {
   bundessystem: "Bundessystem, Vierer (2 Doppel, 8 Einzel)",

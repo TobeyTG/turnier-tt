@@ -69,7 +69,9 @@ describe("asking before data is destroyed", () => {
     await $("table").$("span=Listenklick").click({ button: "right" });
     await $('[role="menuitem"]=Spiele in der Halle zeigen').click();
     await expect($("h1")).toHaveText("Turnierhalle");
-    await expect($('[aria-label="Spielklasse"]')).toHaveText(expect.stringContaining("Listenklick"));
+    await expect($('[aria-label="Spielklasse"]')).toHaveElementProperty("textContent", "Listenklick", {
+      containing: true,
+    });
     await expect(browser).toHaveUrl(expect.stringContaining(`division=${divisionId}`));
   });
 });

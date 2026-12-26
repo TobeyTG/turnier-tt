@@ -14,12 +14,12 @@ describe("right click", () => {
   it("takes a player out of a class but keeps them in the tournament", async () => {
     const divisionId = await groupOfThree("Abmelden");
     await goTo(`/divisions/${divisionId}/players`);
-    const row = $("//tr[td[contains(., 'Nr1')]]");
-    await row.click({ button: "right" });
+    const player = $("td=Nr1, Spieler");
+    await player.click({ button: "right" });
     await pick("Aus der Klasse abmelden");
     await expect(dialog()).toHaveText(expect.stringContaining("2 Spiele werden gelöscht"));
     await dialog().$("button=Abmelden").click();
-    await expect(row).not.toBeExisting();
+    await expect(player).not.toBeExisting();
     expect(await openMatches(divisionId)).toHaveLength(1);
     await goTo("/players");
     await expect($("td*=Nr1")).toBeExisting();
@@ -32,11 +32,11 @@ describe("right click", () => {
       divisionIds: [],
     });
     await goTo("/players");
-    const row = $("//tr[td[contains(., 'Löschmich')]]");
-    await row.click({ button: "right" });
+    const player = $("td=Löschmich");
+    await player.click({ button: "right" });
     await pick("Spieler löschen");
     await dialog().$("button=Löschen").click();
-    await expect(row).not.toBeExisting();
+    await expect(player).not.toBeExisting();
   });
 
   it("calls a match from the queue to the next free table", async () => {
