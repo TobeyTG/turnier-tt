@@ -87,6 +87,13 @@ export const koMatchesQuery = (divisionId: number) =>
     queryFn: () => commands.getKoMatchesByDivisionId(divisionId),
   });
 
+/** Whether the bracket is being set by hand, and which of its first matches can still change. */
+export const koEditingQuery = (divisionId: number) =>
+  queryOptions({
+    queryKey: ["divisions", divisionId, "ko-editing"],
+    queryFn: () => commands.getKoEditing(divisionId),
+  });
+
 export const divisionMatchesQuery = (divisionId: number) =>
   queryOptions({
     queryKey: ["divisions", divisionId, "all-matches"],

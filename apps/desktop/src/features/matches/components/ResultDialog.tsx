@@ -47,14 +47,17 @@ export function ResultDialog({ matchId, onClose }: ResultDialogProps) {
         {match &&
           match.match.id === shownId &&
           (match.division?.team_system ? (
-            <TeamMatchForm key={match.match.id} match={match} onDone={onClose} />
+            <TeamMatchForm key={pairingOf(match)} match={match} onDone={onClose} />
           ) : (
-            <ResultForm key={match.match.id} match={match} onSaved={onClose} />
+            <ResultForm key={pairingOf(match)} match={match} onSaved={onClose} />
           ))}
       </DialogContent>
     </Dialog>
   );
 }
+
+/** A swap in the KO bracket changes who plays: sets typed for the old pairing are not for the new one. */
+const pairingOf = ({ match }: MatchDetails) => `${match.id}-${match.player1}-${match.player2}`;
 
 /** The page that opens the dialog has the match in some list already; start from it instead of an empty dialog. */
 function cachedMatch(queryClient: QueryClient, id: number): MatchDetails | undefined {

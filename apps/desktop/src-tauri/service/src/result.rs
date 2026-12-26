@@ -1,3 +1,4 @@
+use crate::ko_edit::is_being_set;
 use ::entity::{division, r#match, player_division, set};
 use domain::score::{self, ScoreError, SetScore, Side};
 use sea_orm::*;
@@ -17,6 +18,8 @@ pub enum ResultError {
     NextMatchPlayed,
     #[error("Ein Mannschaftskampf wird Spiel für Spiel im Spielbericht eingetragen")]
     TeamMatch,
+    #[error("Der KO-Baum ist noch nicht fertig gesetzt")]
+    BracketNotSet,
 }
 
 #[derive(Debug, Serialize, specta::Type)]
@@ -192,6 +195,9 @@ pub(crate) async fn walkover_if_withdrawn(
     let (false, Some(player1), Some(player2)) = (m.done, m.player1, m.player2) else {
         return Ok(());
     };
+    if is_being_set(txn, &m).await? {
+        return Ok(());
+    }
     let withdrawn: Vec<i32> = player_division::Entity::find()
         .filter(player_division::Column::DivisionId.eq(m.division_id))
         .filter(player_division::Column::Withdrawn.eq(true))
@@ -231,6 +237,9 @@ pub(crate) async fn finish(
     let (Some(player1), Some(player2)) = (m.player1, m.player2) else {
         return Err(ResultError::MissingPlayers);
     };
+    if is_being_set(txn, &m).await? {
+        return Err(ResultError::BracketNotSet);
+    }
     let winner_id = winner.map(|side| match side {
         Side::Player1 => player1,
         Side::Player2 => player2,
@@ -462,6 +471,28 @@ async fn reset_rematch(
     empty.sheet_printed = Set(false);
     empty.update(txn).await?;
     Ok(())
+}
+
+/// Once all players are in the first round: byes move on, and a qualifier who withdrew keeps
+/// their place in the draw while the opponent goes on kampflos.
+pub(crate) async fn settle_draw(
+    txn: &DatabaseTransaction,
+    division_id: i32,
+) -> Result<(), ResultError> {
+    settle_byes(txn, division_id).await?;
+    let open = r#match::Entity::find()
+        .filter(r#match::Column::DivisionId.eq(division_id))
+        .filter(r#match::Column::MatchType.eq("ko"))
+        .filter(r#match::Column::Done.eq(false))
+        .order_by_asc(r#match::Column::Id)
+        .all(txn)
+        .await?;
+    for m in open {
+        // Reload: an earlier walkover may have moved someone into this match.
+        let m = find_match(txn, m.id).await?;
+        walkover_if_withdrawn(txn, m).await?;
+    }
+    settle_byes(txn, division_id).await
 }
 
 /// Settles KO matches that can no longer get two players: once every match feeding one is done

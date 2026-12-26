@@ -79,6 +79,8 @@ export const commands = {
 	getKoEntrants: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<KoEntrant_Serialize[]>("get_ko_entrants", { divisionId }, options),
 	drawKo: (divisionId: number, mode: KoDrawMode, options?: InvokeOptions) => __TAURI_INVOKE<null>("draw_ko", { divisionId, mode }, options),
 	deleteKo: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_ko", { divisionId }, options),
+	getKoEditing: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<KoEditing>("get_ko_editing", { divisionId }, options),
+	placeKoPlayer: (divisionId: number, playerId: number, target: KoSlot | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("place_ko_player", { divisionId, playerId, target }, options),
 	getHallTables: (options?: InvokeOptions) => __TAURI_INVOKE<HallTable_Serialize[]>("get_hall_tables", undefined, options),
 	/** A locked table gets no matches until it is unlocked again. */
 	setTableLocked: (number: number, locked: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_table_locked", { number, locked }, options),
@@ -411,7 +413,21 @@ export type HostStopped = {
 
 export type KoDrawMode = 
 /**  Group winners on the seed positions, the others away from their group. */
-"seeded" | "random";
+"seeded" | "random" | 
+/**  Nobody placed yet: the players are put in by hand. */
+"empty";
+
+export type KoEditing = {
+	/**  Players are still being put into an empty bracket; its matches wait until all are in. */
+	setting: boolean,
+	/**
+	 *  First-round matches that can no longer change: they, or what followed from them, were
+	 *  played or are running.
+	 */
+	locked: number[],
+	/**  Whether any first-round match can still change. */
+	editable: boolean,
+};
 
 export type KoEntrant = KoEntrant_Serialize | KoEntrant_Deserialize;
 
@@ -427,6 +443,12 @@ export type KoEntrant_Serialize = {
 	partner: Player_Serialize | null,
 	group: string | null,
 	place: number,
+};
+
+/**  A place in the first round. */
+export type KoSlot = {
+	match_id: number,
+	side: Side,
 };
 
 export type Lineup = {
