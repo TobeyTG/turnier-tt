@@ -2,6 +2,7 @@ import { useDroppable } from "@dnd-kit/core";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { commands } from "@/bindings";
 import { ContextActions, MoreActions } from "@/components/ActionMenu";
+import { entrantOf } from "@/features/divisions/lib/labels";
 import { impactOf, impactText, involving } from "@/features/matches/lib/impact";
 import { divisionMatchesQuery, divisionQuery, standingsQuery } from "@/queries";
 import { confirm } from "@/utils/confirm";
@@ -21,10 +22,8 @@ interface GroupStandingsProps {
 export function GroupStandings({ group, qualifying = 0, editable = false, size = "m" }: GroupStandingsProps) {
   const { data: standings } = useSuspenseQuery(standingsQuery(group.id));
   // Team tables: points 2:0 per win, 1:1 per draw; a "set" of a team match is one game.
-  const { data: team } = useSuspenseQuery({
-    ...divisionQuery(group.division_id),
-    select: (division) => !!division?.team_system,
-  });
+  const { data: division } = useSuspenseQuery(divisionQuery(group.division_id));
+  const team = !!division.team_system;
   const { setNodeRef, isOver } = useDroppable({ id: `group-${group.id}`, disabled: !editable });
   const queryClient = useQueryClient();
   const remove = useMutation({
@@ -35,7 +34,7 @@ export function GroupStandings({ group, qualifying = 0, editable = false, size =
       );
       const ok = await confirm({
         title: `${name} aus ${groupLabel(group.name)} entfernen?`,
-        description: impact || "Der Spieler hat in dieser Gruppe noch keine Spiele.",
+        description: impact || `${entrantOf(division.division_type)} hat in dieser Gruppe noch keine Spiele.`,
         confirmLabel: "Entfernen",
       });
       if (ok) await commands.removePlayerFromGroup(group.id, playerId);

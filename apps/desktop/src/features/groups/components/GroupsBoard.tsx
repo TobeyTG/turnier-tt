@@ -8,12 +8,13 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { GripVertical } from "lucide-react";
 import { commands } from "@/bindings";
 import { Skeleton } from "@/components/ui/skeleton";
+import { entrantOf } from "@/features/divisions/lib/labels";
 import { impactOf, impactText, involving, losesData } from "@/features/matches/lib/impact";
-import { divisionMatchesQuery } from "@/queries";
+import { divisionMatchesQuery, divisionQuery } from "@/queries";
 import { confirm } from "@/utils/confirm";
 import type { Group } from "@/types/db";
 import { draggedPlayerId, droppedGroupId } from "../lib/dndIds";
@@ -35,6 +36,7 @@ export function GroupsBoard({
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
   const [dragged, setDragged] = useState<string>();
   const queryClient = useQueryClient();
+  const { data: division } = useSuspenseQuery(divisionQuery(divisionId));
   const move = useMutation({
     mutationFn: async ({ groupId, playerId, label }: { groupId: number; playerId: number; label?: string }) => {
       // Leaving a group deletes the player's matches there; ask when results or running games go with them.
@@ -46,7 +48,7 @@ export function GroupsBoard({
         losesData(impact) &&
         !(await confirm({
           title: `${label ?? "Spieler"} in eine andere Gruppe verschieben?`,
-          description: `Der Spieler verlässt seine bisherige Gruppe. ${impactText(impact)}`,
+          description: `${entrantOf(division.division_type)} verlässt die bisherige Gruppe. ${impactText(impact)}`,
           confirmLabel: "Verschieben",
         }))
       )

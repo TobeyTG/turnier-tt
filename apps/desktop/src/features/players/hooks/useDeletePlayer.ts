@@ -19,7 +19,7 @@ export function useDeletePlayer() {
       const ok = await confirm({
         title: `${name} löschen?`,
         description: player.team
-          ? `Die Mannschaft verschwindet aus der Spielklasse, mit allen ihren Mannschaftskämpfen. Die Spieler bleiben im Turnier. ${impact}`
+          ? `Die Mannschaft verschwindet aus der Spielklasse, ihre Spieler bleiben im Turnier. ${impact}`
           : `Der Spieler wird aus allen Spielklassen und Gruppen entfernt. ${impact}`,
         confirmLabel: "Löschen",
       });

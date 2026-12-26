@@ -47,7 +47,7 @@ function DivisionSettings() {
               title: `Auf „${labelOf(systems, values.system)}“ umstellen?`,
               description: keepsGroups
                 ? `Die Gruppen bleiben, der KO-Baum wird gelöscht. ${impactText(impactOf(ko))}`
-                : `Die Spielsysteme passen nicht zusammen: alle Spiele und Gruppen dieser Klasse werden zurückgenommen. ${impact}`,
+                : `Die Spielsysteme passen nicht zusammen${groups.length > 0 ? ", deshalb verschwinden auch die Gruppen dieser Klasse" : ""}. ${impact}`,
               confirmLabel: "Umstellen",
             }))
           )
