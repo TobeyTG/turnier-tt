@@ -606,6 +606,8 @@ async fn dispatch(app: &AppHandle, name: &str, args: Value) -> AppResult<Value> 
         print::get_printers();
         print::print_match_sheet(id: i32, printer: String);
         print::print_test_sheet(printer: String);
+        print::get_score_sheets(match_ids: Vec<i32>);
+        print::get_sheet_templates();
     }
 }
 

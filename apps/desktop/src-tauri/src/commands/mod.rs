@@ -105,6 +105,8 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             print::get_printers,
             print::print_match_sheet,
             print::print_test_sheet,
+            print::get_score_sheets,
+            print::get_sheet_templates,
             crate::network::get_network,
             crate::network::set_hosting,
             crate::network::connect_host,

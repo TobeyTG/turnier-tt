@@ -55,7 +55,7 @@ pub fn print(sheet: &Sheet, printer: &str) -> Result<(), PrintError> {
         COUNTER.fetch_add(1, Ordering::Relaxed)
     ));
     let job_error = |err: std::io::Error| PrintError::Job(err.to_string());
-    std::fs::write(&path, pdf::render(sheet)).map_err(job_error)?;
+    std::fs::write(&path, pdf::render(sheet)?).map_err(job_error)?;
 
     let mut lp = Command::new("lp");
     if !printer.is_empty() {

@@ -124,6 +124,17 @@ export const resultPreviewQuery = (matchId: number, input: string) =>
     queryFn: () => commands.previewResult(matchId, input),
   });
 
+export const scoreSheetsQuery = (matchIds: number[]) =>
+  queryOptions({
+    queryKey: ["score-sheets", matchIds],
+    queryFn: () => commands.getScoreSheets(matchIds),
+  });
+
+export const sheetTemplatesQuery = queryOptions({
+  queryKey: ["sheet-templates"],
+  queryFn: () => commands.getSheetTemplates(),
+});
+
 export const printersQuery = queryOptions({
   queryKey: ["printers"],
   queryFn: () => commands.getPrinters(),

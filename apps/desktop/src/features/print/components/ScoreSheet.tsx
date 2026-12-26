@@ -1,7 +1,11 @@
+import { type ReactNode, Suspense } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { stageLabel } from "@/features/matches/lib/status";
+import { scoreSheetsQuery, sheetTemplatesQuery } from "@/queries";
 import type { MatchDetails } from "@/types/db";
 import { playerName } from "@/utils/format";
 import { cn } from "@/utils/cn";
+import { SheetDrawing } from "./SheetDrawing";
 import { type SheetFormat, sheetFormats } from "../lib/sheetFormat";
 
 const SETS = 5;
@@ -14,7 +18,7 @@ const line = (value?: string) => (
 const name = (match: MatchDetails | undefined, side: "1" | "2") =>
   match ? playerName(match[`player${side}`], match[`partner${side}`]) : "";
 
-function WideSheet({ match }: { match: MatchDetails | undefined }) {
+export function WideSheet({ match }: { match: MatchDetails | undefined }) {
   return (
     <>
       <header className="flex gap-4">
@@ -54,50 +58,41 @@ function WideSheet({ match }: { match: MatchDetails | undefined }) {
   );
 }
 
-function CompactSheet({ match }: { match: MatchDetails | undefined }) {
+/** The sheets of these matches in the format; `undefined` is an empty sheet. */
+export function MatchSheets({ matches, format }: { matches: (MatchDetails | undefined)[]; format: SheetFormat }) {
+  if (sheetFormats[format].compact) {
+    return (
+      <Suspense>
+        <CompactSheets matches={matches} format={format} />
+      </Suspense>
+    );
+  }
   return (
-    <>
-      <header className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5">
-        <span className="flex gap-1.5">Klasse {line(match?.division?.name)}</span>
-        <span className="flex w-20 gap-1.5">Spiel {line(match ? String(match.match.id) : undefined)}</span>
-        <span className="flex gap-1.5">Runde {line(match ? stageLabel(match) : undefined)}</span>
-        <span className="flex w-20 gap-1.5">Tisch {line()}</span>
-      </header>
-      <table className="w-full table-fixed border-collapse text-center">
-        <thead>
-          <tr>
-            <th className="w-12 border p-1 font-medium" />
-            {sides.map((side) => (
-              <td key={side} className="h-12 border p-1 text-sm leading-tight font-medium break-words">
-                {name(match, side)}
-              </td>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {Array.from({ length: SETS }, (_, index) => (
-            <tr key={index}>
-              <th className="h-9 border font-medium">{index + 1}.</th>
-              <td className="border" />
-              <td className="border" />
-            </tr>
-          ))}
-          <tr>
-            <th className="h-9 border font-medium">Sätze</th>
-            <td className="border" />
-            <td className="border" />
-          </tr>
-        </tbody>
-      </table>
-      <footer className="mt-auto flex flex-col gap-2.5">
-        <span className="flex gap-1.5">Sieger {line()}</span>
-        <span className="flex gap-1.5">Unterschrift {line()}</span>
-      </footer>
-    </>
+    <SheetPages
+      format={format}
+      sheets={matches.map((match, index) => (
+        <WideSheet key={index} match={match} />
+      ))}
+    />
   );
 }
 
-export function SheetPages({ sheets, format }: { sheets: (MatchDetails | undefined)[]; format: SheetFormat }) {
+function CompactSheets({ matches, format }: { matches: (MatchDetails | undefined)[]; format: SheetFormat }) {
+  const ids = matches.flatMap((match) => (match ? [match.match.id] : []));
+  const { data: templates } = useSuspenseQuery(sheetTemplatesQuery);
+  const { data: filled } = useSuspenseQuery(scoreSheetsQuery(ids));
+  const sheetOf = new Map(ids.map((id, index) => [id, filled[index]]));
+  return (
+    <SheetPages
+      format={format}
+      sheets={matches.map((match, index) => (
+        <SheetDrawing key={index} sheet={(match && sheetOf.get(match.match.id)) ?? templates.blank} />
+      ))}
+    />
+  );
+}
+
+export function SheetPages({ sheets, format }: { sheets: ReactNode[]; format: SheetFormat }) {
   const f = sheetFormats[format];
   const pages = Array.from({ length: Math.ceil(sheets.length / f.perPage) }, (_, page) =>
     sheets.slice(page * f.perPage, (page + 1) * f.perPage),
@@ -116,18 +111,18 @@ export function SheetPages({ sheets, format }: { sheets: (MatchDetails | undefin
             gridTemplateRows: `repeat(${f.perPage / f.columns}, minmax(0, 1fr))`,
           }}
         >
-          {page.map((match, index) => (
+          {page.map((sheet, index) => (
             <article
-              key={match?.match.id ?? index}
+              key={index}
               aria-label="Schiedsrichterzettel"
               className={cn(
-                "flex min-h-0 flex-col border-dashed border-foreground/30 text-foreground",
-                f.compact ? "gap-3 p-4 text-xs" : "gap-4 p-6 text-sm",
+                "flex min-h-0 flex-col overflow-hidden border-dashed border-foreground/30 text-foreground",
+                !f.compact && "gap-4 p-6 text-sm",
                 f.perPage > 1 && "border-b",
                 f.columns > 1 && index % f.columns === 0 && "border-r",
               )}
             >
-              {f.compact ? <CompactSheet match={match} /> : <WideSheet match={match} />}
+              {sheet}
             </article>
           ))}
         </div>

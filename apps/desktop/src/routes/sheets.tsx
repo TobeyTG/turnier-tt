@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { OptionSelect } from "@/components/OptionSelect";
-import { SheetPages } from "@/features/print/components/ScoreSheet";
-import { sheetFormatLabels } from "@/features/print/lib/sheetFormat";
+import { MatchSheets } from "@/features/print/components/ScoreSheet";
 import { useSheetFormat } from "@/features/print/hooks/useSheetFormat";
+import { sheetFormatLabels } from "@/features/print/lib/sheetFormat";
 import { divisionMatchesQuery, matchQuery } from "@/queries";
 import type { MatchDetails } from "@/types/db";
 
@@ -125,7 +125,7 @@ function SheetPage({ sheets, options }: { sheets: (MatchDetails | undefined)[]; 
         </div>
       </div>
       <div className="flex flex-col items-center gap-8 print:block">
-        <SheetPages sheets={sheets} format={format} />
+        <MatchSheets matches={sheets} format={format} />
       </div>
     </div>
   );

@@ -6,10 +6,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Certificate } from "@/features/print/components/Certificate";
-import { SheetPages } from "@/features/print/components/ScoreSheet";
-import { type SheetFormat, sheetFormats } from "@/features/print/lib/sheetFormat";
+import { SheetPages, WideSheet } from "@/features/print/components/ScoreSheet";
+import { SheetDrawing } from "@/features/print/components/SheetDrawing";
 import { useSheetFormat } from "@/features/print/hooks/useSheetFormat";
-import { divisionsQuery } from "@/queries";
+import { type SheetFormat, sheetFormats } from "@/features/print/lib/sheetFormat";
+import { divisionsQuery, sheetTemplatesQuery } from "@/queries";
 import type { MatchDetails } from "@/types/db";
 
 export const Route = createFileRoute("/print-preview")({
@@ -19,26 +20,20 @@ export const Route = createFileRoute("/print-preview")({
 const player = (id: number, first_name: string, last_name: string, club: string) =>
   ({ id, first_name, last_name, club, ttr: 1500 }) as MatchDetails["player1"];
 
-const sample = [
-  [player(1, "Lena", "Hoffmann", "TTC Lich"), player(2, "Mia", "Schulz", "TSV Pohlheim")],
-  [player(3, "Jonas", "Weber", "SV Gießen"), player(4, "Paul", "Becker", "TTC Lich")],
-  [player(5, "Emma", "Wagner", "TV Grünberg"), player(6, "Noah", "Fischer", "TSV Pohlheim")],
-].map(
-  ([player1, player2], index) =>
-    ({
-      match: { id: 101 + index, round: 1, match_type: "group", place: null, third_place: false },
-      player1,
-      player2,
-      partner1: null,
-      partner2: null,
-      group: { id: 1, name: "A" },
-      division: { id: 1, name: "Jungen U15" },
-      sets: [],
-    }) as unknown as MatchDetails,
-);
+const sample = {
+  match: { id: 101, round: 1, match_type: "group", place: null, third_place: false },
+  player1: player(1, "Lena", "Hoffmann", "TTC Lich"),
+  player2: player(2, "Mia", "Schulz", "TSV Pohlheim"),
+  partner1: null,
+  partner2: null,
+  group: { id: 1, name: "A" },
+  division: { id: 1, name: "Jungen U15" },
+  sets: [],
+} as unknown as MatchDetails;
 
 function PrintPreview() {
   const [format, setFormat] = useSheetFormat();
+  const { data: templates } = useSuspenseQuery(sheetTemplatesQuery);
   const { data: divisions } = useSuspenseQuery(divisionsQuery);
   const [divisionId, setDivisionId] = useState(divisions[0] ? String(divisions[0].id) : undefined);
 
@@ -54,13 +49,16 @@ function PrintPreview() {
       <section className="mb-12">
         <h2 className="mb-1 font-heading text-lg font-semibold">Schiedsrichterzettel</h2>
         <p className="mb-4 text-sm text-muted-foreground">
-          Das Format gilt für diesen Rechner. Der Druck bei Aufruf am Tisch nutzt immer einen eigenen A6-Zettel; den
-          zeigt der Testdruck in den Einstellungen.
+          Das Format gilt für diesen Rechner. Der Druck bei Aufruf am Tisch nutzt immer den schmalen A6-Zettel.
         </p>
         <div className="flex flex-wrap items-start gap-8">
           {(Object.keys(sheetFormats) as SheetFormat[]).map((key) => {
-            const { label, perPage } = sheetFormats[key];
-            const sheets = perPage === 1 ? [sample[0]] : [...sample.slice(0, perPage - 1), undefined];
+            const { label, perPage, compact } = sheetFormats[key];
+            const filled = compact ? <SheetDrawing sheet={templates.sample} /> : <WideSheet match={sample} />;
+            const blank = compact ? <SheetDrawing sheet={templates.blank} /> : <WideSheet match={undefined} />;
+            const sheets = Array.from({ length: perPage }, (_, index) =>
+              index > 0 && index === perPage - 1 ? blank : filled,
+            );
             return (
               <figure key={key} className="flex flex-col gap-3">
                 <figcaption className="flex h-8 items-center gap-2 text-sm font-medium">

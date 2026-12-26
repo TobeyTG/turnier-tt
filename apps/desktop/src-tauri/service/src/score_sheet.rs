@@ -13,7 +13,7 @@ const NAME_COLUMN: f32 = (RIGHT - LEFT - LABEL_COLUMN) / 2.0;
 const NAME_ROW: f32 = 13.0;
 const ROW: f32 = 9.5;
 
-/// The A6 sheet the umpire fills in at the table: `CompactSheet` of the print view, drawn for the printer.
+/// The A6 sheet the umpire fills in at the table. The print view shows the same one.
 pub fn score_sheet(details: &MatchDetails) -> Sheet {
     form(&Entries {
         division: details.division.as_ref().map_or("", |d| &d.name),
@@ -27,8 +27,12 @@ pub fn score_sheet(details: &MatchDetails) -> Sheet {
     })
 }
 
-/// A sheet with sample entries, to check the printer with.
-pub fn test_sheet() -> Sheet {
+pub fn blank_sheet() -> Sheet {
+    form(&Entries::default())
+}
+
+/// A sheet with sample entries, for the preview and to check the printer with.
+pub fn sample_sheet() -> Sheet {
     form(&Entries {
         division: "Testdruck",
         stage: "Gruppe A",
@@ -38,6 +42,7 @@ pub fn test_sheet() -> Sheet {
     })
 }
 
+#[derive(Default)]
 struct Entries<'a> {
     division: &'a str,
     stage: &'a str,

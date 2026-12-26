@@ -1,6 +1,6 @@
 const MM_PER_POINT: f32 = 25.4 / 72.0;
 
-/// Widths of Helvetica Bold and Arial Bold from the space to `~`, in thousandths of the font size.
+/// Widths of Arial Bold and Liberation Sans Bold from the space to `~`, in thousandths of the font size.
 #[rustfmt::skip]
 const WIDTHS: [u16; 95] = [
     278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278,
