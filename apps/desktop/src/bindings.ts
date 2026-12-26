@@ -124,9 +124,9 @@ export const commands = {
 	/** Prints the match's A6 score sheet without a dialog. In the network mode on the host. */
 	printMatchSheet: (id: number, printer: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("print_match_sheet", { id, printer }, options),
 	printTestSheet: (printer: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("print_test_sheet", { printer }, options),
-	/** The A6 sheets of these matches as they print, for the print view. */
-	getScoreSheets: (matchIds: number[], options?: InvokeOptions) => __TAURI_INVOKE<Sheet[]>("get_score_sheets", { matchIds }, options),
-	getSheetTemplates: (options?: InvokeOptions) => __TAURI_INVOKE<SheetTemplates>("get_sheet_templates", undefined, options),
+	/** The sheets of these matches for the print view. */
+	getScoreSheets: (matchIds: number[], size: SheetSize, options?: InvokeOptions) => __TAURI_INVOKE<Sheet[]>("get_score_sheets", { matchIds, size }, options),
+	getSheetTemplates: (size: SheetSize, options?: InvokeOptions) => __TAURI_INVOKE<SheetTemplates>("get_sheet_templates", { size }, options),
 	getNetwork: (options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("get_network", undefined, options),
 	/** Lets other computers connect to this one, or stops that. */
 	setHosting: (hosting: boolean, options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("set_hosting", { hosting }, options),
@@ -760,6 +760,9 @@ export type SheetElement =
 { kind: "rect"; x: number; y: number; width: number; height: number; stroke: number } | 
 /**  A thin horizontal line to write on. */
 { kind: "line"; x: number; y: number; width: number; stroke: number };
+
+/**  A5 lies on its side, so both are equally high and A5 is twice as wide. */
+export type SheetSize = "a5" | "a6";
 
 export type SheetTemplates = {
 	blank: Sheet,

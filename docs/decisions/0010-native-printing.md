@@ -28,8 +28,8 @@ page, but as an image or through a second window, and the score sheet needs neit
 
 - No foreign program, no temp files and no PowerShell on Windows. The installer shrinks by SumatraPDF's size.
 - `tauri-plugin-shell` is gone, and with it the permission for the web view to run `sh`.
-- `service/src/score_sheet.rs` is the only layout of the A6 sheet. The print view asks for it with
-  `get_score_sheets` and draws the same elements as SVG.
+- `service/src/score_sheet.rs` is the only layout of the sheet, for A5 and A6 and on every system. The print view
+  asks for it with `get_score_sheets` and draws the same elements as SVG.
 - The PDF for CUPS embeds Liberation Sans (OFL, 0.8 MB in the macOS and Linux builds), since the fonts built into
   PDF lack letters such as Ł.
 - The crate holds the app's `unsafe` code, all of it in `printing/src/windows`.

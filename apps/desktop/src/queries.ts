@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
-import { commands } from "@/bindings";
+import { commands, type SheetSize } from "@/bindings";
 
 export const tournamentQuery = queryOptions({
   queryKey: ["tournament"],
@@ -124,20 +124,21 @@ export const resultPreviewQuery = (matchId: number, input: string) =>
     queryFn: () => commands.previewResult(matchId, input),
   });
 
-/** The A6 sheets by match id. */
-export const scoreSheetsQuery = (matchIds: number[]) =>
+/** The sheets by match id. */
+export const scoreSheetsQuery = (size: SheetSize, matchIds: number[]) =>
   queryOptions({
-    queryKey: ["score-sheets", matchIds],
+    queryKey: ["score-sheets", size, matchIds],
     queryFn: async () => {
-      const sheets = await commands.getScoreSheets(matchIds);
+      const sheets = await commands.getScoreSheets(matchIds, size);
       return Object.fromEntries(matchIds.map((id, index) => [id, sheets[index]]));
     },
   });
 
-export const sheetTemplatesQuery = queryOptions({
-  queryKey: ["sheet-templates"],
-  queryFn: () => commands.getSheetTemplates(),
-});
+export const sheetTemplatesQuery = (size: SheetSize) =>
+  queryOptions({
+    queryKey: ["sheet-templates", size],
+    queryFn: () => commands.getSheetTemplates(size),
+  });
 
 export const printersQuery = queryOptions({
   queryKey: ["printers"],

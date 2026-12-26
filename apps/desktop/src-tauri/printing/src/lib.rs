@@ -15,7 +15,7 @@ use cups as system;
 use windows as system;
 
 pub use metrics::text_width;
-pub use sheet::{Element, Sheet, Weight};
+pub use sheet::{Element, Sheet, SheetSize, Weight};
 
 use serde::Serialize;
 

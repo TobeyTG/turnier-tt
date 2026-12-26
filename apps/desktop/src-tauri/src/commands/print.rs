@@ -1,6 +1,6 @@
 use crate::AppState;
 use crate::error::{AppError, AppResult};
-use printing::{PrintError, PrinterInfo, Sheet};
+use printing::{PrintError, PrinterInfo, Sheet, SheetSize};
 use serde::Serialize;
 use service::r#match::MatchService;
 use service::{blank_sheet, sample_sheet, score_sheet};
@@ -46,17 +46,18 @@ pub async fn print_match_sheet(
     printer: String,
 ) -> AppResult<()> {
     let details = MatchService::get_match_by_id(&state.db, id).await?;
-    print(score_sheet(&details), printer).await
+    print(score_sheet(&details, SheetSize::A6), printer).await
 }
 
-/// The A6 sheets of these matches as they print, for the print view.
+/// The sheets of these matches for the print view.
 #[tauri::command]
 pub async fn get_score_sheets(
     state: State<'_, AppState>,
     match_ids: Vec<i32>,
+    size: SheetSize,
 ) -> AppResult<Vec<Sheet>> {
     let matches = MatchService::get_matches_by_ids(&state.db, &match_ids).await?;
-    Ok(matches.iter().map(score_sheet).collect())
+    Ok(matches.iter().map(|m| score_sheet(m, size)).collect())
 }
 
 #[derive(Serialize, specta::Type)]
@@ -66,14 +67,14 @@ pub struct SheetTemplates {
 }
 
 #[tauri::command]
-pub fn get_sheet_templates() -> SheetTemplates {
+pub fn get_sheet_templates(size: SheetSize) -> SheetTemplates {
     SheetTemplates {
-        blank: blank_sheet(),
-        sample: sample_sheet(),
+        blank: blank_sheet(size),
+        sample: sample_sheet(size),
     }
 }
 
 #[tauri::command]
 pub async fn print_test_sheet(_state: State<'_, AppState>, printer: String) -> AppResult<()> {
-    print(sample_sheet(), printer).await
+    print(sample_sheet(SheetSize::A6), printer).await
 }

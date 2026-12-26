@@ -1,21 +1,22 @@
 use crate::MatchDetails;
+use domain::score;
 use entity::player;
-use printing::{Sheet, Weight, text_width};
+use printing::{Sheet, SheetSize, Weight, text_width};
 
-const LEFT: f32 = 5.0;
-const RIGHT: f32 = 100.0;
+const MARGIN: f32 = 5.0;
 const TEXT: f32 = 9.0;
-const SETS: usize = 5;
+/// An empty sheet has room for the usual three winning sets.
+const BLANK_WIN_SETS: u8 = 3;
 
 const TABLE_TOP: f32 = 128.0;
+const TABLE_BOTTOM: f32 = 24.0;
 const LABEL_COLUMN: f32 = 13.0;
-const NAME_COLUMN: f32 = (RIGHT - LEFT - LABEL_COLUMN) / 2.0;
 const NAME_ROW: f32 = 13.0;
 const ROW: f32 = 9.5;
 
-/// The A6 sheet the umpire fills in at the table. The print view shows the same one.
-pub fn score_sheet(details: &MatchDetails) -> Sheet {
-    form(&Entries {
+/// The sheet the umpire fills in at the table, the same for every size and system.
+pub fn score_sheet(details: &MatchDetails, size: SheetSize) -> Sheet {
+    let entries = Entries {
         division: details.division.as_ref().map_or("", |d| &d.name),
         stage: &stage_label(details),
         number: &details.r#match.id.to_string(),
@@ -24,21 +25,30 @@ pub fn score_sheet(details: &MatchDetails) -> Sheet {
             entrant_name(details.player1.as_ref(), details.partner1.as_ref()),
             entrant_name(details.player2.as_ref(), details.partner2.as_ref()),
         ],
+        win_sets: score::win_sets(
+            details.division.as_ref().and_then(|d| d.win_sets),
+            details.r#match.match_type == "ko",
+        ),
+    };
+    Form::new(size).fill(&entries)
+}
+
+pub fn blank_sheet(size: SheetSize) -> Sheet {
+    Form::new(size).fill(&Entries {
+        win_sets: BLANK_WIN_SETS,
+        ..Default::default()
     })
 }
 
-pub fn blank_sheet() -> Sheet {
-    form(&Entries::default())
-}
-
 /// A sheet with sample entries, for the preview and to check the printer with.
-pub fn sample_sheet() -> Sheet {
-    form(&Entries {
+pub fn sample_sheet(size: SheetSize) -> Sheet {
+    Form::new(size).fill(&Entries {
         division: "Testdruck",
         stage: "Gruppe A",
         number: "1",
         table: "1",
         names: ["Mustermann, Max".into(), "Musterfrau, Erika".into()],
+        win_sets: BLANK_WIN_SETS,
     })
 }
 
@@ -49,92 +59,111 @@ struct Entries<'a> {
     number: &'a str,
     table: &'a str,
     names: [String; 2],
+    win_sets: u8,
 }
 
-fn form(entries: &Entries) -> Sheet {
-    let mut sheet = Sheet::a6("Schiedsrichterzettel");
+struct Form {
+    sheet: Sheet,
+    left: f32,
+    right: f32,
+    name_column: f32,
+}
 
-    field(&mut sheet, "Klasse", entries.division, LEFT, 74.0, 140.0);
-    field(&mut sheet, "Spiel", entries.number, 77.0, RIGHT, 140.0);
-    field(&mut sheet, "Runde", entries.stage, LEFT, 74.0, 133.0);
-    field(&mut sheet, "Tisch", entries.table, 77.0, RIGHT, 133.0);
-
-    row(&mut sheet, TABLE_TOP - NAME_ROW, NAME_ROW, "");
-    for (column, name) in entries.names.iter().enumerate() {
-        let center = LEFT + LABEL_COLUMN + NAME_COLUMN * (column as f32 + 0.5);
-        name_cell(&mut sheet, name, center, TABLE_TOP - NAME_ROW / 2.0);
+impl Form {
+    fn new(size: SheetSize) -> Self {
+        let sheet = Sheet::new("Schiedsrichterzettel", size);
+        let (left, right) = (MARGIN, sheet.width - MARGIN);
+        Self {
+            sheet,
+            left,
+            right,
+            name_column: (right - left - LABEL_COLUMN) / 2.0,
+        }
     }
-    let labels = (1..=SETS)
-        .map(|set| format!("{set}."))
-        .chain(["Sätze".to_string()]);
-    for (index, label) in labels.enumerate() {
-        let bottom = TABLE_TOP - NAME_ROW - ROW * (index + 1) as f32;
-        row(&mut sheet, bottom, ROW, &label);
+
+    fn fill(mut self, entries: &Entries) -> Sheet {
+        let (left, right) = (self.left, self.right);
+        let (wide_end, narrow_start) = (right - 26.0, right - 23.0);
+        self.field("Klasse", entries.division, left, wide_end, 140.0);
+        self.field("Spiel", entries.number, narrow_start, right, 140.0);
+        self.field("Runde", entries.stage, left, wide_end, 133.0);
+        self.field("Tisch", entries.table, narrow_start, right, 133.0);
+
+        self.row(TABLE_TOP - NAME_ROW, NAME_ROW, "");
+        for (column, name) in entries.names.iter().enumerate() {
+            let center = left + LABEL_COLUMN + self.name_column * (column as f32 + 0.5);
+            self.name_cell(name, center, TABLE_TOP - NAME_ROW / 2.0);
+        }
+        let rows = f32::from(entries.win_sets * 2);
+        let height = ROW.min((TABLE_TOP - NAME_ROW - TABLE_BOTTOM) / rows);
+        let labels = (1..entries.win_sets * 2)
+            .map(|set| format!("{set}."))
+            .chain(["Sätze".to_string()]);
+        for (index, label) in labels.enumerate() {
+            let bottom = TABLE_TOP - NAME_ROW - height * (index + 1) as f32;
+            self.row(bottom, height, &label);
+        }
+
+        self.field("Sieger", "", left, right, 16.0);
+        self.field("Unterschrift", "", left, right, 8.0);
+        self.sheet
     }
 
-    field(&mut sheet, "Sieger", "", LEFT, RIGHT, 16.0);
-    field(&mut sheet, "Unterschrift", "", LEFT, RIGHT, 8.0);
-    sheet
-}
-
-/// A label with its entry on a line that ends at `right`.
-fn field(sheet: &mut Sheet, label: &str, entry: &str, left: f32, right: f32, y: f32) {
-    let line = left + text_width(label, TEXT) + 1.5;
-    let entry = shorten(entry, TEXT, right - line - 2.0);
-    sheet.text(label, TEXT, left, y, Weight::Normal);
-    sheet.text(entry, TEXT, line + 1.0, y, Weight::Normal);
-    sheet.line(line, y - 1.0, right - line);
-}
-
-/// A table row with its label and an empty cell per side.
-fn row(sheet: &mut Sheet, bottom: f32, height: f32, label: &str) {
-    sheet.rect(LEFT, bottom, LABEL_COLUMN, height);
-    for column in 0..2 {
-        let x = LEFT + LABEL_COLUMN + NAME_COLUMN * column as f32;
-        sheet.rect(x, bottom, NAME_COLUMN, height);
+    /// A label with its entry on a line that ends at `right`.
+    fn field(&mut self, label: &str, entry: &str, left: f32, right: f32, y: f32) {
+        let line = left + text_width(label, TEXT) + 1.5;
+        let entry = shorten(entry, TEXT, right - line - 2.0);
+        self.sheet.text(label, TEXT, left, y, Weight::Normal);
+        self.sheet.text(entry, TEXT, line + 1.0, y, Weight::Normal);
+        self.sheet.line(line, y - 1.0, right - line);
     }
-    centered(
-        sheet,
-        label,
-        TEXT,
-        LEFT + LABEL_COLUMN / 2.0,
-        bottom + height / 2.0,
-    );
-}
 
-/// The name on up to two lines, smaller if it does not fit otherwise.
-fn name_cell(sheet: &mut Sheet, name: &str, center: f32, middle: f32) {
-    const SIZES: [f32; 3] = [10.5, 9.0, 7.5];
-    let width = NAME_COLUMN - 2.0;
-    let fits = |lines: &[String], size| {
-        lines.len() <= 2 && lines.iter().all(|line| text_width(line, size) <= width)
-    };
-    let (size, lines) = SIZES
-        .into_iter()
-        .map(|size| (size, wrap(name, size, width)))
-        .find(|(size, lines)| fits(lines, *size))
-        .unwrap_or_else(|| {
-            let size = SIZES[SIZES.len() - 1];
-            let lines = wrap(name, size, width);
-            let rest = lines[1..].join(" ");
-            let lines = [lines[0].clone(), rest]
-                .iter()
-                .filter(|line| !line.is_empty())
-                .map(|line| shorten(line, size, width))
-                .collect();
-            (size, lines)
-        });
-    let spacing = size * 0.42;
-    let first = middle + spacing * (lines.len() as f32 - 1.0) / 2.0;
-    for (index, line) in lines.iter().enumerate() {
-        centered(sheet, line, size, center, first - spacing * index as f32);
+    /// A table row with its label and an empty cell per side.
+    fn row(&mut self, bottom: f32, height: f32, label: &str) {
+        self.sheet.rect(self.left, bottom, LABEL_COLUMN, height);
+        for column in 0..2 {
+            let x = self.left + LABEL_COLUMN + self.name_column * column as f32;
+            self.sheet.rect(x, bottom, self.name_column, height);
+        }
+        let center = self.left + LABEL_COLUMN / 2.0;
+        self.centered(label, TEXT, center, bottom + height / 2.0);
     }
-}
 
-/// Bold text around a point. A capital letter is about a quarter millimetre high per point.
-fn centered(sheet: &mut Sheet, text: &str, size: f32, center: f32, middle: f32) {
-    let x = center - text_width(text, size) / 2.0;
-    sheet.text(text, size, x, middle - size * 0.125, Weight::Bold);
+    /// The name on up to two lines, smaller if it does not fit otherwise.
+    fn name_cell(&mut self, name: &str, center: f32, middle: f32) {
+        const SIZES: [f32; 3] = [10.5, 9.0, 7.5];
+        let width = self.name_column - 2.0;
+        let fits = |lines: &[String], size| {
+            lines.len() <= 2 && lines.iter().all(|line| text_width(line, size) <= width)
+        };
+        let (size, lines) = SIZES
+            .into_iter()
+            .map(|size| (size, wrap(name, size, width)))
+            .find(|(size, lines)| fits(lines, *size))
+            .unwrap_or_else(|| {
+                let size = SIZES[SIZES.len() - 1];
+                let lines = wrap(name, size, width);
+                let rest = lines[1..].join(" ");
+                let lines = [lines[0].clone(), rest]
+                    .iter()
+                    .filter(|line| !line.is_empty())
+                    .map(|line| shorten(line, size, width))
+                    .collect();
+                (size, lines)
+            });
+        let spacing = size * 0.42;
+        let first = middle + spacing * (lines.len() as f32 - 1.0) / 2.0;
+        for (index, line) in lines.iter().enumerate() {
+            self.centered(line, size, center, first - spacing * index as f32);
+        }
+    }
+
+    /// Bold text around a point. A capital letter is about a quarter millimetre high per point.
+    fn centered(&mut self, text: &str, size: f32, center: f32, middle: f32) {
+        let x = center - text_width(text, size) / 2.0;
+        self.sheet
+            .text(text, size, x, middle - size * 0.125, Weight::Bold);
+    }
 }
 
 fn wrap(text: &str, size: f32, width: f32) -> Vec<String> {
@@ -229,14 +258,15 @@ mod tests {
             ),
             ("Leutheusser-Schnarrenberger-Hohenstein", 1),
         ] {
-            let mut sheet = Sheet::a6("");
-            name_cell(&mut sheet, name, 50.0, 100.0);
+            let mut form = Form::new(SheetSize::A6);
+            form.name_cell(name, 50.0, 100.0);
+            let (sheet, width) = (form.sheet, form.name_column);
             assert_eq!(sheet.elements.len(), lines, "{name}");
             for element in &sheet.elements {
                 let Element::Text { text, size, .. } = element else {
                     panic!("only text expected");
                 };
-                assert!(text_width(text, *size) <= NAME_COLUMN, "{text}");
+                assert!(text_width(text, *size) <= width, "{text}");
             }
         }
     }
@@ -305,7 +335,7 @@ mod tests {
         details.group = Some(group("D"));
         details.player1 = player(&json!(["Felix", "Beck"]));
         details.player2 = player(&json!(["Philip", "Raderkopp"]));
-        let sheet = score_sheet(&details);
+        let sheet = score_sheet(&details, SheetSize::A6);
         let position = |wanted: &str| {
             sheet
                 .elements
@@ -321,6 +351,31 @@ mod tests {
             assert!(position(label).0 < position(entry).0, "{entry}");
         }
         assert!(position("Beck, Felix").0 < position("Raderkopp, Philip").0);
+    }
+
+    #[test]
+    fn has_a_row_for_every_set_a_match_can_last() {
+        let set_rows = |win_sets: u8| {
+            let sheet = Form::new(SheetSize::A5).fill(&Entries {
+                win_sets,
+                ..Default::default()
+            });
+            let labels: Vec<_> = sheet
+                .elements
+                .iter()
+                .filter_map(|element| match element {
+                    Element::Text { text, y, .. } => Some((text.as_str(), *y)),
+                    _ => None,
+                })
+                .collect();
+            let at = |wanted: &str| labels.iter().find(|(text, _)| *text == wanted).unwrap().1;
+            assert!(at("Sätze") > TABLE_BOTTOM, "{win_sets}");
+            labels
+                .iter()
+                .filter(|(text, _)| text.ends_with('.'))
+                .count()
+        };
+        assert_eq!([2, 3, 4, 7].map(set_rows), [3, 5, 7, 13]);
     }
 
     #[test]

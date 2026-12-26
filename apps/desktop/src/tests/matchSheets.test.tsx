@@ -32,15 +32,15 @@ const render = (matches: (MatchDetails | undefined)[], format: SheetFormat) =>
   );
 
 describe("useMatchSheets", () => {
-  it("has no A6 sheets before they are loaded, but A5 sheets at once", () => {
+  it("has no sheets before they are loaded", () => {
+    expect(render([match(1)], "a5")).toBe("none");
     expect(render([match(1)], "a6")).toBe("none");
     expect(render([undefined], "a6-single")).toBe("none");
-    expect(render([match(1)], "a5")).toContain("Unterschrift");
   });
 
   it("puts every match on its own sheet, with empty ones in between", () => {
-    client.setQueryData(sheetTemplatesQuery.queryKey, { blank: sheet("leer"), sample: sheet("Beispiel") });
-    client.setQueryData(scoreSheetsQuery([2, 1]).queryKey, { 1: sheet("Spiel 1"), 2: sheet("Spiel 2") });
+    client.setQueryData(sheetTemplatesQuery("a6").queryKey, { blank: sheet("leer"), sample: sheet("Beispiel") });
+    client.setQueryData(scoreSheetsQuery("a6", [2, 1]).queryKey, { 1: sheet("Spiel 1"), 2: sheet("Spiel 2") });
     expect(render([match(2), undefined, match(1)], "a6").match(/Spiel \d|leer/g)).toEqual([
       "Spiel 2",
       "leer",

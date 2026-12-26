@@ -110,10 +110,11 @@ fn ops(element: &Element, fonts: &Fonts) -> Vec<Op> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::SheetSize;
 
     #[test]
     fn renders_a_pdf() {
-        let mut sheet = Sheet::a6("Test");
+        let mut sheet = Sheet::new("Test", SheetSize::A6);
         sheet.text("Łukasz Müller", 12.0, 5.0, 140.0, Weight::Bold);
         sheet.rect(5.0, 40.0, 85.0, 60.0);
         sheet.line(5.0, 20.0, 85.0);
