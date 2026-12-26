@@ -105,7 +105,7 @@ through the UI.
 ## Installing a release
 
 Download the installer for your OS from the [releases](https://github.com/TobeyTG/turnier-tt/releases).
-Printing score sheets is Windows-only for now.
+Printing score sheets without a dialog needs CUPS on Linux; Windows and macOS bring what it takes.
 
 On macOS, if Gatekeeper refuses to open the unsigned app:
 

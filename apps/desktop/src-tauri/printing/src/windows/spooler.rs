@@ -1,4 +1,5 @@
 use crate::PrinterInfo;
+use windows::Win32::Foundation::ERROR_INSUFFICIENT_BUFFER;
 use windows::Win32::Graphics::Gdi::{
     DEVMODEW, DM_COPIES, DM_DUPLEX, DM_IN_BUFFER, DM_ORIENTATION, DM_OUT_BUFFER, DM_SCALE,
     DMDUP_SIMPLEX, DMORIENT_PORTRAIT,
@@ -28,20 +29,28 @@ impl Buffer {
 pub fn printers() -> Result<Vec<PrinterInfo>> {
     let flags = PRINTER_ENUM_LOCAL | PRINTER_ENUM_CONNECTIONS;
     let (mut needed, mut count) = (0, 0);
-    // SAFETY: the first call only asks for the size and fails for that reason; the second fills the buffer.
-    let mut buffer = unsafe {
-        let _ = EnumPrintersW(flags, PCWSTR::null(), 2, None, &mut needed, &mut count);
-        let mut buffer = Buffer::new(needed as usize);
-        EnumPrintersW(
-            flags,
-            PCWSTR::null(),
-            2,
-            Some(buffer.bytes()),
-            &mut needed,
-            &mut count,
-        )?;
-        buffer
-    };
+    let mut buffer = Buffer::new(0);
+    // Asks for the size first, and again if a printer was added in the meantime.
+    loop {
+        // SAFETY: Windows writes at most as much as the buffer holds.
+        let result = unsafe {
+            EnumPrintersW(
+                flags,
+                PCWSTR::null(),
+                2,
+                Some(buffer.bytes()),
+                &mut needed,
+                &mut count,
+            )
+        };
+        match result {
+            Ok(()) => break,
+            Err(err) if err.code() == ERROR_INSUFFICIENT_BUFFER.to_hresult() => {
+                buffer = Buffer::new(needed as usize);
+            }
+            Err(err) => return Err(err),
+        }
+    }
     if count == 0 {
         return Ok(Vec::new());
     }

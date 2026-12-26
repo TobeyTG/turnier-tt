@@ -1,3 +1,4 @@
+use super::clear_last_error;
 use crate::{Element, Sheet, Weight};
 use windows::Win32::Foundation::COLORREF;
 use windows::Win32::Graphics::Gdi::{
@@ -57,6 +58,7 @@ pub fn draw(dc: HDC, sheet: &Sheet) -> Result<()> {
         SelectObject(dc, GetStockObject(NULL_BRUSH));
     }
     for element in &sheet.elements {
+        clear_last_error();
         match element {
             Element::Text {
                 text,
