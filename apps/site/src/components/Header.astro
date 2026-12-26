@@ -3,6 +3,9 @@ import { repo } from "../download";
 import GitHubIcon from "./GitHubIcon.astro";
 ---
 
+<a class="skip" href="#inhalt">
+  Zum Inhalt
+</a>
 <header class="wrap bar">
   <a href="/">
     <picture>
@@ -11,15 +14,32 @@ import GitHubIcon from "./GitHubIcon.astro";
     </picture>
   </a>
   <nav>
+    <a href="/download/">Download</a>
     <a href="/handbuch/">Handbuch</a>
-    <a href="/neuigkeiten/">Neuigkeiten</a>
-    <a href={repo} aria-label="Turnier-TT auf GitHub" title="GitHub">
+    <a class="wide" href="/neuigkeiten/">
+      Neuigkeiten
+    </a>
+    <a class="wide" href={repo} aria-label="Turnier-TT auf GitHub" title="GitHub">
       <GitHubIcon />
     </a>
   </nav>
 </header>
 
 <style>
+  .skip {
+    position: absolute;
+    top: -4rem;
+    left: 1rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.45rem;
+    background: #fff;
+    color: var(--foreground);
+  }
+
+  .skip:focus {
+    top: 1rem;
+  }
+
   .bar {
     display: flex;
     align-items: center;
@@ -56,6 +76,13 @@ import GitHubIcon from "./GitHubIcon.astro";
     }
     nav {
       gap: 1.25rem;
+    }
+  }
+
+  /* Both are in the footer too. */
+  @media (max-width: 36rem) {
+    nav .wide {
+      display: none;
     }
   }
 </style>

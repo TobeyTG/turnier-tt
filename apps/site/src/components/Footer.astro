@@ -3,9 +3,12 @@ import { repo } from "../download";
 ---
 
 <footer class="wrap">
-  <span>
-    Turnier-TT · Open Source · <a href="/handbuch/">Handbuch</a> · <a href={repo}>GitHub</a>
-  </span>
+  <nav aria-label="Fußzeile">
+    <a href="/download/">Download</a>
+    <a href="/handbuch/">Handbuch</a>
+    <a href="/neuigkeiten/">Neuigkeiten</a>
+    <a href={repo}>GitHub</a>
+  </nav>
   <span>
     Gebaut von <a href="https://tobeytg.de">TobeyTG</a>
   </span>
@@ -16,9 +19,21 @@ import { repo } from "../download";
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+    align-items: center;
     gap: 0.5rem 2rem;
     padding: 2rem 0;
     font-size: 0.9rem;
     color: var(--on-table-muted);
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+
+  a {
+    display: inline-block;
+    padding-block: 0.4rem;
   }
 </style>

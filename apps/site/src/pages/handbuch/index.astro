@@ -16,7 +16,7 @@ const list = await chapters();
       Als PDF herunterladen
     </a>
   </PageHead>
-  <main class="wrap page">
+  <main class="wrap page" id="inhalt">
     <ol class="toc">
       {list.map(({ entry, no, slug }) => (
         <li>
