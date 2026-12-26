@@ -13,7 +13,7 @@ use std::sync::{Arc, LazyLock, Mutex};
 use std::time::Duration;
 use tokio::io::AsyncWriteExt;
 use tokio::process::Command;
-use tokio::sync::{RwLock, watch};
+use tokio::sync::{RwLock, RwLockWriteGuard, watch};
 
 #[derive(Debug, thiserror::Error)]
 pub enum SpeechError {
@@ -96,6 +96,19 @@ pub struct Speech {
     unpacking: Arc<tokio::sync::Mutex<()>>,
 }
 
+/// While it lives, nobody else changes the files of the voice.
+struct Changing<'a> {
+    _guard: RwLockWriteGuard<'a, ()>,
+    file: std::fs::File,
+}
+
+impl Drop for Changing<'_> {
+    fn drop(&mut self) {
+        // Closing the file is not enough: a program that is just being started holds a copy of it for a moment.
+        let _ = self.file.unlock();
+    }
+}
+
 impl Speech {
     /// Everything lives in `dir`, which belongs to the voice alone.
     pub fn new(dir: PathBuf) -> Self {
@@ -142,8 +155,8 @@ impl Speech {
     }
 
     /// The file keeps out a second Turnier-TT on this computer, which would delete what this one is setting up.
-    fn start_changing(&self) -> Result<impl Sized, SpeechError> {
-        let changing = self.lock.try_write().map_err(|_| SpeechError::Busy)?;
+    fn start_changing(&self) -> Result<Changing<'_>, SpeechError> {
+        let guard = self.lock.try_write().map_err(|_| SpeechError::Busy)?;
         let path = self.dir.with_extension("lock");
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)?;
@@ -153,7 +166,10 @@ impl Speech {
             std::fs::TryLockError::WouldBlock => SpeechError::Busy,
             std::fs::TryLockError::Error(err) => err.into(),
         })?;
-        Ok((changing, file))
+        Ok(Changing {
+            _guard: guard,
+            file,
+        })
     }
 
     /// Dropping the work also ends the program it runs.
