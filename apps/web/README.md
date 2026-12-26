@@ -65,7 +65,7 @@ src/
 
 ## Deployment
 
-Release tags publish `ghcr.io/tobeytg/turnier-tt-web` (see the root [README](../../README.md#releases)). The
+Release tags publish `ghcr.io/tobeytg/turnier-tt-web` (see [Releasing](../../CONTRIBUTING.md#releasing)). The
 image listens on port 3005 and needs the variables above at runtime.
 
 ```sh
