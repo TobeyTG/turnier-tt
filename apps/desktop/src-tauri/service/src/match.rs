@@ -265,6 +265,19 @@ impl MatchService {
         txn.commit().await
     }
 
+    /// Remembers that these score sheets went to the printer.
+    pub async fn mark_sheets_printed(
+        db: &DatabaseConnection,
+        match_ids: &[i32],
+    ) -> Result<(), DbErr> {
+        r#match::Entity::update_many()
+            .col_expr(r#match::Column::SheetPrinted, Expr::value(true))
+            .filter(r#match::Column::Id.is_in(match_ids.iter().copied()))
+            .exec(db)
+            .await?;
+        Ok(())
+    }
+
     /// Calls a match to a table (stamping the time) or takes it off again with `None`.
     pub async fn assign_table(
         db: &DatabaseConnection,

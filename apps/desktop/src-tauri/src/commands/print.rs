@@ -46,7 +46,10 @@ pub async fn print_match_sheet(
     printer: String,
 ) -> AppResult<()> {
     let details = MatchService::get_match_by_id(&state.db, id).await?;
-    print(score_sheet(&details, SheetSize::A6), printer).await
+    print(score_sheet(&details, SheetSize::A6), printer).await?;
+    MatchService::mark_sheets_printed(&state.db, &[id]).await?;
+    state.changed();
+    Ok(())
 }
 
 /// The sheets of these matches for the print view.
