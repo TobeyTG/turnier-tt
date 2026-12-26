@@ -39,7 +39,7 @@ const { Content } = await render(chapter.entry);
       </a>
     </nav>
 
-    <article>
+    <main id="inhalt">
       <div class="prose">
         <Content />
       </div>
@@ -47,7 +47,7 @@ const { Content } = await render(chapter.entry);
         {prev ? <a href={`/handbuch/${prev.slug}/`}>← {prev.entry.data.title}</a> : <span />}
         {next && <a href={`/handbuch/${next.slug}/`}>{next.entry.data.title} →</a>}
       </footer>
-    </article>
+    </main>
   </div>
   <div class="on-table">
     <Footer />
@@ -103,7 +103,7 @@ const { Content } = await render(chapter.entry);
     font-weight: 600;
   }
 
-  article {
+  main {
     max-width: 46rem;
   }
 

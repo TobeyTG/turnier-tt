@@ -4,6 +4,7 @@ import Footer from "../components/Footer.astro";
 import GitHubIcon from "../components/GitHubIcon.astro";
 import Header from "../components/Header.astro";
 import Juggle from "../components/Juggle.astro";
+import Shot from "../components/Shot.astro";
 import { repo, version } from "../download";
 import Base from "../layouts/Base.astro";
 
@@ -61,18 +62,23 @@ const views = [
     title: "Auslosen mit einem Klick",
     text: "Turnier-TT setzt nach TTR, verteilt die Gruppen und hält Spieler aus demselben Verein möglichst auseinander. Wer weiterkommt, siehst du in jeder Tabelle.",
     image: { src: "/handbuch/groups.png", alt: "Zwei Gruppen mit ihren Tabellen", width: 1344, height: 490 },
-    crop: true,
+    view: { x: 0, y: 45, w: 900, h: 325 },
+    phone: { x: 0, y: 45, w: 450, h: 325 },
   },
   {
     title: "Ergebnisse in Sekunden",
     text: "Je Satz eine Zahl, Enter, fertig. Der Tisch ist wieder frei, und die Tabelle ist neu berechnet.",
     image: { src: "/handbuch/result.png", alt: "Der Dialog Ergebnis eingeben", width: 512, height: 380 },
+    // Without the rounded corners, which show the window behind the dialog.
+    view: { x: 7, y: 7, w: 498, h: 366 },
+    phone: { x: 7, y: 7, w: 498, h: 366 },
   },
   {
     title: "Der KO-Baum läuft von selbst",
     text: "Sieger rücken in die nächste Runde, Freilose sind verteilt. Auf Wunsch wird jeder Platz ausgespielt.",
     image: { src: "/handbuch/ko.png", alt: "Ein KO-Baum mit Platzierungsspielen", width: 1344, height: 900 },
-    crop: true,
+    view: { x: 0, y: 195, w: 830, h: 365 },
+    phone: { x: 0, y: 195, w: 560, h: 365 },
   },
 ];
 
@@ -112,7 +118,10 @@ const questions = [
           <br />
           <span>Offen für alle.</span>
         </h1>
-        <p class="lead">Turnier-TT kann fast alles, was du von MKTT kennst, und ist kostenlos und Open Source.</p>
+        <p class="lead">
+          Für Vereine, die Turniere ausrichten: Auslosung, Halle, Ergebnisse und Urkunden in einem Programm. Kostenlos,
+          ohne Internet, mit fast allem, was du von MKTT kennst.
+        </p>
         <div class="actions">
           <DownloadButton />
           <a class="button outline" href={repo}>
@@ -121,7 +130,7 @@ const questions = [
           </a>
         </div>
         <p class="meta">
-          Version {version} · Windows, macOS, Linux · <a href="/download/">Alle Dateien und Installation</a>
+          Version {version} · Windows, macOS, Linux · <a href="/download/">Alle Dateien</a>
         </p>
       </div>
       <div class="juggle">
@@ -129,17 +138,19 @@ const questions = [
       </div>
     </section>
     <div class="stand">
-      <img
-        class="wrap"
-        src="/handbuch/hall.png"
-        alt="Die Turnierhalle: links die wartenden Spiele, rechts die Tische mit den laufenden Spielen"
-        width="1600"
-        height="1000"
-      />
+      <div class="wrap window">
+        <Shot
+          src="/handbuch/hall.png"
+          alt="Die Turnierhalle: links die wartenden Spiele, rechts die Tische mit den laufenden Spielen"
+          width={1600}
+          height={1000}
+          phone={{ x: 270, y: 150, w: 710, h: 500 }}
+        />
+      </div>
     </div>
   </div>
 
-  <main>
+  <main id="inhalt">
     <section class="wrap points">
       {points.map((p) => (
         <div>
@@ -156,8 +167,8 @@ const questions = [
             <h2>{view.title}</h2>
             <p>{view.text}</p>
           </div>
-          <div class:list={["frame", { crop: view.crop }]}>
-            <img {...view.image} loading="lazy" />
+          <div class="frame">
+            <Shot {...view.image} view={view.view} phone={view.phone} lazy />
           </div>
         </div>
       ))}
@@ -270,9 +281,7 @@ const questions = [
     overflow: clip;
   }
 
-  .stand img {
-    display: block;
-    height: auto;
+  .window {
     border-radius: 0.75rem;
     box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.35);
   }
@@ -326,29 +335,6 @@ const questions = [
     padding: 2rem;
     border-radius: 1rem;
     background: var(--table);
-  }
-
-  .frame img {
-    display: block;
-    max-width: 100%;
-    height: auto;
-    margin-inline: auto;
-    border-radius: 1.6rem;
-    background: #fff;
-  }
-
-  /* Large enough to read: the window runs out of the frame on the right and at the bottom. */
-  .crop {
-    max-height: 26rem;
-    border: 2px solid var(--table);
-    padding: 2rem 0 0 2rem;
-    overflow: hidden;
-  }
-
-  .crop img {
-    width: 145%;
-    max-width: none;
-    border-radius: 0.5rem 0 0 0;
   }
 
   .all {
@@ -464,12 +450,6 @@ const questions = [
     }
     .frame {
       padding: 1rem;
-    }
-    .crop {
-      padding: 1rem 0 0 1rem;
-    }
-    .crop img {
-      width: 190%;
     }
     .all,
     .final {

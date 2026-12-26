@@ -1,5 +1,5 @@
 ---
-import { files } from "../download";
+import { windowsInstaller } from "../download";
 
 /**
  * Starts the right download: on Windows the installer itself, on macOS and Linux the choice of files
@@ -8,7 +8,7 @@ import { files } from "../download";
  */
 ---
 
-<a class="button" href="/download/" data-download data-windows={files.windows[0].href}>
+<a class="button" href="/download/" data-download aria-live="polite" data-windows={windowsInstaller}>
   Kostenlos herunterladen
 </a>
 

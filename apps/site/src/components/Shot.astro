@@ -1,0 +1,59 @@
+---
+/** A picture of the app, cut to the part that matters. `view` and `phone` are in the picture's own pixels. */
+interface View {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  view?: View;
+  /** The cut on narrow screens, where the whole window would be too small to read. */
+  phone?: View;
+  lazy?: boolean;
+}
+
+const { src, alt, width, height, view = { x: 0, y: 0, w: width, h: height }, phone = view, lazy } = Astro.props;
+const vars = (v: View, suffix = "") => ({
+  [`--ratio${suffix}`]: `${v.w} / ${v.h}`,
+  [`--zoom${suffix}`]: `${(width / v.w) * 100}%`,
+  [`--left${suffix}`]: `${(-v.x / v.w) * 100}%`,
+  [`--top${suffix}`]: `${(-v.y / v.w) * 100}%`,
+});
+---
+
+<div class="shot" style={{ ...vars(view), ...vars(phone, "-phone") }}>
+  <img {src} {alt} {width} {height} loading={lazy ? "lazy" : undefined} />
+</div>
+
+<style>
+  .shot {
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: #fff;
+  }
+
+  img {
+    display: block;
+    width: var(--zoom);
+    max-width: none;
+    height: auto;
+    margin: var(--top) 0 0 var(--left);
+  }
+
+  @media (max-width: 48rem) {
+    .shot {
+      aspect-ratio: var(--ratio-phone);
+    }
+    img {
+      width: var(--zoom-phone);
+      margin: var(--top-phone) 0 0 var(--left-phone);
+    }
+  }
+</style>

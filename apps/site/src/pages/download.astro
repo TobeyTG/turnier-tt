@@ -1,84 +1,28 @@
 ---
 import Footer from "../components/Footer.astro";
 import PageHead from "../components/PageHead.astro";
-import { checksums, files, version } from "../download";
+import { checksums, systems, version } from "../download";
 import Base from "../layouts/Base.astro";
-
-const systems = [
-  {
-    id: "windows",
-    name: "Windows",
-    files: files.windows,
-    steps: [
-      "Öffne die heruntergeladene Datei.",
-      "Zeigt Windows „Der Computer wurde durch Windows geschützt“, klicke auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.",
-      "Folge dem Installationsprogramm und starte TurnierTT über das Startmenü.",
-    ],
-  },
-  {
-    id: "macos",
-    name: "macOS",
-    files: files.macos,
-    hint: "Welcher Prozessor in deinem Mac steckt, steht im Apfel-Menü unter „Über diesen Mac“.",
-    steps: [
-      "Öffne die heruntergeladene Datei und ziehe TurnierTT in den Ordner „Programme“.",
-      "Öffne TurnierTT. Blockiert macOS den Start, öffne „Systemeinstellungen“, dann „Datenschutz & Sicherheit“, und klicke unten auf „Dennoch öffnen“.",
-    ],
-  },
-  {
-    id: "linux",
-    name: "Linux",
-    files: files.linux,
-    steps: [
-      "Installiere das .deb- oder .rpm-Paket mit der Paketverwaltung deiner Distribution.",
-      "Das AppImage brauchst du nicht zu installieren: Mach die Datei ausführbar und starte sie.",
-    ],
-  },
-];
 ---
 
-<Base
-  title="Turnier-TT herunterladen"
-  description="Turnier-TT für Windows, macOS und Linux: alle Dateien und wie du sie installierst."
->
-  <PageHead title="Herunterladen" lead={`Version ${version}, kostenlos.`}>
-    <a class="more" href="/neuigkeiten/">
-      Was ist neu?
-    </a>
-  </PageHead>
-  <main class="wrap page">
-    {systems.map((system) => (
-      <section id={system.id}>
-        <h2>{system.name}</h2>
-        <ul>
-          {system.files.map((f) => (
-            <li>
-              <a href={f.href}>{f.label}</a>
-            </li>
+<Base title="Turnier-TT herunterladen" description="Turnier-TT für Windows, macOS und Linux.">
+  <PageHead title="Download" lead={`Version ${version}`} />
+  <main class="wrap" id="inhalt">
+    <div class="systems">
+      {systems.map((system) => (
+        <section id={system.id}>
+          <h2>{system.name}</h2>
+          {system.files.map((f, i) => (
+            <a class:list={["file", { main: i === 0 }]} href={f.href}>
+              {f.label} <span>{f.type}</span>
+            </a>
           ))}
-        </ul>
-        {system.hint && <p>{system.hint}</p>}
-        <ol>
-          {system.steps.map((step) => (
-            <li>{step}</li>
-          ))}
-        </ol>
-      </section>
-    ))}
-    <section>
-      <h2>Warum warnt mein Computer?</h2>
-      <p>
-        Turnier-TT ist noch nicht bei Microsoft und Apple signiert, das kostet jedes Jahr Geld. Deshalb kennt dein
-        Computer den Herausgeber nicht. Ob deine Datei unverändert ist, zeigen die <a href={checksums}>Prüfsummen</a>.
-      </p>
-    </section>
-    <section>
-      <h2>Und dann?</h2>
-      <p>
-        <a href="/handbuch/einrichten/">Turnier einrichten</a>: Das Handbuch führt dich vom ersten Start bis zur letzten
-        Urkunde.
-      </p>
-    </section>
+        </section>
+      ))}
+    </div>
+    <p>
+      <a href="/neuigkeiten/">Was ist neu?</a> · <a href={checksums}>Prüfsummen</a>
+    </p>
   </main>
   <div class="on-table">
     <Footer />
@@ -86,49 +30,74 @@ const systems = [
 </Base>
 
 <style>
-  .more {
-    display: inline-block;
-    margin-top: 1rem;
-    font-weight: 600;
+  main {
+    padding: 4rem 0 5rem;
+  }
+
+  .systems {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
   }
 
   section {
-    padding-top: 2rem;
-    scroll-margin-top: 1rem;
-  }
-
-  section:target h2 {
-    color: var(--primary);
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    scroll-margin-top: 2rem;
   }
 
   h2 {
-    margin-bottom: 0.75rem;
-    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+    font-size: 1.6rem;
   }
 
-  ul {
-    display: grid;
-    gap: 0.5rem;
-    margin: 0 0 1rem;
-    padding: 0;
-    list-style: none;
-  }
-
-  ul a {
-    display: block;
-    padding: 0.7rem 1rem;
+  .file {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1.1rem;
     border-radius: 0.45rem;
     box-shadow: inset 0 0 0 1px var(--border);
     font-weight: 600;
     text-decoration: none;
   }
 
-  ul a:hover {
+  .file:hover {
     background: var(--muted);
   }
 
-  ol {
-    margin: 0.5rem 0 0;
-    padding-left: 1.25rem;
+  .file span {
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+
+  .file.main {
+    background: var(--table);
+    box-shadow: none;
+    color: #fff;
+  }
+
+  .file.main:hover {
+    background: var(--table-dark);
+  }
+
+  .file.main span {
+    color: #fff;
+  }
+
+  p {
+    margin-top: 3rem;
+    font-size: 0.95rem;
+    color: var(--muted-foreground);
+  }
+
+  @media (max-width: 48rem) {
+    main {
+      padding: 2.5rem 0 3.5rem;
+    }
+    .systems {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>
