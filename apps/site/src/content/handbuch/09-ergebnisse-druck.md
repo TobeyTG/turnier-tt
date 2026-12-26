@@ -58,7 +58,7 @@ Im Zettelfenster lässt sich das Format auch direkt oben neben `Drucken` umstell
 
 `Druckvorschau` öffnet ein Fenster mit allem, was Turnier-TT druckt, gefüllt mit Beispieldaten: jedes Zettelformat, eine Urkunde und über `Aushang öffnen` den Aushang einer echten Spielklasse. So siehst du vor dem Turnier, wie alles aussieht.
 
-> **Hinweis** Der direkte Druck beim Aufruf an den Tisch nutzt immer einen eigenen A6-Zettel. Wie der aussieht, zeigt `Testseite drucken`.
+> **Hinweis** Der direkte Druck beim Aufruf an den Tisch nutzt immer den schmalen A6-Zettel, auch wenn hier ein anderes Format eingestellt ist. Spielnummer und Tisch sind schon eingetragen. Wie er aussieht, zeigt `Testseite drucken`.
 
 ## Live-Ergebnisse
 

@@ -72,7 +72,7 @@ flowchart TB
     DB[("SQLite")]
     Outbox[("outbox table")]
     Worker["sync worker<br/>started once, retries with backoff"]
-    Print["print<br/>PDF score sheets"]
+    Print["printing crate<br/>score sheets without a dialog"]
     Cmds --> Domain
     Cmds --> Repo --> DB
     Cmds -- "same transaction" --> Outbox
@@ -133,13 +133,13 @@ src-tauri/
   domain/        pure tournament rules + unit tests        (new)
   entity/        SeaORM models                             (unchanged)
   migration/     schema migrations                         (unchanged)
+  printing/      prints a sheet: GDI on Windows, CUPS elsewhere
   service/       database access used by commands          (CRUD shrinks over time)
   src/
     commands/    use cases, one transaction each
     error.rs     AppError
     events.rs    'changed' event
     sync.rs      outbox worker
-    print.rs
 src/
   bindings.ts    generated
   api/           query options, mutations, event listener

@@ -2,3 +2,5 @@
 
 What an operator must do when updating, one `- ` line each. `scripts/release.sh` moves these lines
 into the release's changelog section ("Upgrade Notes") and leaves this file empty again.
+
+- Windows: Score sheets print on the paper size set for the printer. With A6 paper loaded, set A6 in the printer's Windows settings.

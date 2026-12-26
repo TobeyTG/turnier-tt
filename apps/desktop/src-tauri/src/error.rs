@@ -52,4 +52,10 @@ impl From<service::CupError> for AppError {
     }
 }
 
+impl From<printing::PrintError> for AppError {
+    fn from(err: printing::PrintError) -> Self {
+        Self::Print(err.to_string())
+    }
+}
+
 pub type AppResult<T> = Result<T, AppError>;

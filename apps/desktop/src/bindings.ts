@@ -120,7 +120,7 @@ export const commands = {
 	/** Opens a hall display, or moves the open one: full screen on `monitor`, without one in a window. */
 	openDisplay: (id: string, title: string, monitor: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("open_display", { id, title, monitor }, options),
 	closeDisplay: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("close_display", { id }, options),
-	getPrinters: (options?: InvokeOptions) => __TAURI_INVOKE<Printers_Serialize>("get_printers", undefined, options),
+	getPrinters: (options?: InvokeOptions) => __TAURI_INVOKE<Printers>("get_printers", undefined, options),
 	/** Prints the match's A6 score sheet without a dialog. In the network mode on the host. */
 	printMatchSheet: (id: number, printer: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("print_match_sheet", { id, printer }, options),
 	printTestSheet: (printer: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("print_test_sheet", { printer }, options),
@@ -679,34 +679,17 @@ export type Player_Serialize = {
 	paid_at: number | null,
 };
 
-export type PrinterInfo = PrinterInfo_Serialize | PrinterInfo_Deserialize;
-
-export type PrinterInfo_Deserialize = {
-	Name: string,
-	Default?: boolean,
-	/**  Switched off, unplugged or set to work offline. */
-	WorkOffline?: boolean,
-};
-
-export type PrinterInfo_Serialize = {
+export type PrinterInfo = {
 	name: string,
 	default: boolean,
 	/**  Switched off, unplugged or set to work offline. */
 	offline: boolean,
 };
 
-export type Printers = Printers_Serialize | Printers_Deserialize;
-
-export type Printers_Deserialize = {
+export type Printers = {
 	/**  Printing without a dialog works here: always on Windows, elsewhere with CUPS installed. */
 	supported: boolean,
-	printers: PrinterInfo_Deserialize[],
-};
-
-export type Printers_Serialize = {
-	/**  Printing without a dialog works here: always on Windows, elsewhere with CUPS installed. */
-	supported: boolean,
-	printers: PrinterInfo_Serialize[],
+	printers: PrinterInfo[],
 };
 
 export type ResultPreview = ResultPreview_Serialize | ResultPreview_Deserialize;

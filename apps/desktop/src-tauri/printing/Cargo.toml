@@ -1,0 +1,23 @@
+[package]
+name = "printing"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+serde = { version = "1.0.230", features = ["derive"] }
+specta = { version = "=2.0.0-rc.29", features = ["derive"] }
+thiserror = "2.0.21"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Printing",
+    "Win32_Security",
+    "Win32_Storage_Xps",
+] }
+
+[target.'cfg(not(windows))'.dependencies]
+printpdf = "0.14.0"
