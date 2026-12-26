@@ -1,5 +1,6 @@
 ---
-import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import PageHead from "../components/PageHead.astro";
 import { checksums, files, version } from "../download";
 import Base from "../layouts/Base.astro";
 
@@ -40,12 +41,12 @@ const systems = [
   title="Turnier-TT herunterladen"
   description="Turnier-TT für Windows, macOS und Linux: alle Dateien und wie du sie installierst."
 >
-  <Header />
+  <PageHead title="Herunterladen" lead={`Version ${version}, kostenlos.`}>
+    <a class="more" href="/neuigkeiten/">
+      Was ist neu?
+    </a>
+  </PageHead>
   <main class="wrap page">
-    <h1>Herunterladen</h1>
-    <p class="lead">
-      Version {version}, kostenlos. <a href="/neuigkeiten/">Was ist neu?</a>
-    </p>
     {systems.map((system) => (
       <section id={system.id}>
         <h2>{system.name}</h2>
@@ -79,22 +80,16 @@ const systems = [
       </p>
     </section>
   </main>
+  <div class="on-table">
+    <Footer />
+  </div>
 </Base>
 
 <style>
-  .page {
-    max-width: 44rem;
-    padding: 4rem 0 6rem;
-  }
-
-  h1 {
-    font-size: clamp(2.4rem, 6vw, 3.5rem);
-  }
-
-  .lead {
-    margin: 1rem 0 1rem;
-    font-size: 1.15rem;
-    color: var(--muted-foreground);
+  .more {
+    display: inline-block;
+    margin-top: 1rem;
+    font-weight: 600;
   }
 
   section {
@@ -135,11 +130,5 @@ const systems = [
   ol {
     margin: 0.5rem 0 0;
     padding-left: 1.25rem;
-  }
-
-  @media (max-width: 48rem) {
-    .page {
-      padding: 2rem 0 4rem;
-    }
   }
 </style>

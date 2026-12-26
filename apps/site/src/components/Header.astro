@@ -1,21 +1,13 @@
 ---
-import GitHubIcon from "./GitHubIcon.astro";
-
 import { repo } from "../download";
-
-interface Props {
-  /** On the dark green of the start page. */
-  dark?: boolean;
-}
-
-const { dark = false } = Astro.props;
+import GitHubIcon from "./GitHubIcon.astro";
 ---
 
-<header class:list={["wrap bar", { dark }]}>
+<header class="wrap bar">
   <a href="/">
     <picture>
       <source media="(max-width: 30rem)" srcset="/logo-mark.svg" />
-      <img src={dark ? "/logo-dark.svg" : "/logo.svg"} alt="Turnier-TT" height="40" />
+      <img src="/logo-dark.svg" alt="Turnier-TT" height="40" />
     </picture>
   </a>
   <nav>
@@ -47,7 +39,7 @@ const { dark = false } = Astro.props;
   }
 
   nav a {
-    color: var(--muted-foreground);
+    color: var(--on-table-muted);
     text-decoration: none;
     font-weight: 500;
     display: flex;
@@ -55,14 +47,6 @@ const { dark = false } = Astro.props;
   }
 
   nav a:hover {
-    color: var(--foreground);
-  }
-
-  .dark nav a {
-    color: var(--on-table-muted);
-  }
-
-  .dark nav a:hover {
     color: #fff;
   }
 
