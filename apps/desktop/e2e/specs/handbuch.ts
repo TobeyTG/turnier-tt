@@ -8,9 +8,7 @@ const shot = async (name: string) => {
   await browser.saveScreenshot(`/results/screen-${name}.png`);
 };
 
-const clubs = ["TTV Bernau", "SV Lindow", "TTC Havel", "ESV Eberswalde", "TSG Zehdenick"];
-const names =
-  "Anna Berg,Marie Vogt,Jana Lorenz,Katrin Seidel,Nele Brandt,Sophie Krause,Lena Winkler,Paula Arnold,Ida Schreiber,Clara Busch";
+const clubs = ["TTC Musterstadt", "SV Musterdorf", "TTV Beispielstadt", "TSG Musterhausen", "SV Beispieldorf"];
 const click = (label: string) => $(`button=${label}`).click();
 
 describe("Handbuch", () => {
@@ -19,7 +17,7 @@ describe("Handbuch", () => {
   before(async () => {
     const tournament = await invoke<Record<string, unknown>>("get_tournament");
     await invoke("create_or_update_tournament", {
-      tournament: { ...tournament, name: "Stadtmeisterschaft", place: "Bernau", table_number: 10 },
+      tournament: { ...tournament, name: "Stadtmeisterschaft", place: "Musterstadt", table_number: 10 },
     });
     await browser.execute(() => localStorage.setItem("theme", "light"));
     await browser.refresh();
@@ -33,7 +31,7 @@ describe("Handbuch", () => {
 
     await invoke("create_division", {
       division: {
-        name: "Damen",
+        name: "Herren",
         division_type: "single",
         win_sets: 3,
         date: "2026-12-20T09:00:00.000Z",
@@ -41,13 +39,18 @@ describe("Handbuch", () => {
       },
     });
     [{ id: division }] = await invoke<{ id: number }[]>("get_divisions");
-    for (const [i, name] of names.split(",").entries()) {
-      const [first_name, last_name] = name.split(" ");
-      const player = { first_name, last_name, club: clubs[i % 5], birth_year: 1984 + i, ttr: 1720 - 35 * i };
-      await invoke("save_player", { id: null, player: { ...player, gender: "woman" }, divisionIds: [division] });
+    for (let i = 0; i < 10; i++) {
+      const player = {
+        first_name: "Max",
+        last_name: `Mustermann ${i + 1}`,
+        club: clubs[i % 5],
+        birth_year: 1984 + i,
+        ttr: 1720 - 35 * i,
+      };
+      await invoke("save_player", { id: null, player: { ...player, gender: "men" }, divisionIds: [division] });
     }
     await goTo("/players");
-    await expect($("td=Berg")).toBeDisplayed();
+    await expect($("td=Mustermann 1")).toBeDisplayed();
     await shot("players");
 
     await invoke("setup_groups", { divisionId: division, groupCount: 2, qualifyingPlaces: 3 });
@@ -66,6 +69,7 @@ describe("Handbuch", () => {
     await shot("hall");
     await $('[aria-label="Ergebnis Tisch 1 eintragen"]').click();
     await expect($("#result-input")).toBeFocused();
+    await $("#result-input").setValue("7 -9 8 5");
     await shot("dialog-open");
     await browser.keys("Escape");
   });
