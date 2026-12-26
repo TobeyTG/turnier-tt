@@ -15,6 +15,7 @@ import { germanVoices, loadedVoices, pickVoice } from "./voices";
 
 const phrasePauseMs = 250;
 const repeatPauseMs = 1000;
+const longestLookupMs = 3000;
 
 type Speaker = (signal: AbortSignal) => Promise<void>;
 
@@ -70,11 +71,11 @@ let queue = Promise.resolve();
 let stopping = new AbortController();
 
 /** Calls wait for each other, so that „Freie Tische füllen“ does not mix gongs and names. Rejects if nothing can speak. */
-function enqueue(phrases: string[], isCurrent = async () => true) {
+function enqueue(phrases: string[], isCurrent: (signal: AbortSignal) => Promise<boolean> = async () => true) {
   const { signal } = stopping;
   const call = queue
     .then(async () => {
-      if (!signal.aborted && (await isCurrent())) await perform(phrases, signal);
+      if (!signal.aborted && (await isCurrent(signal)) && !signal.aborted) await perform(phrases, signal);
     })
     .catch((error: unknown) => {
       if (!signal.aborted) throw error;
@@ -84,10 +85,11 @@ function enqueue(phrases: string[], isCurrent = async () => true) {
 }
 
 /** False once the match was taken back, moved or finished while its call was waiting. */
-async function stillAt(matchId: number, table: string) {
+async function stillAt(matchId: number, table: string, signal: AbortSignal) {
   try {
-    const { match } = await commands.getMatch(matchId);
-    return match.table_name === table && !match.done;
+    // In the network mode the main computer may not answer; better one call too many than silence.
+    const found = await Promise.race([commands.getMatch(matchId), pause(longestLookupMs, signal)]);
+    return !found || (found.match.table_name === table && !found.match.done);
   } catch {
     return true;
   }
@@ -95,7 +97,7 @@ async function stillAt(matchId: number, table: string) {
 
 /** Reads the call out, e.g. over the hall's loudspeakers, and says on the screen if that failed. */
 export function announce(m: MatchDetails, table: string) {
-  enqueue(callPhrases(m, table), () => stillAt(m.match.id, table)).catch((error: unknown) =>
+  enqueue(callPhrases(m, table), (signal) => stillAt(m.match.id, table, signal)).catch((error: unknown) =>
     // One message, however many calls fail.
     toast.error(`Ansage fehlgeschlagen: ${errorMessage(error)}`, { id: "announcement" }),
   );

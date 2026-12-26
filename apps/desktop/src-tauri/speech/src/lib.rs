@@ -35,6 +35,8 @@ pub enum SpeechError {
         "Die Stimme hat zu lange gebraucht. Versuche es noch einmal, wenn der Rechner weniger zu tun hat."
     )]
     TooSlow,
+    #[error("Die Festplatte ist voll. Die Stimme braucht bis zu 400 MB.")]
+    DiskFull,
     #[error("Die heruntergeladene Datei ist nicht die erwartete und wurde verworfen.")]
     Checksum,
     #[error("Die Stimme ließ sich nicht speichern oder starten: {0}")]
@@ -121,7 +123,7 @@ impl Speech {
     }
 
     pub async fn install(&self, report: impl Fn(Progress)) -> Result<(), SpeechError> {
-        let _changing = self.lock.try_write().map_err(|_| SpeechError::Busy)?;
+        let _changing = self.start_changing()?;
         let python = python()
             .filter(|_| self.supported())
             .ok_or(SpeechError::Unsupported)?;
@@ -139,6 +141,21 @@ impl Speech {
         result
     }
 
+    /// The file keeps out a second Turnier-TT on this computer, which would delete what this one is setting up.
+    fn start_changing(&self) -> Result<impl Sized, SpeechError> {
+        let changing = self.lock.try_write().map_err(|_| SpeechError::Busy)?;
+        let path = self.dir.with_extension("lock");
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        let file = std::fs::File::create(path)?;
+        file.try_lock().map_err(|err| match err {
+            std::fs::TryLockError::WouldBlock => SpeechError::Busy,
+            std::fs::TryLockError::Error(err) => err.into(),
+        })?;
+        Ok((changing, file))
+    }
+
     /// Dropping the work also ends the program it runs.
     async fn until_stopped<T>(
         &self,
@@ -153,7 +170,7 @@ impl Speech {
 
     /// Deletes what cannot speak: an installation cut short by a crash, or a voice of an older Turnier-TT.
     pub async fn tidy(&self) {
-        if let Ok(_changing) = self.lock.try_write()
+        if let Ok(_changing) = self.start_changing()
             && !self.installed()
         {
             let _ = self.clear().await;
@@ -226,6 +243,11 @@ impl Speech {
         let requirements = self.dir.join("requirements.txt");
         tokio::fs::write(&requirements, sources::REQUIREMENTS).await?;
         let mut pip = self.python();
+        // `--isolated` still reads the settings an administrator made for the whole computer.
+        pip.env(
+            "PIP_CONFIG_FILE",
+            if cfg!(windows) { "nul" } else { "/dev/null" },
+        );
         pip.args(["-m", "pip", "--isolated", "--disable-pip-version-check"])
             .args([
                 "install",
@@ -243,10 +265,11 @@ impl Speech {
         let output = run(pip, "", LONGEST_SETUP).await?;
         if !output.status.success() {
             // pip ends with "No matching distribution found" when it cannot reach PyPI.
-            let offline =
-                String::from_utf8_lossy(&output.stderr).contains("after connection broken by");
-            return Err(if offline {
+            let errors = String::from_utf8_lossy(&output.stderr);
+            return Err(if errors.contains("after connection broken by") {
                 SpeechError::Offline
+            } else if errors.contains("[Errno 28]") {
+                SpeechError::DiskFull
             } else {
                 SpeechError::Setup(last_line(&output.stderr))
             });
@@ -255,7 +278,7 @@ impl Speech {
     }
 
     pub async fn remove(&self) -> Result<(), SpeechError> {
-        let _changing = self.lock.try_write().map_err(|_| SpeechError::Busy)?;
+        let _changing = self.start_changing()?;
         self.clear().await?;
         Ok(())
     }
@@ -468,6 +491,19 @@ mod tests {
         assert!(speech.installed());
         std::fs::write(speech.marker(), "an older version").unwrap();
         speech.tidy().await;
+        assert!(!speech.dir.exists());
+    }
+
+    #[tokio::test]
+    async fn a_second_turnier_tt_leaves_a_running_setup_alone() {
+        let speech = speech("second");
+        let second = Speech::new(speech.dir.clone());
+        let changing = speech.start_changing().unwrap();
+        second.tidy().await;
+        assert!(speech.dir.exists());
+        assert!(matches!(second.remove().await, Err(SpeechError::Busy)));
+        drop(changing);
+        second.tidy().await;
         assert!(!speech.dir.exists());
     }
 

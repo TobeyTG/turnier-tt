@@ -1,7 +1,7 @@
 ---
 title: Der Turniertag im Überblick
 summary: Ablauf, Oberfläche, Suche
-lead: Turnier-TT läuft auf einem Rechner an der Turnierleitung. Alle Daten bleiben auf diesem Rechner, eine Internetverbindung brauchst du nur für die Live-Ergebnisse.
+lead: Turnier-TT läuft auf einem Rechner an der Turnierleitung. Alle Daten bleiben auf diesem Rechner, eine Internetverbindung brauchst du nur für die Live-Ergebnisse und einmal, wenn du die bessere Stimme für Ansagen herunterlädst.
 ---
 
 Ein Turnier besteht aus **Spielklassen**, zum Beispiel „Herren A“ oder „Mädchen U15“. Jede Spielklasse hat ihre eigenen Teilnehmer, Gruppen und ihren eigenen KO-Baum. Die Spieler selbst legst du nur einmal an und meldest sie dann für eine oder mehrere Klassen.

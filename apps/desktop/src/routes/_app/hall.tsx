@@ -25,6 +25,8 @@ import { divisionsQuery, finishedMatchesQuery, hallTablesQuery, openMatchesQuery
 import { useForecast } from "@/features/schedule/hooks/useForecast";
 import { playerName } from "@/utils/format";
 
+const announceCallsKey = "announce-calls";
+
 export const Route = createFileRoute("/_app/hall")({
   staticData: { title: "Turnierhalle" },
   validateSearch: z.object({
@@ -68,10 +70,11 @@ function HallPage() {
   const draggedMatch = openMatches.find((m) => m.match.id === dragged);
 
   const canAnnounce = useCanAnnounce();
-  const [announcing, setAnnouncing] = useStored("announce-calls");
+  const [announcing, setAnnouncing] = useStored(announceCallsKey);
   const called = (matchId: number, table: number) => {
     const m = openMatches.find((o) => o.match.id === matchId);
-    if (canAnnounce && announcing && m) announce(m, String(table));
+    // Not `announcing`, which stays as it was when the first of several calls began.
+    if (canAnnounce && localStorage.getItem(announceCallsKey) && m) announce(m, String(table));
   };
   const callMatches = async (calls: { matchId: number; table: number }[]) => {
     for (const { matchId, table } of calls) {

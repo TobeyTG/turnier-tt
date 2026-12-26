@@ -45,6 +45,12 @@ export function AnnouncementCard() {
               onValueChange={(voice) => update({ voice: voice === automatic ? null : voice })}
               aria-label="Stimme"
             />
+            {settings.voice === downloadedVoice && downloaded.supported && !downloaded.installed && (
+              <FieldDescription>
+                „Thorsten“ ist nicht mehr auf diesem Rechner, zum Beispiel nach einem Update. Lade die Stimme unten neu
+                herunter.
+              </FieldDescription>
+            )}
             {voices.length === 0 && !downloaded.installed && (
               <FieldDescription>
                 {downloaded.supported

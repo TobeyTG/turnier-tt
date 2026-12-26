@@ -204,6 +204,17 @@ describe("announce", () => {
     expect(toast.error).not.toHaveBeenCalled();
   });
 
+  it("calls anyway when the main computer does not answer, and can be stopped meanwhile", async () => {
+    getMatch.mockReturnValue(new Promise(() => {}));
+    const { announce, stopAnnouncements } = await import("@/features/hall/lib/announce");
+    announce(doubles, "4");
+    await vi.advanceTimersByTimeAsync(100);
+    stopAnnouncements();
+    announce(doubles, "5");
+    await vi.runAllTimersAsync();
+    expect(spoken.filter((text) => text.startsWith("Tisch"))).toEqual(["Tisch 5", "Tisch 5"]);
+  });
+
   it("skips a waiting call whose match is no longer at that table", async () => {
     getMatch
       .mockResolvedValueOnce({ match: { table_name: "4", done: false } })
