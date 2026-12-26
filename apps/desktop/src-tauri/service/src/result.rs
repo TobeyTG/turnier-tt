@@ -283,8 +283,13 @@ pub(crate) async fn finish(
     if is_final {
         reset_rematch(txn, &m).await?;
     }
-    if let Some(parent_id) = m.parent_match_id {
-        advance_winner(txn, parent_id, match_id, winner_id).await?;
+    // Both players move on before a walkover in one of the next matches settles more of the
+    // bracket: a loser still on the way would find their match decided without them.
+    let mut next = Vec::new();
+    if let Some(parent_id) = m.parent_match_id
+        && advance_winner(txn, parent_id, match_id, winner_id).await?
+    {
+        next.push(parent_id);
     }
     let loser_id = if winner_id == player1 {
         player2
@@ -292,8 +297,15 @@ pub(crate) async fn finish(
         player1
     };
     // The winner of the winners bracket (first slot) has lost no match yet: no rematch needed.
-    if !(is_final && winner_id == player1) {
-        advance_loser(txn, &m, loser_id).await?;
+    if !(is_final && winner_id == player1)
+        && let Some(target_id) = m.loser_match_id
+        && advance_loser(txn, target_id, match_id, loser_id).await?
+    {
+        next.push(target_id);
+    }
+    for id in next {
+        let next = find_match(txn, id).await?;
+        walkover_if_withdrawn(txn, next).await?;
     }
     if m.match_type == "ko"
         && let Some(division_id) = m.division_id
@@ -374,12 +386,13 @@ fn with_player(m: r#match::Model, first: bool, player_id: i32) -> r#match::Activ
     next
 }
 
+/// Puts the winner into the next match. Returns whether that match is still to be played.
 async fn advance_winner(
     txn: &DatabaseTransaction,
     parent_id: i32,
     match_id: i32,
     winner_id: i32,
-) -> Result<(), ResultError> {
+) -> Result<bool, ResultError> {
     let parent = find_match(txn, parent_id).await?;
     let first = first_slot(txn, parent_id, match_id, false).await?;
     if parent.done {
@@ -390,26 +403,24 @@ async fn advance_winner(
             parent.player2
         };
         if slot == Some(winner_id) {
-            return Ok(());
+            return Ok(false);
         }
         return Err(ResultError::NextMatchPlayed);
     }
-    let next = with_player(parent, first, winner_id).update(txn).await?;
-    walkover_if_withdrawn(txn, next).await
+    with_player(parent, first, winner_id).update(txn).await?;
+    Ok(true)
 }
 
 /// The loser plays on, if the bracket has a match for them: for the places below, or in the
-/// losers bracket of a double KO.
+/// losers bracket of a double KO. Returns whether that match is still to be played.
 async fn advance_loser(
     txn: &DatabaseTransaction,
-    m: &r#match::Model,
+    target_id: i32,
+    match_id: i32,
     loser_id: i32,
-) -> Result<(), ResultError> {
-    let Some(target_id) = m.loser_match_id else {
-        return Ok(());
-    };
+) -> Result<bool, ResultError> {
     let target = find_match(txn, target_id).await?;
-    let first = first_slot(txn, target_id, m.id, true).await?;
+    let first = first_slot(txn, target_id, match_id, true).await?;
     if target.done {
         let slot = if first {
             target.player1
@@ -417,12 +428,12 @@ async fn advance_loser(
             target.player2
         };
         if slot == Some(loser_id) {
-            return Ok(());
+            return Ok(false);
         }
         return Err(ResultError::NextMatchPlayed);
     }
-    let next = with_player(target, first, loser_id).update(txn).await?;
-    walkover_if_withdrawn(txn, next).await
+    with_player(target, first, loser_id).update(txn).await?;
+    Ok(true)
 }
 
 /// The double KO's rematch waits empty until the final is decided, also when the final is
@@ -484,7 +495,9 @@ pub(crate) async fn settle_byes(
         active.winner = Set(winner);
         active.update(txn).await?;
         if let (Some(winner), Some(parent_id)) = (winner, m.parent_match_id) {
-            Box::pin(advance_winner(txn, parent_id, m.id, winner)).await?;
+            advance_winner(txn, parent_id, m.id, winner).await?;
+            let next = find_match(txn, parent_id).await?;
+            Box::pin(walkover_if_withdrawn(txn, next)).await?;
         }
     }
 }
