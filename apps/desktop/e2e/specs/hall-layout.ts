@@ -58,6 +58,7 @@ describe("hall", () => {
 
     await $("button=Anordnen").click();
     await $("button=Nach Nummern ordnen").click();
+    await $('[role="alertdialog"]').$("button=Ordnen").click();
     await expect($('[data-testid="table-1"]')).toBeDisplayed();
     await expect($('[data-testid="hall-layout"]')).not.toBeExisting();
     await expect(lock()).toBeExisting();

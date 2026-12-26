@@ -1,6 +1,8 @@
 mod common;
 
 use common::*;
+use migration::{Migrator, MigratorTrait};
+use sea_orm::Database;
 use service::{HallService, MatchService, TablePosition};
 
 fn at(number: i32, column: i32, row: i32) -> TablePosition {
@@ -95,4 +97,30 @@ async fn two_computers_arrange_without_undoing_each_other() {
             .await
             .is_err()
     );
+}
+
+#[tokio::test]
+async fn two_moves_at_the_same_time_both_count() {
+    let path = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("moves.db");
+    let _ = std::fs::remove_file(&path);
+    let db = Database::connect(format!("sqlite:{}?mode=rwc", path.display()))
+        .await
+        .unwrap();
+    Migrator::up(&db, None).await.unwrap();
+    for round in 0..20 {
+        let (a, b) = tokio::join!(
+            HallService::move_table(&db, at(1, round % 10, 1), vec![]),
+            HallService::move_table(&db, at(2, round % 10, 2), vec![]),
+        );
+        a.unwrap();
+        b.unwrap();
+        assert_eq!(
+            stored(&db).await,
+            [
+                (1, false, Some(round % 10), Some(1)),
+                (2, false, Some(round % 10), Some(2))
+            ]
+        );
+    }
+    db.close().await.unwrap();
 }

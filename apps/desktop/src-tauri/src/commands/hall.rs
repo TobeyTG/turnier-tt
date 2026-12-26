@@ -6,7 +6,7 @@ use tauri::State;
 
 #[tauri::command]
 pub async fn get_hall_tables(state: State<'_, AppState>) -> AppResult<Vec<hall_table::Model>> {
-    Ok(HallService::tables(&state.db).await?)
+    Ok(HallService::tables(state.db.as_ref()).await?)
 }
 
 /// A locked table gets no matches until it is unlocked again.
