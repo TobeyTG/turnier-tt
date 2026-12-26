@@ -342,7 +342,7 @@ impl PlayerDivisionService {
     }
 }
 
-fn is_doubles(division: &division::Model) -> bool {
+pub(crate) fn is_doubles(division: &division::Model) -> bool {
     matches!(division.division_type.as_deref(), Some("double" | "mixed"))
 }
 

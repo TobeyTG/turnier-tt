@@ -483,7 +483,7 @@ fn hide_key(mut tournament: ::entity::tournament::Model) -> ::entity::tournament
 /// backup, restore and deleting everything stay at the host.
 async fn dispatch(app: &AppHandle, name: &str, args: Value) -> AppResult<Value> {
     use ::entity::{division, player, tournament};
-    use service::{KoDrawMode, PlayerImport, Side};
+    use service::{KoDrawMode, KoSlot, PlayerImport, Side};
     match name {
         "get_tournament" => {
             let tournament = commands::tournament::get_tournament(app.state()).await?;
@@ -591,6 +591,8 @@ async fn dispatch(app: &AppHandle, name: &str, args: Value) -> AppResult<Value> 
         ko::get_ko_entrants(division_id: i32);
         ko::draw_ko(division_id: i32, mode: KoDrawMode);
         ko::delete_ko(division_id: i32);
+        ko::get_ko_editing(division_id: i32);
+        ko::place_ko_player(division_id: i32, player_id: i32, target: Option<KoSlot>);
         hall::get_hall_tables();
         hall::set_table_locked(number: i32, locked: bool);
         hall::arrange_tables(positions: Vec<service::TablePosition>);

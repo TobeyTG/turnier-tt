@@ -1,3 +1,4 @@
+use crate::ko_edit::{awaits_players, is_being_set};
 use ::entity::division;
 use ::entity::group;
 use ::entity::hall_table;
@@ -8,7 +9,7 @@ use ::entity::set;
 use sea_orm::sea_query::{Expr, OnConflict};
 use sea_orm::*;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// A match put into (or, without time and table, taken out of) the Zeitplan.
 #[derive(Clone, Debug, Deserialize, specta::Type)]
@@ -69,6 +70,19 @@ fn in_main_bracket() -> Condition {
                 .add(r#match::Column::Place.is_null())
                 .add(r#match::Column::Place.eq(1)),
         )
+}
+
+/// Drops the KO matches of classes whose bracket is still being set by hand: nobody can be
+/// called, planned or given a sheet before the draw stands. `open` holds all open matches of a
+/// class.
+fn without_unset_brackets(mut open: Vec<MatchDetails>) -> Vec<MatchDetails> {
+    let unset: HashSet<Option<i32>> = open
+        .iter()
+        .filter(|m| awaits_players(&m.r#match))
+        .map(|m| m.r#match.division_id)
+        .collect();
+    open.retain(|m| m.r#match.match_type != "ko" || !unset.contains(&m.r#match.division_id));
+    open
 }
 
 pub struct MatchService;
@@ -223,7 +237,9 @@ impl MatchService {
         db: &DatabaseConnection,
     ) -> Result<Vec<MatchDetails>, DbErr> {
         let filter = Condition::all().add(r#match::Column::Done.eq(false));
-        Self::get_match_data(db, Some(filter)).await
+        Ok(without_unset_brackets(
+            Self::get_match_data(db, Some(filter)).await?,
+        ))
     }
 
     pub async fn get_all_matches_done(db: &DatabaseConnection) -> Result<Vec<MatchDetails>, DbErr> {
@@ -276,7 +292,9 @@ impl MatchService {
         let filter = Condition::all()
             .add(r#match::Column::DivisionId.eq(division_id))
             .add(r#match::Column::Done.eq(false));
-        Self::get_match_data(db, Some(filter)).await
+        Ok(without_unset_brackets(
+            Self::get_match_data(db, Some(filter)).await?,
+        ))
     }
 
     pub async fn get_matches_by_division_id_done(
@@ -425,6 +443,11 @@ impl MatchService {
             if m.player1.is_none() || m.player2.is_none() {
                 return Err(DbErr::Custom(
                     "Das Spiel hat noch keine zwei Spieler".into(),
+                ));
+            }
+            if is_being_set(&txn, &m).await? {
+                return Err(DbErr::Custom(
+                    "Der KO-Baum ist noch nicht fertig gesetzt".into(),
                 ));
             }
             let busy = r#match::Entity::find()

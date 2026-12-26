@@ -3,6 +3,7 @@
 //! finished team match keeps one "set" per game (the sets each side won), so standings rank by
 //! Spielpunkte, then Sätze.
 
+use crate::ko_edit::is_being_set;
 use crate::result::{ResultError, find_match, finish, win_sets_for};
 use ::entity::{division, r#match, player, player_division, team_game, team_lineup, team_member};
 use domain::score::{self, SetScore, Side};
@@ -279,6 +280,9 @@ impl TeamService {
     ) -> Result<(), DbErr> {
         let txn = db.begin().await?;
         let m = find_match(&txn, match_id).await?;
+        if is_being_set(&txn, &m).await? {
+            return Err(invalid("Der KO-Baum ist noch nicht fertig gesetzt"));
+        }
         let (system, _) = system_of(&txn, &m).await?;
         let team_id = if side == 1 { m.player1 } else { m.player2 }
             .ok_or_else(|| invalid("Der Mannschaftskampf hat noch keine zwei Mannschaften"))?;
@@ -414,6 +418,9 @@ impl TeamService {
             return Err(invalid("Erst die Aufstellung beider Mannschaften eintragen").into());
         }
         let m = find_match(&txn, match_id).await?;
+        if is_being_set(&txn, &m).await? {
+            return Err(ResultError::BracketNotSet);
+        }
         let (sets, winner) = score::parse_result(input, win_sets_for(&txn, &m).await?)?;
         let text = sets
             .iter()

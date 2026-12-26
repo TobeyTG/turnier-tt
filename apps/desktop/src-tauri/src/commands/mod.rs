@@ -74,6 +74,8 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             ko::get_ko_entrants,
             ko::draw_ko,
             ko::delete_ko,
+            ko::get_ko_editing,
+            ko::place_ko_player,
             hall::get_hall_tables,
             hall::set_table_locked,
             hall::arrange_tables,
