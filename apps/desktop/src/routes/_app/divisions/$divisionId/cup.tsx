@@ -52,6 +52,8 @@ function CupPage() {
       .filter((m) => m.match.match_type === "cup" && m.match.round === round)
       .toSorted((a, b) => a.match.id - b.match.id),
   }));
+  const roundImpact = impactOf(rounds[0]?.matches ?? []);
+  const roundPlayed = roundImpact.played > 0;
   const finished = cup.round === cup.rounds && !cup.round_open;
 
   return (
@@ -64,9 +66,9 @@ function CupPage() {
           <ConfirmButton
             variant="outline"
             title={`Runde ${cup.round} zurücknehmen?`}
-            description={`Geht nur, solange in der Runde noch kein Ergebnis eingetragen ist. ${impactText(impactOf(rounds[0]?.matches ?? []))}`}
+            description={`Die Paarungen dieser Runde verschwinden. ${impactText(roundImpact)}`}
             confirmLabel="Zurücknehmen"
-            disabled={undo.isPending}
+            disabled={roundPlayed || undo.isPending}
             onConfirm={() => undo.mutate()}
           >
             Runde {cup.round} zurücknehmen
@@ -75,6 +77,7 @@ function CupPage() {
         <span className="text-sm text-muted-foreground">
           {cup.round} von {cup.rounds} Runden
           {cup.round_open && " · Runde läuft"}
+          {roundPlayed && " · Zurücknehmen geht nur, solange die Runde kein Ergebnis hat"}
         </span>
       </div>
 
