@@ -81,7 +81,6 @@ function Server() {
     staleTime: 0,
     gcTime: 0,
     refetchOnWindowFocus: false,
-    networkMode: "always",
   });
 
   const test = async () => {
