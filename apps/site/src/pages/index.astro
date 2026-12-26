@@ -1,11 +1,10 @@
 ---
+import DownloadButton from "../components/DownloadButton.astro";
 import GitHubIcon from "../components/GitHubIcon.astro";
 import Header from "../components/Header.astro";
 import Juggle from "../components/Juggle.astro";
+import { repo, version } from "../download";
 import Base from "../layouts/Base.astro";
-
-const repo = "https://github.com/TobeyTG/turnier-tt";
-const download = `${repo}/releases/latest`;
 
 const points = [
   {
@@ -23,34 +22,59 @@ const points = [
 ];
 
 const features = [
-  "Gruppen",
-  "KO-Runde",
-  "Direkt ins KO",
-  "TTR-Setzliste",
-  "Alle Plätze ausspielen",
-  "Cup-System",
-  "Endrunde",
-  "Trostrunde",
-  "Einzel",
-  "Doppel und Mixed",
-  "Mannschaft",
-  "click-TT",
-  "Spielerliste",
-  "Zeitplan",
-  "Ruhezeiten",
-  "Schiedsrichterzettel",
-  "KO-Baum drucken",
-  "Urkunden",
-  "Siegerliste",
-  "Hallenanzeige",
-  "Ansagen",
-  "Live-Ergebnisse",
-  "Meine Spiele",
-  "Ergebnis per PIN",
-  "Mehrere Rechner",
-  "Kasse",
-  "Offline",
-  "Automatische Sicherung",
+  {
+    title: "Vorbereiten",
+    items: ["click-TT", "Spielerliste", "Kasse", "TTR-Setzliste", "Zeitplan"],
+  },
+  {
+    title: "Spielen",
+    items: [
+      "Einzel",
+      "Doppel und Mixed",
+      "Mannschaft",
+      "Gruppen",
+      "KO-Runde",
+      "Direkt ins KO",
+      "Alle Plätze ausspielen",
+      "Endrunde",
+      "Trostrunde",
+      "Cup-System",
+    ],
+  },
+  {
+    title: "In der Halle",
+    items: ["Hallenanzeige", "Ansagen", "Ruhezeiten", "Mehrere Rechner", "Offline", "Automatische Sicherung"],
+  },
+  {
+    title: "Drucken",
+    items: ["Schiedsrichterzettel", "KO-Baum drucken", "Urkunden", "Siegerliste"],
+  },
+  {
+    title: "Am Handy",
+    items: ["Live-Ergebnisse", "Meine Spiele", "Ergebnis per PIN"],
+  },
+];
+
+const questions = [
+  {
+    question: "Brauche ich Internet in der Halle?",
+    answer: "Nein. Nur wenn Ergebnisse live auf die Handys sollen oder Spieler sie selbst melden.",
+  },
+  {
+    question: "Wo liegen die Daten?",
+    answer:
+      "Auf deinem Rechner. Erst wenn du die Live-Ergebnisse einschaltest, gehen Turnierdaten an die Webseite, auf der alle zuschauen.",
+  },
+  {
+    question: "Geht es mit click-TT?",
+    answer:
+      "Ja. Du liest die Teilnehmerdatei aus click-TT ein und speicherst am Ende eine Datei mit den Ergebnissen für click-TT.",
+  },
+  {
+    question: "Was, wenn der Rechner ausfällt?",
+    answer:
+      "Speichere zwischendurch eine Sicherung auf einen USB-Stick. Damit machst du auf einem anderen Rechner weiter. Auf dem Rechner selbst sichert Turnier-TT alle 5 Minuten, wenn sich etwas geändert hat.",
+  },
 ];
 ---
 
@@ -70,19 +94,28 @@ const features = [
         </h1>
         <p class="lead">Turnier-TT kann fast alles, was du von MKTT kennst, und ist kostenlos und Open Source.</p>
         <div class="actions">
-          <a class="button" href={download}>
-            Kostenlos herunterladen
-          </a>
+          <DownloadButton />
           <a class="button outline" href={repo}>
             <GitHubIcon />
             Auf GitHub ansehen
           </a>
         </div>
-        <p class="meta">Windows · macOS · Linux</p>
+        <p class="meta">
+          Version {version} · Windows, macOS, Linux · <a href="/download/">Alle Dateien und Installation</a>
+        </p>
       </div>
       <div class="juggle">
         <Juggle />
       </div>
+    </section>
+
+    <section class="wrap shot">
+      <img
+        src="/handbuch/hall.png"
+        alt="Die Turnierhalle: links die wartenden Spiele, rechts die Tische mit den laufenden Spielen"
+        width="1600"
+        height="1000"
+      />
     </section>
 
     <section class="wrap points">
@@ -109,13 +142,40 @@ const features = [
 
     <section class="wrap split">
       <h2>Das ist drin.</h2>
-      <div>
-        <ul class="features">
-          {features.map((f) => (
-            <li>{f}</li>
-          ))}
-        </ul>
+      <div class="stages">
+        {features.map((stage) => (
+          <div>
+            <h3>{stage.title}</h3>
+            <ul class="features">
+              {stage.items.map((f) => (
+                <li>{f}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
+    </section>
+
+    <section class="wrap shot">
+      <img
+        src="/handbuch/ko.png"
+        alt="Ein KO-Baum mit den Spielen um Platz 3 und Platz 5"
+        width="1344"
+        height="900"
+        loading="lazy"
+      />
+    </section>
+
+    <section class="wrap split">
+      <h2>Kurz gefragt.</h2>
+      <dl>
+        {questions.map((q) => (
+          <div>
+            <dt>{q.question}</dt>
+            <dd>{q.answer}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
 
     <section class="wrap final">
@@ -123,9 +183,7 @@ const features = [
       <h2>Probier es beim nächsten Turnier.</h2>
       <p>Installieren, Turnier benennen, Spieler eintragen. Das Handbuch führt durch den Rest.</p>
       <div class="actions">
-        <a class="button" href={download}>
-          Kostenlos herunterladen
-        </a>
+        <DownloadButton />
         <a class="button outline" href="/handbuch/">
           Handbuch lesen
         </a>
@@ -174,36 +232,37 @@ const features = [
     gap: 0.75rem;
   }
 
-  .button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.8rem 1.4rem;
-    border-radius: 0.45rem;
-    background: var(--primary);
-    color: var(--primary-foreground);
-    font-weight: 600;
-    text-decoration: none;
-    transition: background-color 0.15s;
-  }
-
-  .button:hover {
-    background: oklch(0.448 0.119 151.328);
-  }
-
-  .button.outline {
-    background: none;
-    color: var(--foreground);
-    box-shadow: inset 0 0 0 1px var(--border);
-  }
-
-  .button.outline:hover {
-    background: var(--muted);
-  }
-
   .meta {
     margin-top: 1rem;
     font-size: 0.9rem;
+    color: var(--muted-foreground);
+  }
+
+  .shot {
+    padding: 0 0 4rem;
+  }
+
+  .shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+  }
+
+  .stages,
+  dl {
+    display: grid;
+    gap: 2rem;
+    margin: 0;
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0.25rem 0 0;
     color: var(--muted-foreground);
   }
 
@@ -343,10 +402,6 @@ const features = [
   @media (max-width: 30rem) {
     .actions {
       align-self: stretch;
-    }
-    .button {
-      flex: 1 1 100%;
-      justify-content: center;
     }
   }
 </style>

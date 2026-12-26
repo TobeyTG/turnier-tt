@@ -50,6 +50,40 @@ a {
   margin-inline: auto;
 }
 
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.8rem 1.4rem;
+  border-radius: 0.45rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+
+.button:hover {
+  background: oklch(0.448 0.119 151.328);
+}
+
+.button.outline {
+  background: none;
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.button.outline:hover {
+  background: var(--muted);
+}
+
+@media (max-width: 30rem) {
+  .button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
