@@ -822,6 +822,8 @@ fn follow(app: &AppHandle, remote: Remote) -> AppResult<Client> {
                 }
                 Err(err) => {
                     eprintln!("{err}");
+                    // The next request gets its answer at once instead of waiting for a change.
+                    seen = None;
                     if connected.swap(false, Ordering::Relaxed) {
                         let _ = Changed.emit(&app);
                     }
