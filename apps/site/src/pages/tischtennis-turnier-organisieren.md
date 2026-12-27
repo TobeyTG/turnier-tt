@@ -39,7 +39,7 @@ Rechne je Spiel, mit Einspielen und Wechsel am Tisch, mit etwa:
 - 20 Minuten bei 3 Gewinnsätzen
 - 30 Minuten bei 4 Gewinnsätzen
 
-**Gruppen:** Spiele durch Tische teilen, aufrunden, mal Minuten je Spiel. **KO:** Hier zählen die Runden, denn das Halbfinale kann erst nach dem Viertelfinale beginnen.
+**Gruppen:** Spiele durch Tische teilen, aufrunden, mal Minuten je Spiel. Es sind aber mindestens so viele Durchgänge, wie ein Spieler Spiele hat, bei 5 Spielern 5. **KO:** Hier zählen die Runden, denn das Halbfinale kann erst nach dem Viertelfinale beginnen. Hat eine Runde mehr Spiele als Tische, braucht sie mehrere Durchgänge.
 
 ### Beispiel: 32 Spieler, 10 Tische, 3 Gewinnsätze
 
@@ -65,7 +65,7 @@ Plane mindestens eine halbe Stunde Puffer ein. Spielen manche in zwei Klassen, d
 2. **Auslosen:** Die Stärksten nach TTR auf die Gruppen verteilen, Spieler aus demselben Verein trennen.
 3. **Aufrufen:** Ein Spiel an einen freien Tisch rufen, sobald beide Spieler frei sind und eine Pause hatten.
 4. **Ergebnisse eintragen:** Sofort, wenn der Zettel kommt. Dann stimmen Tabellen und Aushang.
-5. **Ehren:** Siegerliste und Urkunden drucken, solange die letzten Spiele laufen.
+5. **Ehren:** Siegerliste und Urkunden drucken, sobald eine Klasse entschieden ist.
 
 ## Weniger Arbeit mit Turnier-&NoBreak;TT
 
