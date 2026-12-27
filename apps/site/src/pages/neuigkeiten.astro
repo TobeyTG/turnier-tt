@@ -1,5 +1,5 @@
 ---
-import { releases } from "../../../desktop/src/features/changelog/lib/changelog";
+import { fullChangelog, releases } from "../../../desktop/src/features/changelog/lib/changelog";
 import Footer from "../components/Footer.astro";
 import PageHead from "../components/PageHead.astro";
 import Base from "../layouts/Base.astro";
@@ -28,6 +28,9 @@ const day = new Intl.DateTimeFormat("de-DE", { dateStyle: "long" });
         ))}
       </section>
     ))}
+    <p>
+      <a href={fullChangelog}>Alle Änderungen auf GitHub</a> (auf Englisch)
+    </p>
   </main>
   <div class="on-table">
     <Footer />
@@ -56,6 +59,12 @@ const day = new Intl.DateTimeFormat("de-DE", { dateStyle: "long" });
 
   h3 {
     margin: 1rem 0 0.3rem;
+    font-size: 0.95rem;
+    color: var(--muted-foreground);
+  }
+
+  p {
+    margin-top: 2.5rem;
     font-size: 0.95rem;
     color: var(--muted-foreground);
   }

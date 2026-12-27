@@ -15,7 +15,8 @@
       "identifier": "opener:allow-open-url",
       "allow": [
         { "url": "https://huggingface.co/supertone-oss-archive/supertonic-3" },
-        { "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/*" }
+        { "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/*" },
+        { "url": "https://github.com/TobeyTG/turnier-tt/blob/main/CHANGELOG.md" }
       ]
     }
   ]

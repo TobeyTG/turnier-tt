@@ -5,7 +5,7 @@ describe("changelog", () => {
     await $("a=Einstellungen").click();
     await $("a=Neuigkeiten").click();
     await expect(browser).toHaveUrl(expect.stringContaining("/changelog"));
-    await expect($("h2=v0.0.6")).toBeDisplayed();
+    await expect($("h2=v0.1.0")).toBeDisplayed();
     expect(await bodyText()).toContain("installiert");
     await browser.saveScreenshot("/results/changelog.png");
   });
@@ -20,7 +20,7 @@ describe("changelog", () => {
     await expect(browser).toHaveUrl(expect.stringContaining("/changelog"));
 
     await browser.refresh();
-    await $("h2=v0.0.6").waitForDisplayed();
+    await $("h2=v0.1.0").waitForDisplayed();
     expect(await bodyText()).not.toContain("ist installiert");
   });
 });

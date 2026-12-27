@@ -37,6 +37,7 @@ jobs:
             desktop:
               - *shared
               - 'apps/desktop/**'
+              - 'NEUIGKEITEN.md'
             rust:
               - 'apps/desktop/src-tauri/**'
               - 'apps/desktop/src/tests/sheetWording.json'

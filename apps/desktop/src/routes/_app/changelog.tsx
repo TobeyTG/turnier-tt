@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ExternalLink } from "@/components/ExternalLink";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Badge } from "@/components/ui/badge";
-import { releases } from "@/features/changelog/lib/changelog";
+import { fullChangelog, releases } from "@/features/changelog/lib/changelog";
 import { version } from "@/features/changelog/lib/version";
 
 export const Route = createFileRoute("/_app/changelog")({
@@ -39,6 +40,9 @@ function ChangelogPage() {
             ))}
           </section>
         ))}
+        <p className="text-sm text-muted-foreground">
+          <ExternalLink href={fullChangelog}>Alle Änderungen auf GitHub</ExternalLink> (auf Englisch)
+        </p>
       </div>
     </>
   );
