@@ -1,9 +1,23 @@
 ---
 title: Turnier einrichten
 searchTitle: "Tischtennisturnier einrichten"
-summary: Name, Tische, Drucker
+summary: Installieren, Name, Tische, Drucker
 lead: "Einmal vor dem Turnier: Name, Ort und wie viele Tische in der Halle stehen."
 ---
+
+## Installieren
+
+Lade Turnier-TT von der [Download-Seite](/download/) und öffne die Datei. Turnier-TT ist nicht signiert, deshalb können Windows und macOS beim ersten Start warnen. Mach nur weiter, wenn du die Datei von dort hast.
+
+- **Windows:** Erscheint „Der Computer wurde durch Windows geschützt“, klicke auf `Weitere Informationen` und dann auf `Trotzdem ausführen`.
+- **macOS:** Ziehe Turnier-TT in den Ordner „Programme“ und öffne es dort. Blockiert macOS den Start, öffne `Systemeinstellungen` > `Datenschutz & Sicherheit`, klicke unten auf `Dennoch öffnen` und bestätige. Der Knopf ist etwa eine Stunde nach dem Versuch da.
+- **Linux:** Öffne das `.deb`- oder `.rpm`-Paket mit der Softwareverwaltung. Das AppImage musst du vor dem Start in den Dateieigenschaften als ausführbar markieren.
+
+Meldet macOS, die App sei beschädigt, und fehlt `Dennoch öffnen`, hilft dieser Befehl im Programm „Terminal“:
+
+<pre>xattr -rc /Applications/TurnierTT.app &amp;&amp; codesign --force --deep --sign - /Applications/TurnierTT.app</pre>
+
+## Erste Schritte
 
 Bei einem neuen Turnier zeigt die `Übersicht` die **Ersten Schritte**: Turnier benennen, Spielklassen anlegen, Spieler melden, erste Spielklasse auslosen. Erledigtes hakt Turnier-TT von selbst ab, ein Klick führt zum nächsten Schritt. Sobald die erste Klasse ausgelost ist, verschwindet die Liste.
 
