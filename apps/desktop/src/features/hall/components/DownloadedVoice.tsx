@@ -1,7 +1,6 @@
-import type { ReactNode } from "react";
 import { Download, Trash2, X } from "lucide-react";
-import { openUrl } from "@tauri-apps/plugin-opener";
 import { ConfirmButton } from "@/components/ConfirmButton";
+import { ExternalLink } from "@/components/ExternalLink";
 import { Button } from "@/components/ui/button";
 import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
 import type { useDownloadedVoice } from "../hooks/useDownloadedVoice";
@@ -50,21 +49,5 @@ export function DownloadedVoice({ voice }: { voice: ReturnType<typeof useDownloa
         </Button>
       )}
     </div>
-  );
-}
-
-/** Opens in the browser; which addresses may is in src-tauri/capabilities/main.json. */
-function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <a
-      href={href}
-      className="underline underline-offset-2 hover:text-foreground"
-      onClick={(event) => {
-        event.preventDefault();
-        void openUrl(href);
-      }}
-    >
-      {children}
-    </a>
   );
 }

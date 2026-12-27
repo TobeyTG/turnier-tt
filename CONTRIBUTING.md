@@ -94,9 +94,13 @@ in [docs/architecture.md](docs/architecture.md).
 
 ## Releasing
 
-One version for the whole repository. Before releasing, write what operators must do in
-[`docs/next-release.md`](docs/next-release.md). `scripts/release.sh 0.1.0` then bumps the version,
-writes the changelog section (with those upgrade notes), commits and tags `v0.1.0`; check it with
+One version for the whole repository. Before releasing, write
+
+- what changed for clubs, in German, under "Nächste Version" in [`NEUIGKEITEN.md`](NEUIGKEITEN.md), which the
+  website and the app show ([ADR 0012](docs/decisions/0012-german-news.md)),
+- what operators must do in [`docs/next-release.md`](docs/next-release.md).
+
+`scripts/release.sh 0.1.0` then bumps the version, writes the changelog section (with those upgrade notes), commits and tags `v0.1.0`; check it with
 `git show`. `git push --follow-tags` runs [`release.yml`](.github/workflows/release.yml), which keeps
 the release a draft until everything worked:
 
