@@ -30,7 +30,12 @@ async fn main() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
-        .plugin(tauri_plugin_opener::init())
+        .plugin(
+            // Its own handler would also catch Ctrl-clicks on the app's links, which it may not open.
+            tauri_plugin_opener::Builder::new()
+                .open_js_links_on_click(false)
+                .build(),
+        )
         .invoke_handler({
             let handler = specta.invoke_handler();
             move |invoke| network::forward(invoke, &handler)

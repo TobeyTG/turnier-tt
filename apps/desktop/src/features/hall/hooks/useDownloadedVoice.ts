@@ -24,6 +24,7 @@ export function useDownloadedVoice() {
     mutationFn: () => commands.installVoice(),
     onSuccess: (installed) => {
       if (!installed) return;
+      queryClient.setQueryData(downloadedVoiceQuery.queryKey, { installed: true, progress: null });
       update({ voice: downloadedVoice });
       toast.success("Die Stimme ist bereit");
     },

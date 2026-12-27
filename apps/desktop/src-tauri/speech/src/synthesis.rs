@@ -1,5 +1,5 @@
 //! Runs Supertonic 3, after the example its makers publish: https://github.com/supertone-inc/supertonic
-//! (MIT License, Copyright (c) 2025 Supertone Inc.).
+//! (MIT, see `LICENSE-supertonic.txt`, which the app ships).
 
 use crate::{SpeechError, sources};
 use rten::{Model, ModelOptions, ValueOrView};
@@ -118,6 +118,8 @@ fn compute(dir: &Path, text: &str, rate: f32) -> Result<Vec<u8>, SpeechError> {
 fn characters_of(text: &str, known: &[i32]) -> Vec<i32> {
     let text = text.replace(['–', '—', '‑'], "-");
     let text = text.replace(['’', '‘', '´', '`'], "'");
+    // Letters it lacks, by the closest one it has.
+    let text = text.replace('ə', "e").replace('Ə', "E").replace('Ð', "D");
     let text = text.replace(['/', '_', '|', '#', '[', ']', '<', '>'], " ");
     let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
     format!("<de>{text}.</de>")
@@ -138,7 +140,8 @@ fn noise(length: usize) -> Vec<f32> {
 }
 
 fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, SpeechError> {
-    serde_json::from_slice(&std::fs::read(path)?).map_err(|_| SpeechError::Damaged)
+    let file = std::fs::read(path).map_err(|_| SpeechError::Damaged)?;
+    serde_json::from_slice(&file).map_err(|_| SpeechError::Damaged)
 }
 
 fn load(dir: &Path, name: &str) -> Result<Model, SpeechError> {
@@ -204,6 +207,7 @@ mod tests {
         assert!(read("Bäcker").contains(&200));
         assert_eq!(read("Müller–Lüdenscheidt"), read("Müller-Lüdenscheidt"));
         assert_eq!(read("O’Neill"), read("O'Neill"));
+        assert_eq!(read("Məmmədov"), read("Memmedov"));
         assert_eq!(read("Herren/Damen"), read("Herren  Damen"));
     }
 

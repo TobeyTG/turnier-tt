@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Download, Trash2, X } from "lucide-react";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Button } from "@/components/ui/button";
 import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
@@ -17,7 +18,7 @@ export function DownloadedVoice({ voice }: { voice: ReturnType<typeof useDownloa
         <ExternalLink href="https://huggingface.co/supertone-oss-archive/supertonic-3/blob/main/LICENSE">
           Lizenz mit Nutzungsregeln
         </ExternalLink>{" "}
-        (OpenRAIL-M) an.
+        (OpenRAIL-M) an. Sag in der Halle dazu, dass der Computer ausruft.
       </p>
       {progress !== null ? (
         <>
@@ -55,7 +56,14 @@ export function DownloadedVoice({ voice }: { voice: ReturnType<typeof useDownloa
 /** Opens in the browser; which addresses may is in src-tauri/capabilities/main.json. */
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">
+    <a
+      href={href}
+      className="underline underline-offset-2 hover:text-foreground"
+      onClick={(event) => {
+        event.preventDefault();
+        void openUrl(href);
+      }}
+    >
       {children}
     </a>
   );

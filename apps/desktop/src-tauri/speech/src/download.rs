@@ -41,6 +41,8 @@ pub async fn fetch(
         received(chunk.len() as u64);
     }
     // Written for good before the voice counts as installed, even if the power fails.
+    // `flush` first: only it reports that the last write failed.
+    file.flush().await?;
     file.sync_all().await?;
     if hex(&hash.finalize()) != sha256 {
         return Err(SpeechError::Checksum);

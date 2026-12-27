@@ -65,9 +65,10 @@ describe("parseAnnouncementSettings", () => {
 });
 
 const speak = vi.hoisted(() => vi.fn<(lines: string[], rate: number) => Promise<number[]>>());
+const getDownloadedVoice = vi.hoisted(() => vi.fn(async () => ({ installed: false, progress: null })));
 const getMatch = vi.hoisted(() => vi.fn<() => Promise<{ match: { table_name: string | null; done: boolean } }>>());
 const toast = vi.hoisted(() => ({ error: vi.fn(), warning: vi.fn() }));
-vi.mock("@/bindings", () => ({ commands: { speak, getMatch } }));
+vi.mock("@/bindings", () => ({ commands: { speak, getMatch, getDownloadedVoice } }));
 vi.mock("sonner", () => ({ toast }));
 
 /** Two samples: silence and half the loudest. */
@@ -208,6 +209,20 @@ describe("announce", () => {
     expect(speak).toHaveBeenCalledWith(callPhrases(doubles, "4"), 1.2);
     expect(spoken).toEqual(callPhrases(doubles, "4"));
     expect(toast.warning).toHaveBeenCalledOnce();
+  });
+
+  it("says why a foreign voice speaks only where the downloaded one is installed", async () => {
+    voices = [voice("english", "en-US")];
+    speak.mockRejectedValue({ kind: "Invalid", message: "Die Dateien der Stimme sind beschädigt." });
+    const { announce } = await import("@/features/hall/lib/announce");
+    announce(doubles, "4");
+    await vi.runAllTimersAsync();
+    expect(toast.warning).not.toHaveBeenCalled();
+    getDownloadedVoice.mockResolvedValueOnce({ installed: true, progress: null });
+    announce(doubles, "5");
+    await vi.runAllTimersAsync();
+    expect(toast.warning).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("beschädigt"), expect.anything());
+    expect(spoken).toHaveLength(16);
   });
 
   it("plays what the downloaded voice says, and is free for the next call as soon as it is stopped", async () => {

@@ -24,7 +24,8 @@ voice "M1".
   from Hugging Face, pinned by revision and SHA-256 in `speech/src/sources.rs`.
 - **The model has a licence of its own**, OpenRAIL-M: free, also to pass on, but with rules for its use, which we must
   hand on to our users. The settings therefore link to it and say that downloading accepts it. One rule is that
-  people can tell a machine is speaking. In the hall only the organiser can see to that, so the Handbuch asks for it.
+  people can tell a machine is speaking. In the hall only the organiser can see to that, so the settings and the Handbuch
+  ask for it.
 - **It is loaded for each call.** That takes a fraction of the second a call needs; keeping it would hold 400 MB of
   memory all day.
 - **If the voice is missing or fails, the system's voice speaks.** If there is none either, the app says so.
@@ -46,7 +47,8 @@ Rejected:
 - Supertone has archived the project, so there will be no improvements. We download from the archive its README names,
   `supertone-oss-archive`. If that disappears, the licence allows us to host a copy, with the licence next to it.
 - The web view on Linux plays sound through GStreamer. The AppImage therefore brings its plugins
-  (`bundleMediaFramework`), and on Debian and Ubuntu the web view asks for them.
+  (`bundleMediaFramework`), and on Debian and Ubuntu the web view asks for them. `release.yml` picks the few that play
+  sound: Tauri would take all there are, and two of them, which draw video as text, bring libraries under the GPL.
 - To change the voice, change the pinned files. The app then deletes the old one and offers the download again. Say so
   in `docs/next-release.md`, so that nobody notices only in the hall.
 - CI downloads the voice on all three systems and lets it speak whenever the crate changes.

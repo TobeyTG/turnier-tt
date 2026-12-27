@@ -46,7 +46,7 @@ async function speakerFor(phrases: string[], { voice: chosen, tempo }: Announcem
   } catch (error) {
     const voice = pickVoice(await loadedVoices(), chosen);
     if (!voice) throw error;
-    if (chosen === downloadedVoice) {
+    if (chosen === downloadedVoice || (await commands.getDownloadedVoice()).installed) {
       toast.warning(`Die Stimme des Betriebssystems springt ein. ${errorMessage(error)}`, { id: "announcement" });
     }
     return systemSpeaker(phrases, voice, rate);
