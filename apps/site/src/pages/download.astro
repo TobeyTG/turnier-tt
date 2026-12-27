@@ -1,8 +1,10 @@
 ---
 import Footer from "../components/Footer.astro";
 import PageHead from "../components/PageHead.astro";
-import { checksums, systems, version } from "../download";
+import { checksums, fileSizes, systems, version } from "../download";
 import Base from "../layouts/Base.astro";
+
+const sizes = await fileSizes();
 ---
 
 <Base
@@ -17,12 +19,17 @@ import Base from "../layouts/Base.astro";
           <h2>{system.name}</h2>
           {system.files.map((f, i) => (
             <a class:list={["file", { main: i === 0 }]} href={f.href}>
-              {f.label} <span>{f.type}</span>
+              {f.label}
+              <span>{[f.type, sizes.get(f.href)].filter(Boolean).join(" · ")}</span>
             </a>
           ))}
         </section>
       ))}
     </div>
+    <p>
+      Turnier-TT ist nicht signiert. Windows und macOS können beim ersten Start warnen.{" "}
+      <a href="/handbuch/einrichten/#installieren">So installierst du es</a>
+    </p>
     <p>
       <a href="/neuigkeiten/">Was ist neu?</a> · <a href={checksums}>Prüfsummen</a>
     </p>
@@ -93,6 +100,10 @@ import Base from "../layouts/Base.astro";
     margin-top: 3rem;
     font-size: 0.95rem;
     color: var(--muted-foreground);
+  }
+
+  p + p {
+    margin-top: 0.75rem;
   }
 
   @media (max-width: 48rem) {

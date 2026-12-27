@@ -78,6 +78,19 @@
   color: var(--primary);
 }
 
+/* A command to copy. It wraps, because the PDF cannot scroll. */
+.prose pre {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  background: var(--muted);
+  font-family: ui-monospace, monospace;
+  font-size: 0.88em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .prose kbd {
   padding: 0.05em 0.4em;
   border: 1px solid var(--border);

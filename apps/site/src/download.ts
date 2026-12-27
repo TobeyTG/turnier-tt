@@ -36,3 +36,17 @@ export const systems = [
 ];
 export const windowsInstaller = systems[0].files[0].href;
 export const checksums = `${release}/SHA256SUMS.txt`;
+
+/** Download address → size, asked from GitHub while building. Empty without an answer: the page then shows no sizes. */
+export async function fileSizes(): Promise<Map<string, string>> {
+  const api = `${repo.replace("github.com", "api.github.com/repos")}/releases/tags/v${version}`;
+  try {
+    const response = await fetch(api, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const { assets } = (await response.json()) as { assets: { browser_download_url: string; size: number }[] };
+    return new Map(assets.map((a) => [a.browser_download_url, `${Math.round(a.size / 1e6)} MB`]));
+  } catch (error) {
+    console.warn(`No file sizes on the download page: ${error}`);
+    return new Map();
+  }
+}
