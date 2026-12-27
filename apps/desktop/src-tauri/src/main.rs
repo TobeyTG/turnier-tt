@@ -50,13 +50,15 @@ async fn main() {
         db: Arc::new(db),
         sync_running: Arc::new(AtomicBool::new(sync_running)),
         sync_lock: Default::default(),
+        tournament_lock: Default::default(),
+        live_problem: Default::default(),
         app: app.handle().clone(),
         changes: Arc::new(tokio::sync::watch::channel(0).0),
     };
 
     sync::spawn_sync_worker(&app_state);
     sync::spawn_report_worker(&app_state);
-    backup::spawn_auto_backup(&app_state, data_dir(app.handle()).join("backups"));
+    backup::spawn_auto_backup(&app_state, backup::auto_dir(app.handle()));
 
     app.manage(app_state);
     app.manage(speech::Speech::new(voice_dir(app.handle())));

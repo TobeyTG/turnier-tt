@@ -48,6 +48,7 @@ impl GeneralService {
             let mut active = t.into_active_model().reset_all();
             active.uuid = Set(Some(Uuid::new_v4()));
             active.clicktt_file = Set(None);
+            active.sync_data = Set(false);
             tournament::Entity::insert(active)
                 .exec_without_returning(&txn)
                 .await?;

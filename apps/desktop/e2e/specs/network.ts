@@ -14,8 +14,8 @@ describe("network", () => {
   let code = "";
 
   it("lets other computers in with the code only", async () => {
-    await goTo("/settings");
-    await $("label=Andere Rechner verbinden lassen (Hauptrechner)").click();
+    await goTo("/settings/computer");
+    await $("button=Für andere Rechner öffnen").click();
     code = await $('[aria-label="Beitritts-Code"]').getText();
     expect(code).toMatch(/^\d{8}$/);
 
@@ -41,10 +41,10 @@ describe("network", () => {
     await expect(invoke("connect_host", { address: "127.0.0.1", code: "falsch" })).rejects.toThrow(
       "Der Hauptrechner nimmt diesen Code nicht an.",
     );
-    type Tournament = { sync_token: string };
+    type Tournament = { uuid: string; sync_token: string };
     const own = await invoke<Tournament>("get_tournament");
-    await invoke("create_or_update_tournament", { tournament: { ...own, sync_token: "geheim-123" } });
-    await goTo("/settings");
+    await invoke("change_tournament", { uuid: own.uuid, change: { sync_token: "geheim-123" } });
+    await goTo("/settings/computer");
     const fingerprint = await $('[aria-label="Prüfzeichen"]').getText();
     expect(fingerprint).toMatch(/^[0-9A-F]{4}( [0-9A-F]{4}){3}$/);
 
@@ -56,14 +56,20 @@ describe("network", () => {
     // The live sync key stays at the host, and saving the settings there keeps it.
     const seen = await invoke<Tournament>("get_tournament");
     expect(seen.sync_token).toBe("••••••••");
-    await invoke("create_or_update_tournament", { tournament: seen });
+    await invoke("change_tournament", { uuid: seen.uuid, change: seen });
     await expect(invoke("truncate_all_tables")).rejects.toThrow("Das geht nur am Hauptrechner selbst.");
     await goTo("/divisions");
     await expect($("td=Netz Herren")).toBeDisplayed();
 
-    await goTo("/settings");
+    await goTo("/settings/computer");
+    await $('[role="tab"]=Daten').click();
+    await expect($("p*=Die Daten liegen auf dem Hauptrechner 127.0.0.1")).toBeDisplayed();
+    await expect($("button=Alle Daten löschen")).not.toBeExisting();
+    await $("a=Verbunden mit 127.0.0.1").click();
     await $("button=Verbindung trennen").click();
-    await expect($("span=Verbunden mit 127.0.0.1")).not.toBeDisplayed();
+    await $('[role="alertdialog"]').$("button=Trennen").click();
+    // Not "no longer displayed": the same element stays and only gets this new text.
+    await expect($("span*=Hauptrechner ·")).toBeDisplayed();
     expect((await invoke<Tournament>("get_tournament")).sync_token).toBe("geheim-123");
   });
 
@@ -78,16 +84,16 @@ describe("network", () => {
     await expect($("span=Verbunden mit 127.0.0.1")).not.toBeDisplayed();
 
     await invoke("set_hosting", { hosting: true });
-    await goTo("/settings");
+    await goTo("/settings/computer");
     await expect($('[aria-label="Beitritts-Code"]')).toHaveText(code);
   });
 
   it("keeps the code when hosting is switched off and on", async () => {
-    const hosting = $("label=Andere Rechner verbinden lassen (Hauptrechner)");
-    await hosting.click();
+    await $("button=Netzbetrieb beenden").click();
+    await $('[role="alertdialog"]').$("button=Beenden").click();
     await expect($('[aria-label="Beitritts-Code"]')).not.toBeDisplayed();
     await expect(call("/ping", code)).rejects.toThrow();
-    await hosting.click();
+    await $("button=Für andere Rechner öffnen").click();
     await expect($('[aria-label="Beitritts-Code"]')).toHaveText(code);
   });
 

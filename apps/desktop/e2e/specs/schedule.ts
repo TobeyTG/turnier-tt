@@ -1,4 +1,4 @@
-import { dragTo, goTo, invoke, openMatches, seedDivisionWithPlayers } from "../helpers.ts";
+import { dragTo, goTo, invoke, openMatches, rightClick, seedDivisionWithPlayers } from "../helpers.ts";
 
 const rows = () => $$('[data-testid^="row-"]');
 const planIn = (at: string) => $(`[data-testid="row-${at}"] [data-testid^="plan-"]`);
@@ -57,7 +57,7 @@ describe("Zeitplan", () => {
     await expect(rows()).toBeElementsArrayOfSize(2);
 
     // MKTT's "Runde vervollständigen": the other group's match joins; the same players do not.
-    await row.$('[data-testid^="plan-"]').click({ button: "right" });
+    await rightClick(row.$('[data-testid^="plan-"]'));
     await $('[role="menuitem"]=Zeile ab hier vervollständigen').click();
     await expect(row.$$('[data-testid^="plan-"]')).toBeElementsArrayOfSize(2);
 

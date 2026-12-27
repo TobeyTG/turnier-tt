@@ -18,7 +18,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useLastDefined } from "@/hooks/useLastDefined";
 import { matchQuery, resultPreviewQuery } from "@/queries";
@@ -159,10 +159,6 @@ function ResultForm({ match, onSaved }: { match: MatchDetails; onSaved: () => vo
           onChange={(event) => setInput(event.target.value)}
           placeholder="z. B. 4 -5 9 8 oder 4,-5,9,8"
         />
-        <FieldDescription>
-          Punkte des Verlierers je Satz, negativ wenn Spieler 2 gewinnt; mit Leerzeichen oder Komma trennen, auch 11:9
-          geht. Enter speichert.
-        </FieldDescription>
         {error && <FieldError>{error}</FieldError>}
       </Field>
       <DialogFooter className="sm:justify-between">

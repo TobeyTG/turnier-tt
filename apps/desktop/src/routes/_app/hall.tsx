@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { type DragEndEvent, DragOverlay, type DragStartEvent } from "@dnd-kit/core";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -17,8 +17,11 @@ import { busyPlayersOf, lastPlayedOf, planFill, queueOrder } from "@/features/ha
 import { ArrangeTables } from "@/features/hall/components/ArrangeTables";
 import { layoutOf, tracks } from "@/features/hall/lib/layout";
 import { MatchQueue } from "@/features/hall/components/MatchQueue";
+import { MoveMatchDialog } from "@/features/hall/components/MoveMatchDialog";
 import { printMatchSheet } from "@/features/print/lib/matchSheet";
 import { TableCard } from "@/features/hall/components/TableCard";
+import { TableZoom } from "@/features/hall/components/TableZoom";
+import { parseZoom } from "@/features/hall/lib/tableZoom";
 import { useQueueActions } from "@/features/hall/hooks/useQueueActions";
 import { ResultDialog } from "@/features/matches/components/ResultDialog";
 import { divisionsQuery, finishedMatchesQuery, hallTablesQuery, openMatchesQuery, tournamentQuery } from "@/queries";
@@ -26,6 +29,7 @@ import { useForecast } from "@/features/schedule/hooks/useForecast";
 import { playerName } from "@/utils/format";
 
 const announceCallsKey = "announce-calls";
+const tableZoomKey = "hall-table-width";
 
 export const Route = createFileRoute("/_app/hall")({
   staticData: { title: "Turnierhalle" },
@@ -58,17 +62,26 @@ function HallPage() {
   // Counts at once, so that filling the tables right after it leaves this one out.
   if (lock.isPending) locked[lock.variables.locked ? "add" : "delete"](lock.variables.number);
   const [dragged, setDragged] = useState<number>();
+  const [moving, setMoving] = useState<number>();
 
   const onTable = openMatches.filter((m) => m.match.table_name);
+  // Taken off its table elsewhere: the dialog must not open again with the next call.
+  if (moving !== undefined && !onTable.some((m) => m.match.id === moving)) setMoving(undefined);
   const busyPlayers = busyPlayersOf(onTable);
   const queue = openMatches
     .filter((m) => !m.match.table_name && m.player1 && m.player2)
     .filter((m) => division === undefined || m.match.division_id === division)
     .toSorted(queueOrder);
-  const tables = Array.from({ length: tournament.table_number || 10 }, (_, index) => index + 1);
+  const usable = tournament.table_number || 10;
+  // A match at a table beyond the number must not vanish.
+  const count = Math.max(usable, ...onTable.map((m) => Number(m.match.table_name) || 0));
+  const tables = Array.from({ length: count }, (_, index) => index + 1);
   const layout = layoutOf(tables.length, hallTables);
   const draggedMatch = openMatches.find((m) => m.match.id === dragged);
 
+  const grid = useRef<HTMLDivElement>(null);
+  const [storedZoom, setZoom] = useStored(tableZoomKey);
+  const zoom = parseZoom(storedZoom);
   const canAnnounce = useCanAnnounce();
   const [announcing, setAnnouncing] = useStored(announceCallsKey);
   const called = (matchId: number, table: number) => {
@@ -93,7 +106,7 @@ function HallPage() {
   });
 
   const freeTables = tables.filter(
-    (number) => !locked.has(number) && !onTable.some((m) => m.match.table_name === String(number)),
+    (number) => number <= usable && !locked.has(number) && !onTable.some((m) => m.match.table_name === String(number)),
   );
   const openResult = (id: number) => void navigate({ search: (s) => ({ ...s, match: id }) });
   const queueActions = useQueueActions({
@@ -135,6 +148,11 @@ function HallPage() {
       number={number}
       match={onTable.find((m) => m.match.table_name === String(number))}
       locked={locked.has(number)}
+      onMove={
+        freeTables.length > 0
+          ? () => setMoving(onTable.find((m) => m.match.table_name === String(number))?.match.id)
+          : undefined
+      }
       onToggleLock={() => lock.mutate({ number, locked: !locked.has(number) })}
       onOpen={openResult}
     />
@@ -196,38 +214,50 @@ function HallPage() {
             />
           }
         />
-        {layout ? (
-          <div className="-m-1 min-w-0 flex-1 overflow-x-auto p-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <TableZoom width={zoom} onChange={(width) => setZoom(width === null ? null : String(width))} grid={grid} />
+          {layout ? (
+            <div className="-m-1 min-w-0 flex-1 overflow-x-auto p-1">
+              <div
+                ref={grid}
+                data-testid="hall-layout"
+                className="grid gap-x-3 gap-y-6"
+                style={{
+                  gridTemplateColumns: tracks(
+                    layout.columns,
+                    layout.positions.map((p) => p.column),
+                    zoom ? `${zoom}rem` : "minmax(4rem, 1fr)",
+                    "1rem",
+                  ),
+                  gridTemplateRows: tracks(
+                    layout.rows,
+                    layout.positions.map((p) => p.row),
+                    "auto",
+                    "1rem",
+                  ),
+                }}
+              >
+                {layout.positions
+                  .toSorted((a, b) => a.row - b.row || a.column - b.column)
+                  .map(({ number, column, row }) => (
+                    <div key={number} className="min-w-0" style={{ gridColumn: column + 1, gridRow: row + 1 }}>
+                      {cards[number - 1]}
+                    </div>
+                  ))}
+              </div>
+            </div>
+          ) : (
             <div
-              data-testid="hall-layout"
-              className="grid gap-x-3 gap-y-6"
+              ref={grid}
+              className="grid flex-1 auto-rows-min gap-6"
               style={{
-                gridTemplateColumns: tracks(
-                  layout.columns,
-                  layout.positions.map((p) => p.column),
-                  "minmax(9rem, 1fr)",
-                  "1rem",
-                ),
-                gridTemplateRows: tracks(
-                  layout.rows,
-                  layout.positions.map((p) => p.row),
-                  "auto",
-                  "1rem",
-                ),
+                gridTemplateColumns: `repeat(auto-fill, ${zoom ? `min(100%, ${zoom}rem)` : "minmax(14rem, 1fr)"})`,
               }}
             >
-              {layout.positions
-                .toSorted((a, b) => a.row - b.row || a.column - b.column)
-                .map(({ number, column, row }) => (
-                  <div key={number} className="min-w-0" style={{ gridColumn: column + 1, gridRow: row + 1 }}>
-                    {cards[number - 1]}
-                  </div>
-                ))}
+              {cards}
             </div>
-          </div>
-        ) : (
-          <div className="grid flex-1 auto-rows-min grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-6">{cards}</div>
-        )}
+          )}
+        </div>
       </div>
       <DragOverlay>
         {draggedMatch && (
@@ -237,6 +267,12 @@ function HallPage() {
           </div>
         )}
       </DragOverlay>
+      <MoveMatchDialog
+        match={onTable.find((m) => m.match.id === moving)}
+        freeTables={freeTables}
+        onMove={(matchId, table) => call.mutate({ matchId, table })}
+        onClose={() => setMoving(undefined)}
+      />
       <ResultDialog matchId={match} onClose={() => navigate({ search: (s) => ({ ...s, match: undefined }) })} />
     </DragArea>
   );

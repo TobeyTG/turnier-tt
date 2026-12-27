@@ -1,4 +1,4 @@
-import { goTo, invoke, openMatches, seedDivisionWithPlayers } from "../helpers.ts";
+import { goTo, invoke, openMatches, rightClick, seedDivisionWithPlayers } from "../helpers.ts";
 
 describe("fill free tables", () => {
   it("calls every match whose players are free, skipping locked tables", async () => {
@@ -8,7 +8,7 @@ describe("fill free tables", () => {
     expect(await openMatches(divisionId)).toHaveLength(6);
 
     await goTo("/hall");
-    await $('[aria-label="Tisch 1 frei"]').click({ button: "right" });
+    await rightClick($('[aria-label="Tisch 1 frei"]'));
     await $('[role="menuitem"]=Tisch sperren').click();
 
     await $("button=Freie Tische füllen").click();

@@ -15,5 +15,9 @@ export const queryClient = new QueryClient({
     },
     mutations: { networkMode: "always" },
   },
-  mutationCache: new MutationCache({ onError: (error) => toast.error(errorMessage(error)) }),
+  mutationCache: new MutationCache({
+    onError: (error, _variables, _result, mutation) => {
+      if (!mutation.meta?.shownAtField) toast.error(errorMessage(error));
+    },
+  }),
 });

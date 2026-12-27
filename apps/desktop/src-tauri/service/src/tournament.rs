@@ -1,4 +1,4 @@
-use ::entity::tournament;
+use ::entity::{r#match, tournament};
 use sea_orm::*;
 use uuid::Uuid;
 
@@ -11,18 +11,24 @@ impl TournamentService {
         tournament::Entity::find().one(db).await
     }
 
-    pub async fn keep_live_secret(
+    /// After a restore: the same tournament stays on Turnier-TT Live the way it was, with the same server and secret.
+    pub async fn keep_live(
         db: &DatabaseConnection,
         before: &tournament::Model,
     ) -> Result<(), DbErr> {
-        tournament::Entity::update_many()
-            .col_expr(
-                tournament::Column::LiveSecret,
-                before.live_secret.clone().into(),
-            )
+        use tournament::Column;
+        let kept = tournament::Entity::update_many()
+            .col_expr(Column::LiveSecret, before.live_secret.clone().into())
+            .col_expr(Column::LiveUrl, before.live_url.clone().into())
+            .col_expr(Column::SyncToken, before.sync_token.clone().into())
+            .col_expr(Column::SyncData, before.sync_data.into())
+            .col_expr(Column::SelfScoring, before.self_scoring.into())
             .filter(tournament::Column::Uuid.eq(before.uuid))
             .exec(db)
             .await?;
+        if kept.rows_affected > 0 && before.self_scoring {
+            send_pins_again(db).await?;
+        }
         Ok(())
     }
 
@@ -32,6 +38,9 @@ impl TournamentService {
     ) -> Result<tournament::ActiveModel, DbErr> {
         if let Some(existing_tournament) = tournament::Entity::find().one(db).await? {
             let existing_self_scoring = existing_tournament.self_scoring;
+            if form_data.table_number < existing_tournament.table_number {
+                refuse_hiding_matches(db, form_data.table_number).await?;
+            }
             let mut tournament: tournament::ActiveModel = existing_tournament.into();
 
             tournament.name = Set(form_data.name);
@@ -47,8 +56,7 @@ impl TournamentService {
 
             let saved = tournament.save(db).await?;
             if switched_on {
-                // Rewrites nothing, but the sync triggers send every player again, now with the PIN.
-                db.execute_unprepared("UPDATE player SET pin = pin").await?;
+                send_pins_again(db).await?;
             }
             Ok(saved)
         } else {
@@ -74,5 +82,29 @@ impl TournamentService {
             .save(db)
             .await
         }
+    }
+}
+
+/// Rewrites nothing, but the sync triggers send every player again, now with the PIN.
+async fn send_pins_again(db: &DatabaseConnection) -> Result<(), DbErr> {
+    db.execute_unprepared("UPDATE player SET pin = pin").await?;
+    Ok(())
+}
+
+/// The hall shows no table beyond the number, so a match there would be gone from the screen.
+async fn refuse_hiding_matches(db: &DatabaseConnection, tables: i32) -> Result<(), DbErr> {
+    let highest = r#match::Entity::find()
+        .filter(r#match::Column::Done.eq(false))
+        .filter(r#match::Column::TableName.is_not_null())
+        .all(db)
+        .await?
+        .into_iter()
+        .filter_map(|m| m.table_name?.parse::<i32>().ok())
+        .max();
+    match highest {
+        Some(table) if table > tables => Err(DbErr::Custom(format!(
+            "An Tisch {table} läuft noch ein Spiel. Lege es zuerst an einen anderen Tisch."
+        ))),
+        _ => Ok(()),
     }
 }

@@ -26,8 +26,11 @@ export function ConfirmHost() {
           <AlertDialogDescription>{shown?.description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => answer(false)}>Abbrechen</AlertDialogCancel>
-          <AlertDialogCancel variant="destructive" onClick={() => answer(true)}>
+          <AlertDialogCancel onClick={() => answer(false)}>{shown?.cancelLabel ?? "Abbrechen"}</AlertDialogCancel>
+          <AlertDialogCancel
+            variant={shown?.destructive === false ? "default" : "destructive"}
+            onClick={() => answer(true)}
+          >
             {shown?.confirmLabel}
           </AlertDialogCancel>
         </AlertDialogFooter>

@@ -2,7 +2,7 @@ import { goTo, seedDivisionWithPlayers } from "../helpers.ts";
 
 describe("own views per computer", () => {
   it("hides pages from the sidebar", async () => {
-    await goTo("/settings");
+    await goTo("/settings/computer");
     await expect($('[data-sidebar="sidebar"] a[href="/cash"]')).toBeDisplayed();
     await $("label=Kasse").click();
     await expect($('[data-sidebar="sidebar"] a[href="/cash"]')).not.toBeExisting();

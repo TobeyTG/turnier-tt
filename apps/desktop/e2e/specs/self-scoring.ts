@@ -4,6 +4,7 @@ import { goTo, invoke, openMatches, seedDivisionWithPlayers } from "../helpers.t
 describe("self-scoring", () => {
   const reports: { match_id: number; result: string }[] = [];
   const done: number[] = [];
+  const selfScoring: boolean[] = [];
   let server: Server;
 
   before(async () => {
@@ -14,6 +15,9 @@ describe("self-scoring", () => {
         if (req.method === "GET" && req.url?.startsWith("/api/reports?tournament=")) {
           return res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(reports));
         }
+        if (req.method === "POST")
+          for (const event of JSON.parse(body).events ?? [])
+            if (event.destination_table === "tournament") selfScoring.push(!!event.data.self_scoring);
         if (req.method === "DELETE" && req.url === "/api/reports") {
           const ids: number[] = JSON.parse(body).match_ids;
           done.push(...ids);
@@ -28,16 +32,15 @@ describe("self-scoring", () => {
   after(() => server.close());
 
   it("comes with the live sync", async () => {
-    await goTo("/settings");
+    await goTo("/settings/live");
     await expect($("label=Spieler melden Ergebnisse selbst")).not.toBeExisting();
-    await $('[aria-label="Ergebnisse live übertragen"]').click();
+    await $("button=Live-Übertragung starten").click();
+    await $("button=Starten").click();
     await $("label=Spieler melden Ergebnisse selbst").click();
+    await browser.waitUntil(async () => (await invoke<{ self_scoring: boolean }>("get_tournament")).self_scoring);
   });
 
   it("takes over a result the players confirmed on Turnier-TT Live", async () => {
-    await $("button=Speichern").click();
-    await expect($("div*=Einstellungen gespeichert")).toBeDisplayed();
-
     const divisionId = await seedDivisionWithPlayers("Selbst Herren", 2);
     await invoke("setup_groups", { divisionId, groupCount: 1, qualifyingPlaces: 1 });
     await invoke("draw_groups", { divisionId });
@@ -62,9 +65,34 @@ describe("self-scoring", () => {
     await expect($(`span=${player.pin}`)).toBeDisplayed();
   });
 
+  it("tells Live when it stops, and comes back with the next start", async () => {
+    await goTo("/settings/live");
+    await expect($("button=PIN-Zettel drucken")).toBeDisplayed();
+    await expect($("p*=http://127.0.0.1:4555/tournament/")).toBeDisplayed();
+    await $("button=Live-Übertragung beenden").click();
+    await $('[role="alertdialog"]').$("button=Beenden").click();
+    await expect($("button=Live-Übertragung starten")).toBeDisplayed();
+    expect(selfScoring.at(-1)).toBe(false);
+    await $("button=Live-Übertragung starten").click();
+    await $("button=Starten").click();
+    await expect($("button=PIN-Zettel drucken")).toBeDisplayed();
+  });
+
   it("prints a notice with the code of the tournament page", async () => {
     await goTo("/live-poster");
     await expect($('[aria-label="QR-Code"] svg')).toBeExisting();
     await expect($("p*=/tournament/")).not.toHaveText(expect.stringContaining("melden"));
+  });
+
+  it("notices that the server is gone, and warns that phones still take results", async () => {
+    await goTo("/settings/live");
+    await expect($("p*=Alle Änderungen gehen raus")).toBeDisplayed();
+    server.close();
+    server.closeAllConnections();
+    await expect($("span=Live-Ergebnisse gestört")).toBeDisplayed();
+    await $("button=Live-Übertragung beenden").click();
+    await $('[role="alertdialog"]').$("button=Beenden").click();
+    await expect($("div*=Handys nehmen dort weiter Ergebnisse an")).toBeDisplayed();
+    await expect($("button=Live-Übertragung starten")).toBeDisplayed();
   });
 });

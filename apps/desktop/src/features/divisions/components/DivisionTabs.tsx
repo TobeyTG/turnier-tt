@@ -25,7 +25,7 @@ export function DivisionTabs({ divisionId, system }: { divisionId: number; syste
         {tabs
           .filter(({ to }) => !stages.includes(to))
           .map(({ to, label }) => (
-            <TabsTrigger key={to} value={to} render={<Link to={to} params={{ divisionId }} />}>
+            <TabsTrigger key={to} value={to} nativeButton={false} render={<Link to={to} params={{ divisionId }} />}>
               {label}
             </TabsTrigger>
           ))}

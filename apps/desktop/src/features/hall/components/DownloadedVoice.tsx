@@ -8,7 +8,7 @@ import type { useDownloadedVoice } from "../hooks/useDownloadedVoice";
 export function DownloadedVoice({ voice }: { voice: ReturnType<typeof useDownloadedVoice> }) {
   const { installed, progress, install, cancel, remove } = voice;
   return (
-    <div className="flex flex-col items-start gap-3 border-t pt-4 text-sm">
+    <div className="flex flex-col items-start gap-3">
       <p className="text-muted-foreground">
         Besser zu verstehen ist die computererzeugte Stimme „Supertonic“. Sie spricht ohne Internet, die Namen bleiben
         auf diesem Rechner. Sie braucht rund 400 MB und kommt nicht mit Turnier-TT, sondern über Hugging Face von{" "}

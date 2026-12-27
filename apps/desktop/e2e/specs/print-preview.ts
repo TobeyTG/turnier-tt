@@ -4,7 +4,7 @@ const sheets = () => $$('[aria-label="Schiedsrichterzettel"]');
 
 describe("print preview", () => {
   it("shows every printout and switches the score sheet format", async () => {
-    await goTo("/settings");
+    await goTo("/settings/print");
     await expect($("button=Druckvorschau")).toBeDisplayed();
 
     await goTo("/print-preview");
@@ -24,7 +24,7 @@ describe("print preview", () => {
   });
 
   it("says where sheets print on a system without direct printing", async () => {
-    await goTo("/settings");
+    await goTo("/settings/print");
     await expect($("p*=kein Drucksystem (CUPS)")).toBeDisplayed();
     await expect($("button=Testseite drucken")).not.toBeExisting();
   });

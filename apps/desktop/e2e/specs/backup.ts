@@ -14,7 +14,7 @@ describe("backup", () => {
     await goTo("/players");
     await expect($("td=Nr1")).not.toBeExisting();
 
-    await invoke("restore_database", { path: file });
+    await invoke("restore_database", { path: file, withoutBackup: false });
     await expect($("td=Nr1")).toBeDisplayed();
     await expect($("td=Nr3")).toBeDisplayed();
     await goTo("/divisions");
@@ -24,7 +24,7 @@ describe("backup", () => {
   it("refuses a file that is not a backup", async () => {
     const junk = join(tmpdir(), `turnier-tt-e2e-junk-${process.pid}.sqlite`);
     writeFileSync(junk, "no database");
-    const error = await invoke("restore_database", { path: junk }).catch((e: Error) => e.message);
+    const error = await invoke("restore_database", { path: junk, withoutBackup: false }).catch((e: Error) => e.message);
     expect(error).toContain("keine Turnier-TT-Sicherung");
     await goTo("/players");
     await expect($("td=Nr1")).toBeDisplayed();

@@ -3,9 +3,9 @@ import { useMutation } from "@tanstack/react-query";
 import { Square, Volume2 } from "lucide-react";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
+import { SettingsSection } from "@/features/settings/components/SettingsSection";
 import { useAnnouncementSettings } from "../hooks/useAnnouncementSettings";
 import { useCanAnnounce } from "../hooks/useCanAnnounce";
 import { useDownloadedVoice } from "../hooks/useDownloadedVoice";
@@ -16,7 +16,7 @@ import { downloadedVoice, tempoLabels } from "../lib/announcementSettings";
 
 const automatic = "automatic";
 
-export function AnnouncementCard() {
+export function AnnouncementSettings() {
   const [settings, update] = useAnnouncementSettings();
   const voices = useGermanVoices();
   const downloaded = useDownloadedVoice();
@@ -30,14 +30,11 @@ export function AnnouncementCard() {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Ansagen</CardTitle>
-        <CardDescription>
-          Wie dieser Rechner Aufrufe vorliest. Ein- und ausschalten lassen sie sich in der Turnierhalle.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+    <>
+      <SettingsSection
+        title="Aufrufe vorlesen"
+        description="Gilt nur für diesen Rechner. Ein- und ausschalten lassen sich Ansagen in der Turnierhalle."
+      >
         <div className="grid gap-4 sm:grid-cols-2">
           <Field>
             <FieldLabel>Stimme</FieldLabel>
@@ -95,8 +92,10 @@ export function AnnouncementCard() {
           {sample.isPending ? <Square /> : <Volume2 />}
           {sample.isPending ? "Stopp" : "Probe hören"}
         </Button>
+      </SettingsSection>
+      <SettingsSection title="Bessere Stimme" description="Zum Herunterladen, vor allem für laute Hallen.">
         <DownloadedVoice voice={downloaded} />
-      </CardContent>
-    </Card>
+      </SettingsSection>
+    </>
   );
 }

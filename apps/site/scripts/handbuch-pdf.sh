@@ -10,10 +10,10 @@ if [ "${1:-}" = "--screenshots" ]; then
   crop screen-hall.png 1600x1000+0+0 hall.png
   crop screen-groups.png 1344x490+256+205 groups.png
   crop screen-players.png 1344x290+256+56 players.png
-  crop screen-dialog-open.png 512x380+544+310 result.png
+  crop screen-dialog-open.png 512x326+544+337 result.png
   crop screen-ko.png 1344x900+256+56 ko.png
   crop screen-ko-edit.png 1344x620+256+56 ko-edit.png
-  crop screen-settings.png 820x940+256+56 settings.png
+  crop screen-settings.png 944x340+256+56 settings.png
   exit
 fi
 

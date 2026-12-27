@@ -26,6 +26,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Kbd } from "@/components/ui/kbd";
+import { settingsTabs } from "@/features/settings/lib/tabs";
 import { divisionsQuery, individualPlayersQuery } from "@/queries";
 
 const pages = [
@@ -37,7 +38,6 @@ const pages = [
   { to: "/divisions", label: "Spielklassen", icon: Trophy },
   { to: "/results", label: "Ergebnisse", icon: ListChecks },
   { to: "/displays", label: "Anzeigen", icon: MonitorPlay },
-  { to: "/settings", label: "Einstellungen", icon: Settings },
 ] as const;
 
 export function CommandMenu() {
@@ -75,6 +75,19 @@ export function CommandMenu() {
               {pages.map(({ to, label, icon: Icon }) => (
                 <CommandItem key={to} onSelect={select(() => navigate({ to }))}>
                   <Icon />
+                  {label}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+            <CommandGroup heading="Einstellungen">
+              {settingsTabs.map(({ to, label, keywords }) => (
+                <CommandItem
+                  key={to}
+                  value={`einstellungen ${label}`}
+                  keywords={[...keywords]}
+                  onSelect={select(() => navigate({ to }))}
+                >
+                  <Settings />
                   {label}
                 </CommandItem>
               ))}

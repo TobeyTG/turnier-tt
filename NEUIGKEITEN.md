@@ -18,10 +18,10 @@ Der Text für die nächste Version sammelt sich unter „Nächste Version“ und
 ### Neu
 
 - Spieler bekommen auf Wunsch eine Nachricht aufs Handy, wenn sie an einen Tisch gerufen werden, auch bei gesperrtem Bildschirm.
-- In der Turnierhalle ordnest du die Tische wie in der echten Halle an. Die Warteschlange lässt sich durchsuchen und sagt, warum ein Spiel noch warten muss.
+- In der Turnierhalle ordnest du die Tische wie in der echten Halle an, zoomst hinein und legst Spiele auf einen anderen Tisch. Die Warteschlange lässt sich durchsuchen und sagt, warum ein Spiel noch warten muss.
 - Den KO-Baum kannst du von Hand ändern, Gruppen gibt es auch als Kreuztabelle, und jeder Spieler hat eine eigene Seite.
 - Ansagen beginnen auf Wunsch mit einem Gong und sprechen Namen richtig aus. Eine natürlichere Stimme kannst du herunterladen.
-- Bricht während des Turniers das Netzwerk weg, speichert Turnier-TT auf dem Hauptrechner weiter.
+- Bricht während des Turniers das Netzwerk weg, speichert Turnier-TT auf dem Hauptrechner weiter. Einstellungen speichern sich jetzt von selbst.
 
 ## v0.1.1 - 2026-12-23
 

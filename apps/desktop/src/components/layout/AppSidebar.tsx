@@ -28,8 +28,10 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { useDivisionActions } from "@/features/divisions/hooks/useDivisionActions";
+import { useLiveProblem } from "@/features/settings/hooks/useLiveProblem";
 import { useHiddenPages } from "@/features/settings/hooks/useHiddenPages";
 import { divisionsQuery, openMatchesQuery, tournamentQuery } from "@/queries";
+import { cn } from "@/utils/cn";
 
 const sections = [
   { to: "/", label: "Übersicht", icon: LayoutDashboard },
@@ -44,6 +46,12 @@ export function AppSidebar() {
   const { data: divisions } = useSuspenseQuery(divisionsQuery);
   const { data: openMatches } = useSuspenseQuery(openMatchesQuery);
   const [hidden] = useHiddenPages();
+  const problem = useLiveProblem();
+  const liveLabel = problem
+    ? "Live-Ergebnisse gestört"
+    : tournament.sync_data
+      ? "Live-Ergebnisse an"
+      : "Live-Ergebnisse aus";
   const actionsOf = useDivisionActions();
   const running = new Set(openMatches.filter((m) => m.match.table_name).map((m) => m.match.division_id));
 
@@ -156,14 +164,23 @@ export function AppSidebar() {
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <div className="flex items-center gap-2 px-2 py-1 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
-              <span
-                className={
-                  tournament.sync_data ? "size-2 rounded-full bg-primary" : "size-2 rounded-full bg-muted-foreground/40"
-                }
-              />
-              {tournament.sync_data ? "Live-Ergebnisse an" : "Live-Ergebnisse aus"}
-            </div>
+            <SidebarMenuButton
+              size="sm"
+              tooltip={liveLabel}
+              title={problem?.message}
+              className={problem ? "text-destructive" : "text-muted-foreground"}
+              render={<Link to="/settings/live" />}
+            >
+              <span className="flex size-4 shrink-0 items-center justify-center">
+                <span
+                  className={cn(
+                    "size-2 rounded-full",
+                    problem ? "bg-destructive" : tournament.sync_data ? "bg-primary" : "bg-muted-foreground/40",
+                  )}
+                />
+              </span>
+              <span>{liveLabel}</span>
+            </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>

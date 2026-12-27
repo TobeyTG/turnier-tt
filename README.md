@@ -50,7 +50,3 @@ More: [contributing](CONTRIBUTING.md), [architecture and decisions](docs/README.
 [MIT](LICENSE)
 
 Clubs and federations can use, change and share it for free.
-
-The optional voice for announcements is not part of Turnier-TT: the app downloads
-[Supertonic 3](https://huggingface.co/supertone-oss-archive/supertonic-3) only when asked to. It has a license of its own,
-OpenRAIL-M, which is free but sets rules for its use ([ADR 0011](docs/decisions/0011-optional-voice.md)).
