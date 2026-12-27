@@ -1,4 +1,6 @@
 import { createServer, type Server } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { byLabel, goTo, invoke } from "../helpers.ts";
 
 type Received = { path?: string; authorization?: string; body: any };
@@ -6,9 +8,12 @@ type Received = { path?: string; authorization?: string; body: any };
 describe("live sync", () => {
   const received: Received[] = [];
   let server: Server;
+  let online = true;
+  const deleted = () => received.find((r) => r.path === "/api/delete");
 
   before(async () => {
     server = createServer((req, res) => {
+      if (!online) return void req.socket.destroy();
       let body = "";
       req.on("data", (chunk) => (body += chunk));
       req.on("end", () => {
@@ -56,5 +61,37 @@ describe("live sync", () => {
     expect(JSON.stringify(received.map((r) => r.body))).not.toContain("geheim-123");
     const division = received.find((r) => r.body.events.some((e: any) => e.destination_table === "division"))!;
     expect(division.body.tournament.uuid).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it("deletes a wiped tournament from the server once there is internet again", async () => {
+    const { uuid } = await invoke<{ uuid: string }>("get_tournament");
+    online = false;
+    await goTo("/settings");
+    await $("button=Alle Daten löschen").click();
+    await $("button=Alles löschen").click();
+    await expect($("div*=Alle Daten wurden gelöscht")).toBeDisplayed();
+
+    online = true;
+    // It tries again after 30 seconds.
+    await browser.waitUntil(() => !!deleted(), { timeout: 45_000, timeoutMsg: "the server never heard of it" });
+    expect(deleted()!.body.id).toBe(uuid);
+    expect(deleted()!.authorization).toBe("Bearer geheim-123");
+  });
+
+  it("replaces a tournament on the server with a backup restored without internet", async () => {
+    const file = join(tmpdir(), `turnier-tt-e2e-live-${process.pid}.sqlite`);
+    const tournament = await invoke<{ uuid: string }>("get_tournament");
+    await invoke("create_or_update_tournament", { tournament: { ...tournament, name: "Pokal", sync_data: true } });
+    await browser.waitUntil(() => received.some((r) => r.body?.tournament?.uuid === tournament.uuid));
+    await invoke("backup_database", { path: file });
+
+    online = false;
+    await invoke("restore_database", { path: file });
+    received.length = 0;
+    online = true;
+    await browser.waitUntil(() => received.length > 1, { timeout: 45_000 });
+    expect(received[0].path).toBe("/api/delete");
+    expect(received[0].body.id).toBe(tournament.uuid);
+    expect(received[1].path).toBe("/api/sync");
   });
 });

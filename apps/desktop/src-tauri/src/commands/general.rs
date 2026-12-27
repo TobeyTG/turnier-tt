@@ -24,13 +24,17 @@ pub fn auto_backup_dir(state: State<'_, AppState>) -> String {
 pub async fn restore_database(state: State<'_, AppState>, path: String) -> AppResult<()> {
     let _sync = state.sync_lock.lock().await;
     let before = service::TournamentService::get_tournament(&state.db).await?;
-    crate::backup::restore(&state.db, path.as_ref()).await?;
     // Live shows the restored tournament only: drop what it has and send the backup's history again.
+    sync::delete_from_live_after(
+        &sync::deletions_file(&state),
+        before.as_ref(),
+        crate::backup::restore(&state.db, path.as_ref()),
+    )
+    .await?;
     if let Some(before) = &before {
         // Live knows this tournament by the secret it has now, not by the backup's.
         service::TournamentService::keep_live_secret(&state.db, before).await?;
     }
-    let _ = sync::delete_from_live(before).await;
     service::EventConsumerService::create_or_update_event_consumer(&state.db, None).await?;
     let restored = service::TournamentService::get_tournament(&state.db).await?;
     state
@@ -44,8 +48,13 @@ pub async fn restore_database(state: State<'_, AppState>, path: String) -> AppRe
 pub async fn truncate_all_tables(state: State<'_, AppState>) -> AppResult<()> {
     state.sync_running.store(false, Ordering::Relaxed);
     let _sync = state.sync_lock.lock().await;
-    let _ = sync::delete_all_data(&state.db).await;
-    GeneralService::truncate_all_tables(&state.db).await?;
+    let old = service::TournamentService::get_tournament(&state.db).await?;
+    sync::delete_from_live_after(
+        &sync::deletions_file(&state),
+        old.as_ref(),
+        GeneralService::truncate_all_tables(&state.db),
+    )
+    .await?;
     state.changed();
     Ok(())
 }
@@ -54,7 +63,11 @@ pub async fn truncate_all_tables(state: State<'_, AppState>) -> AppResult<()> {
 #[tauri::command]
 pub async fn start_next_tournament(state: State<'_, AppState>) -> AppResult<()> {
     let _sync = state.sync_lock.lock().await;
+    let old = service::TournamentService::get_tournament(&state.db).await?;
     GeneralService::start_next(&state.db).await?;
+    if let Some(old) = &old {
+        sync::keep_on_live(&sync::deletions_file(&state), old);
+    }
     state.changed();
     Ok(())
 }

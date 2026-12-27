@@ -34,6 +34,6 @@ Unter `Ergebnisse` das Spiel suchen, anklicken, korrigieren. Tabellen und KO-Bau
 Ganz unten in den Einstellungen unter **Neu anfangen**:
 
 - `Nächstes Turnier vorbereiten` ist für das Turnier im nächsten Jahr. Die Spielklassen mit Modus, Altersgrenzen und Startgeld bleiben, ebenso Name, Tische und Drucker. Spieler, Gruppen, Spiele und Ergebnisse gehen, Endrunden und Trostrunden auch. Auf Turnier-TT Live beginnt ein neues Turnier, das alte bleibt dort stehen. Pass danach nur die Termine der Klassen an.
-- `Alle Daten löschen` leert das Programm ganz.
+- `Alle Daten löschen` leert das Programm ganz. Hast du das Turnier live übertragen, verschwindet es auch von Turnier-TT Live. Ohne Internet holt Turnier-TT das nach, sobald es wieder Verbindung hat; lass die App dafür offen oder starte sie später noch einmal. Machst du mit einer Sicherung auf einem anderen Rechner weiter, lösche die Daten auf dem alten erst nach dem Turnier: Sonst verschwindet es für alle von Turnier-TT Live.
 
 Sichere vorher, wenn du die Daten noch brauchst.
