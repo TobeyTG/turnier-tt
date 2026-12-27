@@ -68,7 +68,8 @@ describe("network", () => {
     await $("a=Verbunden mit 127.0.0.1").click();
     await $("button=Verbindung trennen").click();
     await $('[role="alertdialog"]').$("button=Trennen").click();
-    await expect($("span=Verbunden mit 127.0.0.1")).not.toBeDisplayed();
+    // Not "no longer displayed": the same element stays and only gets this new text.
+    await expect($("span*=Hauptrechner ·")).toBeDisplayed();
     expect((await invoke<Tournament>("get_tournament")).sync_token).toBe("geheim-123");
   });
 

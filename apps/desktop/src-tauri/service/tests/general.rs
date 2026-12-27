@@ -71,7 +71,7 @@ async fn the_next_edition_keeps_the_classes_and_nothing_else() {
         ("Stadtmeisterschaft", 12)
     );
     assert_ne!(after.uuid, before);
-    assert!(!after.sync_data && !after.self_scoring);
+    assert!(!after.sync_data && after.self_scoring);
 }
 
 #[tokio::test]

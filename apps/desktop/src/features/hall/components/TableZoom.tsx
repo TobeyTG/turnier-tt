@@ -14,7 +14,7 @@ export function TableZoom({ width, onChange, grid }: TableZoomProps) {
   const step = (direction: 1 | -1) => {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const shown = grid.current?.firstElementChild?.getBoundingClientRect().width;
-    if (shown) onChange(zoomed(width ?? shown / rem, direction));
+    if (shown) onChange(zoomed(shown / rem, direction));
   };
   return (
     <div role="group" aria-label="Größe der Tische" className="flex items-center justify-end gap-1">

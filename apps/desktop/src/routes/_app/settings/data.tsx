@@ -89,7 +89,15 @@ function OwnData() {
       });
       return sure && commands.restoreDatabase(path, true);
     },
-    onSuccess: (restored) => restored && toast.success("Sicherung wiederhergestellt"),
+    onSuccess: async (restored) => {
+      if (!restored) return;
+      toast.success("Sicherung wiederhergestellt");
+      if (!live && (await commands.getTournament()).sync_data)
+        toast.info("Die Live-Übertragung läuft jetzt", {
+          description: "Beim Sichern war sie an. Beenden kannst du sie im Reiter Live.",
+          duration: 15_000,
+        });
+    },
   });
 
   return (
@@ -106,7 +114,7 @@ function OwnData() {
           <ConfirmButton
             variant="outline"
             title="Sicherung wiederherstellen?"
-            description={`Alle Daten dieses Turniers werden durch die Sicherung ersetzt: Ergebnisse und Änderungen seit der Sicherung gehen verloren. Aktuell: ${inventory}. Turnier-TT sichert diesen Stand vorher von selbst.${live ? " Die Seite auf Turnier-TT Live zeigt danach die Sicherung, und Spieler müssen sich dort für Nachrichten neu anmelden." : ""}`}
+            description={`Alle Daten dieses Turniers werden durch die Sicherung ersetzt: Ergebnisse und Änderungen seit der Sicherung gehen verloren. Aktuell: ${inventory}. Turnier-TT sichert diesen Stand vorher von selbst.${live ? " Die Seite auf Turnier-TT Live zeigt danach die Sicherung, und Spieler müssen sich dort für Nachrichten neu anmelden." : ""} Gehört die Sicherung zu einem anderen Turnier, verschwindet die Seite des jetzigen von Turnier-TT Live.`}
             confirmLabel="Datei wählen"
             disabled={restore.isPending}
             onConfirm={() => restore.mutate()}

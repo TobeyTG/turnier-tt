@@ -49,7 +49,6 @@ impl GeneralService {
             active.uuid = Set(Some(Uuid::new_v4()));
             active.clicktt_file = Set(None);
             active.sync_data = Set(false);
-            active.self_scoring = Set(false);
             tournament::Entity::insert(active)
                 .exec_without_returning(&txn)
                 .await?;

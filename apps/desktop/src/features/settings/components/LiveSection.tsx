@@ -34,14 +34,17 @@ export function LiveSection() {
   const host = hostOf(url);
 
   const test = useMutation({
-    mutationFn: (server: { url: string; key: string }) =>
+    mutationFn: (server: { url: string; key: string; during: string }) =>
       commands.testConnection(server.url, server.key).then(() => "", errorMessage),
   });
-  const tested = test.variables?.url === url && test.variables.key === key ? test : undefined;
+  // An older result would contradict what the transmission itself says.
+  const during = live ? (problem?.since ?? "live") : "off";
+  const current = test.variables?.url === url && test.variables.key === key && test.variables.during === during;
+  const tested = current ? test : undefined;
 
   const testServer = async () => {
     if (!live) for (const name of serverFields) if (!(await form.trigger(name))) return focus(name);
-    test.mutate({ url, key });
+    test.mutate({ url, key, during });
   };
   const backToDefault = async () => {
     const sure = await confirm({

@@ -395,17 +395,27 @@ async fn send_pending(
 /// Before the transmission stops: sends what is left, and that phones shall not report any more, as nobody fetches
 /// that afterwards. False if it did not get through. Call it with the sync lock held.
 pub async fn close_on_live(state: &AppState, tournament: &tournament::Model) -> bool {
-    let closed = tournament::Model {
-        self_scoring: false,
-        ..tournament.clone()
+    let set_self_scoring = |self_scoring| {
+        let change = tournament::Model {
+            self_scoring,
+            ..tournament.clone()
+        };
+        TournamentService::create_or_update_tournament(&state.db, change)
     };
     let send = async {
         if tournament.self_scoring {
-            TournamentService::create_or_update_tournament(&state.db, closed).await?;
+            set_self_scoring(false).await?;
         }
         send_pending(&state.db, &Client::new(), &deletions_file(state)).await
     };
-    matches!(time::timeout(Duration::from_secs(5), send).await, Ok(Ok(_)))
+    let sent = matches!(time::timeout(Duration::from_secs(5), send).await, Ok(Ok(_)));
+    // The setting itself stays, for the next start.
+    if tournament.self_scoring
+        && let Err(err) = set_self_scoring(true).await
+    {
+        eprintln!("Error keeping the setting for reported results: {err:?}");
+    }
+    sent
 }
 
 /// A tournament that is gone here and still has to disappear from Live.
@@ -516,11 +526,11 @@ async fn send_deletions(
     let kept = TournamentService::get_tournament(db)
         .await?
         .filter(|open| !open.sync_data)
-        .and_then(|open| Deletion::of(&open));
+        .and_then(|open| open.uuid);
     let mut result = Ok(());
     let mut i = 0;
     while i < left.len() {
-        if kept.as_ref().is_some_and(|kept| kept.same(&left[i])) {
+        if kept == Some(left[i].uuid) {
             i += 1;
         } else if let Err(err) = send_deletion(client, &left[i]).await {
             result = Err(err);
