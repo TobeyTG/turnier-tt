@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { commands } from "@/bindings";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Button } from "@/components/ui/button";
+import { confirm } from "@/utils/confirm";
 import { impactOf } from "@/features/matches/lib/impact";
 import { useLiveProblem } from "@/features/settings/hooks/useLiveProblem";
 import { SettingsSection } from "@/features/settings/components/SettingsSection";
@@ -78,17 +79,17 @@ function OwnData() {
   const restore = useMutation({
     mutationFn: async () => {
       const path = await open({ filters: [sqliteFilter], defaultPath: await commands.autoBackupDir() });
-      return path ? commands.restoreDatabase(path) : undefined;
+      if (!path) return false;
+      if (await commands.restoreDatabase(path, false)) return true;
+      const sure = await confirm({
+        title: "Ohne Sicherung wiederherstellen?",
+        description:
+          "Der jetzige Stand lässt sich nicht sichern, vielleicht ist die Festplatte voll. Bisher ist nichts ersetzt. Machst du weiter, geht er verloren.",
+        confirmLabel: "Trotzdem wiederherstellen",
+      });
+      return sure && commands.restoreDatabase(path, true);
     },
-    onSuccess: (backedUp) => {
-      if (backedUp === undefined) return;
-      toast.success("Sicherung wiederhergestellt");
-      if (!backedUp)
-        toast.warning("Der Stand davor ließ sich nicht sichern", {
-          description: "Ist auf der Festplatte noch Platz?",
-          duration: 15_000,
-        });
-    },
+    onSuccess: (restored) => restored && toast.success("Sicherung wiederhergestellt"),
   });
 
   return (
@@ -129,6 +130,7 @@ function OwnData() {
             title="Nächstes Turnier vorbereiten?"
             description={`Spielklassen und Einstellungen bleiben. Gelöscht werden ${players.length} Spieler und ${matches}, dazu alle Gruppen, Endrunden und Trostrunden.${live ? " Die Live-Übertragung endet, das alte Turnier bleibt im Internet stehen." : ""}${liveProblem ? " Gerade kommt dort aber nichts an: Was noch fehlt, fehlt dann für immer." : ""} Turnier-TT sichert den Stand vorher noch einmal von selbst.`}
             confirmLabel="Spieler und Spiele löschen"
+            disabled={next.isPending}
             onConfirm={() => next.mutate()}
           >
             Nächstes Turnier vorbereiten
@@ -144,6 +146,7 @@ function OwnData() {
             title="Wirklich alle Daten löschen?"
             description={`Gelöscht werden ${inventory}, dazu die Seite des Turniers auf Turnier-TT Live (ohne Internet, sobald wieder welches da ist). Turnier-TT sichert den Stand vorher noch einmal von selbst.`}
             confirmLabel="Alles löschen"
+            disabled={wipe.isPending}
             onConfirm={() => wipe.mutate()}
           >
             Alle Daten löschen

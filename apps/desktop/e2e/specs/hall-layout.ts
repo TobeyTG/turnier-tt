@@ -1,4 +1,4 @@
-import { goTo, invoke, seedDivisionWithPlayers } from "../helpers.ts";
+import { goTo, invoke, rightClick, seedDivisionWithPlayers } from "../helpers.ts";
 
 const lock = () => $('[data-testid="table-1"] svg.lucide-lock');
 const waiting = () => $$('[data-testid^="match-"]');
@@ -9,7 +9,7 @@ describe("hall queue and locks", () => {
     await invoke("setup_groups", { divisionId, groupCount: 1, qualifyingPlaces: 2 });
     await invoke("draw_groups", { divisionId });
     await goTo("/hall");
-    await $('[aria-label="Tisch 1 frei"]').click({ button: "right" });
+    await rightClick($('[aria-label="Tisch 1 frei"]'));
     await $('[role="menuitem"]=Tisch sperren').click();
     await expect(lock()).toBeExisting();
 
@@ -39,8 +39,7 @@ describe("hall queue and locks", () => {
     const [{ match }] = (
       await invoke<{ match: { table_name: string | null; match_date: string } }[]>("get_all_matches_not_done")
     ).filter((m) => m.match.table_name);
-    // Not with the button `…`: after a right click the driver keeps that button pressed, and a click closes the menu again.
-    await $('[aria-label="Ergebnis Tisch 2 eintragen"]').click({ button: "right" });
+    await rightClick($('[aria-label="Ergebnis Tisch 2 eintragen"]'));
     await browser.waitUntil(() => browser.execute(() => !!document.activeElement?.closest('[role="menu"]')));
     await $('[role="menuitem"]=An anderen Tisch legen…').click();
     await expect($('[role="dialog"]').$("button=Tisch 1")).not.toBeExisting();
@@ -56,7 +55,7 @@ describe("hall queue and locks", () => {
   it("says why a match cannot be called, and finds matches by name", async () => {
     // Of three players two are at the table, so both other matches wait for one of them.
     await expect(waiting()).toBeElementsArrayOfSize(2);
-    await waiting()[0].click({ button: "right" });
+    await rightClick(waiting()[0]);
     await expect($('[role="menuitem"]=Aufrufen: ein Spieler spielt noch')).toBeDisplayed();
     await browser.keys("Escape");
     await expect($$('[role="menuitem"]')).toBeElementsArrayOfSize(0);

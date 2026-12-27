@@ -18,13 +18,20 @@ pub fn auto_backup_dir(state: State<'_, AppState>) -> String {
         .into_owned()
 }
 
-/// Replaces the whole tournament with the backup at `path`. False if what it replaced could not be backed up first.
+/// Replaces the whole tournament with the backup at `path`. Does nothing and returns false if the present state cannot be
+/// backed up first, unless `without_backup`: a restore is also the way out of a broken database.
 #[tauri::command]
-pub async fn restore_database(state: State<'_, AppState>, path: String) -> AppResult<bool> {
+pub async fn restore_database(
+    state: State<'_, AppState>,
+    path: String,
+    without_backup: bool,
+) -> AppResult<bool> {
     let _change = state.tournament_lock.lock().await;
     let _sync = state.sync_lock.lock().await;
-    // May fail: a restore is also the way out of a broken database.
     let backups = crate::backup::before_replacing(&state).await;
+    if backups.is_err() && !without_backup {
+        return Ok(false);
+    }
     let before = service::TournamentService::get_tournament(&state.db).await?;
     // Live shows the restored tournament only: drop what it has and send the backup's history again.
     sync::delete_from_live_after(
@@ -48,7 +55,7 @@ pub async fn restore_database(state: State<'_, AppState>, path: String) -> AppRe
         .store(restored.is_some_and(|t| t.sync_data), Ordering::Relaxed);
     state.set_live_problem(None);
     state.changed();
-    Ok(backups.is_ok())
+    Ok(true)
 }
 
 #[tauri::command]

@@ -1,4 +1,13 @@
-import { byLabel, goTo, invoke, openMatches, play, seedDivisionWithPlayers, type MatchDetails } from "../helpers.ts";
+import {
+  byLabel,
+  goTo,
+  invoke,
+  openMatches,
+  play,
+  rightClick,
+  seedDivisionWithPlayers,
+  type MatchDetails,
+} from "../helpers.ts";
 
 describe("a tournament from group draw to KO final", () => {
   let divisionId: number;
@@ -54,11 +63,11 @@ describe("a tournament from group draw to KO final", () => {
   // Last: after a WebDriver right-click, WebKit no longer starts drags in the same session.
   it("offers player and table actions on right-click", async () => {
     await goTo(`/divisions/${divisionId}/groups`);
-    await $$('[data-testid="group-A"] tbody td')[1].click({ button: "right" });
+    await rightClick($$('[data-testid="group-A"] tbody td')[1]);
     await expect($('[role="menuitem"]=Aus Gruppe entfernen')).toBeDisplayed();
     await browser.keys("Escape");
     await goTo("/hall");
-    await $('[aria-label="Tisch 2 frei"]').click({ button: "right" });
+    await rightClick($('[aria-label="Tisch 2 frei"]'));
     await expect($('[role="menuitem"]=Tisch sperren')).toBeDisplayed();
     await browser.keys("Escape");
   });

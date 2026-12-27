@@ -176,7 +176,7 @@ pub fn spawn_sync_worker(state: &AppState) {
                     pause = DELETION_PAUSE;
                 }
                 let _sync = state.sync_lock.lock().await;
-                if let Err(err) = send_deletions(&deletions, &client).await {
+                if let Err(err) = send_deletions(&state.db, &deletions, &client).await {
                     eprintln!("Error deleting from Live: {err:?}");
                     next_deletion = Instant::now() + pause;
                     pause = (pause * 2).min(MAX_DELETION_PAUSE);
@@ -502,13 +502,27 @@ pub fn keep_on_live(file: &Path, tournament: &tournament::Model) {
     }
 }
 
-/// Sends everything that waits, and keeps what did not arrive.
-async fn send_deletions(file: &Path, client: &Client) -> Result<(), SyncError> {
+/// Sends everything that waits, and keeps what did not arrive. A restored tournament stays on Live while the
+/// transmission is off, as nothing would fill its page again; `delete_before_sync` comes with the next start.
+async fn send_deletions(
+    db: &DatabaseConnection,
+    file: &Path,
+    client: &Client,
+) -> Result<(), SyncError> {
     let mut left = read_deletions(file);
+    if left.is_empty() {
+        return Ok(());
+    }
+    let kept = TournamentService::get_tournament(db)
+        .await?
+        .filter(|open| !open.sync_data)
+        .and_then(|open| Deletion::of(&open));
     let mut result = Ok(());
     let mut i = 0;
     while i < left.len() {
-        if let Err(err) = send_deletion(client, &left[i]).await {
+        if kept.as_ref().is_some_and(|kept| kept.same(&left[i])) {
+            i += 1;
+        } else if let Err(err) = send_deletion(client, &left[i]).await {
             result = Err(err);
             i += 1;
         } else {
@@ -721,18 +735,19 @@ mod tests {
     #[tokio::test]
     async fn a_deletion_waits_until_live_answers() {
         let list = List::new("wait");
+        let (db, _) = database("").await;
         // Nobody listens on port 1.
         let mut gone = own_server("http://127.0.0.1:1");
         delete(&list, &gone).await;
         delete(&list, &gone).await;
-        assert!(send_deletions(&list.0, &Client::new()).await.is_err());
+        assert!(send_deletions(&db, &list.0, &Client::new()).await.is_err());
         assert_eq!(read_deletions(&list.0).len(), 1);
 
         let (base, paths) = live_server(axum::http::StatusCode::OK, "").await;
         gone.live_url = base;
         delete(&list, &gone).await;
         // The one that cannot be reached holds up no other.
-        assert!(send_deletions(&list.0, &Client::new()).await.is_err());
+        assert!(send_deletions(&db, &list.0, &Client::new()).await.is_err());
         assert_eq!(*paths.lock().unwrap(), ["/api/delete"]);
         assert_eq!(read_deletions(&list.0).len(), 1);
     }
@@ -740,6 +755,7 @@ mod tests {
     #[tokio::test]
     async fn only_an_answer_from_live_itself_settles_a_deletion() {
         use axum::http::StatusCode;
+        let (db, _) = database("").await;
         for (status, body, left) in [
             (
                 StatusCode::NOT_FOUND,
@@ -753,9 +769,28 @@ mod tests {
             let list = List::new("settle");
             let (base, _) = live_server(status, body).await;
             delete(&list, &own_server(&base)).await;
-            let _ = send_deletions(&list.0, &Client::new()).await;
+            let _ = send_deletions(&db, &list.0, &Client::new()).await;
             assert_eq!(read_deletions(&list.0).len(), left, "{body}");
         }
+    }
+
+    #[tokio::test]
+    async fn a_restored_tournament_stays_on_live_while_the_transmission_is_off() {
+        let list = List::new("off");
+        let (base, paths) = live_server(axum::http::StatusCode::OK, "").await;
+        let (db, mut restored) = database(&base).await;
+        restored.sync_data = false;
+        TournamentService::create_or_update_tournament(&db, restored.clone())
+            .await
+            .unwrap();
+        delete(&list, &restored).await;
+        delete(&list, &own_server(&base)).await;
+
+        send_deletions(&db, &list.0, &Client::new()).await.unwrap();
+        assert_eq!(*paths.lock().unwrap(), ["/api/delete"]);
+        let left = read_deletions(&list.0);
+        assert_eq!(left.len(), 1);
+        assert_eq!(Some(left[0].uuid), restored.uuid);
     }
 
     #[tokio::test]

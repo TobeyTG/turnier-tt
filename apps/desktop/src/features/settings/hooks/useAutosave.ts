@@ -77,29 +77,29 @@ export function useAutosave(names: readonly TextName[], onShow?: () => void) {
     setTimeout(() => form.setFocus(name), 200);
   };
 
-  /** Why each field that is still unsaved could not be saved. */
-  const saveAll = async () => {
-    const problems = new Map<TextName, string>();
-    const isUnsaved = (name: TextName) => form.getFieldState(name).isDirty && !problems.has(name);
+  const mayLeave = async () => {
+    const failed = new Map<TextName, "slow" | "refused">();
+    const isUnsaved = (name: TextName) => form.getFieldState(name).isDirty && !failed.has(name);
     // Again until nothing is left: one can go on typing while it saves.
     for (let name = names.find(isUnsaved); name; name = names.find(isUnsaved)) {
       const result = await Promise.race([commit(name), new Promise<"slow">((r) => setTimeout(r, PATIENCE, "slow"))]);
-      if (result === "slow") problems.set(name, "Der Hauptrechner antwortet nicht");
-      else if (!result) problems.set(name, form.getFieldState(name).error?.message ?? "Unbekannter Fehler");
+      if (result === "slow") failed.set(name, "slow");
+      else if (!result) failed.set(name, "refused");
     }
-    return problems;
-  };
-
-  const mayLeave = async () => {
-    const problems = await saveAll();
-    const [first] = problems.keys();
+    const [first] = failed.keys();
     if (!first) return true;
+    const refused = [...failed.values()].includes("refused");
     const leave = await confirm({
-      title: "Änderung verwerfen?",
-      description: [...problems]
-        .map(([name, problem]) => `„${textLabels[name]}“ ist nicht gespeichert: ${problem.replace(/\.$/, "")}.`)
+      title: refused ? "Änderung verwerfen?" : "Nicht auf das Speichern warten?",
+      description: [...failed]
+        .map(([name, why]) => {
+          if (why === "slow")
+            return `„${textLabels[name]}“ wird noch gespeichert, das dauert gerade lange. Ob es klappt, siehst du dann nicht mehr.`;
+          const message = form.getFieldState(name).error?.message?.replace(/\.$/, "");
+          return `„${textLabels[name]}“ ist nicht gespeichert${message ? `: ${message}` : ""}.`;
+        })
         .join(" "),
-      confirmLabel: "Änderung verwerfen",
+      confirmLabel: refused ? "Änderung verwerfen" : "Trotzdem weiter",
       cancelLabel: "Zurück zum Feld",
     });
     if (!leave) focus(first);

@@ -86,7 +86,7 @@ describe("live sync", () => {
     await invoke("backup_database", { path: file });
 
     online = false;
-    await invoke("restore_database", { path: file });
+    await invoke("restore_database", { path: file, withoutBackup: false });
     received.length = 0;
     online = true;
     await browser.waitUntil(() => received.length > 1, { timeout: 45_000 });

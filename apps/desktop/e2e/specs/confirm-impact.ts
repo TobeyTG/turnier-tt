@@ -1,4 +1,4 @@
-import { choose, goTo, invoke, openMatches, seedDivisionWithPlayers } from "../helpers.ts";
+import { choose, goTo, invoke, openMatches, rightClick, seedDivisionWithPlayers } from "../helpers.ts";
 
 type Match = { match: { id: number }; player1: { last_name: string }; player2: { last_name: string } };
 
@@ -55,7 +55,7 @@ describe("asking before data is destroyed", () => {
     const divisionId = await groupWithResultAndRunningMatch("Rechtsklick", "3");
     await goTo(`/divisions/${divisionId}/groups`);
     const entry = $('[data-sidebar="menu-sub"]').$("a*=Rechtsklick");
-    await entry.click({ button: "right" });
+    await rightClick(entry);
     await $('[role="menuitem"]=Spielklasse löschen').click();
     await expect(dialog()).toHaveText(expect.stringContaining("3 Spiele werden gelöscht: 1 Ergebnis geht verloren"));
     await dialog().$("button=Endgültig löschen").click();
@@ -66,7 +66,7 @@ describe("asking before data is destroyed", () => {
   it("offers the same right click in the list of classes, e.g. to see only its matches in the hall", async () => {
     const divisionId = await seedDivisionWithPlayers("Listenklick", 3);
     await goTo("/divisions");
-    await $("table").$("span=Listenklick").click({ button: "right" });
+    await rightClick($("table").$("span=Listenklick"));
     await $('[role="menuitem"]=Spiele in der Halle zeigen').click();
     await expect($("h1")).toHaveText("Turnierhalle");
     await expect($('[aria-label="Spielklasse"]')).toHaveElementProperty("textContent", "Listenklick", {

@@ -1,4 +1,4 @@
-import { goTo, invoke, openMatches, seedDivisionWithPlayers } from "../helpers.ts";
+import { goTo, invoke, openMatches, rightClick, seedDivisionWithPlayers } from "../helpers.ts";
 
 const dialog = () => $('[role="alertdialog"]');
 const pick = (label: string) => $(`[role="menuitem"]=${label}`).click();
@@ -15,7 +15,7 @@ describe("right click", () => {
     const divisionId = await groupOfThree("Abmelden");
     await goTo(`/divisions/${divisionId}/players`);
     const player = $("td=Nr1, Spieler");
-    await player.click({ button: "right" });
+    await rightClick(player);
     await pick("Aus der Klasse abmelden");
     await expect(dialog()).toHaveText(expect.stringContaining("2 Spiele werden gelöscht"));
     await dialog().$("button=Abmelden").click();
@@ -33,7 +33,7 @@ describe("right click", () => {
     });
     await goTo("/players");
     const player = $("td=Löschmich");
-    await player.click({ button: "right" });
+    await rightClick(player);
     await pick("Spieler löschen");
     await dialog().$("button=Löschen").click();
     await expect(player).not.toBeExisting();
@@ -43,7 +43,7 @@ describe("right click", () => {
     const divisionId = await groupOfThree("Aufrufen");
     const [first] = await openMatches(divisionId);
     await goTo(`/hall?division=${divisionId}`);
-    await $(`[data-testid="match-${first.match.id}"]`).click({ button: "right" });
+    await rightClick($(`[data-testid="match-${first.match.id}"]`));
     await $('[role="menuitem"]*=aufrufen').click();
     await expect($(`[data-testid="match-${first.match.id}"]`)).not.toBeExisting();
   });

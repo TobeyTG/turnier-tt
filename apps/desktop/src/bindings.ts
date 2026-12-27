@@ -112,8 +112,11 @@ export const commands = {
 	setDirectKo: (divisionId: number, playerId: number, directKo: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_direct_ko", { divisionId, playerId, directKo }, options),
 	truncateAllTables: (options?: InvokeOptions) => __TAURI_INVOKE<null>("truncate_all_tables", undefined, options),
 	backupDatabase: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("backup_database", { path }, options),
-	/** Replaces the whole tournament with the backup at `path`. False if what it replaced could not be backed up first. */
-	restoreDatabase: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("restore_database", { path }, options),
+	/**
+	 * Replaces the whole tournament with the backup at `path`. Does nothing and returns false if the present state cannot be
+	 * backed up first, unless `without_backup`: a restore is also the way out of a broken database.
+	 */
+	restoreDatabase: (path: string, withoutBackup: boolean, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("restore_database", { path, withoutBackup }, options),
 	/** Where the automatic backups go. */
 	autoBackupDir: (options?: InvokeOptions) => __TAURI_INVOKE<string>("auto_backup_dir", undefined, options),
 	/**

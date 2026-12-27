@@ -127,3 +127,16 @@ export async function play(count: number) {
   }
   await expect($$('[data-testid^="match-"]')).toBeElementsArrayOfSize(0);
 }
+
+/** The driver never lets go of the right button again, and then the next clicks go wrong. */
+export async function rightClick(element: ChainablePromiseElement) {
+  await element.scrollIntoView({ block: "center" });
+  await browser.execute(
+    (target: HTMLElement) => {
+      const { left, top, width, height } = target.getBoundingClientRect();
+      const at = { clientX: left + width / 2, clientY: top + height / 2 };
+      target.dispatchEvent(new MouseEvent("contextmenu", { ...at, button: 2, bubbles: true, cancelable: true }));
+    },
+    (await element) as unknown as HTMLElement,
+  );
+}
