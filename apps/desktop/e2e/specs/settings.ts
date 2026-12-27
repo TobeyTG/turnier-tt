@@ -1,6 +1,13 @@
 import { byLabel, goTo, invoke, openMatches, seedDivisionWithPlayers } from "../helpers.ts";
 
-type Tournament = { name: string; place: string; table_number: number; sync_data: boolean; live_url: string };
+type Tournament = {
+  uuid: string;
+  name: string;
+  place: string;
+  table_number: number;
+  sync_data: boolean;
+  live_url: string;
+};
 const tournament = () => invoke<Tournament>("get_tournament");
 const tab = (label: string) => $(`[role="tab"]=${label}`);
 
@@ -9,7 +16,7 @@ describe("settings", () => {
     await goTo("/settings");
     await (await byLabel("Name")).setValue("Vereinsmeisterschaft");
     // Meanwhile, another computer changes something else.
-    await invoke("create_or_update_tournament", { tournament: { ...(await tournament()), place: "Musterstadt" } });
+    await invoke("change_tournament", { uuid: (await tournament()).uuid, change: { place: "Musterstadt" } });
     await (await byLabel("Tische")).click();
     await expect($("span=Gespeichert")).toBeDisplayed();
     await expect(await byLabel("Ort")).toHaveValue("Musterstadt");
@@ -64,6 +71,12 @@ describe("settings", () => {
     await $("button=Live-Übertragung starten").click();
     await expect($('[role="alert"]*=Eine Adresse wie')).toBeDisplayed();
     await expect($("h2=Live-Übertragung starten?")).not.toBeExisting();
+    await $("button=Eigener Server").click();
+    await tab("Daten").click();
+    await expect($("h2=Änderung verwerfen?")).toBeDisplayed();
+    await $('[role="alertdialog"]').waitForStable();
+    await $("button=Zurück zum Feld").click();
+    await expect(await byLabel("Adresse")).toBeFocused();
 
     await (await byLabel("Adresse")).setValue("http://127.0.0.1:4999");
     await $("button=Live-Übertragung starten").click();

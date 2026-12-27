@@ -15,9 +15,10 @@ describe("Handbuch", () => {
   let division = 0;
 
   before(async () => {
-    const tournament = await invoke<Record<string, unknown>>("get_tournament");
-    await invoke("create_or_update_tournament", {
-      tournament: { ...tournament, name: "Stadtmeisterschaft", place: "Musterstadt", table_number: 10 },
+    const { uuid } = await invoke<{ uuid: string }>("get_tournament");
+    await invoke("change_tournament", {
+      uuid,
+      change: { name: "Stadtmeisterschaft", place: "Musterstadt", table_number: 10 },
     });
     await browser.execute(() => localStorage.setItem("theme", "light"));
     await browser.refresh();

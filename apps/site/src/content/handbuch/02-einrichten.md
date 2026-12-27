@@ -63,7 +63,7 @@ Die Verbindung ist verschlüsselt. Der verbundene Rechner merkt sich den Hauptre
 
 Oben rechts steht dann `Verbunden mit …`, ein Klick darauf öffnet den Netzbetrieb. Jede Änderung erscheint sofort auf allen Rechnern. Der Netzbetrieb läuft auch nach einem Neustart weiter.
 
-Der direkte Druck (Zettel beim Aufruf, Testseite) kommt immer aus dem Drucker des Hauptrechners. Druckansichten mit Druckdialog und Fenster wie die Anzeige öffnen sich am jeweiligen Rechner. Sichern, Wiederherstellen und Alle Daten löschen gehen nur am Hauptrechner.
+Der direkte Druck (Zettel beim Aufruf, Testseite) kommt immer aus dem Drucker des Hauptrechners. Druckansichten mit Druckdialog und Fenster wie die Anzeige öffnen sich am jeweiligen Rechner. Sichern, Wiederherstellen, Nächstes Turnier vorbereiten und Alle Daten löschen gehen nur am Hauptrechner.
 
 Klickst du am Hauptrechner auf `Netzbetrieb beenden`, sagen die anderen Rechner Bescheid und gehen zurück zur Übersicht. Sie arbeiten dann wieder mit ihren eigenen Daten.
 

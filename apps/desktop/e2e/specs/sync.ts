@@ -81,7 +81,7 @@ describe("live sync", () => {
   it("replaces a tournament on the server with a backup restored without internet", async () => {
     const file = join(tmpdir(), `turnier-tt-e2e-live-${process.pid}.sqlite`);
     const tournament = await invoke<{ uuid: string }>("get_tournament");
-    await invoke("create_or_update_tournament", { tournament: { ...tournament, name: "Pokal", sync_data: true } });
+    await invoke("change_tournament", { uuid: tournament.uuid, change: { name: "Pokal", sync_data: true } });
     await browser.waitUntil(() => received.some((r) => r.body?.tournament?.uuid === tournament.uuid));
     await invoke("backup_database", { path: file });
 

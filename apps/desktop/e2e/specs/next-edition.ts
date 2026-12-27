@@ -2,9 +2,10 @@ import { goTo, invoke, seedDivisionWithPlayers } from "../helpers.ts";
 
 describe("next edition", () => {
   it("keeps the classes and clears players and matches", async () => {
-    const own = await invoke<Record<string, unknown>>("get_tournament");
-    await invoke("create_or_update_tournament", {
-      tournament: { ...own, sync_data: true, live_url: "http://127.0.0.1:4999" },
+    const { uuid } = await invoke<{ uuid: string }>("get_tournament");
+    await invoke("change_tournament", {
+      uuid,
+      change: { sync_data: true, live_url: "http://127.0.0.1:4999" },
     });
     const divisionId = await seedDivisionWithPlayers("Jedes Jahr", 4);
     await invoke("setup_groups", { divisionId, groupCount: 1, qualifyingPlaces: 2 });

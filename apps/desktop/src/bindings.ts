@@ -112,16 +112,17 @@ export const commands = {
 	setDirectKo: (divisionId: number, playerId: number, directKo: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_direct_ko", { divisionId, playerId, directKo }, options),
 	truncateAllTables: (options?: InvokeOptions) => __TAURI_INVOKE<null>("truncate_all_tables", undefined, options),
 	backupDatabase: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("backup_database", { path }, options),
-	/** Replaces the whole tournament with the backup at `path`. */
-	restoreDatabase: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("restore_database", { path }, options),
+	/** Replaces the whole tournament with the backup at `path`. False if what it replaced could not be backed up first. */
+	restoreDatabase: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("restore_database", { path }, options),
 	/** Where the automatic backups go. */
 	autoBackupDir: (options?: InvokeOptions) => __TAURI_INVOKE<string>("auto_backup_dir", undefined, options),
 	/**
 	 * Next year's edition: classes and settings stay, but nothing goes to Live before the user starts that again.
-	 * Last year's results stay there as they are.
+	 * Last year's results stay there as they are. False if Live did not get the last of them.
 	 */
-	startNextTournament: (options?: InvokeOptions) => __TAURI_INVOKE<null>("start_next_tournament", undefined, options),
-	createOrUpdateTournament: (tournament: Tournament_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("create_or_update_tournament", { tournament }, options),
+	startNextTournament: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("start_next_tournament", undefined, options),
+	/** `uuid` is the tournament on the screen: a restored backup may have replaced it meanwhile. */
+	changeTournament: (uuid: string, change: TournamentChange_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<ChangedTournament_Serialize>("change_tournament", { uuid, change }, options),
 	getTournament: (options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("get_tournament", undefined, options),
 	/** Where players report their results on Turnier-TT Live, without the PIN. */
 	reportUrl: (options?: InvokeOptions) => __TAURI_INVOKE<string | null>("report_url", undefined, options),
@@ -233,6 +234,20 @@ export type Candidate_Serialize = {
 };
 
 export type Changed = null;
+
+export type ChangedTournament = ChangedTournament_Serialize | ChangedTournament_Deserialize;
+
+export type ChangedTournament_Deserialize = {
+	tournament: Tournament_Deserialize,
+	/**  The transmission stopped before Turnier-TT Live got the last changes. */
+	live_missed: boolean,
+};
+
+export type ChangedTournament_Serialize = {
+	tournament: Tournament_Serialize,
+	/**  The transmission stopped before Turnier-TT Live got the last changes. */
+	live_missed: boolean,
+};
 
 export type ClickTtExport = {
 	/**  The participant file with every finished match, ready for click-TT's result import. */
@@ -986,6 +1001,35 @@ export type Team_Serialize = {
 };
 
 export type Tournament = Tournament_Serialize | Tournament_Deserialize;
+
+/**  Only what is set changes. */
+export type TournamentChange = TournamentChange_Serialize | TournamentChange_Deserialize;
+
+/**  Only what is set changes. */
+export type TournamentChange_Deserialize = {
+	name?: string | null,
+	place?: string | null,
+	table_number?: number | null,
+	print_on_shout?: boolean | null,
+	printer?: string | null,
+	sync_data?: boolean | null,
+	sync_token?: string | null,
+	live_url?: string | null,
+	self_scoring?: boolean | null,
+};
+
+/**  Only what is set changes. */
+export type TournamentChange_Serialize = {
+	name: string | null,
+	place: string | null,
+	table_number: number | null,
+	print_on_shout: boolean | null,
+	printer: string | null,
+	sync_data: boolean | null,
+	sync_token: string | null,
+	live_url: string | null,
+	self_scoring: boolean | null,
+};
 
 export type Tournament_Deserialize = {
 	uuid?: string | null,

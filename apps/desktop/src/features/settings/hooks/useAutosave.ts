@@ -10,8 +10,14 @@ import { errorMessage } from "@/utils/errorMessage";
 import { textLabels, type TextName, textsOf, textsSchema, type TournamentTexts } from "../lib/tournamentSchema";
 import { useSaveTournament } from "./useSaveTournament";
 
-/** Text fields of the tournament that save when they are left. Asks before the page goes with one that cannot be. */
-export function useAutosave(names: readonly TextName[]) {
+/** How long leaving the page waits for a field to save before it asks. */
+const PATIENCE = 4000;
+
+/**
+ * Text fields of the tournament that save when they are left. Asks before the page goes with one that cannot be.
+ * `onShow` brings the fields back on the page if they can be hidden.
+ */
+export function useAutosave(names: readonly TextName[], onShow?: () => void) {
   const { data: tournament } = useSuspenseQuery(tournamentQuery);
   const save = useSaveTournament({ shownAtField: true });
   const [saved, setSaved] = useState<{ name: TextName }>();
@@ -50,32 +56,53 @@ export function useAutosave(names: readonly TextName[]) {
     return true;
   };
 
-  // Enter and leaving the field come right after each other; the second finds nothing left to save.
-  const last = useRef<Promise<unknown>>(Promise.resolve());
+  const running = useRef(new Map<TextName, { typed: unknown; done: Promise<boolean> }>());
   /** False if the field stays unsaved. */
   const commit = (name: TextName) => {
-    const done = last.current.then(() => saveField(name));
-    last.current = done;
+    const typed = form.getValues(name);
+    const before = running.current.get(name);
+    // Enter, leaving the field and leaving the page come right after each other.
+    if (before && Object.is(before.typed, typed)) return before.done;
+    const done = (before?.done ?? Promise.resolve(true)).then(() => saveField(name));
+    running.current.set(name, { typed, done });
+    void done.finally(() => {
+      if (running.current.get(name)?.done === done) running.current.delete(name);
+    });
     return done;
   };
 
+  const focus = (name: TextName) => {
+    onShow?.();
+    // Once a dialog has given the focus back.
+    setTimeout(() => form.setFocus(name), 200);
+  };
+
+  /** Why each field that is still unsaved could not be saved. */
+  const saveAll = async () => {
+    const problems = new Map<TextName, string>();
+    const isUnsaved = (name: TextName) => form.getFieldState(name).isDirty && !problems.has(name);
+    // Again until nothing is left: one can go on typing while it saves.
+    for (let name = names.find(isUnsaved); name; name = names.find(isUnsaved)) {
+      const result = await Promise.race([commit(name), new Promise<"slow">((r) => setTimeout(r, PATIENCE, "slow"))]);
+      if (result === "slow") problems.set(name, "Der Hauptrechner antwortet nicht");
+      else if (!result) problems.set(name, form.getFieldState(name).error?.message ?? "Unbekannter Fehler");
+    }
+    return problems;
+  };
+
   const mayLeave = async () => {
-    const failed: TextName[] = [];
-    for (const name of names) if (!(await commit(name))) failed.push(name);
-    if (failed.length === 0) return true;
+    const problems = await saveAll();
+    const [first] = problems.keys();
+    if (!first) return true;
     const leave = await confirm({
       title: "Änderung verwerfen?",
-      description: failed
-        .map((name) => {
-          const { error } = form.getFieldState(name);
-          return `„${textLabels[name]}“ ist nicht gespeichert${error?.message ? `: ${error.message}` : ""}.`;
-        })
+      description: [...problems]
+        .map(([name, problem]) => `„${textLabels[name]}“ ist nicht gespeichert: ${problem.replace(/\.$/, "")}.`)
         .join(" "),
       confirmLabel: "Änderung verwerfen",
       cancelLabel: "Zurück zum Feld",
     });
-    // Once the dialog has given the focus back.
-    if (!leave) setTimeout(() => form.setFocus(failed[0]), 200);
+    if (!leave) focus(first);
     return leave;
   };
 
@@ -101,5 +128,5 @@ export function useAutosave(names: readonly TextName[]) {
     },
   });
 
-  return { form, commit, field };
+  return { form, commit, field, focus };
 }

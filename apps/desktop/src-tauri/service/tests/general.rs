@@ -113,3 +113,43 @@ async fn a_running_match_keeps_its_table_and_its_clock() {
     assert_eq!(get_match(&db, id).await.match_date, called);
     set_tables(8).await.unwrap();
 }
+
+#[tokio::test]
+async fn a_restored_backup_of_the_same_tournament_leaves_live_as_it_is() {
+    let db = db().await;
+    let get = async || {
+        TournamentService::get_tournament(&db)
+            .await
+            .unwrap()
+            .unwrap()
+    };
+    tournament::Entity::insert(tournament::ActiveModel {
+        uuid: Set(Some(uuid::Uuid::new_v4())),
+        name: Set("Sicherung".into()),
+        place: Set(String::new()),
+        print_on_shout: Set(false),
+        sync_data: Set(false),
+        printer: Set(String::new()),
+        table_number: Set(8),
+        sync_token: Set(String::new()),
+        ..Default::default()
+    })
+    .exec(&db)
+    .await
+    .unwrap();
+    let live = tournament::Model {
+        name: "Jetzt".into(),
+        sync_data: true,
+        live_url: "https://live.example".into(),
+        ..get().await
+    };
+    let other = tournament::Model {
+        uuid: Some(uuid::Uuid::new_v4()),
+        ..live.clone()
+    };
+    TournamentService::keep_live(&db, &other).await.unwrap();
+    assert!(!get().await.sync_data);
+    TournamentService::keep_live(&db, &live).await.unwrap();
+    let kept = get().await;
+    assert!(kept.sync_data && kept.live_url == live.live_url && kept.name == "Sicherung");
+}

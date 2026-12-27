@@ -12,6 +12,10 @@ export async function invoke<T>(command: string, args: Record<string, unknown> =
 
 export async function goTo(path: string) {
   await browser.execute((p: string) => {
+    // A click would hit a dialog or menu that is still fading.
+    const still = new CSSStyleSheet();
+    still.replaceSync("*, ::before, ::after { animation: none !important; transition: none !important; }");
+    document.adoptedStyleSheets = [still];
     history.pushState({}, "", p);
     dispatchEvent(new PopStateEvent("popstate"));
   }, path);

@@ -41,9 +41,9 @@ describe("network", () => {
     await expect(invoke("connect_host", { address: "127.0.0.1", code: "falsch" })).rejects.toThrow(
       "Der Hauptrechner nimmt diesen Code nicht an.",
     );
-    type Tournament = { sync_token: string };
+    type Tournament = { uuid: string; sync_token: string };
     const own = await invoke<Tournament>("get_tournament");
-    await invoke("create_or_update_tournament", { tournament: { ...own, sync_token: "geheim-123" } });
+    await invoke("change_tournament", { uuid: own.uuid, change: { sync_token: "geheim-123" } });
     await goTo("/settings/computer");
     const fingerprint = await $('[aria-label="Prüfzeichen"]').getText();
     expect(fingerprint).toMatch(/^[0-9A-F]{4}( [0-9A-F]{4}){3}$/);
@@ -56,7 +56,7 @@ describe("network", () => {
     // The live sync key stays at the host, and saving the settings there keeps it.
     const seen = await invoke<Tournament>("get_tournament");
     expect(seen.sync_token).toBe("••••••••");
-    await invoke("create_or_update_tournament", { tournament: seen });
+    await invoke("change_tournament", { uuid: seen.uuid, change: seen });
     await expect(invoke("truncate_all_tables")).rejects.toThrow("Das geht nur am Hauptrechner selbst.");
     await goTo("/divisions");
     await expect($("td=Netz Herren")).toBeDisplayed();

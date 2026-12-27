@@ -65,6 +65,8 @@ function HallPage() {
   const [moving, setMoving] = useState<number>();
 
   const onTable = openMatches.filter((m) => m.match.table_name);
+  // Taken off its table elsewhere: the dialog must not open again with the next call.
+  if (moving !== undefined && !onTable.some((m) => m.match.id === moving)) setMoving(undefined);
   const busyPlayers = busyPlayersOf(onTable);
   const queue = openMatches
     .filter((m) => !m.match.table_name && m.player1 && m.player2)

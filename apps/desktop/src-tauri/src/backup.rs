@@ -133,20 +133,23 @@ fn not_a_backup() -> DbErr {
 }
 
 const AUTO_KEEP: usize = 12;
+/// Of the ones made before something is replaced. Counted apart, or an hour of work would push them out.
+const REPLACED_KEEP: usize = 5;
+const REPLACED: &str = "vorher-";
 
 pub fn auto_dir(app: &tauri::AppHandle) -> std::path::PathBuf {
     crate::data_dir(app).join("backups")
 }
 
-/// One more automatic backup before everything is replaced or deleted; `prune` the folder afterwards.
+/// A backup before everything is replaced or deleted; `prune` the folder afterwards.
 /// With seconds in its name, or it could overwrite the very file that is about to be restored.
 pub async fn before_replacing(
     state: &crate::app_state::AppState,
 ) -> Result<std::path::PathBuf, DbErr> {
     let dir = auto_dir(&state.app);
     let _ = std::fs::create_dir_all(&dir);
-    let name = chrono::Local::now().format("auto-%Y-%m-%d-%H%M%S.sqlite");
-    backup(&state.db, &dir.join(name.to_string())).await?;
+    let name = chrono::Local::now().format("%Y-%m-%d-%H%M%S.sqlite");
+    backup(&state.db, &dir.join(format!("{REPLACED}{name}"))).await?;
     Ok(dir)
 }
 
@@ -185,27 +188,29 @@ fn is_auto_backup(name: &str) -> bool {
 }
 
 pub fn prune(dir: &Path) {
+    keep_newest(dir, AUTO_KEEP, is_auto_backup);
+    keep_newest(dir, REPLACED_KEEP, |name| {
+        name.starts_with(REPLACED) && name.ends_with(".sqlite")
+    });
+}
+
+fn keep_newest(dir: &Path, keep: usize, ours: impl Fn(&str) -> bool) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return;
     };
     let mut files: Vec<_> = entries
         .flatten()
-        .map(|e| e.path())
-        .filter(|p| {
-            p.file_name()
-                .and_then(|n| n.to_str())
-                .is_some_and(is_auto_backup)
-        })
+        .filter_map(|e| e.file_name().into_string().ok())
+        .filter(|name| ours(name))
         .collect();
     // By date and time, whichever prefix.
-    files.sort_by_key(|p| {
-        let name = p.file_name().and_then(|n| n.to_str()).unwrap_or_default();
+    files.sort_by_key(|name| {
         name.trim_start_matches("auto-")
             .trim_start_matches("turnier-tt-")
             .to_owned()
     });
-    for old in files.iter().rev().skip(AUTO_KEEP) {
-        let _ = std::fs::remove_file(old);
+    for old in files.iter().rev().skip(keep) {
+        let _ = std::fs::remove_file(dir.join(old));
     }
 }
 
@@ -218,6 +223,9 @@ mod tests {
         for i in 0..15 {
             std::fs::write(dir.join(format!("auto-2026-12-22-10{i:02}.sqlite")), "").unwrap();
         }
+        for i in 0..7 {
+            std::fs::write(dir.join(format!("vorher-2026-12-20-10000{i}.sqlite")), "").unwrap();
+        }
         std::fs::write(dir.join("turnier-tt-2026-12-22.sqlite"), "").unwrap();
         std::fs::write(dir.join("turnier-tt-2026-12-21-0900.sqlite"), "").unwrap();
         std::fs::write(dir.join("turnier-tt-2026-12-21-09-00.sqlite"), "").unwrap();
@@ -228,8 +236,12 @@ mod tests {
             .map(|e| e.file_name().into_string().unwrap())
             .collect();
         left.sort();
-        assert_eq!(left.len(), super::AUTO_KEEP + 2);
+        assert_eq!(left.len(), super::AUTO_KEEP + 2 + super::REPLACED_KEEP);
         assert_eq!(left[0], "auto-2026-12-22-1003.sqlite");
+        assert_eq!(
+            left[super::AUTO_KEEP + 2],
+            "vorher-2026-12-20-100002.sqlite"
+        );
         assert_eq!(left[super::AUTO_KEEP + 1], "turnier-tt-2026-12-22.sqlite");
         std::fs::remove_dir_all(dir).unwrap();
     }

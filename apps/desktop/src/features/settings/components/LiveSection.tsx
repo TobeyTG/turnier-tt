@@ -25,12 +25,12 @@ export function LiveSection() {
   const live = tournament.sync_data;
   const problem = useLiveProblem();
   const save = useSaveTournament();
-  const { form, commit, field } = useAutosave(live ? [] : serverFields);
-  const typed = useWatch({ control: form.control, name: serverFields }).map((value) => value.trim());
   const saved = textsOf(tournament);
+  const [open, setOpen] = useState(saved.live_url !== "" || saved.sync_token !== "");
+  const { form, commit, field, focus } = useAutosave(live ? [] : serverFields, () => setOpen(true));
+  const typed = useWatch({ control: form.control, name: serverFields }).map((value) => value.trim());
   const [url, key] = live ? [saved.live_url, saved.sync_token] : typed;
   const custom = url !== "" || key !== "";
-  const [open, setOpen] = useState(custom);
   const host = hostOf(url);
 
   const test = useMutation({
@@ -39,12 +39,8 @@ export function LiveSection() {
   });
   const tested = test.variables?.url === url && test.variables.key === key ? test : undefined;
 
-  const showField = (name: (typeof serverFields)[number]) => {
-    setOpen(true);
-    setTimeout(() => form.setFocus(name));
-  };
   const testServer = async () => {
-    if (!live) for (const name of serverFields) if (!(await form.trigger(name))) return showField(name);
+    if (!live) for (const name of serverFields) if (!(await form.trigger(name))) return focus(name);
     test.mutate({ url, key });
   };
   const backToDefault = async () => {
@@ -54,12 +50,18 @@ export function LiveSection() {
       confirmLabel: "Adresse und Schlüssel löschen",
     });
     if (!sure) return;
-    await save.mutateAsync({ live_url: "", sync_token: "" });
-    for (const name of serverFields) form.resetField(name, { defaultValue: "" });
-    setOpen(false);
+    save.mutate(
+      { live_url: "", sync_token: "" },
+      {
+        onSuccess: () => {
+          for (const name of serverFields) form.resetField(name, { defaultValue: "" });
+          setOpen(false);
+        },
+      },
+    );
   };
   const start = async () => {
-    for (const name of serverFields) if (!(await commit(name))) return showField(name);
+    for (const name of serverFields) if (!(await commit(name))) return focus(name);
     const sure = await confirm({
       title: "Live-Übertragung starten?",
       description: `Spielernamen, Vereine und Ergebnisse stehen dann öffentlich im Internet, auf ${host}. Jede Änderung geht ab jetzt automatisch raus.${tournament.self_scoring ? " Spieler können ihre Ergebnisse wieder selbst melden." : ""}`,

@@ -54,7 +54,7 @@ Die Zeile sieht in der Datei also so aus: <code class="raw">Boll;Timo;TTC Nord;H
 
 Für Nachmeldungen am Turniertag lädst du eine Spielerliste, zum Beispiel die Q-TTR-Rangliste oder die Spielberechtigungen deines Bezirks als CSV-Download aus nuLiga oder click-TT. Mit `Importieren` und `Spielerliste (nuLiga, click-TT)` liest Turnier-TT sie ein. Die Spalten findet es an der Überschrift, egal in welcher Reihenfolge und ob mit Semikolon, Komma oder Tab getrennt: `Nachname` (oder `Name`, auch als „Nachname, Vorname“), `Vorname`, `Verein`, `Geburtsjahr` oder `Geburtsdatum`, `Q-TTR` oder `TTR`, `Geschlecht`. Fehlende Spalten bleiben leer.
 
-Danach steht beim neuen Spieler oben das Feld **Aus der Spielerliste**. Tippe einen Teil des Namens oder Vereins, wähle den Treffer, und das Formular ist ausgefüllt. Die Liste bleibt auch bei `Neu anfangen` und beim Wiederherstellen erhalten. Eine neue Liste ersetzt die alte.
+Danach steht beim neuen Spieler oben das Feld **Aus der Spielerliste**. Tippe einen Teil des Namens oder Vereins, wähle den Treffer, und das Formular ist ausgefüllt. Die Liste bleibt auch bei `Nächstes Turnier vorbereiten`, `Alle Daten löschen` und beim Wiederherstellen erhalten. Eine neue Liste ersetzt die alte.
 
 ## Startnummern und Filter
 

@@ -39,13 +39,14 @@ describe("hall queue and locks", () => {
     const [{ match }] = (
       await invoke<{ match: { table_name: string | null; match_date: string } }[]>("get_all_matches_not_done")
     ).filter((m) => m.match.table_name);
-    await $('[aria-label="Tisch 2 Aktionen"]').click();
-    const move = $('[role="menuitem"]=An anderen Tisch legen…');
-    await move.waitForStable();
-    await move.click();
+    // Not with the button `…`: after a right click the driver keeps that button pressed, and a click closes the menu again.
+    await $('[aria-label="Ergebnis Tisch 2 eintragen"]').click({ button: "right" });
+    await browser.waitUntil(() => browser.execute(() => !!document.activeElement?.closest('[role="menu"]')));
+    await $('[role="menuitem"]=An anderen Tisch legen…').click();
     await expect($('[role="dialog"]').$("button=Tisch 1")).not.toBeExisting();
     await $('[role="dialog"]').waitForStable();
     await $('[role="dialog"]').$("button=Tisch 4").click();
+    await expect($('[data-slot="dialog-overlay"]')).not.toBeExisting();
     await expect($('[aria-label="Ergebnis Tisch 4 eintragen"]')).toBeExisting();
     await expect($('[aria-label="Tisch 2 frei"]')).toBeExisting();
     const moved = (await invoke<{ match: typeof match }[]>("get_all_matches_not_done")).find((m) => m.match.table_name);

@@ -83,4 +83,16 @@ describe("self-scoring", () => {
     await expect($('[aria-label="QR-Code"] svg')).toBeExisting();
     await expect($("p*=/tournament/")).not.toHaveText(expect.stringContaining("melden"));
   });
+
+  it("notices that the server is gone, and warns that phones still take results", async () => {
+    await goTo("/settings/live");
+    await expect($("p*=Alle Änderungen gehen raus")).toBeDisplayed();
+    server.close();
+    server.closeAllConnections();
+    await expect($("span=Live-Ergebnisse gestört")).toBeDisplayed();
+    await $("button=Live-Übertragung beenden").click();
+    await $('[role="alertdialog"]').$("button=Beenden").click();
+    await expect($("div*=Handys nehmen dort weiter Ergebnisse an")).toBeDisplayed();
+    await expect($("button=Live-Übertragung starten")).toBeDisplayed();
+  });
 });

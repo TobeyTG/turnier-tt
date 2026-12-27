@@ -555,20 +555,19 @@ async fn dispatch(app: &AppHandle, name: &str, args: Value) -> AppResult<Value> 
             let tournament = commands::tournament::get_tournament(app.state()).await?;
             return to_value(hide_key(tournament));
         }
-        "create_or_update_tournament" => {
+        "change_tournament" => {
             #[derive(Deserialize)]
             struct Args {
-                tournament: tournament::Model,
+                uuid: Uuid,
+                change: commands::tournament::TournamentChange,
             }
-            let Args { mut tournament } =
+            let Args { uuid, mut change } =
                 serde_json::from_value(args).map_err(|err| AppError::Invalid(err.to_string()))?;
-            if tournament.sync_token == HIDDEN_KEY {
-                let saved = commands::tournament::get_tournament(app.state()).await?;
-                tournament.sync_token = saved.sync_token;
-            }
-            let saved =
-                commands::tournament::create_or_update_tournament(app.state(), tournament).await?;
-            return to_value(hide_key(saved));
+            change.sync_token = change.sync_token.filter(|key| key != HIDDEN_KEY);
+            let mut changed =
+                commands::tournament::change_tournament(app.state(), uuid, change).await?;
+            changed.tournament = hide_key(changed.tournament);
+            return to_value(changed);
         }
         "test_connection" => {
             #[derive(Deserialize)]

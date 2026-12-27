@@ -7,6 +7,7 @@ import { commands } from "@/bindings";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Button } from "@/components/ui/button";
 import { impactOf } from "@/features/matches/lib/impact";
+import { useLiveProblem } from "@/features/settings/hooks/useLiveProblem";
 import { SettingsSection } from "@/features/settings/components/SettingsSection";
 import {
   divisionsQuery,
@@ -15,6 +16,7 @@ import {
   networkQuery,
   openMatchesQuery,
   playersQuery,
+  tournamentQuery,
 } from "@/queries";
 
 export const Route = createFileRoute("/_app/settings/data")({
@@ -42,14 +44,25 @@ function OwnData() {
     queries: [individualPlayersQuery, divisionsQuery, openMatchesQuery, finishedMatchesQuery],
   });
   const impact = impactOf([...waiting, ...finished]);
-  const inventory = `${players.length} Spieler, ${divisions.length} Spielklassen und ${impact.matches} Spiele (${impact.played} mit Ergebnis, ${impact.running} laufend am Tisch)`;
+  const matches = `${impact.matches} Spiele (${impact.played} mit Ergebnis, ${impact.running} laufend am Tisch)`;
+  const inventory = `${players.length} Spieler, ${divisions.length} Spielklassen und ${matches}`;
+  const { data: live } = useSuspenseQuery({ ...tournamentQuery, select: (t) => t.sync_data });
+  const liveProblem = useLiveProblem();
   const wipe = useMutation({
     mutationFn: () => commands.truncateAllTables(),
     onSuccess: () => toast.success("Alle Daten wurden gelöscht"),
   });
   const next = useMutation({
     mutationFn: () => commands.startNextTournament(),
-    onSuccess: () => toast.success("Bereit fürs nächste Turnier: Spielklassen und Einstellungen sind geblieben"),
+    onSuccess: (complete) => {
+      if (!complete)
+        toast.warning("Turnier-TT Live hat die letzten Änderungen nicht bekommen", {
+          description:
+            "Auf der Seite des alten Turniers können Ergebnisse fehlen, und Handys nehmen dort vielleicht noch welche an.",
+          duration: 15_000,
+        });
+      toast.success("Bereit fürs nächste Turnier: Spielklassen und Einstellungen sind geblieben");
+    },
   });
   const backup = useMutation({
     mutationFn: async () => {
@@ -65,11 +78,17 @@ function OwnData() {
   const restore = useMutation({
     mutationFn: async () => {
       const path = await open({ filters: [sqliteFilter], defaultPath: await commands.autoBackupDir() });
-      if (!path) return false;
-      await commands.restoreDatabase(path);
-      return true;
+      return path ? commands.restoreDatabase(path) : undefined;
     },
-    onSuccess: (restored) => restored && toast.success("Sicherung wiederhergestellt"),
+    onSuccess: (backedUp) => {
+      if (backedUp === undefined) return;
+      toast.success("Sicherung wiederhergestellt");
+      if (!backedUp)
+        toast.warning("Der Stand davor ließ sich nicht sichern", {
+          description: "Ist auf der Festplatte noch Platz?",
+          duration: 15_000,
+        });
+    },
   });
 
   return (
@@ -86,7 +105,7 @@ function OwnData() {
           <ConfirmButton
             variant="outline"
             title="Sicherung wiederherstellen?"
-            description={`Alle Daten dieses Turniers werden durch die Sicherung ersetzt: Ergebnisse und Änderungen seit der Sicherung gehen verloren. Aktuell: ${inventory}. Turnier-TT sichert diesen Stand vorher noch einmal von selbst.`}
+            description={`Alle Daten dieses Turniers werden durch die Sicherung ersetzt: Ergebnisse und Änderungen seit der Sicherung gehen verloren. Aktuell: ${inventory}. Turnier-TT sichert diesen Stand vorher von selbst.${live ? " Die Seite auf Turnier-TT Live zeigt danach die Sicherung, und Spieler müssen sich dort für Nachrichten neu anmelden." : ""}`}
             confirmLabel="Datei wählen"
             disabled={restore.isPending}
             onConfirm={() => restore.mutate()}
@@ -108,7 +127,7 @@ function OwnData() {
           <ConfirmButton
             variant="outline"
             title="Nächstes Turnier vorbereiten?"
-            description={`Spielklassen und Einstellungen bleiben. Gelöscht werden die Spieler, Gruppen und Spiele: ${inventory}. Eine laufende Live-Übertragung endet, das alte Turnier bleibt im Internet stehen. Turnier-TT sichert den Stand vorher noch einmal von selbst.`}
+            description={`Spielklassen und Einstellungen bleiben. Gelöscht werden ${players.length} Spieler und ${matches}, dazu alle Gruppen, Endrunden und Trostrunden.${live ? " Die Live-Übertragung endet, das alte Turnier bleibt im Internet stehen." : ""}${liveProblem ? " Gerade kommt dort aber nichts an: Was noch fehlt, fehlt dann für immer." : ""} Turnier-TT sichert den Stand vorher noch einmal von selbst.`}
             confirmLabel="Spieler und Spiele löschen"
             onConfirm={() => next.mutate()}
           >

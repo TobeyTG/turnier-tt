@@ -11,18 +11,24 @@ impl TournamentService {
         tournament::Entity::find().one(db).await
     }
 
-    pub async fn keep_live_secret(
+    /// After a restore: the same tournament stays on Turnier-TT Live the way it was, with the same server and secret.
+    pub async fn keep_live(
         db: &DatabaseConnection,
         before: &tournament::Model,
     ) -> Result<(), DbErr> {
-        tournament::Entity::update_many()
-            .col_expr(
-                tournament::Column::LiveSecret,
-                before.live_secret.clone().into(),
-            )
+        use tournament::Column;
+        let kept = tournament::Entity::update_many()
+            .col_expr(Column::LiveSecret, before.live_secret.clone().into())
+            .col_expr(Column::LiveUrl, before.live_url.clone().into())
+            .col_expr(Column::SyncToken, before.sync_token.clone().into())
+            .col_expr(Column::SyncData, before.sync_data.into())
+            .col_expr(Column::SelfScoring, before.self_scoring.into())
             .filter(tournament::Column::Uuid.eq(before.uuid))
             .exec(db)
             .await?;
+        if kept.rows_affected > 0 && before.self_scoring {
+            send_pins_again(db).await?;
+        }
         Ok(())
     }
 
@@ -50,8 +56,7 @@ impl TournamentService {
 
             let saved = tournament.save(db).await?;
             if switched_on {
-                // Rewrites nothing, but the sync triggers send every player again, now with the PIN.
-                db.execute_unprepared("UPDATE player SET pin = pin").await?;
+                send_pins_again(db).await?;
             }
             Ok(saved)
         } else {
@@ -78,6 +83,12 @@ impl TournamentService {
             .await
         }
     }
+}
+
+/// Rewrites nothing, but the sync triggers send every player again, now with the PIN.
+async fn send_pins_again(db: &DatabaseConnection) -> Result<(), DbErr> {
+    db.execute_unprepared("UPDATE player SET pin = pin").await?;
+    Ok(())
 }
 
 /// The hall shows no table beyond the number, so a match there would be gone from the screen.

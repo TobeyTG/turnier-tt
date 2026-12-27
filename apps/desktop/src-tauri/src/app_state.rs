@@ -22,6 +22,8 @@ pub struct AppState {
     pub sync_running: Arc<AtomicBool>,
     /// Held by the sync worker for each batch, and by whatever replaces the event log meanwhile.
     pub sync_lock: Arc<Mutex<()>>,
+    /// Held while the tournament or its settings change. Taken before `sync_lock`.
+    pub tournament_lock: Arc<Mutex<()>>,
     pub live_problem: Arc<StdMutex<Option<LiveProblem>>>,
     pub app: AppHandle,
     pub changes: Arc<watch::Sender<u64>>,

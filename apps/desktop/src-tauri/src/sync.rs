@@ -192,7 +192,12 @@ pub fn spawn_sync_worker(state: &AppState) {
                     continue;
                 }
                 let sent = send_pending(&state.db, &client, &deletions).await;
-                state.set_live_problem(sent.as_ref().err().and_then(SyncError::message));
+                match &sent {
+                    // Nothing to send says nothing about the connection.
+                    Ok(false) => {}
+                    Ok(true) => state.set_live_problem(None),
+                    Err(err) => state.set_live_problem(err.message()),
+                }
                 if let Err(err) = sent {
                     eprintln!("Error sending changes: {err:?}");
                     if matches!(err, SyncError::Gone) {
@@ -243,24 +248,33 @@ pub fn spawn_report_worker(state: &AppState) {
                 continue;
             }
             match take_over_reports(&state.db, &client, &deletions).await {
-                Ok(0) => {}
-                Ok(_) => state.changed(),
-                Err(err) => eprintln!("Error fetching reports: {err:?}"),
+                Ok(None) => {}
+                Ok(Some(taken)) => {
+                    state.set_live_problem(None);
+                    if taken > 0 {
+                        state.changed();
+                    }
+                }
+                Err(err) => {
+                    state.set_live_problem(err.message());
+                    eprintln!("Error fetching reports: {err:?}");
+                }
             }
         }
     });
 }
 
+/// None if players do not report themselves.
 async fn take_over_reports(
     db: &DatabaseConnection,
     client: &Client,
     deletions: &Path,
-) -> Result<usize, SyncError> {
+) -> Result<Option<usize>, SyncError> {
     let Some(tournament) = TournamentService::get_tournament(db).await? else {
-        return Ok(0);
+        return Ok(None);
     };
     if !tournament.self_scoring {
-        return Ok(0);
+        return Ok(None);
     }
     // Live drops the report of a match that got other players, so it has to know about them first.
     send_pending(db, client, deletions).await?;
@@ -295,7 +309,7 @@ async fn take_over_reports(
             .await?
             .error_for_status()?;
     }
-    Ok(entered)
+    Ok(Some(entered))
 }
 
 /// Keeps a request below the 1 MB body limit of common proxies.
@@ -347,22 +361,22 @@ fn coalesce(events: Vec<event::Model>) -> Vec<event::Model> {
     last
 }
 
-/// The consumer moves only when everything arrived; after a failure all of it is sent again.
+/// False if there was nothing to send. The consumer moves only when everything arrived; after a failure all of it is sent again.
 async fn send_pending(
     db: &DatabaseConnection,
     client: &Client,
     deletions: &Path,
-) -> Result<(), SyncError> {
+) -> Result<bool, SyncError> {
     let last_event_id = EventConsumerService::get_event_consumer(db)
         .await?
         .and_then(|consumer| consumer.latest_event_id)
         .unwrap_or(0);
     let events = EventService::get_events_above_id(db, last_event_id).await?;
     let Some(newest) = events.last().map(|e| e.id) else {
-        return Ok(());
+        return Ok(false);
     };
     let Some(tournament) = TournamentService::get_tournament(db).await? else {
-        return Ok(());
+        return Ok(false);
     };
     // After a restore Live first drops what it has, or matches missing in the backup would stay.
     delete_before_sync(deletions, client, &tournament).await?;
@@ -375,13 +389,23 @@ async fn send_pending(
             .error_for_status()?;
     }
     EventConsumerService::create_or_update_event_consumer(db, Some(newest)).await?;
-    Ok(())
+    Ok(true)
 }
 
-/// Before the transmission stops: Live should know what no worker will tell it any more.
-pub async fn send_last(db: &DatabaseConnection, deletions: &Path) -> Result<(), SyncError> {
-    let client = Client::builder().timeout(Duration::from_secs(5)).build()?;
-    send_pending(db, &client, deletions).await
+/// Before the transmission stops: sends what is left, and that phones shall not report any more, as nobody fetches
+/// that afterwards. False if it did not get through. Call it with the sync lock held.
+pub async fn close_on_live(state: &AppState, tournament: &tournament::Model) -> bool {
+    let closed = tournament::Model {
+        self_scoring: false,
+        ..tournament.clone()
+    };
+    let send = async {
+        if tournament.self_scoring {
+            TournamentService::create_or_update_tournament(&state.db, closed).await?;
+        }
+        send_pending(&state.db, &Client::new(), &deletions_file(state)).await
+    };
+    matches!(time::timeout(Duration::from_secs(5), send).await, Ok(Ok(_)))
 }
 
 /// A tournament that is gone here and still has to disappear from Live.
