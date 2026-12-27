@@ -1,17 +1,21 @@
 use crate::app_state::AppState;
+use crate::error::{AppError, AppResult};
 use entity::{event, tournament};
 use reqwest::{Client, RequestBuilder, StatusCode, header, redirect};
 use sea_orm::DatabaseConnection;
 use sea_orm::DbErr;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::json;
 use service::EventConsumerService;
 use service::EventService;
 use service::TournamentService;
 use std::collections::HashSet;
 use std::env;
+use std::future::Future;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
-use tokio::time::{self, Duration};
+use tokio::time::{self, Duration, Instant};
+use uuid::Uuid;
 
 #[derive(Debug)]
 pub enum SyncError {
@@ -21,6 +25,8 @@ pub enum SyncError {
     Refused,
     /// Live lost the tournament and needs all of it again.
     Gone,
+    /// The list of open deletions could not be saved.
+    File,
 }
 
 impl From<reqwest::Error> for SyncError {
@@ -68,8 +74,12 @@ fn live(tournament: &tournament::Model, path: &str) -> String {
 }
 
 fn signed(request: RequestBuilder, tournament: &tournament::Model) -> RequestBuilder {
-    let request = request.header("X-Tournament-Secret", &tournament.live_secret);
-    match tournament.sync_token.trim() {
+    authorized(request, &tournament.live_secret, &tournament.sync_token)
+}
+
+fn authorized(request: RequestBuilder, secret: &str, token: &str) -> RequestBuilder {
+    let request = request.header("X-Tournament-Secret", secret);
+    match token.trim() {
         "" => request,
         key => request.bearer_auth(key),
     }
@@ -119,6 +129,9 @@ pub async fn test_connection(tournament: &tournament::Model) -> Result<(), Strin
     }
 }
 
+const DELETION_PAUSE: Duration = Duration::from_secs(30);
+const MAX_DELETION_PAUSE: Duration = Duration::from_secs(300);
+
 pub fn spawn_sync_worker(state: &AppState) {
     let state = state.clone();
     let mut changes = state.changes.subscribe();
@@ -130,11 +143,32 @@ pub fn spawn_sync_worker(state: &AppState) {
             .pool_idle_timeout(Duration::from_secs(280))
             .build()
             .expect("HTTP client");
+        let deletions = deletions_file(&state);
+        // Waits longer each time, so a server that is gone for good holds up the sync ever less.
+        let mut next_deletion = Instant::now();
+        let mut pause = DELETION_PAUSE;
+        let mut failed = Vec::new();
 
         loop {
+            // Also with live sync switched off, as it is after wiping everything.
+            let new = read_deletions(&deletions) != failed;
+            if new || Instant::now() >= next_deletion {
+                if new {
+                    pause = DELETION_PAUSE;
+                }
+                let _sync = state.sync_lock.lock().await;
+                if let Err(err) = send_deletions(&deletions, &client).await {
+                    eprintln!("Error deleting from Live: {err:?}");
+                    next_deletion = Instant::now() + pause;
+                    pause = (pause * 2).min(MAX_DELETION_PAUSE);
+                } else {
+                    pause = DELETION_PAUSE;
+                }
+                failed = read_deletions(&deletions);
+            }
             if state.sync_running.load(Ordering::Relaxed) {
                 let _sync = state.sync_lock.lock().await;
-                if let Err(err) = send_pending(&state.db, &client).await {
+                if let Err(err) = send_pending(&state.db, &client, &deletions).await {
                     eprintln!("Error sending changes: {err:?}");
                     if matches!(err, SyncError::Gone) {
                         let _ =
@@ -172,6 +206,7 @@ pub fn spawn_report_worker(state: &AppState) {
             .timeout(Duration::from_secs(10))
             .build()
             .expect("HTTP client");
+        let deletions = deletions_file(&state);
         loop {
             time::sleep(Duration::from_secs(3)).await;
             if !state.sync_running.load(Ordering::Relaxed) {
@@ -179,7 +214,7 @@ pub fn spawn_report_worker(state: &AppState) {
             }
             // Not while a restore or the next edition swaps the tournament under it.
             let _sync = state.sync_lock.lock().await;
-            match take_over_reports(&state.db, &client).await {
+            match take_over_reports(&state.db, &client, &deletions).await {
                 Ok(0) => {}
                 Ok(_) => state.changed(),
                 Err(err) => eprintln!("Error fetching reports: {err:?}"),
@@ -188,7 +223,11 @@ pub fn spawn_report_worker(state: &AppState) {
     });
 }
 
-async fn take_over_reports(db: &DatabaseConnection, client: &Client) -> Result<usize, SyncError> {
+async fn take_over_reports(
+    db: &DatabaseConnection,
+    client: &Client,
+    deletions: &Path,
+) -> Result<usize, SyncError> {
     let Some(tournament) = TournamentService::get_tournament(db).await? else {
         return Ok(0);
     };
@@ -196,7 +235,7 @@ async fn take_over_reports(db: &DatabaseConnection, client: &Client) -> Result<u
         return Ok(0);
     }
     // Live drops the report of a match that got other players, so it has to know about them first.
-    send_pending(db, client).await?;
+    send_pending(db, client, deletions).await?;
     let uuid = tournament.uuid.map(|u| u.to_string()).unwrap_or_default();
     let url = live(&tournament, "/api/reports");
     let reports: Vec<Report> = signed(client.get(format!("{url}?tournament={uuid}")), &tournament)
@@ -281,7 +320,11 @@ fn coalesce(events: Vec<event::Model>) -> Vec<event::Model> {
 }
 
 /// The consumer moves only when everything arrived; after a failure all of it is sent again.
-async fn send_pending(db: &DatabaseConnection, client: &Client) -> Result<(), SyncError> {
+async fn send_pending(
+    db: &DatabaseConnection,
+    client: &Client,
+    deletions: &Path,
+) -> Result<(), SyncError> {
     let last_event_id = EventConsumerService::get_event_consumer(db)
         .await?
         .and_then(|consumer| consumer.latest_event_id)
@@ -293,6 +336,8 @@ async fn send_pending(db: &DatabaseConnection, client: &Client) -> Result<(), Sy
     let Some(tournament) = TournamentService::get_tournament(db).await? else {
         return Ok(());
     };
+    // After a restore Live first drops what it has, or matches missing in the backup would stay.
+    delete_before_sync(deletions, client, &tournament).await?;
     let sync_url = live(&tournament, "/api/sync");
     for batch in coalesce(events).chunks(BATCH) {
         signed(client.post(&sync_url), &tournament)
@@ -305,26 +350,173 @@ async fn send_pending(db: &DatabaseConnection, client: &Client) -> Result<(), Sy
     Ok(())
 }
 
-pub async fn delete_all_data(db: &DatabaseConnection) -> Result<(), SyncError> {
-    delete_from_live(TournamentService::get_tournament(db).await?).await
+/// A tournament that is gone here and still has to disappear from Live.
+#[derive(Serialize, Deserialize, Debug, PartialEq)]
+struct Deletion {
+    base: String,
+    uuid: Uuid,
+    secret: String,
+    token: String,
 }
 
-pub async fn delete_from_live(tournament: Option<tournament::Model>) -> Result<(), SyncError> {
-    let Some(tournament) = tournament else {
+/// What Live has not deleted yet. A file, because wiping and restoring replace every table.
+pub fn deletions_file(state: &AppState) -> PathBuf {
+    crate::data_dir(&state.app).join("live-deletions.json")
+}
+
+fn read_deletions(file: &Path) -> Vec<Deletion> {
+    std::fs::read_to_string(file)
+        .ok()
+        .and_then(|json| serde_json::from_str(&json).ok())
+        .unwrap_or_default()
+}
+
+/// Written aside first, so a crash leaves the old list and not half of the new one.
+fn write_deletions(file: &Path, deletions: &[Deletion]) -> std::io::Result<()> {
+    let new = file.with_extension("new");
+    std::fs::write(&new, serde_json::to_string(deletions)?)?;
+    std::fs::rename(new, file)
+}
+
+impl Deletion {
+    /// None for a tournament without uuid, which Live cannot have.
+    fn of(tournament: &tournament::Model) -> Option<Self> {
+        Some(Self {
+            base: live_base(Some(tournament)),
+            uuid: tournament.uuid?,
+            secret: tournament.live_secret.clone(),
+            token: tournament.sync_token.clone(),
+        })
+    }
+
+    /// The same tournament on the same server, whatever its key was at the time.
+    fn same(&self, other: &Self) -> bool {
+        self.uuid == other.uuid && self.base == other.base
+    }
+}
+
+/// Runs `replace`, which takes the tournament off this computer, and has the sync worker delete it
+/// from Live as soon as that can be reached. Also if it was never published, as far as we know: a
+/// backup or a new server address makes the app forget that. Call it with the sync lock held.
+pub async fn delete_from_live_after<T>(
+    file: &Path,
+    tournament: Option<&tournament::Model>,
+    replace: impl Future<Output = Result<T, DbErr>>,
+) -> AppResult<T> {
+    let Some(new) = tournament.and_then(Deletion::of) else {
+        return Ok(replace.await?);
+    };
+    let before = read_deletions(file);
+    let mut deletions = read_deletions(file);
+    deletions.retain(|old| !old.same(&new));
+    deletions.push(new);
+    // First, because afterwards the key is gone. After a crash in between, Live asks for all of it
+    // again.
+    let save = |deletions: &[Deletion]| {
+        write_deletions(file, deletions).map_err(|err| {
+            AppError::Invalid(format!(
+                "{} lässt sich nicht speichern: {err}",
+                file.display()
+            ))
+        })
+    };
+    save(&deletions)?;
+    match replace.await {
+        Ok(done) => Ok(done),
+        Err(err) => {
+            save(&before)?;
+            Err(err.into())
+        }
+    }
+}
+
+/// The next edition leaves the old one on Live, also if a restored backup was still to replace it.
+pub fn keep_on_live(file: &Path, tournament: &tournament::Model) {
+    let mut deletions = read_deletions(file);
+    let open = deletions.len();
+    if let Some(kept) = Deletion::of(tournament) {
+        deletions.retain(|deletion| !deletion.same(&kept));
+    }
+    if deletions.len() < open
+        && let Err(err) = write_deletions(file, &deletions)
+    {
+        eprintln!("Error keeping the tournament on Live: {err}");
+    }
+}
+
+/// Sends everything that waits, and keeps what did not arrive.
+async fn send_deletions(file: &Path, client: &Client) -> Result<(), SyncError> {
+    let mut left = read_deletions(file);
+    let mut result = Ok(());
+    let mut i = 0;
+    while i < left.len() {
+        if let Err(err) = send_deletion(client, &left[i]).await {
+            result = Err(err);
+            i += 1;
+        } else {
+            left.remove(i);
+            write_deletions(file, &left).map_err(|_| SyncError::File)?;
+        }
+    }
+    result
+}
+
+/// With the key as it is now: it may have been corrected since. What waits for another server does
+/// not hold up this one.
+async fn delete_before_sync(
+    file: &Path,
+    client: &Client,
+    tournament: &tournament::Model,
+) -> Result<(), SyncError> {
+    let Some(current) = Deletion::of(tournament) else {
         return Ok(());
     };
-    let client = Client::builder().timeout(Duration::from_secs(10)).build()?;
-    signed(client.post(live(&tournament, "/api/delete")), &tournament)
-        .json(&json!({ "id": tournament.uuid }))
+    let mut deletions = read_deletions(file);
+    if !deletions.iter().any(|deletion| deletion.same(&current)) {
+        return Ok(());
+    }
+    send_deletion(client, &current).await?;
+    deletions.retain(|deletion| !deletion.same(&current));
+    write_deletions(file, &deletions).map_err(|_| SyncError::File)
+}
+
+async fn send_deletion(client: &Client, deletion: &Deletion) -> Result<(), SyncError> {
+    let request = client
+        .post(format!("{}/api/delete", deletion.base))
+        .json(&json!({ "id": deletion.uuid }));
+    let response = authorized(request, &deletion.secret, &deletion.token)
         .send()
-        .await?
-        .error_for_status()?;
-    Ok(())
+        .await?;
+    let Err(err) = response.error_for_status_ref() else {
+        // Live answers with nothing; a page is the login of a public Wi-Fi.
+        return match response.text().await?.is_empty() {
+            true => Ok(()),
+            false => Err(SyncError::Reqwest),
+        };
+    };
+    // Live does not have it, or it belongs to someone else: nothing left to do. A proxy in front of
+    // a stopped Live answers 404 too, but without Live's explanation.
+    let settled = matches!(
+        response.status(),
+        StatusCode::NOT_FOUND | StatusCode::FORBIDDEN
+    );
+    if settled
+        && response
+            .json::<serde_json::Value>()
+            .await
+            .is_ok_and(|body| body.get("error").is_some())
+    {
+        return Ok(());
+    }
+    Err(err.into())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use migration::{Migrator, MigratorTrait};
+    use sea_orm::Database;
+    use std::sync::{Arc, Mutex};
 
     #[test]
     fn only_the_last_change_of_a_row_is_sent_in_an_order_live_accepts() {
@@ -388,11 +580,10 @@ mod tests {
         assert!(json!(vec![event; BATCH]).to_string().len() < 900_000);
     }
 
-    #[test]
-    fn an_own_server_in_the_settings_wins() {
-        let tournament = entity::tournament::Model {
+    fn own_server(live_url: &str) -> tournament::Model {
+        tournament::Model {
             id: 1,
-            uuid: None,
+            uuid: Some(Uuid::new_v4()),
             name: String::new(),
             place: String::new(),
             print_on_shout: false,
@@ -400,14 +591,180 @@ mod tests {
             printer: String::new(),
             table_number: 8,
             sync_token: String::new(),
-            live_url: " https://live.meinverein.de/ ".into(),
+            live_url: live_url.into(),
             self_scoring: false,
             clicktt_file: None,
             live_secret: String::new(),
-        };
+        }
+    }
+
+    #[test]
+    fn an_own_server_in_the_settings_wins() {
         assert_eq!(
-            super::live(&tournament, "/api/sync"),
+            live(&own_server(" https://live.meinverein.de/ "), "/api/sync"),
             "https://live.meinverein.de/api/sync"
         );
+    }
+
+    /// A Live that answers every request with `status` and `body`, and writes down the paths.
+    async fn live_server(
+        status: axum::http::StatusCode,
+        body: &'static str,
+    ) -> (String, Arc<Mutex<Vec<String>>>) {
+        let paths = Arc::new(Mutex::new(Vec::new()));
+        let seen = Arc::clone(&paths);
+        let router = axum::Router::new().fallback(move |uri: axum::http::Uri| async move {
+            seen.lock().unwrap().push(uri.path().to_owned());
+            (status, body)
+        });
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(listener, router).await });
+        (base, paths)
+    }
+
+    /// The list of open deletions, removed again after the test.
+    struct List(PathBuf);
+
+    impl List {
+        fn new(name: &str) -> Self {
+            let name = format!("turnier-tt-{name}-{}.json", std::process::id());
+            Self(env::temp_dir().join(name))
+        }
+    }
+
+    impl Drop for List {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_file(&self.0);
+        }
+    }
+
+    async fn delete(list: &List, tournament: &tournament::Model) {
+        delete_from_live_after(&list.0, Some(tournament), async { Ok(()) })
+            .await
+            .unwrap();
+    }
+
+    /// A tournament on `base`, with everything still to send.
+    async fn database(base: &str) -> (DatabaseConnection, tournament::Model) {
+        let db = Database::connect("sqlite::memory:").await.unwrap();
+        Migrator::up(&db, None).await.unwrap();
+        crate::triggers::create_triggers(&db).await.unwrap();
+        TournamentService::create_or_update_tournament(&db, own_server(base))
+            .await
+            .unwrap();
+        let tournament = TournamentService::get_tournament(&db)
+            .await
+            .unwrap()
+            .unwrap();
+        (db, tournament)
+    }
+
+    #[tokio::test]
+    async fn a_deletion_waits_until_live_answers() {
+        let list = List::new("wait");
+        // Nobody listens on port 1.
+        let mut gone = own_server("http://127.0.0.1:1");
+        delete(&list, &gone).await;
+        delete(&list, &gone).await;
+        assert!(send_deletions(&list.0, &Client::new()).await.is_err());
+        assert_eq!(read_deletions(&list.0).len(), 1);
+
+        let (base, paths) = live_server(axum::http::StatusCode::OK, "").await;
+        gone.live_url = base;
+        delete(&list, &gone).await;
+        // The one that cannot be reached holds up no other.
+        assert!(send_deletions(&list.0, &Client::new()).await.is_err());
+        assert_eq!(*paths.lock().unwrap(), ["/api/delete"]);
+        assert_eq!(read_deletions(&list.0).len(), 1);
+    }
+
+    #[tokio::test]
+    async fn only_an_answer_from_live_itself_settles_a_deletion() {
+        use axum::http::StatusCode;
+        for (status, body, left) in [
+            (
+                StatusCode::NOT_FOUND,
+                r#"{"error":"Noch nicht übertragen."}"#,
+                0,
+            ),
+            (StatusCode::NOT_FOUND, "no route", 1),
+            (StatusCode::OK, "", 0),
+            (StatusCode::OK, "<html>Wi-Fi login</html>", 1),
+        ] {
+            let list = List::new("settle");
+            let (base, _) = live_server(status, body).await;
+            delete(&list, &own_server(&base)).await;
+            let _ = send_deletions(&list.0, &Client::new()).await;
+            assert_eq!(read_deletions(&list.0).len(), left, "{body}");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_restored_tournament_is_deleted_before_it_is_sent_again() {
+        let list = List::new("restore");
+        let (base, paths) = live_server(axum::http::StatusCode::OK, "").await;
+        let (db, restored) = database(&base).await;
+        delete(&list, &restored).await;
+
+        send_pending(&db, &Client::new(), &list.0).await.unwrap();
+        assert_eq!(*paths.lock().unwrap(), ["/api/delete", "/api/sync"]);
+        assert!(read_deletions(&list.0).is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_deletion_for_an_old_server_does_not_stop_the_new_one() {
+        let list = List::new("moved");
+        let (base, paths) = live_server(axum::http::StatusCode::OK, "").await;
+        let (db, restored) = database(&base).await;
+        let old = tournament::Model {
+            live_url: "http://127.0.0.1:1".into(),
+            ..restored
+        };
+        delete(&list, &old).await;
+
+        send_pending(&db, &Client::new(), &list.0).await.unwrap();
+        assert_eq!(*paths.lock().unwrap(), ["/api/sync"]);
+        assert_eq!(read_deletions(&list.0).len(), 1);
+    }
+
+    #[tokio::test]
+    async fn a_corrected_key_also_counts_for_an_open_deletion() {
+        let list = List::new("key");
+        let router = axum::Router::new().fallback(|headers: axum::http::HeaderMap| async move {
+            match headers.get("authorization") {
+                Some(key) if key == "Bearer right" => axum::http::StatusCode::OK,
+                _ => axum::http::StatusCode::UNAUTHORIZED,
+            }
+        });
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(listener, router).await });
+        let (db, restored) = database(&base).await;
+        let key = |sync_token: &str| tournament::Model {
+            sync_token: sync_token.into(),
+            ..restored.clone()
+        };
+        delete(&list, &key("wrong")).await;
+        TournamentService::create_or_update_tournament(&db, key("right"))
+            .await
+            .unwrap();
+
+        send_pending(&db, &Client::new(), &list.0).await.unwrap();
+        assert!(read_deletions(&list.0).is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_failed_restore_and_the_next_edition_delete_nothing() {
+        let list = List::new("undo");
+        let tournament = own_server("http://127.0.0.1:1");
+        let failing = async { Err::<(), _>(DbErr::Custom("Keine Sicherung".into())) };
+        let failed = delete_from_live_after(&list.0, Some(&tournament), failing).await;
+        assert!(failed.is_err());
+        assert!(read_deletions(&list.0).is_empty());
+
+        delete(&list, &tournament).await;
+        keep_on_live(&list.0, &tournament);
+        assert!(read_deletions(&list.0).is_empty());
     }
 }
