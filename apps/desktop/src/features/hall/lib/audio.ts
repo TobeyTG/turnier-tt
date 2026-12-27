@@ -22,11 +22,18 @@ export function orStop<T>(work: Promise<T>, signal: AbortSignal) {
   return Promise.race([work, stopped]);
 }
 
+const longestStartMs = 2000;
+
 /** Plays what `schedule` sets up. Ends by the clock, so that a computer without sound output does not hang. */
 async function play(seconds: number, signal: AbortSignal, schedule: (context: AudioContext) => void) {
   const context = new AudioContext();
   try {
-    void context.resume().catch(() => {});
+    // Without a loudspeaker, or on Linux without GStreamer's plugins, it never starts.
+    await Promise.race([context.resume().catch(() => {}), pause(longestStartMs, signal)]);
+    if (context.state !== "running")
+      throw new Error(
+        "Der Ton lässt sich nicht abspielen. Prüfe den Lautsprecher, unter Linux auch, ob gst-plugins-good installiert ist.",
+      );
     schedule(context);
     await pause(seconds * 1000, signal);
   } finally {
@@ -55,8 +62,18 @@ export const playGong = (signal: AbortSignal) =>
     }
   });
 
-export const decodeWav = (bytes: number[]) =>
-  new OfflineAudioContext(1, 1, 44_100).decodeAudioData(new Uint8Array(bytes).buffer);
+/** The sound in our own WAV files (16 bits, one channel). `decodeAudioData` would need a media library on Linux. */
+export function decodeWav(bytes: number[]) {
+  const file = new DataView(new Uint8Array(bytes).buffer);
+  const header = 44;
+  const samples = Float32Array.from(
+    { length: (file.byteLength - header) / 2 },
+    (_, i) => file.getInt16(header + 2 * i, true) / 32_768,
+  );
+  const recording = new AudioBuffer({ length: samples.length, sampleRate: file.getUint32(24, true) });
+  recording.copyToChannel(samples, 0);
+  return recording;
+}
 
 /** Bluetooth loudspeakers start late; the last word must not be cut off. */
 const outputDelaySeconds = 0.5;

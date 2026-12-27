@@ -17,6 +17,9 @@ thiserror = "2.0.21"
 tokio = { version = "1.54.2", features = ["fs", "io-util", "macros", "rt", "sync", "time"] }
 unicode-normalization = "0.1"
 
+[target.'cfg(all(target_os = "linux", target_env = "gnu"))'.dependencies]
+libc = "0.2"
+
 [dev-dependencies]
 axum = { version = "0.8", default-features = false, features = ["tokio", "http1"] }
 tokio = { version = "1.54.2", features = ["net"] }

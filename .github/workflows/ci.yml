@@ -44,6 +44,7 @@ jobs:
               - '.github/actions/setup-tauri/**'
             speech:
               - 'apps/desktop/src-tauri/speech/**'
+              - 'apps/desktop/src-tauri/Cargo.toml'
               - 'apps/desktop/src-tauri/Cargo.lock'
               - '.github/workflows/ci.yml'
             web:

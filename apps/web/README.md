@@ -24,11 +24,12 @@ bun run --cwd apps/web db:migrate    # the same for production: fails loudly, re
 bun run dev                          # web on http://localhost:3001
 ```
 
-| Variable                     | Used for                                                                                                         |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`               | PostgreSQL connection string                                                                                     |
-| `LIVE_SYNC_TOKEN`            | Optional key the desktop app must send as Bearer token. Unset: every app may sync, up to five tournaments per IP |
-| `INTERN_AUTH_USER` / `_PASS` | Basic auth for `/admin`. Unset means `/admin` stays locked                                                       |
+| Variable                                         | Used for                                                                                                         |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                   | PostgreSQL connection string                                                                                     |
+| `LIVE_SYNC_TOKEN`                                | Optional key the desktop app must send as Bearer token. Unset: every app may sync, up to five tournaments per IP |
+| `VAPID_PUBLIC_KEY` / `_PRIVATE_KEY` / `_SUBJECT` | Optional push messages for calls, see [deploy/README.md](../../deploy/README.md). Unset: no push                 |
+| `INTERN_AUTH_USER` / `_PASS`                     | Basic auth for `/admin`. Unset means `/admin` stays locked                                                       |
 
 `bun run --cwd apps/web db:studio` opens Drizzle Studio on the same database.
 
@@ -49,6 +50,11 @@ process; behind nginx the response's `X-Accel-Buffering: no` keeps the stream un
 Self-scoring: players open `/tournament/[slug]/melden`, enter their PIN (synced into `player_pin`, a table no public
 query reads), report the sets, and the opponent confirms with their own PIN. The desktop app polls `/api/reports`
 every few seconds and enters each confirmed result. The PIN checks live in `src/backend/report.ts`.
+
+Calls: when a sync brings a match to a table (or to another one), `src/backend/push.ts` sends a Web Push message to
+every browser that follows one of its players, partners included, after the results are saved and without waiting.
+`public/sw.js` shows it. A call taken back sends nothing. Browsers sign up in `src/components/CallNotice.tsx`, rows live
+in `push_subscription`, and `src/instrumentation.ts` deletes those of finished tournaments every hour.
 
 A tournament belongs to the app that synced it first: every request carries that app's secret in `X-Tournament-Secret`, and nobody else can change or delete the tournament. With `LIVE_SYNC_TOKEN` set, requests also need `Authorization: Bearer $LIVE_SYNC_TOKEN`. Rows are validated, and requests, size and rows are limited (`src/backend/access.ts`). The admin page's
 "delete all data" server function checks the `/admin` login itself, because Next.js makes server functions

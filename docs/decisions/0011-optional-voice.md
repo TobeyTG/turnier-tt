@@ -10,7 +10,7 @@ internet, so an online voice is out. Turnier-TT is and stays MIT.
 
 ## Decision
 
-The user can download [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) in the settings, with the man's
+The user can download [Supertonic 3](https://huggingface.co/supertone-oss-archive/supertonic-3) in the settings, with the man's
 voice "M1".
 
 - **It was chosen by ear and by measurement.** Ten calls with 40 first and last names were given to a speech
@@ -24,7 +24,7 @@ voice "M1".
   from Hugging Face, pinned by revision and SHA-256 in `speech/src/sources.rs`.
 - **The model has a licence of its own**, OpenRAIL-M: free, also to pass on, but with rules for its use, which we must
   hand on to our users. The settings therefore link to it and say that downloading accepts it. One rule is that
-  listeners can tell a machine is speaking; the settings call the voice computer-generated.
+  people can tell a machine is speaking. In the hall only the organiser can see to that, so the Handbuch asks for it.
 - **It is loaded for each call.** That takes a fraction of the second a call needs; keeping it would hold 400 MB of
   memory all day.
 - **If the voice is missing or fails, the system's voice speaks.** If there is none either, the app says so.
@@ -43,8 +43,10 @@ Rejected:
   tournament laptop it still has to be measured.
 - The recognition only stands in for ears in a real hall. The comparison over loudspeakers that issue #24 asks for is
   still to be done before a release.
-- Supertone has archived the project, so there will be no improvements. If the files disappear, nobody can download
-  the voice any more; the licence allows us to host a copy, with the licence next to it.
+- Supertone has archived the project, so there will be no improvements. We download from the archive its README names,
+  `supertone-oss-archive`. If that disappears, the licence allows us to host a copy, with the licence next to it.
+- The web view on Linux plays sound through GStreamer. The AppImage therefore brings its plugins
+  (`bundleMediaFramework`), and on Debian and Ubuntu the web view asks for them.
 - To change the voice, change the pinned files. The app then deletes the old one and offers the download again. Say so
   in `docs/next-release.md`, so that nobody notices only in the hall.
 - CI downloads the voice on all three systems and lets it speak whenever the crate changes.

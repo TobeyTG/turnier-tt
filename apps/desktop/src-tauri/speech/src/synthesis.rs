@@ -1,4 +1,5 @@
-//! Runs Supertonic 3, after the example its makers publish: https://github.com/supertone-inc/supertonic (MIT).
+//! Runs Supertonic 3, after the example its makers publish: https://github.com/supertone-inc/supertonic
+//! (MIT License, Copyright (c) 2025 Supertone Inc.).
 
 use crate::{SpeechError, sources};
 use rten::{Model, ModelOptions, ValueOrView};
@@ -37,6 +38,17 @@ impl StylePart {
 ///
 /// Loads the voice for each call: that takes a fraction of a second, and keeping it would take 400 MB of memory.
 pub fn synthesize(dir: &Path, text: &str, rate: f32) -> Result<Vec<u8>, SpeechError> {
+    let spoken = compute(dir, text, rate);
+    // glibc would keep most of that memory for the next call.
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    // SAFETY: takes no pointer and may be called at any time.
+    unsafe {
+        libc::malloc_trim(0);
+    }
+    spoken
+}
+
+fn compute(dir: &Path, text: &str, rate: f32) -> Result<Vec<u8>, SpeechError> {
     let characters: Vec<i32> = read_json(&dir.join(sources::CHARACTERS.name))?;
     let style: Style = read_json(&dir.join(sources::STYLE.name))?;
     let (style, rhythm) = (style.style_ttl.tensor(), style.style_dp.tensor());
@@ -105,6 +117,7 @@ pub fn synthesize(dir: &Path, text: &str, rate: f32) -> Result<Vec<u8>, SpeechEr
 /// As the model knows them: umlauts in two parts, and none it does not know.
 fn characters_of(text: &str, known: &[i32]) -> Vec<i32> {
     let text = text.replace(['–', '—', '‑'], "-");
+    let text = text.replace(['’', '‘', '´', '`'], "'");
     let text = text.replace(['/', '_', '|', '#', '[', ']', '<', '>'], " ");
     let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
     format!("<de>{text}.</de>")
@@ -125,13 +138,13 @@ fn noise(length: usize) -> Vec<f32> {
 }
 
 fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, SpeechError> {
-    serde_json::from_slice(&std::fs::read(path)?).map_err(failed)
+    serde_json::from_slice(&std::fs::read(path)?).map_err(|_| SpeechError::Damaged)
 }
 
 fn load(dir: &Path, name: &str) -> Result<Model, SpeechError> {
     ModelOptions::with_all_ops()
         .load_file(dir.join(name))
-        .map_err(failed)
+        .map_err(|_| SpeechError::Damaged)
 }
 
 fn run(
@@ -190,6 +203,7 @@ mod tests {
         assert_eq!(read("Bäcker🏓"), read("Ba\u{308}cker"));
         assert!(read("Bäcker").contains(&200));
         assert_eq!(read("Müller–Lüdenscheidt"), read("Müller-Lüdenscheidt"));
+        assert_eq!(read("O’Neill"), read("O'Neill"));
         assert_eq!(read("Herren/Damen"), read("Herren  Damen"));
     }
 

@@ -8,7 +8,7 @@ macro_rules! file {
         Download {
             name: $name,
             url: concat!(
-                "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/",
+                "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/",
                 $path
             ),
             sha256: $sha256,

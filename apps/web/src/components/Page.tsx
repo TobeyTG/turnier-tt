@@ -11,12 +11,19 @@ export function PageHeader({ title, description }: { title: ReactNode; descripti
   );
 }
 
-export function LinkList({ items }: { items: { href: string; label: ReactNode; meta?: ReactNode }[] }) {
+export function LinkList({
+  items,
+  reload,
+}: {
+  items: { href: string; label: ReactNode; meta?: ReactNode }[];
+  reload?: boolean;
+}) {
+  const Anchor = reload ? "a" : Link;
   return (
     <ul className="divide-y rounded-lg border">
       {items.map((item) => (
         <li key={item.href}>
-          <Link
+          <Anchor
             href={item.href}
             className="flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-muted/50"
           >
@@ -25,7 +32,7 @@ export function LinkList({ items }: { items: { href: string; label: ReactNode; m
               {item.meta}
               <span aria-hidden="true">→</span>
             </span>
-          </Link>
+          </Anchor>
         </li>
       ))}
     </ul>

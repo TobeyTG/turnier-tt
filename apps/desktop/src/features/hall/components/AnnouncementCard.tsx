@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Square, Volume2 } from "lucide-react";
 import { OptionSelect } from "@/components/OptionSelect";
@@ -10,7 +11,7 @@ import { useCanAnnounce } from "../hooks/useCanAnnounce";
 import { useDownloadedVoice } from "../hooks/useDownloadedVoice";
 import { useGermanVoices } from "../hooks/useGermanVoices";
 import { DownloadedVoice } from "./DownloadedVoice";
-import { announceSample, stopAnnouncements } from "../lib/announce";
+import { announceSample, stopSample } from "../lib/announce";
 import { downloadedVoice, tempoLabels } from "../lib/announcementSettings";
 
 const automatic = "automatic";
@@ -21,6 +22,7 @@ export function AnnouncementCard() {
   const downloaded = useDownloadedVoice();
   const canAnnounce = useCanAnnounce();
   const sample = useMutation({ mutationFn: announceSample });
+  useEffect(() => stopSample, []);
   const voiceOptions: Record<string, string> = {
     [automatic]: canAnnounce ? "Automatisch" : "Keine Stimme vorhanden",
     ...(downloaded.installed && { [downloadedVoice]: "Supertonic (heruntergeladen)" }),
@@ -88,7 +90,7 @@ export function AnnouncementCard() {
           variant="outline"
           className="self-start"
           disabled={!canAnnounce}
-          onClick={() => (sample.isPending ? stopAnnouncements() : sample.mutate())}
+          onClick={() => (sample.isPending ? stopSample() : sample.mutate())}
         >
           {sample.isPending ? <Square /> : <Volume2 />}
           {sample.isPending ? "Stopp" : "Probe hören"}

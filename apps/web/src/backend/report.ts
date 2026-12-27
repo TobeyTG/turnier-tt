@@ -1,8 +1,9 @@
 "use server";
-import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { headers } from "next/headers";
 import { clientIp } from "@/backend/access";
+import { playedBy } from "@/backend/playerMatches";
 import {
   divisionTable,
   matchTable,
@@ -74,11 +75,6 @@ async function lookup(tournamentId: string, pin: string): Promise<Lookup> {
     return { error: "Diese PIN gibt es nicht." };
   }
   const you = row.player.id;
-  const pairs = await db
-    .select({ player_id: playerDivisionTable.player_id })
-    .from(playerDivisionTable)
-    .where(eq(playerDivisionTable.partner_id, you));
-  const entries = [you, ...pairs.map((p) => p.player_id)];
   const [found] = await db
     .select({ match: matchTable, division: divisionTable })
     .from(matchTable)
@@ -88,7 +84,7 @@ async function lookup(tournamentId: string, pin: string): Promise<Lookup> {
         eq(divisionTable.tournament_id, tournamentId),
         eq(matchTable.done, false),
         isNotNull(matchTable.table_name),
-        or(inArray(matchTable.player1, entries), inArray(matchTable.player2, entries)),
+        playedBy(db, you),
       ),
     );
   // Team matches are entered game by game on the Spielbericht, not as one result.
@@ -118,7 +114,7 @@ async function lookup(tournamentId: string, pin: string): Promise<Lookup> {
       table: match.table_name!,
       division: division.name,
       names: [name(match.player1), name(match.player2)],
-      side: match.player1 && entries.includes(match.player1) ? 1 : 2,
+      side: match.player1 && [match.player1, partnerOf.get(match.player1)].includes(you) ? 1 : 2,
       winSets: winSets(division.win_sets, match.match_type === "ko"),
       points: 11,
       report: report ? { result: report.result, side: report.side, confirmed: report.confirmed } : null,

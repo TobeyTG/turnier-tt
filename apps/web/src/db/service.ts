@@ -1,8 +1,10 @@
-import { eq, getTableColumns, inArray, sql } from "drizzle-orm";
+import { getTableColumns, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { notifyClients } from "@/backend/live";
+import { sendCalls } from "@/backend/push";
 import type { SyncEvent, SyncType } from "@/types/client";
+import { type Call, newCalls } from "@/utils/calls";
 import {
   divisionTable,
   groupPlayerTable,
@@ -45,9 +47,15 @@ const TABLES: Record<string, { table: PgTable; key: string[]; ids: string[] }> =
 /** All of the events or none, in their order. Safe to repeat. */
 export async function saveToDb({ uuid, events }: SyncType) {
   try {
-    await db.transaction(async (tx) => {
-      for (const run of runs(events.filter((e) => !isOtherTournament(e, uuid)))) await saveRun(tx, uuid, run);
+    const calls = await db.transaction(async (tx) => {
+      // A request the app repeats waits here and then finds the tables already set: nobody is called twice.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${uuid}))`);
+      const calls: Call[] = [];
+      for (const run of runs(events.filter((e) => !isOtherTournament(e, uuid))))
+        calls.push(...(await saveRun(tx, uuid, run)));
+      return calls;
     });
+    void sendCalls(uuid, calls);
   } catch (error) {
     console.error("Error saving to database:", error);
     throw new Error("Failed to save to database", { cause: error });
@@ -73,13 +81,14 @@ function runs(events: SyncEvent[]) {
   return result;
 }
 
-async function saveRun(tx: Tx, uuid: string, events: SyncEvent[]) {
+/** Returns the matches it brought to a table. */
+async function saveRun(tx: Tx, uuid: string, events: SyncEvent[]): Promise<Call[]> {
   const { destination_table: name, method } = events[0];
   const target = Object.hasOwn(TABLES, name) ? TABLES[name] : undefined;
   if (!target) {
     // Refusing a table from a newer app would hold up every later change.
     console.warn(`Ignoring unknown table ${name}`);
-    return;
+    return [];
   }
   const { table, key, ids } = target;
   const columns = getTableColumns(table);
@@ -104,7 +113,7 @@ async function saveRun(tx: Tx, uuid: string, events: SyncEvent[]) {
         )})`,
     );
     await tx.delete(table).where(sql`(${sql.join(keyColumns, sql`, `)}) in (${sql.join(keys, sql`, `)})`);
-    return;
+    return [];
   }
 
   const written = new Set(rows.flatMap(Object.keys));
@@ -113,17 +122,18 @@ async function saveRun(tx: Tx, uuid: string, events: SyncEvent[]) {
       .filter(([column]) => written.has(column) && !key.includes(column))
       .map(([column, { name }]) => [column, sql`excluded.${sql.identifier(name)}`]),
   );
+  let calls: Call[] = [];
   if (name === "match") {
     const before = await tx
-      .select({ id: matchTable.id, player1: matchTable.player1, player2: matchTable.player2 })
+      .select()
       .from(matchTable)
-      .innerJoin(reportTable, eq(reportTable.match_id, matchTable.id))
       .where(
         inArray(
           matchTable.id,
           rows.map((row) => row.id as string),
         ),
       );
+    calls = newCalls(rows as Parameters<typeof newCalls>[0], before);
     // A report was about the two who played; after a swap in the bracket others do.
     const swapped = before.filter(({ id, player1, player2 }) => {
       const row = byKey.get(id)!;
@@ -156,4 +166,5 @@ async function saveRun(tx: Tx, uuid: string, events: SyncEvent[]) {
     const done = rows.filter((row) => row.done).map((row) => row.id as string);
     if (done.length) await tx.delete(reportTable).where(inArray(reportTable.match_id, done));
   }
+  return calls;
 }

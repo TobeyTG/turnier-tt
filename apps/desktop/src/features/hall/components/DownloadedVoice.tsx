@@ -11,10 +11,10 @@ export function DownloadedVoice({ voice }: { voice: ReturnType<typeof useDownloa
     <div className="flex flex-col items-start gap-3 border-t pt-4 text-sm">
       <p className="text-muted-foreground">
         Besser zu verstehen ist die computererzeugte Stimme „Supertonic“. Sie spricht ohne Internet, die Namen bleiben
-        auf diesem Rechner. Sie braucht rund 400 MB und kommt nicht mit Turnier-TT, sondern von{" "}
-        <ExternalLink href="https://huggingface.co/Supertone/supertonic-3">Supertone</ExternalLink>. Mit dem
+        auf diesem Rechner. Sie braucht rund 400 MB und kommt nicht mit Turnier-TT, sondern über Hugging Face von{" "}
+        <ExternalLink href="https://huggingface.co/supertone-oss-archive/supertonic-3">Supertone</ExternalLink>. Mit dem
         Herunterladen nimmst du deren{" "}
-        <ExternalLink href="https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE">
+        <ExternalLink href="https://huggingface.co/supertone-oss-archive/supertonic-3/blob/main/LICENSE">
           Lizenz mit Nutzungsregeln
         </ExternalLink>{" "}
         (OpenRAIL-M) an.

@@ -1,4 +1,4 @@
-//! An optional German voice for announcements: [Supertonic 3](https://huggingface.co/Supertone/supertonic-3),
+//! An optional German voice for announcements: [Supertonic 3](https://huggingface.co/supertone-oss-archive/supertonic-3),
 //! downloaded on request into a folder of its own and run on this computer. See docs/decisions/0011.
 
 mod download;
@@ -19,7 +19,15 @@ pub enum SpeechError {
     #[error("Die Stimme wird gerade benutzt oder eingerichtet. Versuche es gleich noch einmal.")]
     Busy,
     #[error("Der Download ist fehlgeschlagen. Prüfe die Internetverbindung. ({0})")]
-    Download(#[from] reqwest::Error),
+    Offline(String),
+    #[error(
+        "Die Stimme lässt sich dort gerade nicht herunterladen (Fehler {0}). Versuche es später noch einmal oder aktualisiere Turnier-TT."
+    )]
+    Gone(u16),
+    #[error(
+        "Die Dateien der Stimme sind beschädigt. Entferne die Stimme in den Einstellungen und lade sie neu herunter."
+    )]
+    Damaged,
     #[error("Der Download wurde abgebrochen.")]
     Cancelled,
     #[error("Die heruntergeladene Datei ist nicht die erwartete und wurde verworfen.")]
@@ -30,6 +38,21 @@ pub enum SpeechError {
     Io(std::io::Error),
     #[error("Die Stimme konnte nicht sprechen: {0}")]
     Speak(String),
+}
+
+impl From<reqwest::Error> for SpeechError {
+    fn from(err: reqwest::Error) -> Self {
+        if let Some(status) = err.status() {
+            return Self::Gone(status.as_u16());
+        }
+        // The innermost cause says what went wrong, e.g. "Connection refused".
+        let err = err.without_url();
+        let mut cause: &dyn std::error::Error = &err;
+        while let Some(source) = cause.source() {
+            cause = source;
+        }
+        Self::Offline(cause.to_string())
+    }
 }
 
 impl From<std::io::Error> for SpeechError {

@@ -29,7 +29,7 @@ function systemSpeaker(phrases: string[], voice: SpeechSynthesisVoice, rate: num
 }
 
 async function downloadedSpeaker(phrases: string[], rate: number): Promise<Speaker> {
-  const recording = await decodeWav(await commands.speak(phrases, rate));
+  const recording = decodeWav(await commands.speak(phrases, rate));
   return (signal) => playRecording(recording, signal);
 }
 
@@ -69,10 +69,14 @@ async function perform(phrases: string[], signal: AbortSignal) {
 
 let queue = Promise.resolve();
 let stopping = new AbortController();
+let sample = new AbortController();
 
 /** Calls wait for each other, so that „Freie Tische füllen“ does not mix gongs and names. Rejects if nothing can speak. */
-function enqueue(phrases: string[], isCurrent: (signal: AbortSignal) => Promise<boolean> = async () => true) {
-  const { signal } = stopping;
+function enqueue(
+  phrases: string[],
+  { signal }: AbortController,
+  isCurrent: (signal: AbortSignal) => Promise<boolean> = async () => true,
+) {
   const call = queue
     .then(async () => {
       if (!signal.aborted && (await isCurrent(signal)) && !signal.aborted) await perform(phrases, signal);
@@ -90,23 +94,39 @@ async function stillAt(matchId: number, table: string, signal: AbortSignal) {
     // In the network mode the main computer may not answer; better one call too many than silence.
     const found = await Promise.race([commands.getMatch(matchId), pause(longestLookupMs, signal)]);
     return !found || (found.match.table_name === table && !found.match.done);
-  } catch {
-    return true;
+  } catch (error) {
+    // Deleted while it waited, e.g. with its group.
+    return !(typeof error === "object" && error !== null && "kind" in error && error.kind === "NotFound");
   }
 }
 
 /** Reads the call out, e.g. over the hall's loudspeakers, and says on the screen if that failed. */
 export function announce(m: MatchDetails, table: string) {
-  enqueue(callPhrases(m, table), (signal) => stillAt(m.match.id, table, signal)).catch((error: unknown) =>
+  enqueue(callPhrases(m, table), stopping, (signal) => stillAt(m.match.id, table, signal)).catch((error: unknown) =>
     // One message, however many calls fail.
     toast.error(`Ansage fehlgeschlagen: ${errorMessage(error)}`, { id: "announcement" }),
   );
 }
 
-export const announceSample = () => enqueue(["Tisch 4", "Timo Boll", "gegen Dang Qiu", "Herren A"]);
+/** Waits its turn behind the calls, but ends at once when stopped. */
+export async function announceSample() {
+  const { signal } = sample;
+  try {
+    await orStop(enqueue(["Tisch 4", "Timo Boll", "gegen Dang Qiu", "Herren A"], sample), signal);
+  } catch (error) {
+    if (!signal.aborted) throw error;
+  }
+}
+
+/** Leaves the calls from the hall alone. */
+export function stopSample() {
+  sample.abort();
+  sample = new AbortController();
+}
 
 /** Silences the call that is being read out and drops those that wait. */
 export function stopAnnouncements() {
   stopping.abort();
   stopping = new AbortController();
+  stopSample();
 }

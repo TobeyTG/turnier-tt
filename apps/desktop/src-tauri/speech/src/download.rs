@@ -40,7 +40,8 @@ pub async fn fetch(
         file.write_all(&chunk).await?;
         received(chunk.len() as u64);
     }
-    file.flush().await?;
+    // Written for good before the voice counts as installed, even if the power fails.
+    file.sync_all().await?;
     if hex(&hash.finalize()) != sha256 {
         return Err(SpeechError::Checksum);
     }
@@ -75,6 +76,21 @@ mod tests {
         let result = fetch(&client().unwrap(), &url, FILE, &to, |n| total += n).await;
         std::fs::remove_file(to).unwrap();
         result.map(|()| total)
+    }
+
+    #[tokio::test]
+    async fn says_whether_the_file_or_the_connection_is_missing() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        let to = std::env::temp_dir().join(format!("turnier-tt-missing-{}", std::process::id()));
+        let get = || async { fetch(&client().unwrap(), &url, FILE, &to, |_| {}).await };
+        let server = tokio::spawn(async move { axum::serve(listener, Router::new()).await });
+        assert!(matches!(get().await, Err(SpeechError::Gone(404))));
+        server.abort();
+        let _ = server.await;
+        let error = get().await.unwrap_err();
+        assert!(matches!(error, SpeechError::Offline(_)));
+        assert!(!error.to_string().contains("http"), "{error}");
     }
 
     #[tokio::test]

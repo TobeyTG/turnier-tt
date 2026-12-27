@@ -33,7 +33,9 @@ export default function FindPlayer({ tournamentId }: { tournamentId: string }) {
       />
       {words.length > 0 &&
         (found.length ? (
+          // A full page load: Safari takes the address the page was loaded with for the home screen icon.
           <LinkList
+            reload
             items={found.map((p) => ({
               href: `/tournament/${tournamentId}/spieler/${encodeURIComponent(p.id)}`,
               label: `${p.first_name} ${p.last_name}`,

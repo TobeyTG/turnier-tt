@@ -70,6 +70,38 @@ const toast = vi.hoisted(() => ({ error: vi.fn(), warning: vi.fn() }));
 vi.mock("@/bindings", () => ({ commands: { speak, getMatch } }));
 vi.mock("sonner", () => ({ toast }));
 
+/** Two samples: silence and half the loudest. */
+const wav = [
+  ...Array.from({ length: 24 }, () => 0),
+  0x44,
+  0xac,
+  0,
+  0,
+  ...Array.from({ length: 16 }, () => 0),
+  0,
+  0,
+  0,
+  0x40,
+];
+const played = vi.fn();
+
+function stubAudio(state: AudioContextState) {
+  played.mockReset();
+  vi.stubGlobal("AudioBuffer", function (options: AudioBufferOptions) {
+    return { ...options, duration: 3, copyToChannel: vi.fn() };
+  });
+  vi.stubGlobal("AudioContext", function () {
+    return {
+      state,
+      resume: () => new Promise((done) => state === "running" && done(null)),
+      close: () => Promise.resolve(),
+    };
+  });
+  vi.stubGlobal("AudioBufferSourceNode", function (_: unknown, options: AudioBufferSourceOptions) {
+    return { connect: (to: unknown) => to, start: () => played(options.buffer) };
+  });
+}
+
 describe("announce", () => {
   const spoken: string[] = [];
   let settings: object;
@@ -180,19 +212,9 @@ describe("announce", () => {
 
   it("plays what the downloaded voice says, and is free for the next call as soon as it is stopped", async () => {
     settings = { voice: "downloaded", gong: false };
-    const played = vi.fn();
-    const node = { connect: (to: unknown) => to, start: played };
-    vi.stubGlobal("OfflineAudioContext", function () {
-      return { decodeAudioData: () => Promise.resolve({ duration: 3 }) };
-    });
-    vi.stubGlobal("AudioContext", function () {
-      return { resume: () => Promise.resolve(), close: () => Promise.resolve() };
-    });
-    vi.stubGlobal("AudioBufferSourceNode", function () {
-      return node;
-    });
+    stubAudio("running");
     const { announce, stopAnnouncements } = await import("@/features/hall/lib/announce");
-    speak.mockReturnValueOnce(new Promise(() => {})).mockResolvedValue([]);
+    speak.mockReturnValueOnce(new Promise(() => {})).mockResolvedValue(wav);
     announce(doubles, "4");
     await vi.runAllTimersAsync();
     stopAnnouncements();
@@ -200,6 +222,9 @@ describe("announce", () => {
     await vi.runAllTimersAsync();
     expect(speak).toHaveBeenCalledTimes(2);
     expect(played).toHaveBeenCalledOnce();
+    const recording = played.mock.lastCall?.[0];
+    expect(recording).toMatchObject({ length: 2, sampleRate: 44_100 });
+    expect(recording.copyToChannel).toHaveBeenCalledWith(new Float32Array([0, 0.5]), 0);
     expect(spoken).toEqual([]);
     expect(toast.error).not.toHaveBeenCalled();
   });
@@ -215,15 +240,42 @@ describe("announce", () => {
     expect(spoken.filter((text) => text.startsWith("Tisch"))).toEqual(["Tisch 5", "Tisch 5"]);
   });
 
+  it("says so when the sound never starts, and goes on with the next call", async () => {
+    settings = { voice: "downloaded" };
+    stubAudio("suspended");
+    speak.mockResolvedValue(wav);
+    const { announce } = await import("@/features/hall/lib/announce");
+    announce(doubles, "4");
+    announce(doubles, "5");
+    await vi.runAllTimersAsync();
+    expect(speak).toHaveBeenCalledTimes(2);
+    expect(played).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledTimes(2);
+  });
+
+  it("stops the sample without dropping the calls", async () => {
+    const { announce, announceSample, stopSample } = await import("@/features/hall/lib/announce");
+    announce(doubles, "4");
+    const sample = announceSample();
+    announce(doubles, "5");
+    await vi.advanceTimersByTimeAsync(100);
+    stopSample();
+    await sample;
+    await vi.runAllTimersAsync();
+    expect(spoken.filter((text) => text.startsWith("Tisch"))).toEqual(["Tisch 4", "Tisch 4", "Tisch 5", "Tisch 5"]);
+  });
+
   it("skips a waiting call whose match is no longer at that table", async () => {
     getMatch
       .mockResolvedValueOnce({ match: { table_name: "4", done: false } })
       .mockResolvedValueOnce({ match: { table_name: null, done: false } })
-      .mockResolvedValueOnce({ match: { table_name: "6", done: true } });
+      .mockResolvedValueOnce({ match: { table_name: "6", done: true } })
+      .mockRejectedValueOnce({ kind: "NotFound", message: "" });
     const { announce } = await import("@/features/hall/lib/announce");
     announce(doubles, "4");
     announce(doubles, "5");
     announce(doubles, "6");
+    announce(doubles, "7");
     await vi.runAllTimersAsync();
     expect(spoken.filter((text) => text.startsWith("Tisch"))).toEqual(["Tisch 4", "Tisch 4"]);
   });
