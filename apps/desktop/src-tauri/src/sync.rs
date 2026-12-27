@@ -29,6 +29,25 @@ pub enum SyncError {
     File,
 }
 
+impl SyncError {
+    /// For the user; `None` if it solves itself with the next try.
+    fn message(&self) -> Option<&'static str> {
+        match self {
+            Self::Reqwest => Some(
+                "Der Live-Server ist nicht erreichbar. Turnier-TT versucht es weiter und holt alles nach.",
+            ),
+            Self::Refused => Some(
+                "Der Live-Server nimmt die Ergebnisse nicht an. „Verbindung testen“ nennt den Grund.",
+            ),
+            Self::SeaOrm => Some("Die Ergebnisse lassen sich gerade nicht lesen."),
+            Self::File => {
+                Some("Turnier-TT kann seine Dateien nicht speichern. Ist die Festplatte voll?")
+            }
+            Self::Gone => None,
+        }
+    }
+}
+
 impl From<reqwest::Error> for SyncError {
     fn from(err: reqwest::Error) -> Self {
         eprintln!("Reqwest error occurred: {:?}", err);
@@ -168,7 +187,13 @@ pub fn spawn_sync_worker(state: &AppState) {
             }
             if state.sync_running.load(Ordering::Relaxed) {
                 let _sync = state.sync_lock.lock().await;
-                if let Err(err) = send_pending(&state.db, &client, &deletions).await {
+                // Stopped while it waited for the lock.
+                if !state.sync_running.load(Ordering::Relaxed) {
+                    continue;
+                }
+                let sent = send_pending(&state.db, &client, &deletions).await;
+                state.set_live_problem(sent.as_ref().err().and_then(SyncError::message));
+                if let Err(err) = sent {
                     eprintln!("Error sending changes: {err:?}");
                     if matches!(err, SyncError::Gone) {
                         let _ =
@@ -214,6 +239,9 @@ pub fn spawn_report_worker(state: &AppState) {
             }
             // Not while a restore or the next edition swaps the tournament under it.
             let _sync = state.sync_lock.lock().await;
+            if !state.sync_running.load(Ordering::Relaxed) {
+                continue;
+            }
             match take_over_reports(&state.db, &client, &deletions).await {
                 Ok(0) => {}
                 Ok(_) => state.changed(),
@@ -348,6 +376,12 @@ async fn send_pending(
     }
     EventConsumerService::create_or_update_event_consumer(db, Some(newest)).await?;
     Ok(())
+}
+
+/// Before the transmission stops: Live should know what no worker will tell it any more.
+pub async fn send_last(db: &DatabaseConnection, deletions: &Path) -> Result<(), SyncError> {
+    let client = Client::builder().timeout(Duration::from_secs(5)).build()?;
+    send_pending(db, &client, deletions).await
 }
 
 /// A tournament that is gone here and still has to disappear from Live.

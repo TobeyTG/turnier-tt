@@ -2,6 +2,9 @@ export type ConfirmRequest = {
   title: string;
   description: string;
   confirmLabel: string;
+  cancelLabel?: string;
+  /** False for an action that destroys nothing. */
+  destructive?: boolean;
   resolve: (ok: boolean) => void;
 };
 

@@ -44,17 +44,20 @@ Tritt ein Spieler nicht an, klicke im Ergebnisdialog auf `Kampflos (w.o.)` und w
 
 ## Rechtsklick auf einen Tisch
 
-| Aktion                         | Wofür                                                                                                                                                          |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Spiel zurücknehmen`           | Das Spiel geht zurück in die Warteschlange, der Tisch wird frei. Für falsch aufgerufene Spiele.                                                                |
-| `Schiedsrichterzettel drucken` | Druckt den Zettel des laufenden Spiels noch einmal, etwa wenn er verloren gegangen ist.                                                                        |
-| `Tisch sperren`                | Der Tisch bekommt keine Spiele mehr, etwa wenn er wackelt oder für ein Training gebraucht wird. `Tisch freigeben` hebt das auf. Gilt für alle Rechner im Netz. |
+| Aktion                         | Wofür                                                                                                                                                                                                      |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Spiel zurücknehmen`           | Das Spiel geht zurück in die Warteschlange, der Tisch wird frei. Für falsch aufgerufene Spiele.                                                                                                            |
+| `An anderen Tisch legen…`      | Das laufende Spiel zieht an einen freien Tisch um, etwa wenn die Platte kaputtgeht. Die Spielzeit läuft weiter.                                                                                            |
+| `Schiedsrichterzettel drucken` | Druckt den Zettel des laufenden Spiels noch einmal, etwa wenn er verloren gegangen ist.                                                                                                                    |
+| `Tisch sperren`                | Der Tisch bekommt keine Spiele mehr, etwa wenn er wackelt oder für ein Training gebraucht wird. Ein laufendes Spiel geht dort noch zu Ende. `Tisch freigeben` hebt das auf. Gilt für alle Rechner im Netz. |
 
 `Leere Zettel` öffnet unbeschriebene Schiedsrichterzettel zum Ausdrucken, als Vorrat für die Tische.
 
 ## Tische anordnen
 
 Von selbst stehen die Tische der Nummer nach nebeneinander. Mit `Anordnen` stellst du sie so hin, wie sie in der Halle stehen: Ziehe jeden Tisch in sein Feld. Steht dort schon ein Tisch, tauschen beide den Platz. Freie Spalten und Zeilen werden zum Gang, damit trennst du auch zwei Hallen. Jede Änderung ist sofort gespeichert und gilt für alle Rechner im Netz. `Nach Nummern ordnen` stellt die Reihenfolge wieder her.
+
+Mit den beiden Lupen über den Tischen machst du sie kleiner oder größer, `Einpassen` passt sie wieder ans Fenster an. Sind viele Spalten sehr schmal, steht im Einzel nur noch der Nachname auf dem Tisch, und die Spielzeit fällt weg. Die Größe merkt sich jeder Rechner für sich.
 
 ## Zeitplan
 

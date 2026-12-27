@@ -14,8 +14,8 @@ describe("network", () => {
   let code = "";
 
   it("lets other computers in with the code only", async () => {
-    await goTo("/settings");
-    await $("label=Andere Rechner verbinden lassen (Hauptrechner)").click();
+    await goTo("/settings/computer");
+    await $("button=Für andere Rechner öffnen").click();
     code = await $('[aria-label="Beitritts-Code"]').getText();
     expect(code).toMatch(/^\d{8}$/);
 
@@ -44,7 +44,7 @@ describe("network", () => {
     type Tournament = { sync_token: string };
     const own = await invoke<Tournament>("get_tournament");
     await invoke("create_or_update_tournament", { tournament: { ...own, sync_token: "geheim-123" } });
-    await goTo("/settings");
+    await goTo("/settings/computer");
     const fingerprint = await $('[aria-label="Prüfzeichen"]').getText();
     expect(fingerprint).toMatch(/^[0-9A-F]{4}( [0-9A-F]{4}){3}$/);
 
@@ -61,8 +61,13 @@ describe("network", () => {
     await goTo("/divisions");
     await expect($("td=Netz Herren")).toBeDisplayed();
 
-    await goTo("/settings");
+    await goTo("/settings/computer");
+    await $('[role="tab"]=Daten').click();
+    await expect($("p*=Die Daten liegen auf dem Hauptrechner 127.0.0.1")).toBeDisplayed();
+    await expect($("button=Alle Daten löschen")).not.toBeExisting();
+    await $("a=Verbunden mit 127.0.0.1").click();
     await $("button=Verbindung trennen").click();
+    await $('[role="alertdialog"]').$("button=Trennen").click();
     await expect($("span=Verbunden mit 127.0.0.1")).not.toBeDisplayed();
     expect((await invoke<Tournament>("get_tournament")).sync_token).toBe("geheim-123");
   });
@@ -78,16 +83,16 @@ describe("network", () => {
     await expect($("span=Verbunden mit 127.0.0.1")).not.toBeDisplayed();
 
     await invoke("set_hosting", { hosting: true });
-    await goTo("/settings");
+    await goTo("/settings/computer");
     await expect($('[aria-label="Beitritts-Code"]')).toHaveText(code);
   });
 
   it("keeps the code when hosting is switched off and on", async () => {
-    const hosting = $("label=Andere Rechner verbinden lassen (Hauptrechner)");
-    await hosting.click();
+    await $("button=Netzbetrieb beenden").click();
+    await $('[role="alertdialog"]').$("button=Beenden").click();
     await expect($('[aria-label="Beitritts-Code"]')).not.toBeDisplayed();
     await expect(call("/ping", code)).rejects.toThrow();
-    await hosting.click();
+    await $("button=Für andere Rechner öffnen").click();
     await expect($('[aria-label="Beitritts-Code"]')).toHaveText(code);
   });
 

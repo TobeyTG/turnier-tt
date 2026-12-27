@@ -37,6 +37,12 @@ import { Route as AppDivisionsIndexRouteImport } from './routes/_app/divisions/i
 import { Route as AppDivisionsDivisionIdRouteImport } from './routes/_app/divisions/$divisionId'
 import { Route as AppDivisionsNewRouteImport } from './routes/_app/divisions/new'
 import { Route as AppPlayersPlayerIdRouteImport } from './routes/_app/players_.$playerId'
+import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
+import { Route as AppSettingsAnnouncementsRouteImport } from './routes/_app/settings/announcements'
+import { Route as AppSettingsComputerRouteImport } from './routes/_app/settings/computer'
+import { Route as AppSettingsDataRouteImport } from './routes/_app/settings/data'
+import { Route as AppSettingsLiveRouteImport } from './routes/_app/settings/live'
+import { Route as AppSettingsPrintRouteImport } from './routes/_app/settings/print'
 import { Route as AppDivisionsDivisionIdIndexRouteImport } from './routes/_app/divisions/$divisionId/index'
 import { Route as AppDivisionsDivisionIdCupRouteImport } from './routes/_app/divisions/$divisionId/cup'
 import { Route as AppDivisionsDivisionIdGroupsRouteImport } from './routes/_app/divisions/$divisionId/groups'
@@ -184,6 +190,37 @@ const AppPlayersPlayerIdRoute = AppPlayersPlayerIdRouteImport.update({
   path: '/players/$playerId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsAnnouncementsRoute =
+  AppSettingsAnnouncementsRouteImport.update({
+    id: '/announcements',
+    path: '/announcements',
+    getParentRoute: () => AppSettingsRoute,
+  } as any)
+const AppSettingsComputerRoute = AppSettingsComputerRouteImport.update({
+  id: '/computer',
+  path: '/computer',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsDataRoute = AppSettingsDataRouteImport.update({
+  id: '/data',
+  path: '/data',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsLiveRoute = AppSettingsLiveRouteImport.update({
+  id: '/live',
+  path: '/live',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsPrintRoute = AppSettingsPrintRouteImport.update({
+  id: '/print',
+  path: '/print',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppDivisionsDivisionIdIndexRoute =
   AppDivisionsDivisionIdIndexRouteImport.update({
     id: '/',
@@ -247,14 +284,20 @@ export interface FileRoutesByFullPath {
   '/players': typeof AppPlayersRoute
   '/results': typeof AppResultsRoute
   '/schedule': typeof AppScheduleRoute
-  '/settings': typeof AppSettingsRoute
+  '/settings': typeof AppSettingsRouteWithChildren
   '/certificates/$divisionId': typeof CertificatesDivisionIdRoute
   '/print/$divisionId': typeof PrintDivisionIdRoute
   '/team-report/$matchId': typeof TeamReportMatchIdRoute
   '/divisions/$divisionId': typeof AppDivisionsDivisionIdRouteWithChildren
   '/divisions/new': typeof AppDivisionsNewRoute
   '/players/$playerId': typeof AppPlayersPlayerIdRoute
+  '/settings/announcements': typeof AppSettingsAnnouncementsRoute
+  '/settings/computer': typeof AppSettingsComputerRoute
+  '/settings/data': typeof AppSettingsDataRoute
+  '/settings/live': typeof AppSettingsLiveRoute
+  '/settings/print': typeof AppSettingsPrintRoute
   '/divisions/': typeof AppDivisionsIndexRoute
+  '/settings/': typeof AppSettingsIndexRoute
   '/divisions/$divisionId/cup': typeof AppDivisionsDivisionIdCupRoute
   '/divisions/$divisionId/groups': typeof AppDivisionsDivisionIdGroupsRoute
   '/divisions/$divisionId/ko': typeof AppDivisionsDivisionIdKoRoute
@@ -281,14 +324,19 @@ export interface FileRoutesByTo {
   '/players': typeof AppPlayersRoute
   '/results': typeof AppResultsRoute
   '/schedule': typeof AppScheduleRoute
-  '/settings': typeof AppSettingsRoute
   '/certificates/$divisionId': typeof CertificatesDivisionIdRoute
   '/print/$divisionId': typeof PrintDivisionIdRoute
   '/team-report/$matchId': typeof TeamReportMatchIdRoute
   '/': typeof AppIndexRoute
   '/divisions/new': typeof AppDivisionsNewRoute
   '/players/$playerId': typeof AppPlayersPlayerIdRoute
+  '/settings/announcements': typeof AppSettingsAnnouncementsRoute
+  '/settings/computer': typeof AppSettingsComputerRoute
+  '/settings/data': typeof AppSettingsDataRoute
+  '/settings/live': typeof AppSettingsLiveRoute
+  '/settings/print': typeof AppSettingsPrintRoute
   '/divisions': typeof AppDivisionsIndexRoute
+  '/settings': typeof AppSettingsIndexRoute
   '/divisions/$divisionId/cup': typeof AppDivisionsDivisionIdCupRoute
   '/divisions/$divisionId/groups': typeof AppDivisionsDivisionIdGroupsRoute
   '/divisions/$divisionId/ko': typeof AppDivisionsDivisionIdKoRoute
@@ -318,7 +366,7 @@ export interface FileRoutesById {
   '/_app/players': typeof AppPlayersRoute
   '/_app/results': typeof AppResultsRoute
   '/_app/schedule': typeof AppScheduleRoute
-  '/_app/settings': typeof AppSettingsRoute
+  '/_app/settings': typeof AppSettingsRouteWithChildren
   '/certificates/$divisionId': typeof CertificatesDivisionIdRoute
   '/print/$divisionId': typeof PrintDivisionIdRoute
   '/team-report/$matchId': typeof TeamReportMatchIdRoute
@@ -326,7 +374,13 @@ export interface FileRoutesById {
   '/_app/divisions/$divisionId': typeof AppDivisionsDivisionIdRouteWithChildren
   '/_app/divisions/new': typeof AppDivisionsNewRoute
   '/_app/players_/$playerId': typeof AppPlayersPlayerIdRoute
+  '/_app/settings/announcements': typeof AppSettingsAnnouncementsRoute
+  '/_app/settings/computer': typeof AppSettingsComputerRoute
+  '/_app/settings/data': typeof AppSettingsDataRoute
+  '/_app/settings/live': typeof AppSettingsLiveRoute
+  '/_app/settings/print': typeof AppSettingsPrintRoute
   '/_app/divisions/': typeof AppDivisionsIndexRoute
+  '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/divisions/$divisionId/cup': typeof AppDivisionsDivisionIdCupRoute
   '/_app/divisions/$divisionId/groups': typeof AppDivisionsDivisionIdGroupsRoute
   '/_app/divisions/$divisionId/ko': typeof AppDivisionsDivisionIdKoRoute
@@ -364,7 +418,13 @@ export interface FileRouteTypes {
     | '/divisions/$divisionId'
     | '/divisions/new'
     | '/players/$playerId'
+    | '/settings/announcements'
+    | '/settings/computer'
+    | '/settings/data'
+    | '/settings/live'
+    | '/settings/print'
     | '/divisions/'
+    | '/settings/'
     | '/divisions/$divisionId/cup'
     | '/divisions/$divisionId/groups'
     | '/divisions/$divisionId/ko'
@@ -391,14 +451,19 @@ export interface FileRouteTypes {
     | '/players'
     | '/results'
     | '/schedule'
-    | '/settings'
     | '/certificates/$divisionId'
     | '/print/$divisionId'
     | '/team-report/$matchId'
     | '/'
     | '/divisions/new'
     | '/players/$playerId'
+    | '/settings/announcements'
+    | '/settings/computer'
+    | '/settings/data'
+    | '/settings/live'
+    | '/settings/print'
     | '/divisions'
+    | '/settings'
     | '/divisions/$divisionId/cup'
     | '/divisions/$divisionId/groups'
     | '/divisions/$divisionId/ko'
@@ -435,7 +500,13 @@ export interface FileRouteTypes {
     | '/_app/divisions/$divisionId'
     | '/_app/divisions/new'
     | '/_app/players_/$playerId'
+    | '/_app/settings/announcements'
+    | '/_app/settings/computer'
+    | '/_app/settings/data'
+    | '/_app/settings/live'
+    | '/_app/settings/print'
     | '/_app/divisions/'
+    | '/_app/settings/'
     | '/_app/divisions/$divisionId/cup'
     | '/_app/divisions/$divisionId/groups'
     | '/_app/divisions/$divisionId/ko'
@@ -660,6 +731,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPlayersPlayerIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/': {
+      id: '/_app/settings/'
+      path: '/'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof AppSettingsIndexRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/announcements': {
+      id: '/_app/settings/announcements'
+      path: '/announcements'
+      fullPath: '/settings/announcements'
+      preLoaderRoute: typeof AppSettingsAnnouncementsRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/computer': {
+      id: '/_app/settings/computer'
+      path: '/computer'
+      fullPath: '/settings/computer'
+      preLoaderRoute: typeof AppSettingsComputerRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/data': {
+      id: '/_app/settings/data'
+      path: '/data'
+      fullPath: '/settings/data'
+      preLoaderRoute: typeof AppSettingsDataRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/live': {
+      id: '/_app/settings/live'
+      path: '/live'
+      fullPath: '/settings/live'
+      preLoaderRoute: typeof AppSettingsLiveRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/print': {
+      id: '/_app/settings/print'
+      path: '/print'
+      fullPath: '/settings/print'
+      preLoaderRoute: typeof AppSettingsPrintRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/_app/divisions/$divisionId/': {
       id: '/_app/divisions/$divisionId/'
       path: '/'
@@ -754,6 +867,28 @@ const AppDivisionsRouteWithChildren = AppDivisionsRoute._addFileChildren(
   AppDivisionsRouteChildren,
 )
 
+interface AppSettingsRouteChildren {
+  AppSettingsAnnouncementsRoute: typeof AppSettingsAnnouncementsRoute
+  AppSettingsComputerRoute: typeof AppSettingsComputerRoute
+  AppSettingsDataRoute: typeof AppSettingsDataRoute
+  AppSettingsLiveRoute: typeof AppSettingsLiveRoute
+  AppSettingsPrintRoute: typeof AppSettingsPrintRoute
+  AppSettingsIndexRoute: typeof AppSettingsIndexRoute
+}
+
+const AppSettingsRouteChildren: AppSettingsRouteChildren = {
+  AppSettingsAnnouncementsRoute: AppSettingsAnnouncementsRoute,
+  AppSettingsComputerRoute: AppSettingsComputerRoute,
+  AppSettingsDataRoute: AppSettingsDataRoute,
+  AppSettingsLiveRoute: AppSettingsLiveRoute,
+  AppSettingsPrintRoute: AppSettingsPrintRoute,
+  AppSettingsIndexRoute: AppSettingsIndexRoute,
+}
+
+const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
+  AppSettingsRouteChildren,
+)
+
 interface AppRouteChildren {
   AppCashRoute: typeof AppCashRoute
   AppChangelogRoute: typeof AppChangelogRoute
@@ -763,7 +898,7 @@ interface AppRouteChildren {
   AppPlayersRoute: typeof AppPlayersRoute
   AppResultsRoute: typeof AppResultsRoute
   AppScheduleRoute: typeof AppScheduleRoute
-  AppSettingsRoute: typeof AppSettingsRoute
+  AppSettingsRoute: typeof AppSettingsRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
   AppPlayersPlayerIdRoute: typeof AppPlayersPlayerIdRoute
 }
@@ -777,7 +912,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPlayersRoute: AppPlayersRoute,
   AppResultsRoute: AppResultsRoute,
   AppScheduleRoute: AppScheduleRoute,
-  AppSettingsRoute: AppSettingsRoute,
+  AppSettingsRoute: AppSettingsRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
   AppPlayersPlayerIdRoute: AppPlayersPlayerIdRoute,
 }

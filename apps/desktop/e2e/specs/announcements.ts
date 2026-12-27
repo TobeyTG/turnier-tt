@@ -3,7 +3,7 @@ import { byLabel, choose, goTo, invoke, seedDivisionWithPlayers } from "../helpe
 // WebKitGTK in the test container has no speech output, and the voice to download is too large for a test here.
 describe("announcements", () => {
   it("offers a voice to download where the system has none, and keeps the settings", async () => {
-    await goTo("/settings");
+    await goTo("/settings/announcements");
     await expect($("button=Bessere Stimme herunterladen")).toBeEnabled();
     await expect($("button=Probe hören")).toBeDisabled();
     await expect($('[aria-label="Stimme"]')).toBeDisabled();
@@ -16,7 +16,7 @@ describe("announcements", () => {
 
     await goTo("/hall");
     await expect($('[aria-label="Aufrufe ansagen"]')).not.toBeExisting();
-    await goTo("/settings");
+    await goTo("/settings/announcements");
     await expect($('[aria-label="Tempo"]')).toHaveElementProperty("textContent", expect.stringContaining("Schnell"));
     await expect($("#announcement-twice")).toHaveElementProperty("checked", true);
   });

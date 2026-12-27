@@ -47,7 +47,7 @@ In jeder Spielklasse öffnet `Drucken` oben rechts ein Menü mit drei Einträgen
 
 ### Zettelformat und Druckvorschau
 
-Wie die Schiedsrichterzettel aufs Papier kommen, stellst du in den Einstellungen unter **Druck** ein, und zwar für jeden Rechner einzeln:
+Wie die Schiedsrichterzettel aufs Papier kommen, stellst du in den Einstellungen im Reiter `Drucken` unter **Zettelformat** ein, und zwar für jeden Rechner einzeln:
 
 | Format              | Was                                                       |
 | ------------------- | --------------------------------------------------------- |
@@ -65,7 +65,7 @@ Im Zettelfenster lässt sich das Format auch direkt oben neben `Drucken` umstell
 
 ## Live-Ergebnisse
 
-Mit **Turnier-TT Live** erscheinen Gruppen, KO-Bäume und Ergebnisse auf einer Webseite, dazu oben auf der Turnierseite, wer gerade an welchem Tisch spielt. Schalte in den Einstellungen `Ergebnisse live übertragen` ein. Mehr brauchst du nicht: Die Ergebnisse erscheinen auf `turnier-tt-live.tobeytg.de`. `Verbindung testen` zeigt dir vorher, ob alles klappt. Pro Internetanschluss laufen dort bis zu fünf Turniere gleichzeitig; ein Platz wird frei, sobald eines einen Tag lang nichts mehr übertragen hat oder gelöscht ist. Betreibt dein Verein einen eigenen Live-Server, klappst du `Eigener Server` auf und trägst dessen Adresse ein, zum Beispiel `https://live.meinverein.de`, und den **Zugangsschlüssel**, falls der Server einen verlangt. Ab dann geht jede Änderung automatisch raus. Unten in der Seitenleiste steht, ob die Übertragung läuft. Bei Mannschaftskämpfen steht unter jedem Kampf jedes einzelne Spiel mit Spielern und Sätzen, sobald es eingetragen ist.
+Mit **Turnier-TT Live** erscheinen Gruppen, KO-Bäume und Ergebnisse auf einer Webseite, dazu oben auf der Turnierseite, wer gerade an welchem Tisch spielt. Klicke in den Einstellungen im Reiter `Live` auf `Live-Übertragung starten`. Turnier-TT fragt einmal nach, weil Namen, Vereine und Ergebnisse dann öffentlich im Internet stehen. Mehr brauchst du nicht: Die Ergebnisse erscheinen auf `turnier-tt-live.tobeytg.de`. `Verbindung testen` zeigt dir vorher, ob alles klappt. Pro Internetanschluss laufen dort bis zu fünf Turniere gleichzeitig; ein Platz wird frei, sobald eines einen Tag lang nichts mehr übertragen hat oder gelöscht ist. Betreibt dein Verein einen eigenen Live-Server, klappst du vor dem Start `Eigener Server` auf und trägst dessen Adresse ein, zum Beispiel `https://live.meinverein.de`, und den **Zugangsschlüssel**, falls der Server einen verlangt. `Standard-Server verwenden` löscht beides wieder. Ab dann geht jede Änderung automatisch raus. Unten in der Seitenleiste steht, ob die Übertragung läuft. Steht dort rot `Live-Ergebnisse gestört`, kommt gerade nichts an. Ein Klick darauf zeigt den Grund. Turnier-TT versucht es weiter und holt alles nach, du musst nichts noch einmal eintragen. Läuft die Übertragung, stehen im selben Reiter auch der Link zur Turnierseite und `Aushang mit QR-Code`. Mit `Live-Übertragung beenden` hörst du auf, etwa um den Server zu wechseln. Was schon im Internet steht, bleibt dort. Bei Mannschaftskämpfen steht unter jedem Kampf jedes einzelne Spiel mit Spielern und Sätzen, sobald es eingetragen ist.
 
 > **Wichtig** Dein Turnier auf Turnier-TT Live ist durch einen geheimen Schlüssel geschützt, den die App selbst anlegt. Er steckt auch in jeder **Sicherung**: Gib Sicherungen nur an Leute weiter, die dein Turnier ändern dürfen. Auch Rechner, die über den **Netzbetrieb** verbunden sind, können das Turnier ändern. Die Adresse eines eigenen Servers sollte immer mit `https://` beginnen, sonst geht der Schlüssel unverschlüsselt durchs Netz.
 
@@ -80,7 +80,7 @@ Tippt ein Spieler unter `Meine Spiele` auf `Benachrichtigen, wenn ich aufgerufen
 - **iPhone und iPad:** Es geht ab iOS 16.4 und nur über den Home-Bildschirm. Der Spieler öffnet `Meine Spiele`, tippt auf `Teilen` (manchmal hinter `…`), dann auf `Zum Home-Bildschirm`, öffnet Turnier-TT von dort und meldet sich an.
 - **Anderer Tisch:** Legst du das Spiel an einen anderen Tisch, kommt eine neue Nachricht. Nimmst du den Aufruf zurück, kommt keine. Sag das in der Halle an.
 - **Sicherung wiederhergestellt:** Dann müssen sich alle Spieler neu anmelden, denn dabei wird das Turnier auf Turnier-TT Live neu angelegt.
-- **Internet:** Turnierrechner und Handy brauchen Internet, und `Ergebnisse live übertragen` muss an sein.
+- **Internet:** Turnierrechner und Handy brauchen Internet, und die Live-Übertragung muss laufen.
 - **Eigener Server:** Dort muss der Betreiber die Nachrichten erst einrichten. Sonst meldet sich das Handy nur, solange die Seite offen ist.
 - **Datenschutz:** Die Nachrichten laufen verschlüsselt über den Push-Dienst des Browsers, z. B. von Google, Apple oder Mozilla. Turnier-TT Live benutzt die Anmeldung nur für die Aufrufe und löscht sie zwei Tage nach dem Turnier, spätestens nach 30 Tagen. Wer sich noch früher angemeldet hat, muss es also noch einmal tun.
 
@@ -90,8 +90,8 @@ Tippt ein Spieler unter `Meine Spiele` auf `Benachrichtigen, wenn ich aufgerufen
 
 Statt Zettel zum Turniertisch zu bringen, tragen die Spieler ihr Ergebnis auf dem Handy ein. Das Ergebnis ist Sekunden nach dem letzten Ball in der Halle, und der Tisch ist sofort wieder frei. Der Turniertisch kümmert sich nur noch um Streitfälle.
 
-1. Schalte in den Einstellungen `Ergebnisse live übertragen` und `Spieler melden Ergebnisse selbst` ein.
-2. Jeder Spieler hat eine sechsstellige **PIN**. Unter `Spieler` druckst du im Menü `…` mit `PIN-Zettel drucken` einen Zettel pro Spieler, mit PIN und einem Code zum Scannen. Teile die Zettel bei der Anmeldung aus. Vergisst jemand seine PIN, steht sie beim Spieler unter `Spieler bearbeiten`.
+1. Starte in den Einstellungen im Reiter `Live` die Übertragung und schalte darunter `Spieler melden Ergebnisse selbst` ein. Beendest du die Übertragung, können die Spieler nichts mehr melden. Startest du sie wieder, geht es weiter.
+2. Jeder Spieler hat eine sechsstellige **PIN**. Unter `Spieler` druckst du im Menü `…` mit `PIN-Zettel drucken` (oder gleich unter dem Schalter) einen Zettel pro Spieler, mit PIN und einem Code zum Scannen. Teile die Zettel bei der Anmeldung aus. Vergisst jemand seine PIN, steht sie beim Spieler unter `Spieler bearbeiten`.
 3. Nach dem Spiel scannt ein Spieler seinen Code oder öffnet auf der Turnierseite von Turnier-TT Live `Ergebnis melden` und gibt seine PIN ein. Sein laufendes Spiel steht schon da. Er trägt die Sätze ein.
 4. Der Gegner bestätigt: entweder auf seinem eigenen Handy mit seiner PIN, oder gleich auf demselben Handy, indem er dort seine PIN eintippt. Erst dann gilt das Ergebnis.
 5. Turnier-TT übernimmt das bestätigte Ergebnis innerhalb weniger Sekunden, genau so, als wäre es am Turniertisch eingetragen worden.

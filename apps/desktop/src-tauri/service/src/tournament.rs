@@ -1,4 +1,4 @@
-use ::entity::tournament;
+use ::entity::{r#match, tournament};
 use sea_orm::*;
 use uuid::Uuid;
 
@@ -32,6 +32,9 @@ impl TournamentService {
     ) -> Result<tournament::ActiveModel, DbErr> {
         if let Some(existing_tournament) = tournament::Entity::find().one(db).await? {
             let existing_self_scoring = existing_tournament.self_scoring;
+            if form_data.table_number < existing_tournament.table_number {
+                refuse_hiding_matches(db, form_data.table_number).await?;
+            }
             let mut tournament: tournament::ActiveModel = existing_tournament.into();
 
             tournament.name = Set(form_data.name);
@@ -74,5 +77,23 @@ impl TournamentService {
             .save(db)
             .await
         }
+    }
+}
+
+/// The hall shows no table beyond the number, so a match there would be gone from the screen.
+async fn refuse_hiding_matches(db: &DatabaseConnection, tables: i32) -> Result<(), DbErr> {
+    let highest = r#match::Entity::find()
+        .filter(r#match::Column::Done.eq(false))
+        .filter(r#match::Column::TableName.is_not_null())
+        .all(db)
+        .await?
+        .into_iter()
+        .filter_map(|m| m.table_name?.parse::<i32>().ok())
+        .max();
+    match highest {
+        Some(table) if table > tables => Err(DbErr::Custom(format!(
+            "An Tisch {table} läuft noch ein Spiel. Lege es zuerst an einen anderen Tisch."
+        ))),
+        _ => Ok(()),
     }
 }

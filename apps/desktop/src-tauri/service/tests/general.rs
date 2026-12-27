@@ -5,7 +5,10 @@ use common::*;
 use rand::SeedableRng;
 use rand::rngs::StdRng;
 use sea_orm::*;
-use service::{DivisionService, GeneralService, GroupStageService, ResultService};
+use service::{
+    DivisionService, GeneralService, GroupStageService, MatchService, ResultService,
+    TournamentService,
+};
 
 #[tokio::test]
 async fn the_next_edition_keeps_the_classes_and_nothing_else() {
@@ -15,12 +18,12 @@ async fn the_next_edition_keeps_the_classes_and_nothing_else() {
         name: Set("Stadtmeisterschaft".into()),
         place: Set(String::new()),
         table_number: Set(12),
-        sync_data: Set(false),
+        sync_data: Set(true),
         print_on_shout: Set(false),
         printer: Set(String::new()),
         sync_token: Set(String::new()),
         live_url: Set(String::new()),
-        self_scoring: Set(false),
+        self_scoring: Set(true),
         clicktt_file: Set(None),
         uuid: Set(Some(uuid::Uuid::new_v4())),
         ..Default::default()
@@ -68,4 +71,45 @@ async fn the_next_edition_keeps_the_classes_and_nothing_else() {
         ("Stadtmeisterschaft", 12)
     );
     assert_ne!(after.uuid, before);
+    assert!(!after.sync_data && !after.self_scoring);
+}
+
+#[tokio::test]
+async fn a_running_match_keeps_its_table_and_its_clock() {
+    let db = db().await;
+    let tournament = |table_number| tournament::Model {
+        id: 1,
+        uuid: None,
+        name: String::new(),
+        place: String::new(),
+        table_number,
+        sync_data: false,
+        print_on_shout: false,
+        printer: String::new(),
+        sync_token: String::new(),
+        live_url: String::new(),
+        self_scoring: false,
+        clicktt_file: None,
+        live_secret: String::new(),
+    };
+    let set_tables = |n| TournamentService::create_or_update_tournament(&db, tournament(n));
+    set_tables(9).await.unwrap();
+    let d = add_division(&db, None).await;
+    let (a, b) = (add_player(&db, "A").await, add_player(&db, "B").await);
+    let id = add_match(&db, d, "group", (Some(a), Some(b)), None).await;
+    MatchService::assign_table(&db, id, Some("9".into()))
+        .await
+        .unwrap();
+    let called = get_match(&db, id).await.match_date;
+    assert!(called.is_some());
+
+    let refused = set_tables(8).await.unwrap_err().to_string();
+    assert!(refused.contains("An Tisch 9 läuft noch ein Spiel"));
+
+    tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+    MatchService::assign_table(&db, id, Some("2".into()))
+        .await
+        .unwrap();
+    assert_eq!(get_match(&db, id).await.match_date, called);
+    set_tables(8).await.unwrap();
 }

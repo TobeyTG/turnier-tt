@@ -116,12 +116,16 @@ export const commands = {
 	restoreDatabase: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("restore_database", { path }, options),
 	/** Where the automatic backups go. */
 	autoBackupDir: (options?: InvokeOptions) => __TAURI_INVOKE<string>("auto_backup_dir", undefined, options),
-	/** Next year's edition: classes and settings stay. Last year's results stay on Live as they are. */
+	/**
+	 * Next year's edition: classes and settings stay, but nothing goes to Live before the user starts that again.
+	 * Last year's results stay there as they are.
+	 */
 	startNextTournament: (options?: InvokeOptions) => __TAURI_INVOKE<null>("start_next_tournament", undefined, options),
 	createOrUpdateTournament: (tournament: Tournament_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("create_or_update_tournament", { tournament }, options),
 	getTournament: (options?: InvokeOptions) => __TAURI_INVOKE<Tournament_Serialize>("get_tournament", undefined, options),
 	/** Where players report their results on Turnier-TT Live, without the PIN. */
 	reportUrl: (options?: InvokeOptions) => __TAURI_INVOKE<string | null>("report_url", undefined, options),
+	getLiveProblem: (options?: InvokeOptions) => __TAURI_INVOKE<LiveProblem | null>("get_live_problem", undefined, options),
 	/** With the address and key as entered, saved or not. */
 	testConnection: (liveUrl: string, syncToken: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("test_connection", { liveUrl, syncToken }, options),
 	createWindow: (url: string, label: string, title: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("create_window", { url, label, title }, options),
@@ -477,6 +481,13 @@ export type KoSlot = {
 export type Lineup = {
 	singles: number[],
 	doubles: ([number, number])[],
+};
+
+/**  Why nothing reaches Turnier-TT Live at the moment. */
+export type LiveProblem = {
+	message: string,
+	/**  RFC 3339 */
+	since: string,
 };
 
 export type Match = Match_Serialize | Match_Deserialize;

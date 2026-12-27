@@ -6,14 +6,24 @@ use std::path::Path;
 
 /// Writes a consistent copy of the open database to `path`, replacing the file.
 pub async fn backup(db: &DatabaseConnection, path: &Path) -> Result<(), DbErr> {
-    let _ = std::fs::remove_file(path);
-    db.execute_raw(Statement::from_sql_and_values(
-        DbBackend::Sqlite,
-        "VACUUM INTO ?",
-        [path.to_string_lossy().into_owned().into()],
-    ))
-    .await?;
-    Ok(())
+    // The old file goes only once the new one is complete.
+    let unfinished = path.with_extension("sqlite-neu");
+    let _ = std::fs::remove_file(&unfinished);
+    let written = async {
+        db.execute_raw(Statement::from_sql_and_values(
+            DbBackend::Sqlite,
+            "VACUUM INTO ?",
+            [unfinished.to_string_lossy().into_owned().into()],
+        ))
+        .await?;
+        std::fs::rename(&unfinished, path)
+            .map_err(|err| DbErr::Custom(format!("Sicherung nicht gespeichert: {err}")))
+    }
+    .await;
+    if written.is_err() {
+        let _ = std::fs::remove_file(&unfinished);
+    }
+    written
 }
 
 /// Replaces every table with the backup's rows, in one transaction. An older backup is migrated
@@ -124,6 +134,22 @@ fn not_a_backup() -> DbErr {
 
 const AUTO_KEEP: usize = 12;
 
+pub fn auto_dir(app: &tauri::AppHandle) -> std::path::PathBuf {
+    crate::data_dir(app).join("backups")
+}
+
+/// One more automatic backup before everything is replaced or deleted; `prune` the folder afterwards.
+/// With seconds in its name, or it could overwrite the very file that is about to be restored.
+pub async fn before_replacing(
+    state: &crate::app_state::AppState,
+) -> Result<std::path::PathBuf, DbErr> {
+    let dir = auto_dir(&state.app);
+    let _ = std::fs::create_dir_all(&dir);
+    let name = chrono::Local::now().format("auto-%Y-%m-%d-%H%M%S.sqlite");
+    backup(&state.db, &dir.join(name.to_string())).await?;
+    Ok(dir)
+}
+
 /// Every 5 minutes with changes, a backup into `dir`; the newest 12 are kept. Only `auto-` files
 /// are pruned: a manual backup saved into the same folder stays.
 pub fn spawn_auto_backup(state: &crate::app_state::AppState, dir: std::path::PathBuf) {
@@ -158,7 +184,7 @@ fn is_auto_backup(name: &str) -> bool {
     old || (name.starts_with("auto-") && name.ends_with(".sqlite"))
 }
 
-fn prune(dir: &Path) {
+pub fn prune(dir: &Path) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return;
     };
@@ -194,6 +220,7 @@ mod tests {
         }
         std::fs::write(dir.join("turnier-tt-2026-12-22.sqlite"), "").unwrap();
         std::fs::write(dir.join("turnier-tt-2026-12-21-0900.sqlite"), "").unwrap();
+        std::fs::write(dir.join("turnier-tt-2026-12-21-09-00.sqlite"), "").unwrap();
         super::prune(&dir);
         let mut left: Vec<_> = std::fs::read_dir(&dir)
             .unwrap()
@@ -201,9 +228,9 @@ mod tests {
             .map(|e| e.file_name().into_string().unwrap())
             .collect();
         left.sort();
-        assert_eq!(left.len(), super::AUTO_KEEP + 1);
+        assert_eq!(left.len(), super::AUTO_KEEP + 2);
         assert_eq!(left[0], "auto-2026-12-22-1003.sqlite");
-        assert_eq!(left[super::AUTO_KEEP], "turnier-tt-2026-12-22.sqlite");
+        assert_eq!(left[super::AUTO_KEEP + 1], "turnier-tt-2026-12-22.sqlite");
         std::fs::remove_dir_all(dir).unwrap();
     }
 }

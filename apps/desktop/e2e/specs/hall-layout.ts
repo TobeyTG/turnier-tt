@@ -22,6 +22,36 @@ describe("hall queue and locks", () => {
     await expect($('[aria-label="Tisch 1 frei"]')).toBeExisting();
   });
 
+  it("keeps the tables of a row in line when a match has run for hours", async () => {
+    const [free, taken, titleFits] = await browser.execute(() => {
+      document.querySelector('[data-testid="table-2"] .tabular-nums')!.textContent = "875:06";
+      const [one, two] = ["Tisch 1 frei", "Ergebnis Tisch 2 eintragen"].map(
+        (label) => document.querySelector(`[aria-label="${label}"]`)!.getBoundingClientRect().top,
+      );
+      const title = document.querySelector('[data-testid="table-2"] .font-heading')!;
+      return [one, two, title.scrollWidth <= title.clientWidth];
+    });
+    expect(taken).toBe(free);
+    expect(titleFits).toBe(true);
+  });
+
+  it("moves a match to another table without starting its clock again", async () => {
+    const [{ match }] = (
+      await invoke<{ match: { table_name: string | null; match_date: string } }[]>("get_all_matches_not_done")
+    ).filter((m) => m.match.table_name);
+    await $('[aria-label="Tisch 2 Aktionen"]').click();
+    const move = $('[role="menuitem"]=An anderen Tisch legen…');
+    await move.waitForStable();
+    await move.click();
+    await expect($('[role="dialog"]').$("button=Tisch 1")).not.toBeExisting();
+    await $('[role="dialog"]').waitForStable();
+    await $('[role="dialog"]').$("button=Tisch 4").click();
+    await expect($('[aria-label="Ergebnis Tisch 4 eintragen"]')).toBeExisting();
+    await expect($('[aria-label="Tisch 2 frei"]')).toBeExisting();
+    const moved = (await invoke<{ match: typeof match }[]>("get_all_matches_not_done")).find((m) => m.match.table_name);
+    expect(moved?.match).toMatchObject({ table_name: "4", match_date: match.match_date });
+  });
+
   it("says why a match cannot be called, and finds matches by name", async () => {
     // Of three players two are at the table, so both other matches wait for one of them.
     await expect(waiting()).toBeElementsArrayOfSize(2);

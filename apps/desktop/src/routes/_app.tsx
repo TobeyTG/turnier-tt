@@ -7,7 +7,7 @@ import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { CommandMenu } from "@/components/layout/CommandMenu";
 import { Separator } from "@/components/ui/separator";
 import { version } from "@/features/changelog/lib/version";
-import { NetworkBadge } from "@/features/settings/components/NetworkCard";
+import { NetworkBadge } from "@/features/settings/components/NetworkSection";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { divisionsQuery, networkQuery, openMatchesQuery, tournamentQuery } from "@/queries";
@@ -45,7 +45,8 @@ function useHostStopped() {
         description: "Du arbeitest wieder mit den Daten dieses Rechners.",
         duration: 15_000,
       });
-      void navigate({ to: "/" });
+      // What was typed belongs to the main computer's tournament and cannot be saved any more.
+      void navigate({ to: "/", ignoreBlocker: true });
     });
     return () => void unlisten.then((stop) => stop());
   }, [navigate]);

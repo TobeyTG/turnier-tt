@@ -488,6 +488,8 @@ impl MatchService {
         }
         let sheet_fits = table.is_none() || m.sheet_table.is_none() || m.sheet_table == table;
         let called_at = match table {
+            // Moved to another table, it goes on.
+            Some(_) if m.table_name.is_some() => Expr::value(m.match_date.clone()),
             Some(_) => Expr::cust("strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"),
             None => Expr::value(Option::<String>::None),
         };

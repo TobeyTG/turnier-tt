@@ -32,8 +32,7 @@ describe("live sync", () => {
   after(() => server.close());
 
   it("tests the connection without sending anything", async () => {
-    await goTo("/settings");
-    await $('[aria-label="Ergebnisse live übertragen"]').click();
+    await goTo("/settings/live");
     await $("button=Verbindung testen").click();
     await expect($("p*=Verbindung steht")).toBeDisplayed();
     expect(received).toHaveLength(0);
@@ -42,8 +41,9 @@ describe("live sync", () => {
   it("sends every change with the key, and never the key itself as data", async () => {
     await $("button=Eigener Server").click();
     await (await byLabel("Zugangsschlüssel")).setValue("geheim-123");
-    await $("button=Speichern").click();
-    await expect($("div*=Einstellungen gespeichert")).toBeDisplayed();
+    await $("button=Live-Übertragung starten").click();
+    await $("button=Starten").click();
+    await expect($("button=Live-Übertragung beenden")).toBeDisplayed();
 
     await invoke("create_division", {
       division: { name: "Sync Herren", win_sets: 3, date: "2026-12-20" },
@@ -66,7 +66,7 @@ describe("live sync", () => {
   it("deletes a wiped tournament from the server once there is internet again", async () => {
     const { uuid } = await invoke<{ uuid: string }>("get_tournament");
     online = false;
-    await goTo("/settings");
+    await goTo("/settings/data");
     await $("button=Alle Daten löschen").click();
     await $("button=Alles löschen").click();
     await expect($("div*=Alle Daten wurden gelöscht")).toBeDisplayed();

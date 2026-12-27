@@ -188,6 +188,12 @@ export const liveUrlQuery = queryOptions({
   select: (url: string | null) => url?.replace(/\/melden$/, ""),
 });
 
+/** Null as long as changes reach Turnier-TT Live. */
+export const liveProblemQuery = queryOptions({
+  queryKey: ["live-problem"],
+  queryFn: () => commands.getLiveProblem(),
+});
+
 /** The optional voice for announcements, on this computer. */
 export const downloadedVoiceQuery = queryOptions({
   queryKey: ["downloaded-voice"],
