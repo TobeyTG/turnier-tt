@@ -6,7 +6,7 @@ export function SettingsTabs() {
   const active = useMatches({ select: (matches) => matches[matches.length - 1].fullPath.replace(/\/$/, "") });
   return (
     <Tabs value={active} className="mb-6">
-      <TabsList variant="line">
+      <TabsList variant="line" className="-ml-2.5">
         {settingsTabs.map(({ to, label }) => (
           <TabsTrigger key={to} value={to} nativeButton={false} render={<Link to={to} />}>
             {label}

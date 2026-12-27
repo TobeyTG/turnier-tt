@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_app/settings")({
 
 function SettingsLayout() {
   return (
-    <div className="flex max-w-4xl flex-1 flex-col">
+    <div className="flex flex-1 flex-col">
       <PageHeader title="Einstellungen" description="Änderungen speichert Turnier-TT von selbst." />
       <SettingsTabs />
       <Outlet />
