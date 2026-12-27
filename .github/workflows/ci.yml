@@ -21,6 +21,7 @@ jobs:
     outputs:
       desktop: ${{ steps.filter.outputs.desktop }}
       rust: ${{ steps.filter.outputs.rust }}
+      speech: ${{ steps.filter.outputs.speech }}
       web: ${{ steps.filter.outputs.web }}
     steps:
       - uses: actions/checkout@v7
@@ -41,6 +42,11 @@ jobs:
               - 'apps/desktop/src/tests/sheetWording.json'
               - '.github/workflows/ci.yml'
               - '.github/actions/setup-tauri/**'
+            speech:
+              - 'apps/desktop/src-tauri/speech/**'
+              - 'apps/desktop/src-tauri/Cargo.toml'
+              - 'apps/desktop/src-tauri/Cargo.lock'
+              - '.github/workflows/ci.yml'
             web:
               - *shared
               - 'apps/web/**'
@@ -85,6 +91,23 @@ jobs:
       # The jobs run on Linux, which skips the code that prints on Windows.
       - run: rustup target add x86_64-pc-windows-msvc
       - run: cargo clippy -p printing --all-targets --target x86_64-pc-windows-msvc --locked
+
+  # Downloads the optional voice, as a user would, and lets it speak on every system.
+  speech:
+    needs: changes
+    if: needs.changes.outputs.speech == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: apps/desktop/src-tauri
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test -p speech --locked -- --include-ignored --nocapture
 
   web:
     needs: changes

@@ -8,6 +8,7 @@ pub mod r#match;
 pub mod player;
 pub mod player_division;
 pub mod print;
+pub mod speech;
 pub mod splashscreen;
 pub mod team;
 pub mod tournament;
@@ -17,7 +18,8 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
     tauri_specta::Builder::new()
         .events(tauri_specta::collect_events![
             crate::app_state::Changed,
-            crate::network::HostStopped
+            crate::network::HostStopped,
+            speech::VoiceProgress
         ])
         .commands(tauri_specta::collect_commands![
             player::delete_player_by_id,
@@ -117,6 +119,11 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             print::print_test_sheet,
             print::get_score_sheets,
             print::get_sheet_templates,
+            speech::get_downloaded_voice,
+            speech::install_voice,
+            speech::cancel_voice,
+            speech::remove_voice,
+            speech::speak,
             crate::network::get_network,
             crate::network::set_hosting,
             crate::network::connect_host,

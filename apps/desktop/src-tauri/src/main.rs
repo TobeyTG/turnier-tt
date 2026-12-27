@@ -30,6 +30,12 @@ async fn main() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
+        .plugin(
+            // Its own handler would also catch Ctrl-clicks on the app's links, which it may not open.
+            tauri_plugin_opener::Builder::new()
+                .open_js_links_on_click(false)
+                .build(),
+        )
         .invoke_handler({
             let handler = specta.invoke_handler();
             move |invoke| network::forward(invoke, &handler)
@@ -53,7 +59,11 @@ async fn main() {
     backup::spawn_auto_backup(&app_state, data_dir(app.handle()).join("backups"));
 
     app.manage(app_state);
+    app.manage(speech::Speech::new(voice_dir(app.handle())));
     network::init(app.handle());
+
+    let handle = app.handle().clone();
+    tokio::spawn(async move { handle.state::<speech::Speech>().tidy().await });
 
     app.run(|_, _| {});
 }
@@ -68,6 +78,15 @@ pub fn data_dir(app: &tauri::AppHandle) -> std::path::PathBuf {
                 .app_data_dir()
                 .expect("Could not get app_data_dir")
         })
+}
+
+/// Not with the database: Windows copies that folder to the server in some club and school networks.
+fn voice_dir(app: &tauri::AppHandle) -> std::path::PathBuf {
+    let local = match std::env::var_os("TURNIER_TT_DATA_DIR") {
+        Some(_) => None,
+        None => app.path().app_local_data_dir().ok(),
+    };
+    local.unwrap_or_else(|| data_dir(app)).join("voice")
 }
 
 async fn setup_db(app: &App) -> (DatabaseConnection, bool) {

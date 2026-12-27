@@ -11,6 +11,7 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
 import { version } from "@/features/changelog/lib/version";
+import { AnnouncementCard } from "@/features/hall/components/AnnouncementCard";
 import { NetworkCard } from "@/features/settings/components/NetworkCard";
 import { OptionSelect } from "@/components/OptionSelect";
 import { sheetFormatLabels } from "@/features/print/lib/sheetFormat";
@@ -76,6 +77,7 @@ function SettingsPage() {
       <PageHeader title="Einstellungen" />
       <TournamentForm key={tournament.uuid} tournament={tournament} />
       <PrintCard />
+      <AnnouncementCard />
       <ThemeCard />
       <PagesCard />
       <NetworkCard />

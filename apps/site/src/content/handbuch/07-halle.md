@@ -15,7 +15,7 @@ Die **Warteschlange** zeigt alle Spiele, die jetzt gespielt werden können, aus 
 
 Auf dem Tisch stehen dann die Namen beider Spieler, oben rechts läuft die Spielzeit mit. Ist in den Einstellungen `Zettel beim Aufruf an den Tisch drucken` an, kommt der Schiedsrichterzettel automatisch. Ist er schon gedruckt, kommt kein zweiter, außer auf dem ersten steht ein anderer Tisch.
 
-Hängt der Rechner an der Hallenlautsprecher-Anlage, schalte oben `Ansagen` ein: Dann liest der Rechner jeden Aufruf vor, zum Beispiel „Tisch 4. Timo Boll gegen Dang Qiu. Herren A“. Kommt jemand nicht, ruft `Noch einmal ausrufen` im Menü des Tisches ihn erneut auf. Die Einstellung gilt für diesen Rechner, und die Stimme kommt aus der Sprachausgabe des Betriebssystems.
+Hängt der Rechner an der Hallenlautsprecher-Anlage, schalte oben `Ansagen` ein: Dann liest der Rechner jeden Aufruf vor, mit einem Gong davor, zum Beispiel „Tisch 4, Timo Boll, gegen Dang Qiu, Herren A“. Schaltest du `Ansagen` aus, verstummt der Rechner sofort. Nimmst du ein Spiel zurück, bevor es an der Reihe ist, wird es nicht mehr ausgerufen. Fehlt der Knopf, hat der Rechner keine Sprachausgabe: Lade dann in den Einstellungen die bessere Stimme herunter. Kommt jemand nicht, ruft `Noch einmal ausrufen` im Menü des Tisches ihn erneut auf. Stimme, Tempo und Gong wählst du in den Einstellungen unter **Ansagen** (siehe Kapitel 2). Das alles gilt für diesen Rechner. Liest die Stimme einen Namen falsch, trage beim Spieler die **Aussprache** ein (siehe Kapitel 4).
 
 ## Ergebnis eintragen
 

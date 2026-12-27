@@ -10,7 +10,8 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
-import { announce, canAnnounce } from "@/features/hall/lib/announce";
+import { useCanAnnounce } from "@/features/hall/hooks/useCanAnnounce";
+import { announce, stopAnnouncements } from "@/features/hall/lib/announce";
 import { useStored } from "@/hooks/useStored";
 import { busyPlayersOf, lastPlayedOf, planFill, queueOrder } from "@/features/hall/lib/fillTables";
 import { ArrangeTables } from "@/features/hall/components/ArrangeTables";
@@ -23,6 +24,8 @@ import { ResultDialog } from "@/features/matches/components/ResultDialog";
 import { divisionsQuery, finishedMatchesQuery, hallTablesQuery, openMatchesQuery, tournamentQuery } from "@/queries";
 import { useForecast } from "@/features/schedule/hooks/useForecast";
 import { playerName } from "@/utils/format";
+
+const announceCallsKey = "announce-calls";
 
 export const Route = createFileRoute("/_app/hall")({
   staticData: { title: "Turnierhalle" },
@@ -66,10 +69,12 @@ function HallPage() {
   const layout = layoutOf(tables.length, hallTables);
   const draggedMatch = openMatches.find((m) => m.match.id === dragged);
 
-  const [announcing, setAnnouncing] = useStored("announce-calls");
+  const canAnnounce = useCanAnnounce();
+  const [announcing, setAnnouncing] = useStored(announceCallsKey);
   const called = (matchId: number, table: number) => {
     const m = openMatches.find((o) => o.match.id === matchId);
-    if (announcing && m) announce(m, String(table));
+    // Not `announcing`, which stays as it was when the first of several calls began.
+    if (canAnnounce && localStorage.getItem(announceCallsKey) && m) announce(m, String(table));
   };
   const callMatches = async (calls: { matchId: number; table: number }[]) => {
     for (const { matchId, table } of calls) {
@@ -144,7 +149,10 @@ function HallPage() {
             aria-label="Aufrufe ansagen"
             title="Aufrufe ansagen (Sprachausgabe dieses Rechners)"
             pressed={!!announcing}
-            onPressedChange={(on) => setAnnouncing(on ? "on" : null)}
+            onPressedChange={(on) => {
+              setAnnouncing(on ? "on" : null);
+              if (!on) stopAnnouncements();
+            }}
           >
             <Megaphone />
             Ansagen

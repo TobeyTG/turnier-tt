@@ -22,6 +22,7 @@ fn data(name: &str) -> player::Model {
         late: false,
         paid_amount: None,
         paid_at: None,
+        pronunciation: None,
     }
 }
 
@@ -412,4 +413,20 @@ async fn an_endrunde_costs_nothing_extra() {
         .unwrap()
         .unwrap();
     assert_eq!(paid.paid_amount, Some(800));
+}
+
+#[tokio::test]
+async fn the_pronunciation_is_saved_and_can_be_removed() {
+    let db = db().await;
+    let named = player::Model {
+        pronunciation: Some("Dang Tschiu".into()),
+        ..data("Qiu")
+    };
+    let saved = PlayerService::save(&db, None, named, vec![]).await.unwrap();
+    assert_eq!(saved.pronunciation.as_deref(), Some("Dang Tschiu"));
+
+    let saved = PlayerService::save(&db, Some(saved.id), data("Qiu"), vec![])
+        .await
+        .unwrap();
+    assert_eq!(saved.pronunciation, None);
 }

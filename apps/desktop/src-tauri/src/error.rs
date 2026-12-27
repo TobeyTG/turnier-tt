@@ -58,4 +58,10 @@ impl From<printing::PrintError> for AppError {
     }
 }
 
+impl From<speech::SpeechError> for AppError {
+    fn from(err: speech::SpeechError) -> Self {
+        Self::Invalid(err.to_string())
+    }
+}
+
 pub type AppResult<T> = Result<T, AppError>;

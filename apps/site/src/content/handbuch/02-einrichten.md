@@ -57,6 +57,10 @@ Steht oben rot `Keine Verbindung zu …`, ist der Hauptrechner aus oder nicht er
 
 Unter **Aussehen** stellst du Turnier-TT an diesem Rechner auf `Hell`, `Dunkel` oder `Wie das System`. Gedrucktes und die Hallenanzeige bleiben immer hell.
 
+Unter **Ansagen** stellst du ein, wie dieser Rechner Aufrufe vorliest: **Stimme**, **Tempo**, `Gong vor der Ansage` und `Zweimal ausrufen`. `Probe hören` spielt ein Beispiel ab. Zur Wahl stehen die deutschen Stimmen, die auf dem Rechner installiert sind. Weitere installierst du in den Spracheinstellungen des Betriebssystems. Online-Stimmen bietet Turnier-TT nicht an, damit die Namen der Spieler auf dem Rechner bleiben. Unter Linux fehlt die Sprachausgabe oft ganz. Dann hilft die Stimme zum Herunterladen.
+
+Besser zu verstehen ist die computererzeugte Stimme „Supertonic“, vor allem in einer lauten Halle. `Bessere Stimme herunterladen` lädt rund 400 MB von der Plattform Hugging Face. Mach das zu Hause, nicht im Hallen-WLAN: Danach spricht sie ohne Internet, und die Namen bleiben auf dem Rechner. Kann sie einmal nicht sprechen, springt die Stimme des Betriebssystems ein. Nach manchen Updates von Turnier-TT musst du sie neu herunterladen. `Bessere Stimme entfernen` gibt den Platz wieder frei. Die Stimme ist nicht Teil von Turnier-TT, sondern kommt von [Supertone](https://huggingface.co/supertone-oss-archive/supertonic-3) und hat eine eigene, kostenlose [Lizenz mit Nutzungsregeln](https://huggingface.co/supertone-oss-archive/supertonic-3/blob/main/LICENSE) (OpenRAIL-M), die du mit dem Herunterladen annimmst. Sie verlangt auch, dass erkennbar ist, dass eine Maschine spricht: Sag oder schreib in der Halle dazu, dass der Computer die Spiele ausruft.
+
 Unter **Seiten in der Leiste** schaltest du Seiten links aus, die an diesem Rechner keiner braucht. An der Kasse reichen oft `Spieler` und `Kasse`, am Ergebnistisch `Turnierhalle` und `Ergebnisse`. Das gilt nur für diesen Rechner. Ausgeblendete Seiten öffnest du weiter über die Suche (`Strg+K`).
 
 In jeder Tabelle wählst du unter `Spalten` aus, welche Spalten du sehen willst. Auch das merkt sich jeder Rechner für sich.

@@ -83,7 +83,20 @@ jobs:
         if: startsWith(matrix.platform, 'ubuntu')
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+
+      # Without GStreamer's plugins the AppImage is silent (bundleMediaFramework). By default it takes all there are,
+      # and with some of them libraries under the GPL; these are the ones that play sound.
+      - name: Choose the AppImage's GStreamer plugins
+        if: startsWith(matrix.platform, 'ubuntu')
+        run: |
+          mkdir "$RUNNER_TEMP/gstreamer"
+          for plugin in app audioconvert audiomixer audioresample autodetect coreelements interleave playback \
+            pulseaudio typefindfunctions volume; do
+            cp "/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgst$plugin.so" "$RUNNER_TEMP/gstreamer/"
+          done
+          echo "GSTREAMER_PLUGINS_DIR=$RUNNER_TEMP/gstreamer" >> "$GITHUB_ENV"
 
       - uses: oven-sh/setup-bun@v2
         with:

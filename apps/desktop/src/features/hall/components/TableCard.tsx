@@ -6,7 +6,8 @@ import { useNow } from "@/hooks/useNow";
 import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
 import { playerName } from "@/utils/format";
-import { announce, canAnnounce } from "../lib/announce";
+import { useCanAnnounce } from "../hooks/useCanAnnounce";
+import { announce } from "../lib/announce";
 
 interface TableCardProps {
   number: number;
@@ -23,6 +24,7 @@ export function TableCard({ number, match, locked, onToggleLock, onOpen }: Table
     disabled: locked || !!match,
   });
   const { release, printSheet } = useMatchCommands();
+  const canAnnounce = useCanAnnounce();
 
   const actions = [
     match && { label: "Spiel zurücknehmen", onSelect: () => release(match.match.id) },

@@ -134,6 +134,7 @@ src-tauri/
   entity/        SeaORM models                             (unchanged)
   migration/     schema migrations                         (unchanged)
   printing/      prints a sheet: GDI on Windows, CUPS elsewhere
+  speech/        downloads and runs the optional voice for announcements
   service/       database access used by commands          (CRUD shrinks over time)
   src/
     commands/    use cases, one transaction each
