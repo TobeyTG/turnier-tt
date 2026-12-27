@@ -23,6 +23,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
+use std::future::Future;
 use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -33,9 +34,10 @@ use tauri::ipc::{Invoke, InvokeBody, InvokeError};
 use tauri::{AppHandle, Manager, State};
 use tauri_specta::Event;
 use tokio::net::{TcpListener, TcpStream};
-use tokio::sync::{mpsc, watch};
+use tokio::sync::{OnceCell, mpsc, watch};
 use tokio_rustls::TlsAcceptor;
 use tokio_rustls::server::TlsStream;
+use uuid::Uuid;
 
 pub const PORT: u16 = 7373;
 const ATTEMPTS: u32 = 5;
@@ -60,6 +62,24 @@ const LOCAL: &[&str] = &[
     "disconnect_host",
     "get_sheet_templates",
 ];
+
+/// Besides `get_…`, these change nothing, so running them twice does no harm.
+const READS: &[&str] = &[
+    "export_clicktt",
+    "preview_result",
+    "report_url",
+    "roster_size",
+    "search_roster",
+    "test_connection",
+];
+/// Names a change, so the host runs it once however often it arrives.
+const CHANGE_ID: &str = "x-change-id";
+/// Longer than the host holds back an answer when nothing changes.
+const TIMEOUT: Duration = Duration::from_secs(40);
+/// How long a connected computer keeps asking after a change whose answer got lost.
+const ASK_AGAIN: Duration = Duration::from_secs(10);
+/// How long saving the same thing again still counts as the same change.
+const SAME_CHANGE: Duration = Duration::from_secs(120);
 
 #[derive(Serialize, Deserialize, Default, Clone)]
 #[serde(default)]
@@ -102,6 +122,7 @@ pub struct HostStopped {
 #[derive(Default)]
 pub struct Network {
     inner: Mutex<Inner>,
+    unanswered: Arc<Unanswered>,
 }
 
 #[derive(Default)]
@@ -253,6 +274,37 @@ struct Server {
     code: Arc<String>,
     stopped: watch::Receiver<bool>,
     lockout: Arc<Lockout>,
+    answers: Arc<Answers>,
+}
+
+/// The answers to the last changes, for a computer that asks again because its answer got lost.
+#[derive(Default)]
+struct Answers(Mutex<HashMap<String, Answer>>);
+
+/// When its change first arrived, and what came of it.
+type Answer = (Instant, Arc<OnceCell<Value>>);
+
+impl Answers {
+    /// Runs the change `id` on the first call; later ones wait for the same answer. It finishes
+    /// even if the caller's connection breaks meanwhile. None if it panicked.
+    async fn once(
+        &self,
+        id: &str,
+        run: impl Future<Output = Value> + Send + 'static,
+    ) -> Option<Value> {
+        let answer = {
+            let mut answers = self.0.lock().unwrap();
+            // Longer than the same change can still arrive, with its last request waiting for an answer.
+            answers.retain(|_, (since, _)| since.elapsed() < 2 * SAME_CHANGE);
+            let (_, answer) = answers
+                .entry(id.to_owned())
+                .or_insert_with(|| (Instant::now(), Arc::default()));
+            Arc::clone(answer)
+        };
+        tokio::spawn(async move { answer.get_or_init(|| run).await.clone() })
+            .await
+            .ok()
+    }
 }
 
 impl Server {
@@ -383,6 +435,7 @@ fn serve(app: &AppHandle, config: &Config) -> AppResult<Hosting> {
             code: Arc::new(config.code.clone()),
             stopped: stop_signal,
             lockout: Arc::default(),
+            answers: Arc::default(),
         });
     let serving = async_runtime::spawn(async move {
         let listener = TlsListener { connections, local };
@@ -441,10 +494,18 @@ async fn command(
 ) -> Result<Json<Value>, StatusCode> {
     server.authorize(&peer, &headers)?;
     let args = if args.is_null() { json!({}) } else { args };
-    Ok(Json(match dispatch(&server.app, &name, args).await {
-        Ok(value) => json!({ "ok": value }),
-        Err(err) => json!({ "err": err }),
-    }))
+    let app = server.app.clone();
+    let run = async move {
+        match dispatch(&app, &name, args).await {
+            Ok(value) => json!({ "ok": value }),
+            Err(err) => json!({ "err": err }),
+        }
+    };
+    match headers.get(CHANGE_ID).and_then(|id| id.to_str().ok()) {
+        Some(id) => server.answers.once(id, run).await.map(Json),
+        None => Some(Json(run.await)),
+    }
+    .ok_or(StatusCode::INTERNAL_SERVER_ERROR)
 }
 
 /// Runs a command the way Tauri would, with the arguments named as the frontend names them.
@@ -708,6 +769,106 @@ fn http_client(
         .map_err(tls_error)
 }
 
+/// The last thing this computer wanted to create without learning whether it worked. Saving it
+/// again then does not create it twice.
+#[derive(Default)]
+struct Unanswered(Mutex<Option<Change>>);
+
+#[derive(Clone)]
+struct Change {
+    id: String,
+    /// When it was first sent. The host forgets it some time after that.
+    since: Instant,
+    command: String,
+    args: Value,
+}
+
+impl Unanswered {
+    fn change(&self, command: &str, args: &Value) -> Change {
+        let last = self.0.lock().unwrap();
+        match &*last {
+            Some(change)
+                if change.since.elapsed() < SAME_CHANGE
+                    && change.command == command
+                    && change.args == *args =>
+            {
+                change.clone()
+            }
+            _ => Change {
+                id: Uuid::new_v4().to_string(),
+                since: Instant::now(),
+                command: command.to_owned(),
+                args: args.clone(),
+            },
+        }
+    }
+
+    fn lost(&self, change: Change) {
+        // Only what creates something: setting a value again has to run again, someone else may have
+        // changed it since.
+        let creates = match change.command.as_str() {
+            "save_player" | "save_team" => change.args["id"].is_null(),
+            "create_division" | "create_follow_up_division" | "import_players" => true,
+            _ => false,
+        };
+        if creates {
+            *self.0.lock().unwrap() = Some(change);
+        }
+    }
+
+    /// Any change that got through ends it: it may have deleted what the lost one created.
+    fn answered(&self) {
+        *self.0.lock().unwrap() = None;
+    }
+}
+
+/// Sends a change, and asks again for a while if the answer gets lost on the way.
+async fn send_change(
+    http: &reqwest::Client,
+    url: &str,
+    remote: &Remote,
+    change: Change,
+    unanswered: &Unanswered,
+) -> AppResult<Value> {
+    let mut timeout = TIMEOUT;
+    let mut lost_at: Option<Instant> = None;
+    loop {
+        let post = http
+            .post(url)
+            .header(CHANGE_ID, &change.id)
+            .json(&change.args);
+        let failure = match send(post, remote, timeout).await {
+            Ok(reply) => {
+                unanswered.answered();
+                return Ok(reply);
+            }
+            Err(failure) => failure,
+        };
+        match (failure, lost_at) {
+            (Failure::Lost(_), None) => lost_at = Some(Instant::now()),
+            (Failure::NotSent(error), None) => return Err(error),
+            (Failure::Refused(error), _) => {
+                if lost_at.is_some() {
+                    unanswered.lost(change);
+                }
+                return Err(error);
+            }
+            _ => {}
+        }
+        if lost_at.is_some_and(|lost_at| lost_at.elapsed() > ASK_AGAIN) {
+            unanswered.lost(change);
+            return Err(AppError::Invalid(format!(
+                "Der Hauptrechner {} antwortet nicht. Vielleicht ist die Änderung trotzdem gespeichert: \
+                 Sieh nach, bevor du sie noch einmal machst.",
+                remote.address
+            )));
+        }
+        // The host runs it already or has the answer, so asking again takes no long wait.
+        timeout = ASK_AGAIN;
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+}
+
 /// Sends the command to the host if this computer is connected, else runs it here.
 pub fn forward(invoke: Invoke, run_here: &impl Fn(Invoke) -> bool) -> bool {
     let command = invoke.message.command();
@@ -715,19 +876,26 @@ pub fn forward(invoke: Invoke, run_here: &impl Fn(Invoke) -> bool) -> bool {
         return run_here(invoke);
     }
     let remote = match invoke.message.webview_ref().try_state::<Network>() {
-        Some(network) => network.remote(),
+        Some(network) => network
+            .remote()
+            .map(|(remote, http)| (remote, http, Arc::clone(&network.unanswered))),
         None => None,
     };
-    let Some((remote, http)) = remote else {
+    let Some((remote, http, unanswered)) = remote else {
         return run_here(invoke);
     };
+    let change = !command.starts_with("get_") && !READS.contains(&command);
     let url = format!("{}/cmd/{command}", base_url(&remote.address));
     let args = match invoke.message.payload() {
         InvokeBody::Json(args) => args.clone(),
         InvokeBody::Raw(_) => Value::Null,
     };
+    let change = change.then(|| unanswered.change(command, &args));
     invoke.resolver.respond_async(async move {
-        let reply: Value = request(http.post(&url).json(&args), &remote).await?;
+        let reply = match change {
+            Some(change) => send_change(&http, &url, &remote, change, &unanswered).await?,
+            None => request(http.post(&url).json(&args), &remote).await?,
+        };
         match reply {
             Value::Object(mut reply) => match reply.remove("err") {
                 Some(err) => Err(InvokeError(err)),
@@ -741,44 +909,80 @@ pub fn forward(invoke: Invoke, run_here: &impl Fn(Invoke) -> bool) -> bool {
     true
 }
 
+/// Why there is no answer.
+enum Failure {
+    /// There was no connection, so the host cannot have got the request.
+    NotSent(AppError),
+    /// The host may have got the request and only its answer is missing.
+    Lost(AppError),
+    /// The host answered, but did not run it.
+    Refused(AppError),
+}
+
+impl From<Failure> for AppError {
+    fn from(failure: Failure) -> Self {
+        match failure {
+            Failure::NotSent(error) | Failure::Lost(error) | Failure::Refused(error) => error,
+        }
+    }
+}
+
 async fn request<T: serde::de::DeserializeOwned>(
     request: reqwest::RequestBuilder,
     remote: &Remote,
-) -> Result<T, AppError> {
+) -> AppResult<T> {
+    Ok(send(request, remote, TIMEOUT).await?)
+}
+
+async fn send<T: serde::de::DeserializeOwned>(
+    request: reqwest::RequestBuilder,
+    remote: &Remote,
+    timeout: Duration,
+) -> Result<T, Failure> {
     let unreachable = |err: reqwest::Error| {
         // The innermost cause says what went wrong, e.g. "Connection refused".
         let mut cause: &dyn std::error::Error = &err;
         while let Some(source) = cause.source() {
             cause = source;
         }
-        AppError::Invalid(format!(
+        let error = AppError::Invalid(format!(
             "Der Hauptrechner {} antwortet nicht ({cause}).",
             remote.address
-        ))
+        ));
+        if err.is_connect() {
+            Failure::NotSent(error)
+        } else if err.is_status() {
+            Failure::Refused(error)
+        } else {
+            Failure::Lost(error)
+        }
     };
     let response = request
         .bearer_auth(&remote.code)
-        .timeout(Duration::from_secs(40))
+        .timeout(timeout)
         .send()
         .await
         .map_err(unreachable)?;
-    match response.status() {
-        reqwest::StatusCode::UNAUTHORIZED => Err(AppError::Invalid(
-            "Der Hauptrechner nimmt diesen Code nicht an.".into(),
-        )),
-        reqwest::StatusCode::GONE => Err(AppError::NotFound(
-            "Der Hauptrechner hat den Netzbetrieb beendet.".into(),
-        )),
-        reqwest::StatusCode::TOO_MANY_REQUESTS => Err(AppError::Invalid(
+    let refused = match response.status() {
+        reqwest::StatusCode::UNAUTHORIZED => {
+            AppError::Invalid("Der Hauptrechner nimmt diesen Code nicht an.".into())
+        }
+        reqwest::StatusCode::GONE => {
+            AppError::NotFound("Der Hauptrechner hat den Netzbetrieb beendet.".into())
+        }
+        reqwest::StatusCode::TOO_MANY_REQUESTS => AppError::Invalid(
             "Zu viele falsche Codes. Bitte in einer Minute noch einmal versuchen.".into(),
-        )),
-        _ => response
-            .error_for_status()
-            .map_err(unreachable)?
-            .json()
-            .await
-            .map_err(unreachable),
-    }
+        ),
+        _ => {
+            return response
+                .error_for_status()
+                .map_err(unreachable)?
+                .json()
+                .await
+                .map_err(unreachable);
+        }
+    };
+    Err(Failure::Refused(refused))
 }
 
 /// Waits for the host's changes and reloads this computer's windows on each one.
@@ -947,6 +1151,52 @@ mod tests {
         for ip in ["8.8.8.8", "100.64.0.1", "2001:db8::1", "::ffff:8.8.8.8"] {
             assert!(!is_local(ip.parse().unwrap()), "{ip}");
         }
+    }
+
+    #[tokio::test]
+    async fn a_change_that_arrives_twice_runs_once() {
+        let answers = Answers::default();
+        let runs = Arc::new(Mutex::new(0));
+        let run = || {
+            let runs = Arc::clone(&runs);
+            async move {
+                tokio::time::sleep(Duration::from_millis(50)).await;
+                *runs.lock().unwrap() += 1;
+                json!(*runs.lock().unwrap())
+            }
+        };
+        // The connection breaks while the change still runs.
+        let broken = tokio::time::timeout(Duration::from_millis(10), answers.once("a", run()));
+        assert!(broken.await.is_err());
+        assert_eq!(answers.once("a", run()).await, Some(json!(1)));
+        assert_eq!(answers.once("b", run()).await, Some(json!(2)));
+    }
+
+    #[test]
+    fn only_creating_the_same_again_counts_as_the_same_change() {
+        let unanswered = Unanswered::default();
+        let id = |command: &str, args: Value| unanswered.change(command, &args).id;
+        let new = json!({ "id": null, "player": "Dora" });
+        let lost = |command: &str, args: &Value| {
+            let change = unanswered.change(command, args);
+            unanswered.lost(change.clone());
+            change.id
+        };
+        let first = lost("save_player", &new);
+        let since = unanswered.change("save_player", &new).since;
+        assert_eq!(lost("save_player", &new), first);
+        // Losing it once more does not prolong it: the host forgets it all the same.
+        assert_eq!(unanswered.change("save_player", &new).since, since);
+        assert_ne!(
+            id("save_player", json!({ "id": null, "player": "Tim" })),
+            first
+        );
+        unanswered.answered();
+        assert_ne!(id("save_player", new), first);
+
+        let edit = json!({ "id": 3, "player": "Dora" });
+        let first = lost("save_player", &edit);
+        assert_ne!(id("save_player", edit), first);
     }
 
     #[test]
