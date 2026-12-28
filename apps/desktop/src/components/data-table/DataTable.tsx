@@ -2,8 +2,9 @@ import { type ReactNode, useMemo } from "react";
 import { flexRender, type RowData, useTable } from "@tanstack/react-table";
 import { matchesSearch } from "@/utils/search";
 import { type DataColumn, type Features, features } from "./columns";
-import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Columns3 } from "lucide-react";
 import { type Actions, ContextActions } from "@/components/ActionMenu";
+import { SearchInput } from "@/components/SearchInput";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -13,7 +14,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useStored } from "@/hooks/useStored";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/utils/cn";
 
@@ -75,16 +75,12 @@ export function DataTable<T extends RowData>({
       {(onSearchChange || toolbar || hideable.length > 1) && (
         <div className="flex flex-wrap items-center gap-2">
           {onSearchChange && (
-            <InputGroup className="w-64">
-              <InputGroupAddon>
-                <Search />
-              </InputGroupAddon>
-              <InputGroupInput
-                placeholder={searchPlaceholder}
-                value={search ?? ""}
-                onChange={(event) => onSearchChange(event.target.value)}
-              />
-            </InputGroup>
+            <SearchInput
+              className="w-64"
+              placeholder={searchPlaceholder}
+              value={search ?? ""}
+              onChange={onSearchChange}
+            />
           )}
           {toolbar}
           {hideable.length > 1 && (

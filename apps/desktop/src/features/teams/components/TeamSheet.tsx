@@ -3,6 +3,7 @@ import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { toast } from "sonner";
 import { type Balance, commands, type Team_Serialize as Team } from "@/bindings";
+import { SearchInput } from "@/components/SearchInput";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -140,12 +141,7 @@ function TeamForm({ divisionId, team, onDone }: { divisionId: number; team?: Tea
               </li>
             ))}
           </ol>
-          <Input
-            placeholder="Spieler suchen…"
-            aria-label="Spieler suchen"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+          <SearchInput placeholder="Spieler suchen…" aria-label="Spieler suchen" value={search} onChange={setSearch} />
           <div className="flex flex-col">
             {offered.map((player) => (
               <button

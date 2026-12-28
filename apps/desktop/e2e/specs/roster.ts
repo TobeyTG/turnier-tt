@@ -11,7 +11,27 @@ describe("player list", () => {
     await goTo("/players");
     await $("button*=Neuer Spieler").click();
     await expect($("p*=2 Spieler")).toBeDisplayed();
-    await (await byLabel("Aus der Spielerliste")).setValue("süd");
+
+    // Someone who is not in the list: Tab leads on into the form.
+    await (await byLabel("Aus der Spielerliste")).setValue("zzz");
+    await expect($("div=Nichts gefunden")).toBeDisplayed();
+    await browser.keys("Tab");
+    await expect(await byLabel("Vorname")).toBeFocused();
+
+    await (await byLabel("Aus der Spielerliste")).setValue("nord");
+    await $('[role="option"]*=Arndt, Ben').click();
+    await expect(await byLabel("Nachname")).toHaveValue("Arndt");
+
+    await $('[aria-label="Suche leeren"]').click();
+    await expect(await byLabel("Aus der Spielerliste")).toHaveValue("");
+    await expect(await byLabel("Aus der Spielerliste")).toBeFocused();
+
+    // Closing the list must not bring the picked name back.
+    await browser.keys("TTC");
+    await expect($('[role="option"]*=Köhler, Lina')).toBeDisplayed();
+    await browser.keys("Escape");
+    await expect(await byLabel("Aus der Spielerliste")).toHaveValue("");
+    await browser.keys("TTC");
     await $('[role="option"]*=Köhler, Lina').click();
     await expect(await byLabel("Nachname")).toHaveValue("Köhler");
     await expect(await byLabel("Verein")).toHaveValue("TTC Süd");

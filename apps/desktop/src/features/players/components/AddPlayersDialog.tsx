@@ -3,6 +3,7 @@ import { queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 import { UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { commands } from "@/bindings";
+import { SearchInput } from "@/components/SearchInput";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -14,7 +15,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { groupsQuery } from "@/queries";
 import { cn } from "@/utils/cn";
 
@@ -83,11 +83,11 @@ function Picker({
         </DialogDescription>
       </DialogHeader>
       <div className="flex items-center gap-2">
-        <Input
+        <SearchInput
           autoFocus
           placeholder="Name oder Verein suchen"
           value={search}
-          onChange={(event) => setSearch(event.target.value)}
+          onChange={setSearch}
           aria-label="Spieler suchen"
         />
         <Button

@@ -3,7 +3,7 @@ import { Command as CommandPrimitive } from "cmdk";
 import { cn } from "@/utils/cn";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { InputGroup, InputGroupAddon } from "@/components/ui/input-group";
+import { InputGroup, InputGroupAddon, InputGroupClear } from "@/components/ui/input-group";
 import { SearchIcon, CheckIcon } from "lucide-react";
 
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
@@ -50,10 +50,13 @@ function CommandDialog({
 }
 
 function CommandInput({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Input>) {
+  const [value, setValue] = React.useState("");
   return (
     <div data-slot="command-input-wrapper" className="p-1 pb-0">
       <InputGroup className="h-8! bg-input/50">
         <CommandPrimitive.Input
+          value={value}
+          onValueChange={setValue}
           data-slot="command-input"
           className={cn("w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50", className)}
           {...props}
@@ -61,6 +64,7 @@ function CommandInput({ className, ...props }: React.ComponentProps<typeof Comma
         <InputGroupAddon>
           <SearchIcon className="size-4 shrink-0 opacity-50" />
         </InputGroupAddon>
+        {value && <InputGroupClear onClear={() => setValue("")} />}
       </InputGroup>
     </div>
   );

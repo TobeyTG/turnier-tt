@@ -10,6 +10,7 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { InputGroupClear } from "@/components/ui/input-group";
 import { rosterSizeQuery } from "@/queries";
 
 const label = (p: RosterPlayer) => `${p.last_name}, ${p.first_name}`;
@@ -18,6 +19,7 @@ const label = (p: RosterPlayer) => `${p.last_name}, ${p.first_name}`;
 export function RosterSearch({ onPick }: { onPick: (player: RosterPlayer) => void }) {
   const { data: size } = useSuspenseQuery(rosterSizeQuery);
   const [query, setQuery] = useState("");
+  const [picked, setPicked] = useState<RosterPlayer | null>(null);
   const typed = query.trim();
   const { data: found = [] } = useQuery({
     queryKey: ["roster", "search", typed],
@@ -34,12 +36,28 @@ export function RosterSearch({ onPick }: { onPick: (player: RosterPlayer) => voi
         items={typed.length >= 2 ? found : []}
         filter={null}
         itemToStringLabel={label}
-        onValueChange={(player: RosterPlayer | null) => player && onPick(player)}
+        value={picked}
+        onValueChange={(player: RosterPlayer | null) => {
+          setPicked(player);
+          if (player) onPick(player);
+        }}
         inputValue={query}
         onInputValueChange={setQuery}
         autoHighlight
       >
-        <ComboboxInput id="roster-search" placeholder="Name oder Verein" showTrigger={false} />
+        <ComboboxInput id="roster-search" placeholder="Name oder Verein" showTrigger={false}>
+          {query && (
+            <InputGroupClear
+              // Tab closes the list, which empties the field and would take the button away under the cursor.
+              tabIndex={-1}
+              onClear={() => {
+                setQuery("");
+                // Or the name comes back as soon as the list closes.
+                setPicked(null);
+              }}
+            />
+          )}
+        </ComboboxInput>
         <ComboboxContent>
           <ComboboxEmpty>{typed.length < 2 ? "Mindestens 2 Zeichen" : "Nichts gefunden"}</ComboboxEmpty>
           <ComboboxList>

@@ -64,6 +64,11 @@ describe("hall queue and locks", () => {
     await search.setValue("gibtesnicht");
     await expect($("p*=Kein Treffer")).toBeDisplayed();
     await expect(waiting()).toBeElementsArrayOfSize(0);
+    await $('[aria-label="Suche leeren"]').click();
+    await expect(search).toHaveValue("");
+    await expect(search).toBeFocused();
+    await expect($('[aria-label="Suche leeren"]')).not.toBeExisting();
+    await expect(waiting()).toBeElementsArrayOfSize(2);
     await search.setValue("nr");
     await expect(waiting()).toBeElementsArrayOfSize(2);
   });

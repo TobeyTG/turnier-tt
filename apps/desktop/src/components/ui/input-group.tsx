@@ -1,4 +1,5 @@
 import * as React from "react";
+import { XIcon } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/utils/cn";
 
@@ -95,6 +96,29 @@ function InputGroupButton({
   );
 }
 
+/** Empties a search field and puts the cursor back into it. */
+function InputGroupClear({ onClear, tabIndex }: { onClear: () => void; tabIndex?: number }) {
+  return (
+    <InputGroupAddon align="inline-end">
+      <InputGroupButton
+        size="icon-xs"
+        aria-label="Suche leeren"
+        tabIndex={tabIndex}
+        // The field keeps the cursor.
+        onMouseDown={(event) => event.preventDefault()}
+        // cmdk would open the highlighted result with it.
+        onKeyDown={(event) => event.key === "Enter" && event.stopPropagation()}
+        onClick={(event) => {
+          event.currentTarget.closest("[data-slot=input-group]")?.querySelector("input")?.focus();
+          onClear();
+        }}
+      >
+        <XIcon />
+      </InputGroupButton>
+    </InputGroupAddon>
+  );
+}
+
 function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -133,4 +157,12 @@ function InputGroupTextarea({ className, ...props }: React.ComponentProps<"texta
   );
 }
 
-export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupText, InputGroupInput, InputGroupTextarea };
+export {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupClear,
+  InputGroupText,
+  InputGroupInput,
+  InputGroupTextarea,
+};

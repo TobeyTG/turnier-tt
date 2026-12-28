@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useDraggable } from "@dnd-kit/core";
-import { ListFilter, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+import { ListFilter, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { type Actions, ContextActions } from "@/components/ActionMenu";
+import { SearchInput } from "@/components/SearchInput";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useStored } from "@/hooks/useStored";
@@ -90,17 +90,12 @@ export function MatchQueue({ matches, actionsOf, busyPlayers, lastPlayed, planne
           <CardTitle>Warteschlange</CardTitle>
           <CardDescription>{matches.length} Spiele bereit</CardDescription>
           {toolbar}
-          <InputGroup>
-            <InputGroupAddon>
-              <Search />
-            </InputGroupAddon>
-            <InputGroupInput
-              placeholder="Spieler oder Verein suchen…"
-              aria-label="Warteschlange durchsuchen"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </InputGroup>
+          <SearchInput
+            placeholder="Spieler oder Verein suchen…"
+            aria-label="Warteschlange durchsuchen"
+            value={search}
+            onChange={setSearch}
+          />
         </CardHeader>
         <CardContent className="min-h-0 flex-1">
           <ScrollArea className="h-full">
