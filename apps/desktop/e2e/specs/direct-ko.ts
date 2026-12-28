@@ -6,8 +6,12 @@ describe("direct KO qualifiers", () => {
   it("keeps a directly qualified player out of the groups and seeds them first in the KO", async () => {
     const divisionId = await seedDivisionWithPlayers("Direkt", 5);
     await goTo(`/divisions/${divisionId}/players`);
+    await $('[aria-label="Nr2, Spieler direkt ins KO"]').waitForDisplayed();
+    const other = await $('[aria-label="Nr2, Spieler direkt ins KO"]').getElement();
     await $('[aria-label="Nr1, Spieler direkt ins KO"]').click();
     await expect($('[aria-label="Nr1, Spieler direkt ins KO"]')).toHaveAttribute("aria-checked", "true");
+    // New data must not replace the other switches: a click under way on one would be lost.
+    expect(await browser.execute((el) => (el as unknown as HTMLElement).isConnected, other)).toBe(true);
 
     await invoke("setup_groups", { divisionId, groupCount: 1, qualifyingPlaces: 2 });
     await invoke("draw_groups", { divisionId });

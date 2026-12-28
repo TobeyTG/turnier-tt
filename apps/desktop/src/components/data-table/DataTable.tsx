@@ -1,5 +1,5 @@
 import { type ReactNode, useMemo } from "react";
-import { flexRender, type RowData, useTable } from "@tanstack/react-table";
+import { type RowData, useTable } from "@tanstack/react-table";
 import { matchesSearch } from "@/utils/search";
 import { type DataColumn, type Features, features } from "./columns";
 import { ArrowDown, ArrowUp, ArrowUpDown, Columns3 } from "lucide-react";
@@ -16,6 +16,13 @@ import { useStored } from "@/hooks/useStored";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/utils/cn";
+
+/**
+ * Not the library's `flexRender`: it makes a component of the function, and columns built during a render bring a
+ * new one each time. Every refresh would replace the cells, with a click under way or a dialog open in them.
+ */
+const renderDef = <C,>(def: ReactNode | ((context: C) => ReactNode), context: C) =>
+  typeof def === "function" ? def(context) : def;
 
 interface DataTableProps<T extends RowData> {
   /** Names the table for the columns this computer shows. */
@@ -120,11 +127,11 @@ export function DataTable<T extends RowData>({
                           className="inline-flex items-center gap-1 hover:text-foreground"
                           onClick={header.column.getToggleSortingHandler()}
                         >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {renderDef(header.column.columnDef.header, header.getContext())}
                           <SortIcon className={cn("size-3.5", !sorted && "opacity-40")} />
                         </button>
                       ) : (
-                        flexRender(header.column.columnDef.header, header.getContext())
+                        renderDef(header.column.columnDef.header, header.getContext())
                       )}
                     </TableHead>
                   );
@@ -141,7 +148,7 @@ export function DataTable<T extends RowData>({
               };
               const cells = row.getVisibleCells().map((cell) => (
                 <TableCell key={cell.id} className={cell.column.columnDef.meta?.className}>
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  {renderDef(cell.column.columnDef.cell, cell.getContext())}
                 </TableCell>
               ));
               return rowActions ? (
