@@ -36,11 +36,17 @@ export const config: WebdriverIO.Config = {
   },
   async before() {
     await browser.setWindowSize(1600, 1000);
-    await browser.waitUntil(async () => (await browser.getWindowHandles()).length > 0);
-    for (const handle of await browser.getWindowHandles()) {
-      await browser.switchToWindow(handle);
-      if (!(await browser.getUrl()).includes("splashscreen")) return;
-    }
+    await browser.waitUntil(async () => {
+      try {
+        for (const handle of await browser.getWindowHandles()) {
+          await browser.switchToWindow(handle);
+          if (!(await browser.getUrl()).includes("splashscreen")) return true;
+        }
+      } catch {
+        // The splash screen closed while it was asked for its address.
+      }
+      return false;
+    });
   },
   async afterTest(test, _context, { passed }) {
     if (!passed) await browser.saveScreenshot(`/results/${test.parent} - ${test.title}.png`.replaceAll(" ", "_"));
