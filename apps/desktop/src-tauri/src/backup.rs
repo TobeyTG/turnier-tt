@@ -136,6 +136,9 @@ const AUTO_KEEP: usize = 12;
 /// Of the ones made before something is replaced. Counted apart, or an hour of work would push them out.
 const REPLACED_KEEP: usize = 5;
 const REPLACED: &str = "vorher-";
+/// Counted apart as well: trying an update again and again must not push out what undoes a wrong restore.
+const UPDATED_KEEP: usize = 2;
+const UPDATED: &str = "update-";
 
 pub fn auto_dir(app: &tauri::AppHandle) -> std::path::PathBuf {
     crate::data_dir(app).join("backups")
@@ -146,10 +149,23 @@ pub fn auto_dir(app: &tauri::AppHandle) -> std::path::PathBuf {
 pub async fn before_replacing(
     state: &crate::app_state::AppState,
 ) -> Result<std::path::PathBuf, DbErr> {
+    backup_as(state, REPLACED).await
+}
+
+pub async fn before_update(
+    state: &crate::app_state::AppState,
+) -> Result<std::path::PathBuf, DbErr> {
+    backup_as(state, UPDATED).await
+}
+
+async fn backup_as(
+    state: &crate::app_state::AppState,
+    prefix: &str,
+) -> Result<std::path::PathBuf, DbErr> {
     let dir = auto_dir(&state.app);
     let _ = std::fs::create_dir_all(&dir);
     let name = chrono::Local::now().format("%Y-%m-%d-%H%M%S.sqlite");
-    backup(&state.db, &dir.join(format!("{REPLACED}{name}"))).await?;
+    backup(&state.db, &dir.join(format!("{prefix}{name}"))).await?;
     Ok(dir)
 }
 
@@ -189,9 +205,11 @@ fn is_auto_backup(name: &str) -> bool {
 
 pub fn prune(dir: &Path) {
     keep_newest(dir, AUTO_KEEP, is_auto_backup);
-    keep_newest(dir, REPLACED_KEEP, |name| {
-        name.starts_with(REPLACED) && name.ends_with(".sqlite")
-    });
+    for (prefix, keep) in [(REPLACED, REPLACED_KEEP), (UPDATED, UPDATED_KEEP)] {
+        keep_newest(dir, keep, |name| {
+            name.starts_with(prefix) && name.ends_with(".sqlite")
+        });
+    }
 }
 
 fn keep_newest(dir: &Path, keep: usize, ours: impl Fn(&str) -> bool) {
@@ -226,6 +244,9 @@ mod tests {
         for i in 0..7 {
             std::fs::write(dir.join(format!("vorher-2026-12-20-10000{i}.sqlite")), "").unwrap();
         }
+        for i in 0..3 {
+            std::fs::write(dir.join(format!("update-2026-12-20-10000{i}.sqlite")), "").unwrap();
+        }
         std::fs::write(dir.join("turnier-tt-2026-12-22.sqlite"), "").unwrap();
         std::fs::write(dir.join("turnier-tt-2026-12-21-0900.sqlite"), "").unwrap();
         std::fs::write(dir.join("turnier-tt-2026-12-21-09-00.sqlite"), "").unwrap();
@@ -236,10 +257,17 @@ mod tests {
             .map(|e| e.file_name().into_string().unwrap())
             .collect();
         left.sort();
-        assert_eq!(left.len(), super::AUTO_KEEP + 2 + super::REPLACED_KEEP);
-        assert_eq!(left[0], "auto-2026-12-22-1003.sqlite");
+        assert_eq!(
+            left.len(),
+            super::AUTO_KEEP + 2 + super::UPDATED_KEEP + super::REPLACED_KEEP
+        );
         assert_eq!(
             left[super::AUTO_KEEP + 2],
+            "update-2026-12-20-100001.sqlite"
+        );
+        assert_eq!(left[0], "auto-2026-12-22-1003.sqlite");
+        assert_eq!(
+            left[super::AUTO_KEEP + 2 + super::UPDATED_KEEP],
             "vorher-2026-12-20-100002.sqlite"
         );
         assert_eq!(left[super::AUTO_KEEP + 1], "turnier-tt-2026-12-22.sqlite");

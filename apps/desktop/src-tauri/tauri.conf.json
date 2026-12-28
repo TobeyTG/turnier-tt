@@ -46,7 +46,13 @@
   "mainBinaryName": "TurnierTT",
   "version": "../package.json",
   "identifier": "turnier-tt",
-  "plugins": {},
+  "plugins": {
+    "updater": {
+      "endpoints": ["https://github.com/TobeyTG/turnier-tt/releases/latest/download/latest.json"],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEE4NDg5QTFCODQ3MTNCNjMKUldSak8zR0VHNXBJcUZsUkM5b3NJQUF6UWZBVUpzSVM4ZmxPL1c4Q3hqVEF1bDZ3WTErM2EwZGkK",
+      "requireSignedVersion": true
+    }
+  },
   "app": {
     "windows": [
       {

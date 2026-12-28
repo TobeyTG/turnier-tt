@@ -9,6 +9,8 @@ if (!process.env.E2E_CONTAINER) {
 
 // specs/sync.ts receives what the app syncs on this port.
 process.env.LIVE_URL = "http://127.0.0.1:4555";
+// specs/update.ts answers here when the app looks for a new version.
+process.env.TURNIER_TT_UPDATE_URL = "http://127.0.0.1:4556/latest.json";
 
 const dataDir = join(homedir(), ".local/share/turnier-tt");
 let driver: ChildProcess | undefined;

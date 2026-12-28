@@ -12,6 +12,7 @@ pub mod speech;
 pub mod splashscreen;
 pub mod team;
 pub mod tournament;
+pub mod update;
 pub mod window;
 
 pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
@@ -19,7 +20,8 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
         .events(tauri_specta::collect_events![
             crate::app_state::Changed,
             crate::network::HostStopped,
-            speech::VoiceProgress
+            speech::VoiceProgress,
+            update::UpdateProgress
         ])
         .commands(tauri_specta::collect_commands![
             player::delete_player_by_id,
@@ -125,6 +127,11 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             speech::cancel_voice,
             speech::remove_voice,
             speech::speak,
+            update::check_update,
+            update::get_update_download,
+            update::download_update,
+            update::cancel_update,
+            update::install_update,
             crate::network::get_network,
             crate::network::set_hosting,
             crate::network::connect_host,

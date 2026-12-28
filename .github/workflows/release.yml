@@ -3,7 +3,7 @@
 #   e2e      end-to-end tests; nothing is built or pushed unless they pass
 #   desktop  installers for Windows, macOS and Linux, attached to the draft
 #   docker   site and migrate images on ghcr.io, with SBOM and provenance
-#   publish  SHA256SUMS.txt, provenance for every file, checksums and digests in the notes, publish
+#   publish  latest.json (the app looks for updates there), SHA256SUMS.txt, provenance for every file, checksums and digests in the notes, publish
 # Nothing is public until every part worked.
 name: Release
 
@@ -32,6 +32,15 @@ jobs:
         run: |
           version=$(jq -r .version package.json)
           [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "package.json has $version, the tag is $GITHUB_REF_NAME: tag with scripts/release.sh"; exit 1; }
+
+      # A second run would build other files and put their signatures next to the published ones: no app could update.
+      - name: Check that this version is not published yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          published=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select((.draft | not) and .tag_name == \"$GITHUB_REF_NAME\") | .id")
+          [ -z "$published" ] || { echo "$GITHUB_REF_NAME is already published: release a new version instead"; exit 1; }
 
       - name: Release notes from CHANGELOG.md
         run: |
@@ -77,6 +86,13 @@ jobs:
             args: ""
     runs-on: ${{ matrix.platform }}
     steps:
+      # Running only this job again skips the check in "notes".
+      - name: Check that the release is still a draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: '[ "$(gh api "repos/$GITHUB_REPOSITORY/releases/${{ needs.notes.outputs.release-id }}" --jq .draft)" = true ]'
+
       - uses: actions/checkout@v7
 
       - name: Install Tauri Linux dependencies
@@ -112,14 +128,26 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
+      # Not in tauri.conf.json: every other build would need the key.
+      - name: Sign the installers for the updater
+        shell: bash
+        working-directory: apps/desktop/src-tauri
+        run: |
+          jq '.bundle.createUpdaterArtifacts = true' tauri.conf.json > signed.json
+          mv signed.json tauri.conf.json
+
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: apps/desktop
           releaseId: ${{ needs.notes.outputs.release-id }}
           args: ${{ matrix.args }}
           tauriScript: bunx tauri
+          # These jobs would write it at the same time, with addresses GitHub limits per network. See "publish".
+          uploadUpdaterJson: false
 
   docker:
     needs: [notes, e2e]
@@ -214,16 +242,28 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       RELEASE: ${{ needs.notes.outputs.release-id }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # update-manifest.ts looks at the version before
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
       - name: Download the installers
         run: |
           mkdir dist
           gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE/assets" --paginate \
             --jq '.[] | [.id, .name] | @tsv' |
           while IFS=$'\t' read -r id name; do
-            [ "$name" = SHA256SUMS.txt ] && continue # left by an earlier, failed run
+            case "$name" in SHA256SUMS.txt | latest.json) continue ;; esac # left by an earlier, failed run
             gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "dist/$name"
           done
           ls -l dist
+
+      - name: What the app reads to find the update
+        run: |
+          bun scripts/update-manifest.ts "${GITHUB_REF_NAME#v}" dist > latest.json
+          rm dist/*.sig # they are in latest.json now
 
       - name: Checksums
         working-directory: dist
@@ -274,5 +314,5 @@ jobs:
             echo
             echo "Deploying Live: [deploy/README.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/deploy/README.md)"
           } >> notes.md
-          gh release upload "$GITHUB_REF_NAME" SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
+          gh release upload "$GITHUB_REF_NAME" SHA256SUMS.txt latest.json --clobber --repo "$GITHUB_REPOSITORY"
           gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE" -F draft=false -f body="$(cat notes.md)" > /dev/null

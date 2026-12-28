@@ -66,6 +66,11 @@ const LOCAL: &[&str] = &[
     "cancel_voice",
     "remove_voice",
     "speak",
+    "check_update",
+    "get_update_download",
+    "download_update",
+    "cancel_update",
+    "install_update",
 ];
 
 /// Besides `get_…`, these change nothing, so running them twice does no harm.
@@ -269,6 +274,16 @@ pub fn init(app: &AppHandle) {
         inner.config = config;
     }
     app.manage(network);
+}
+
+/// Before the app starts itself again: the new process needs the port while this one may still be ending. The other
+/// computers are not told, so they wait for it to come back.
+pub async fn free_port(app: &AppHandle) {
+    let hosting = app.state::<Network>().inner.lock().unwrap().hosting.take();
+    for task in hosting.into_iter().flat_map(|hosting| hosting.tasks) {
+        task.abort();
+        let _ = task.await;
+    }
 }
 
 // The host

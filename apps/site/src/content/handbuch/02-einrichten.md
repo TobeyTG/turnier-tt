@@ -17,6 +17,16 @@ Meldet macOS, die App sei beschädigt, und fehlt `Dennoch öffnen`, hilft dieser
 
 <pre>xattr -rc /Applications/TurnierTT.app &amp;&amp; codesign --force --deep --sign - /Applications/TurnierTT.app</pre>
 
+## Updates
+
+Beim Start sucht Turnier-TT im Internet nach einer neuen Version. Gibt es eine, steht unten in der Seitenleiste zum Beispiel „Version 1.2.0 ist da“. Ein Klick zeigt, was neu ist. `Herunterladen` lädt das Update, dabei kannst du weiterarbeiten. Danach installierst du es mit `Installieren und neu starten`. Von selbst installiert Turnier-TT nichts.
+
+Vor der Installation legt Turnier-TT eine Sicherung an, danach startet es neu. Kommt es nicht von selbst wieder, öffne es wie gewohnt. Deine Daten bleiben. Je nach System fragt der Rechner nach dem Passwort eines Administrators oder einer Bestätigung. Installiere Updates vor oder nach dem Turnier, nicht mittendrin.
+
+Arbeiten mehrere Rechner zusammen, aktualisiere alle. Mit verschiedenen Versionen funktioniert manches nicht.
+
+Unter `Einstellungen` > `Dieser Rechner` suchst du mit `Jetzt suchen` selbst nach Updates und schaltest die Suche beim Start aus. Ohne Internet ändert sich nichts, Turnier-TT läuft wie gewohnt. Klappt ein Update nicht, lade die neue Version von der [Download-Seite](/download/) und installiere sie über die alte.
+
 ## Erste Schritte
 
 Bei einem neuen Turnier zeigt die `Übersicht` die **Ersten Schritte**: Turnier benennen, Spielklassen anlegen, Spieler melden, erste Spielklasse auslosen. Erledigtes hakt Turnier-TT von selbst ab, ein Klick führt zum nächsten Schritt. Sobald die erste Klasse ausgelost ist, verschwindet die Liste.

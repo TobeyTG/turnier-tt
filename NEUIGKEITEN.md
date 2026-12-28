@@ -22,6 +22,7 @@ Der Text für die nächste Version sammelt sich unter „Nächste Version“ und
 - Den KO-Baum kannst du von Hand ändern, Gruppen gibt es auch als Kreuztabelle, und jeder Spieler hat eine eigene Seite.
 - Ansagen beginnen auf Wunsch mit einem Gong und sprechen Namen richtig aus. Eine natürlichere Stimme kannst du herunterladen.
 - Bricht während des Turniers das Netzwerk weg, speichert Turnier-TT auf dem Hauptrechner weiter. Einstellungen speichern sich jetzt von selbst.
+- Turnier-TT sagt dir, wenn es eine neue Version gibt, und installiert sie auf Klick.
 
 ## v0.1.1 - 2026-12-23
 
