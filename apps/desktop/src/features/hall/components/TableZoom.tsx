@@ -1,4 +1,3 @@
-import type { RefObject } from "react";
 import { ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { largest, smallest, zoomed } from "../lib/tableZoom";
@@ -6,16 +5,11 @@ import { largest, smallest, zoomed } from "../lib/tableZoom";
 interface TableZoomProps {
   width: number | null;
   onChange: (width: number | null) => void;
-  /** Holds the tables, to step on from the size that fitting gave them. */
-  grid: RefObject<HTMLDivElement | null>;
+  /** The width the tables have now, to step on from. */
+  shown: number;
 }
 
-export function TableZoom({ width, onChange, grid }: TableZoomProps) {
-  const step = (direction: 1 | -1) => {
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const shown = grid.current?.firstElementChild?.getBoundingClientRect().width;
-    if (shown) onChange(zoomed(shown / rem, direction));
-  };
+export function TableZoom({ width, onChange, shown }: TableZoomProps) {
   return (
     <div role="group" aria-label="Größe der Tische" className="flex items-center justify-end gap-1">
       <Button
@@ -24,7 +18,7 @@ export function TableZoom({ width, onChange, grid }: TableZoomProps) {
         aria-label="Tische kleiner"
         title="Tische kleiner"
         disabled={width === smallest}
-        onClick={() => step(-1)}
+        onClick={() => onChange(zoomed(shown, -1))}
       >
         <ZoomOut />
       </Button>
@@ -37,7 +31,7 @@ export function TableZoom({ width, onChange, grid }: TableZoomProps) {
         aria-label="Tische größer"
         title="Tische größer"
         disabled={width === largest}
-        onClick={() => step(1)}
+        onClick={() => onChange(zoomed(shown, 1))}
       >
         <ZoomIn />
       </Button>

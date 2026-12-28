@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { commands, events } from "./bindings";
 import { LoadError } from "./components/LoadError";
 import { Skeleton } from "./components/ui/skeleton";
+import { networkQuery } from "./queries";
 import { queryClient } from "./queryClient";
 import { routeTree } from "./routeTree.gen";
 import { debounce } from "./utils/debounce";
@@ -39,7 +40,12 @@ declare module "@tanstack/react-router" {
   }
 }
 
-void events.changed.listen(debounce(() => queryClient.invalidateQueries(), 50));
+const reload = async () => {
+  // Whose data it is comes first: matches of another computer must not pass for new calls of the last one.
+  await queryClient.invalidateQueries(networkQuery);
+  await queryClient.invalidateQueries();
+};
+void events.changed.listen(debounce(reload, 50));
 window.addEventListener("unhandledrejection", (event) => toast.error(errorMessage(event.reason)));
 
 const ready = () => void commands.closeSplashscreen(document.documentElement.classList.contains("dark"));

@@ -16,17 +16,22 @@ export function NetworkSection() {
   const queryClient = useQueryClient();
   const update = (status: NetworkStatus_Serialize) => queryClient.setQueryData(networkQuery.queryKey, status);
   const [address, setAddress] = useState("");
-  const [code, setCode] = useState("");
+  const [typedCode, setCode] = useState<string>();
+  const last = network.last_host;
+  const code = typedCode ?? last?.code ?? "";
 
   const hosting = useMutation({ mutationFn: (on: boolean) => commands.setHosting(on), onSuccess: update });
   const connect = useMutation({
-    mutationFn: () => commands.connectHost(address, code),
+    mutationFn: (host: { address: string; code: string }) => commands.connectHost(host.address, host.code),
     onSuccess: (status) => {
       update(status);
+      setAddress("");
+      setCode(undefined);
       toast.success(`Verbunden mit ${status.host}`);
     },
   });
   const disconnect = useMutation({ mutationFn: () => commands.disconnectHost(), onSuccess: update });
+  const forget = useMutation({ mutationFn: () => commands.forgetLastHost(), onSuccess: update });
 
   const description =
     "Mehrere Rechner im selben Netz arbeiten an einem Turnier. Die Daten liegen auf dem Hauptrechner.";
@@ -45,7 +50,7 @@ export function NetworkSection() {
           <ConfirmButton
             variant="outline"
             title="Verbindung trennen?"
-            description={`Dieser Rechner zeigt dann wieder seine eigenen Daten. Das Turnier auf ${network.host} bleibt, wie es ist. Zum Verbinden brauchst du wieder Adresse und Code.`}
+            description={`Dieser Rechner zeigt dann wieder seine eigenen Daten. Das Turnier auf ${network.host} bleibt, wie es ist. Über „Wieder verbinden“ kommst du zurück, solange er den Netzbetrieb geöffnet hat.`}
             confirmLabel="Trennen"
             onConfirm={() => disconnect.mutate()}
             disabled={disconnect.isPending}
@@ -100,10 +105,27 @@ export function NetworkSection() {
         className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault();
-          connect.mutate();
+          connect.mutate({ address, code });
         }}
       >
         <p className="font-medium">Das Turnier liegt auf einem anderen Rechner</p>
+        {last && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="outline" onClick={() => connect.mutate(last)} disabled={connect.isPending}>
+              Wieder verbinden mit {last.address}
+            </Button>
+            <ConfirmButton
+              variant="ghost"
+              title="Hauptrechner vergessen?"
+              description={`Dieser Rechner merkt sich Adresse und Code von ${last.address} nicht mehr. Zum Verbinden musst du beides wieder am Hauptrechner ablesen.`}
+              confirmLabel="Vergessen"
+              onConfirm={() => forget.mutate()}
+              disabled={forget.isPending || connect.isPending}
+            >
+              Vergessen
+            </ConfirmButton>
+          </div>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field>
             <FieldLabel htmlFor="network-address">Adresse des Hauptrechners</FieldLabel>
@@ -119,7 +141,11 @@ export function NetworkSection() {
             <Input id="network-code" value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" />
           </Field>
         </div>
-        <FieldDescription>Adresse und Code stehen am Hauptrechner an dieser Stelle.</FieldDescription>
+        <FieldDescription>
+          {last
+            ? "Hat der Hauptrechner eine neue Adresse, gib nur sie ein. Der Code ist noch der vom letzten Mal."
+            : "Adresse und Code stehen am Hauptrechner an dieser Stelle."}
+        </FieldDescription>
         <div>
           <Button type="submit" variant="outline" disabled={!address.trim() || !code.trim() || connect.isPending}>
             Verbinden

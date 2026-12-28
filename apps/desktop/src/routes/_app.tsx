@@ -6,6 +6,7 @@ import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { CommandMenu } from "@/components/layout/CommandMenu";
 import { Separator } from "@/components/ui/separator";
+import { useAnnounceCalls } from "@/features/hall/hooks/useAnnounceCalls";
 import { version } from "@/features/changelog/lib/version";
 import { NetworkBadge } from "@/features/settings/components/NetworkSection";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -55,6 +56,7 @@ function useHostStopped() {
 function AppLayout() {
   useUpdateNotice();
   useHostStopped();
+  useAnnounceCalls();
   return (
     <TooltipProvider>
       <SidebarProvider>
