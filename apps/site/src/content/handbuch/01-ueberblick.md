@@ -16,7 +16,7 @@ Ein Turnier besteht aus **Spielklassen**, zum Beispiel „Herren A“ oder „M�
 | Halle     | Spiele aufrufen, Ergebnisse eintragen    |
 | Abschluss | KO-Runde, Platzierungen, Urkunden        |
 
-Dieses Handbuch folgt genau diesem Ablauf. Wer ein Turnier zum ersten Mal leitet, liest es am besten einmal von vorne nach hinten. Für den Turniertag selbst reichen meistens Kapitel 7 und die Kurzreferenz am Ende.
+Dieses Handbuch folgt genau diesem Ablauf. Wer ein Turnier zum ersten Mal leitet, liest es am besten einmal von vorne nach hinten. Für den Turniertag selbst reichen meistens Kapitel 7 und die Kurzreferenz in Kapitel 11. Ist Turnier-TT noch nicht auf dem Rechner, hilft Kapitel 12.
 
 > **Gut zu wissen**
 >
