@@ -36,6 +36,8 @@ describe("self-scoring", () => {
     await expect($("label=Spieler melden Ergebnisse selbst")).not.toBeExisting();
     await $("button=Live-Übertragung starten").click();
     await $("button=Starten").click();
+    // It covers the switch until it has faded out.
+    await expect($('[role="alertdialog"]')).not.toBeExisting();
     await $("label=Spieler melden Ergebnisse selbst").click();
     await browser.waitUntil(async () => (await invoke<{ self_scoring: boolean }>("get_tournament")).self_scoring);
   });
