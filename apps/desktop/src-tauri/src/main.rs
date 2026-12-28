@@ -17,7 +17,7 @@ use service::TournamentService;
 use std::fs::OpenOptions;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
-use tauri::{App, Manager as _};
+use tauri::{App, Manager as _, RunEvent, WindowEvent};
 use triggers::create_triggers;
 use uuid::Uuid;
 
@@ -30,6 +30,7 @@ async fn main() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             // Its own handler would also catch Ctrl-clicks on the app's links, which it may not open.
             tauri_plugin_opener::Builder::new()
@@ -62,12 +63,24 @@ async fn main() {
 
     app.manage(app_state);
     app.manage(speech::Speech::new(voice_dir(app.handle())));
+    app.manage(commands::update::Updates::default());
     network::init(app.handle());
 
     let handle = app.handle().clone();
     tokio::spawn(async move { handle.state::<speech::Speech>().tidy().await });
 
-    app.run(|_, _| {});
+    app.run(|app, event| {
+        if let RunEvent::WindowEvent {
+            label,
+            event: WindowEvent::CloseRequested { api, .. },
+            ..
+        } = event
+            && label == "main"
+            && app.state::<commands::update::Updates>().installing()
+        {
+            api.prevent_close();
+        }
+    });
 }
 
 /// Where the database lives. TURNIER_TT_DATA_DIR gives a second copy on the same computer its own,

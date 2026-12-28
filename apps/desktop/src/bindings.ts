@@ -157,6 +157,17 @@ export const commands = {
 	removeVoice: (options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_voice", undefined, options),
 	/** A WAV file with the phrases read out. */
 	speak: (phrases: string[], rate: number | null, options?: InvokeOptions) => __TAURI_INVOKE<number[]>("speak", { phrases, rate }, options),
+	/** A newer version than this one, if there is one. */
+	checkUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<AvailableUpdate | null>("check_update", undefined, options),
+	getUpdateDownload: (options?: InvokeOptions) => __TAURI_INVOKE<UpdateDownload_Serialize>("get_update_download", undefined, options),
+	/** Downloads the version `check_update` found and checks that it is genuine. Ends early if the user cancels it. */
+	downloadUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<null>("download_update", undefined, options),
+	cancelUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<void>("cancel_update", undefined, options),
+	/**
+	 * Backs up the tournament, installs what was downloaded and starts it. Returns only if that failed, and on Windows not even
+	 * then if the user refuses the .msi: the app has already ended when Windows asks.
+	 */
+	installUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<null>("install_update", undefined, options),
 	getNetwork: (options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("get_network", undefined, options),
 	/** Lets other computers connect to this one, or stops that. */
 	setHosting: (hosting: boolean, options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("set_hosting", { hosting }, options),
@@ -170,6 +181,7 @@ export const commands = {
 export const events = {
 	changed: makeEvent<Changed, Changed>("changed"),
 	hostStopped: makeEvent<HostStopped, HostStopped>("host-stopped"),
+	updateProgress: makeEvent<UpdateProgress, UpdateProgress>("update-progress"),
 	voiceProgress: makeEvent<VoiceProgress, VoiceProgress>("voice-progress"),
 };
 
@@ -211,6 +223,12 @@ export const tauriEvents = {
 
 /* Types */
 export type AppError = { kind: "NotFound"; message: string } | { kind: "Database"; message: string } | { kind: "Print"; message: string } | { kind: "Invalid"; message: string };
+
+export type AvailableUpdate = {
+	version: string,
+	/**  The version's part of NEUIGKEITEN.md. */
+	news: string,
+};
 
 /**  A player's games for their team in a class (the Bilanz). */
 export type Balance = {
@@ -1072,6 +1090,26 @@ export type Tournament_Serialize = {
 	/**  Players report their results on Turnier-TT Live with their PIN. */
 	self_scoring: boolean,
 };
+
+export type UpdateDownload = UpdateDownload_Serialize | UpdateDownload_Deserialize;
+
+export type UpdateDownload_Deserialize = {
+	/**  Percent of a download that is running. */
+	progress?: number | null,
+	/**  The version that is downloaded and can be installed. */
+	ready?: string | null,
+	installing: boolean,
+};
+
+export type UpdateDownload_Serialize = {
+	/**  Percent of a download that is running. */
+	progress: number | null,
+	/**  The version that is downloaded and can be installed. */
+	ready: string | null,
+	installing: boolean,
+};
+
+export type UpdateProgress = number;
 
 export type VoiceProgress = number;
 

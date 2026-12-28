@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
   CalendarClock,
+  Download,
   LayoutDashboard,
   ListChecks,
   MonitorPlay,
@@ -30,6 +31,7 @@ import {
 import { useDivisionActions } from "@/features/divisions/hooks/useDivisionActions";
 import { useLiveProblem } from "@/features/settings/hooks/useLiveProblem";
 import { useHiddenPages } from "@/features/settings/hooks/useHiddenPages";
+import { useUpdate } from "@/features/updates/hooks/useUpdate";
 import { divisionsQuery, openMatchesQuery, tournamentQuery } from "@/queries";
 import { cn } from "@/utils/cn";
 
@@ -47,6 +49,7 @@ export function AppSidebar() {
   const { data: openMatches } = useSuspenseQuery(openMatchesQuery);
   const [hidden] = useHiddenPages();
   const problem = useLiveProblem();
+  const { data: update } = useUpdate();
   const liveLabel = problem
     ? "Live-Ergebnisse gestört"
     : tournament.sync_data
@@ -148,6 +151,17 @@ export function AppSidebar() {
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>
+          {update && (
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip={`Version ${update.version} ist da`}
+                render={<Link to="/changelog" activeProps={{ "data-active": "" }} />}
+              >
+                <Download />
+                <span>Version {update.version} ist da</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
           <SidebarMenuItem>
             <SidebarMenuButton tooltip="Anzeigen" render={<Link to="/displays" activeProps={{ "data-active": "" }} />}>
               <MonitorPlay />

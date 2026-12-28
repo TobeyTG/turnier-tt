@@ -6,6 +6,7 @@ import { NetworkSection } from "@/features/settings/components/NetworkSection";
 import { SettingsSection } from "@/features/settings/components/SettingsSection";
 import { useHiddenPages } from "@/features/settings/hooks/useHiddenPages";
 import { hideablePages, type HideablePage } from "@/features/settings/lib/pages";
+import { UpdateSettings } from "@/features/updates/components/UpdateSettings";
 import { themeLabels, useThemeChoice } from "@/hooks/useTheme";
 
 export const Route = createFileRoute("/_app/settings/computer")({
@@ -42,6 +43,12 @@ function ComputerSettings() {
             </Field>
           ))}
         </div>
+      </SettingsSection>
+      <SettingsSection
+        title="Updates"
+        description="Dafür fragt Turnier-TT bei GitHub nach. Installiert wird nur, wenn du es willst."
+      >
+        <UpdateSettings />
       </SettingsSection>
     </div>
   );

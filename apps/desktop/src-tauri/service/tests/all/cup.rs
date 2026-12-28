@@ -1,7 +1,5 @@
-mod common;
-
+use crate::common::*;
 use ::entity::r#match;
-use common::*;
 use sea_orm::*;
 use service::{CupError, CupService, ResultService};
 use std::collections::HashSet;

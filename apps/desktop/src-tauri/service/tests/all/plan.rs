@@ -1,6 +1,4 @@
-mod common;
-
-use common::*;
+use crate::common::*;
 use service::r#match::{MatchService, PlanSlot};
 
 fn slot(match_id: i32, at: Option<&str>, table: Option<i32>) -> PlanSlot {

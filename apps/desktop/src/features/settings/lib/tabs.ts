@@ -14,7 +14,16 @@ export const settingsTabs = [
   {
     to: "/settings/computer",
     label: "Dieser Rechner",
-    keywords: ["Netzbetrieb", "Hauptrechner", "verbinden", "Aussehen", "Dunkel", "Seiten in der Leiste"],
+    keywords: [
+      "Netzbetrieb",
+      "Hauptrechner",
+      "verbinden",
+      "Aussehen",
+      "Dunkel",
+      "Seiten in der Leiste",
+      "Updates",
+      "Version",
+    ],
   },
   {
     to: "/settings/data",

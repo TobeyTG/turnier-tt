@@ -14,7 +14,7 @@ inputs:
 runs:
   using: composite
   steps:
-    # Every file in service/tests links its own binary; with debug info they filled the runner's disk.
+    # Debug info only takes up the runner's disk and the cache.
     - run: echo "CARGO_PROFILE_DEV_DEBUG=0" >> "$GITHUB_ENV"
       shell: bash
     - name: Install Linux packages

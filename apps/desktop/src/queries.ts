@@ -205,6 +205,18 @@ export const networkQuery = queryOptions({
   queryFn: () => commands.getNetwork(),
 });
 
+/** Asks GitHub, so "static": not again with every change to the tournament. */
+export const updateQuery = queryOptions({
+  queryKey: ["update"],
+  queryFn: () => commands.checkUpdate(),
+  staleTime: "static",
+});
+
+export const updateDownloadQuery = queryOptions({
+  queryKey: ["update-download"],
+  queryFn: () => commands.getUpdateDownload(),
+});
+
 export const rosterSizeQuery = queryOptions({
   queryKey: ["roster"],
   queryFn: () => commands.rosterSize(),
