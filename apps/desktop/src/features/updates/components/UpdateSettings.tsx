@@ -1,13 +1,16 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
 import { version } from "@/features/changelog/lib/version";
 import { errorMessage } from "@/utils/errorMessage";
+import { updateDownloadQuery } from "@/queries";
 import { useUpdate } from "../hooks/useUpdate";
 
 export function UpdateSettings() {
   const { data: update, error, isFetching, isSuccess, refetch, auto, setAuto } = useUpdate();
+  const { data: download } = useQuery({ ...updateDownloadQuery, refetchOnMount: "always" });
   return (
     <>
       <Field orientation="horizontal">
@@ -17,7 +20,11 @@ export function UpdateSettings() {
         </FieldLabel>
       </Field>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>
+        <Button
+          variant="outline"
+          disabled={isFetching || typeof download?.progress === "number"}
+          onClick={() => void refetch()}
+        >
           Jetzt suchen
         </Button>
         <p role="status" className="text-muted-foreground">

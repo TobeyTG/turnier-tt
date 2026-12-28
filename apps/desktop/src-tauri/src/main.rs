@@ -71,9 +71,11 @@ async fn main() {
 
     app.run(|app, event| {
         if let RunEvent::WindowEvent {
+            label,
             event: WindowEvent::CloseRequested { api, .. },
             ..
         } = event
+            && label == "main"
             && app.state::<commands::update::Updates>().installing()
         {
             api.prevent_close();

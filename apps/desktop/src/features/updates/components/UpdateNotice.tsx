@@ -35,7 +35,8 @@ export function UpdateNotice({ update }: { update: AvailableUpdate }) {
               es darüber. Deine Daten bleiben.
             </>
           ) : (
-            ready && "Das Update ist geladen. Installiere es, wenn gerade kein Turnier läuft."
+            ready &&
+            "Das Update ist geladen. Installiere es, wenn gerade kein Turnier läuft. Schließt du Turnier-TT vorher, musst du es neu herunterladen."
           )}
         </div>
         {/* One button for all steps, so that it keeps the keyboard focus. */}

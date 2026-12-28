@@ -3,7 +3,7 @@
 #   e2e      end-to-end tests; nothing is built or pushed unless they pass
 #   desktop  installers for Windows, macOS and Linux, attached to the draft
 #   docker   site and migrate images on ghcr.io, with SBOM and provenance
-#   publish  latest.json (the app looks for updates there), SHA256SUMS.txt, provenance for every file, checksums and digests in the notes, publish
+#   publish  latest.json (the app looks for updates there), SHA256SUMS.txt, provenance for every installer, checksums and digests in the notes, publish
 # Nothing is public until every part worked.
 name: Release
 

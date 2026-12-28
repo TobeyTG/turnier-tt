@@ -33,10 +33,7 @@ export function useUpdateSteps(version: string) {
   const askToInstall = async () => {
     const sure = await confirm({
       title: `Turnier-TT ${version} installieren?`,
-      description: beforeInstalling(
-        openMatches.filter((m) => m.match.table_name).length,
-        network.hosting || network.host !== null,
-      ),
+      description: beforeInstalling(openMatches.filter((m) => m.match.table_name).length, network),
       confirmLabel: "Installieren",
       cancelLabel: "Später",
       destructive: false,

@@ -33,6 +33,9 @@ const keyNumber = (minisign: string) =>
 // Installed apps check with the key of their own version, which is another one just after a change of keys. Not the last
 // tag: its release may have failed, and then nobody has that version.
 const previous = (await $`gh api repos/TobeyTG/turnier-tt/releases/latest --jq .tag_name`.text()).trim();
+// Running an old release again would offer everyone the older version, or damage the one that is out.
+if (Bun.semver.order(version, previous.replace(/^v/, "")) <= 0)
+  throw new Error(`v${version} is not newer than ${previous}, which is already published`);
 const installedKey =
   keyIn(await $`git show ${previous}:${configFile}`.text()) ?? keyIn(readFileSync(configFile, "utf8"));
 if (!installedKey) throw new Error(`${configFile} has no public key for updates`);

@@ -484,6 +484,13 @@ struct Since {
     since: u64,
 }
 
+/// Not when `free_port` drops the sender: a computer that is told the network mode is over forgets this one for good.
+async fn switched_off(stopped: &mut watch::Receiver<bool>) {
+    if stopped.wait_for(|stopped| *stopped).await.is_err() {
+        std::future::pending::<()>().await;
+    }
+}
+
 /// Answers as soon as something changed after `since`, at the latest after 25 seconds.
 async fn changes(
     Axum(server): Axum<Server>,
@@ -497,7 +504,7 @@ async fn changes(
     if *changes.borrow_and_update() == since {
         tokio::select! {
             _ = changes.changed() => {}
-            _ = stopped.wait_for(|stopped| *stopped) => return Err(StatusCode::GONE),
+            () = switched_off(&mut stopped) => return Err(StatusCode::GONE),
             _ = tokio::time::sleep(Duration::from_secs(25)) => {}
         }
     }
@@ -1171,6 +1178,19 @@ mod tests {
         for ip in ["8.8.8.8", "100.64.0.1", "2001:db8::1", "::ffff:8.8.8.8"] {
             assert!(!is_local(ip.parse().unwrap()), "{ip}");
         }
+    }
+
+    #[tokio::test]
+    async fn restarting_the_host_does_not_end_the_network_mode() {
+        let ends = async |stop: fn(watch::Sender<bool>)| {
+            let (sender, mut stopped) = watch::channel(false);
+            stop(sender);
+            tokio::time::timeout(Duration::from_millis(10), switched_off(&mut stopped))
+                .await
+                .is_ok()
+        };
+        assert!(ends(|sender| drop(sender.send_replace(true))).await);
+        assert!(!ends(drop).await);
     }
 
     #[tokio::test]

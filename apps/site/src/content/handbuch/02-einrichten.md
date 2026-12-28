@@ -19,9 +19,9 @@ Meldet macOS, die App sei beschädigt, und fehlt `Dennoch öffnen`, hilft dieser
 
 ## Updates
 
-Beim Start sucht Turnier-TT im Internet nach einer neuen Version. Gibt es eine, steht unten in der Seitenleiste zum Beispiel „Version 1.2.0 ist da“. Ein Klick zeigt, was neu ist. `Herunterladen` lädt das Update, dabei kannst du weiterarbeiten. Danach installierst du es mit `Installieren und neu starten`. Von selbst installiert Turnier-TT nichts.
+Beim Start sucht Turnier-TT im Internet nach einer neuen Version. Gibt es eine, steht unten in der Seitenleiste zum Beispiel „Version 1.2.0 ist da“. Ein Klick zeigt, was neu ist. `Herunterladen` lädt das Update, dabei kannst du weiterarbeiten. Danach installierst du es mit `Installieren und neu starten`. Schließt du Turnier-TT vorher, musst du es neu herunterladen. Von selbst installiert Turnier-TT nichts.
 
-Vor der Installation legt Turnier-TT eine Sicherung an, danach startet es neu. Kommt es nicht von selbst wieder, öffne es wie gewohnt. Deine Daten bleiben. Je nach System fragt der Rechner nach dem Passwort eines Administrators oder einer Bestätigung. Installiere Updates vor oder nach dem Turnier, nicht mittendrin.
+Vor der Installation legt Turnier-TT eine Sicherung an, danach startet es neu. Kommt es nicht von selbst wieder, öffne es wie gewohnt. Deine Daten bleiben. Je nach System fragt der Rechner nach dem Passwort eines Administrators oder einer Bestätigung. Installiere Updates vor oder nach dem Turnier, nicht mittendrin: Bis der Hauptrechner wieder läuft, können die anderen Rechner nichts eintragen.
 
 Arbeiten mehrere Rechner zusammen, aktualisiere alle. Mit verschiedenen Versionen funktioniert manches nicht.
 

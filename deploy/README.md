@@ -82,8 +82,9 @@ Update the site before the desktops: an older site skips data it does not know y
 ## Desktop app
 
 Installers for Windows, macOS and Linux are attached to every
-[GitHub release](https://github.com/TobeyTG/turnier-tt/releases). Install over the old version;
-the tournament data stays and is migrated on first start. Make a backup in the app first
+[GitHub release](https://github.com/TobeyTG/turnier-tt/releases). The app finds new
+versions itself, makes a backup and installs them on a click. Without internet on that computer, install over the
+old version: the tournament data stays and is migrated on first start. Make a backup in the app first
 (Einstellungen → Sicherung).
 
 ## Verifying downloads
@@ -98,7 +99,7 @@ Every installer, `SHA256SUMS.txt` and both container images carry a signed build
 (where, from which commit and by which workflow they were built). Check it with the GitHub CLI:
 
 ```sh
-gh attestation verify Turnier-TT_<version>_x64-setup.exe --repo TobeyTG/turnier-tt
+gh attestation verify TurnierTT_<version>_x64-setup.exe --repo TobeyTG/turnier-tt
 gh attestation verify oci://ghcr.io/tobeytg/turnier-tt-web:<version> --repo TobeyTG/turnier-tt
 ```
 
