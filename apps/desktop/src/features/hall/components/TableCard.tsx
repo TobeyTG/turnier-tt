@@ -62,7 +62,7 @@ export function TableCard({ number, match, initials, locked, onMove, onToggleLoc
           onClick={() => match && onOpen(match.match.id)}
           aria-label={match ? `Ergebnis Tisch ${number} eintragen` : `Tisch ${number} frei`}
           className={cn(
-            "relative grid aspect-[274/152.5] grid-cols-2 overflow-hidden rounded-sm border-[3px] border-white bg-table text-white shadow-md ring-1 ring-black/20 transition",
+            "relative grid h-(--table-height) grid-cols-2 overflow-hidden rounded-sm border-[3px] border-white bg-table text-white shadow-md ring-1 ring-black/20 transition",
             match && "cursor-pointer hover:brightness-110",
             isOver && "ring-4 ring-primary",
             locked && !match && "opacity-40 grayscale",

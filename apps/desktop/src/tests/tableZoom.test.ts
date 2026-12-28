@@ -1,4 +1,13 @@
-import { fittedWidth, gaps, largest, parseZoom, smallest, tableRatio, zoomed } from "@/features/hall/lib/tableZoom";
+import {
+  fittedWidth,
+  gaps,
+  largest,
+  parseZoom,
+  smallest,
+  spread,
+  tableRatio,
+  zoomed,
+} from "@/features/hall/lib/tableZoom";
 import { expect, it } from "vitest";
 
 it("steps from any width and stops at the ends", () => {
@@ -55,4 +64,20 @@ it("fits an arranged hall with its aisles", () => {
 it("keeps tables legible, and no larger than by hand", () => {
   expect(fittedWidth({ width: 40, height: 10, lines }, 40, undefined)).toBe(6);
   expect(fittedWidth({ width: 200, height: 200, lines }, 1, undefined)).toBe(largest);
+});
+
+it("makes tables a little wider where only the height is short", () => {
+  const room = { width: 60, height: 40, lines };
+  const layout = {
+    columns: 3,
+    rows: 1,
+    positions: [0, 1, 2].map((column) => ({ number: column + 1, column, row: 0 })),
+  };
+  expect(spread(12, room, 3, layout)).toEqual({ columns: 3, width: 15 });
+  expect(spread(18, room, 3, layout).width).toBe(19.5);
+  // Never narrower than asked for.
+  expect(spread(30, room, 3, layout).width).toBe(30);
+  // Four would fit into a row, but nine tables need three rows either way.
+  expect(spread(13, room, 9, undefined)).toEqual({ columns: 3, width: 16.25 });
+  expect(spread(80, room, 9, undefined)).toEqual({ columns: 1, width: 80 });
 });

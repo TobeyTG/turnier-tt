@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { useDraggable } from "@dnd-kit/core";
-import { Search } from "lucide-react";
+import { ListFilter, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { type Actions, ContextActions } from "@/components/ActionMenu";
 import { StatusBadge } from "@/components/StatusBadge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useStored } from "@/hooks/useStored";
 import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
 import { playerName } from "@/utils/format";
@@ -22,9 +25,11 @@ interface MatchQueueProps {
   lastPlayed: ReadonlyMap<number, number>;
   planned: ReadonlyMap<number, Planned>;
   toolbar: React.ReactNode;
+  /** The class the queue is limited to. */
+  only: string | undefined;
 }
 
-export function MatchQueue({ matches, actionsOf, busyPlayers, lastPlayed, planned, toolbar }: MatchQueueProps) {
+export function MatchQueue({ matches, actionsOf, busyPlayers, lastPlayed, planned, toolbar, only }: MatchQueueProps) {
   const [now, setNow] = useState(() => Date.now() / 1000);
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now() / 1000), 30_000);
@@ -32,45 +37,93 @@ export function MatchQueue({ matches, actionsOf, busyPlayers, lastPlayed, planne
   }, []);
   const [search, setSearch] = useState("");
   const shown = search.trim() ? matches.filter((m) => matchesSearch(matchSearchText(m), search)) : matches;
+  const [stored, setStored] = useStored("hall-queue");
+  const closed = !!stored;
+  const label = closed
+    ? `Warteschlange aufklappen, ${matches.length} Spiele bereit${only ? `, nur ${only}` : ""}`
+    : "Warteschlange zuklappen";
   return (
-    <Card className="flex w-96 shrink-0 flex-col self-stretch">
-      <CardHeader>
-        <CardTitle>Warteschlange</CardTitle>
-        <CardDescription>{matches.length} Spiele bereit</CardDescription>
-        {toolbar}
-        <InputGroup>
-          <InputGroupAddon>
-            <Search />
-          </InputGroupAddon>
-          <InputGroupInput
-            placeholder="Spieler oder Verein suchen…"
-            aria-label="Warteschlange durchsuchen"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </InputGroup>
-      </CardHeader>
-      <CardContent className="min-h-0 flex-1">
-        <ScrollArea className="h-full">
-          <div className="flex flex-col gap-1.5 pr-3">
-            {shown.map((match) => (
-              <QueueItem
-                key={match.match.id}
-                match={match}
-                actions={actionsOf(match)}
-                busy={isBusy(match, busyPlayers)}
-                rest={restMinutes(match, lastPlayed, now)}
-                planned={planned.get(match.match.id)}
-              />
-            ))}
-            {shown.length === 0 && (
-              <p className="py-6 text-center text-sm text-muted-foreground">
-                {matches.length === 0 ? "Keine Spiele offen" : `Kein Treffer für „${search.trim()}“`}
-              </p>
-            )}
-          </div>
-        </ScrollArea>
-      </CardContent>
+    <Card
+      className={cn(
+        "relative shrink-0 self-stretch transition-[width] duration-200 ease-linear motion-reduce:transition-none",
+        closed ? "w-11" : "w-96",
+      )}
+    >
+      {/* One button for both, so that the keyboard stays on it. */}
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              variant="ghost"
+              size={closed ? "default" : "icon-sm"}
+              // The icon stays at the edge that moves, and ends in the middle of the strip.
+              className={cn(
+                "absolute z-10 transition-colors",
+                closed ? "inset-y-0 right-0 h-auto w-11 flex-col justify-start gap-3 px-0 pt-5.5" : "top-4 right-2",
+              )}
+              aria-label={label}
+              onClick={() => setStored(closed ? null : "closed")}
+            />
+          }
+        >
+          {closed ? <PanelLeftOpen /> : <PanelLeftClose />}
+          {closed && (
+            <>
+              <span className="animate-in tabular-nums duration-200 fade-in">{matches.length}</span>
+              {only && <ListFilter className="animate-in text-primary duration-200 fade-in" />}
+            </>
+          )}
+        </TooltipTrigger>
+        {/* Gone at once: its text changes with the click. */}
+        <TooltipContent side="right" align={closed ? "start" : "center"} className="data-closed:animate-none">
+          {label}
+        </TooltipContent>
+      </Tooltip>
+      {/* Stays where it is and fades while the edge passes over it. Closed, it must not make the page longer. */}
+      <div
+        className={cn(
+          "flex min-h-0 w-96 flex-1 flex-col gap-(--card-spacing) transition-[opacity,visibility] duration-200 motion-reduce:transition-none",
+          closed && "invisible absolute inset-y-(--card-spacing) left-0 opacity-0",
+        )}
+      >
+        <CardHeader>
+          <CardTitle>Warteschlange</CardTitle>
+          <CardDescription>{matches.length} Spiele bereit</CardDescription>
+          {toolbar}
+          <InputGroup>
+            <InputGroupAddon>
+              <Search />
+            </InputGroupAddon>
+            <InputGroupInput
+              placeholder="Spieler oder Verein suchen…"
+              aria-label="Warteschlange durchsuchen"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </InputGroup>
+        </CardHeader>
+        <CardContent className="min-h-0 flex-1">
+          <ScrollArea className="h-full">
+            <div className="flex flex-col gap-1.5 pr-3">
+              {shown.map((match) => (
+                <QueueItem
+                  key={match.match.id}
+                  match={match}
+                  actions={actionsOf(match)}
+                  busy={isBusy(match, busyPlayers)}
+                  rest={restMinutes(match, lastPlayed, now)}
+                  planned={planned.get(match.match.id)}
+                />
+              ))}
+              {shown.length === 0 && (
+                <p className="py-6 text-center text-sm text-muted-foreground">
+                  {matches.length === 0 ? "Keine Spiele offen" : `Kein Treffer für „${search.trim()}“`}
+                </p>
+              )}
+            </div>
+          </ScrollArea>
+        </CardContent>
+      </div>
     </Card>
   );
 }

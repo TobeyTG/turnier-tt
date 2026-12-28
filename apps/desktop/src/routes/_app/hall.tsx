@@ -198,6 +198,7 @@ function HallPage() {
           busyPlayers={busyPlayers}
           lastPlayed={lastPlayed}
           planned={schedule.matches}
+          only={divisions.find((d) => d.id === division)?.name}
           toolbar={
             <OptionSelect
               options={divisionOptions}

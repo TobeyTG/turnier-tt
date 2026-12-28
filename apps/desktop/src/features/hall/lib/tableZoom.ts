@@ -9,6 +9,8 @@ const legible = 6;
 
 /** Height of a table for its width. */
 export const tableRatio = 152.5 / 274;
+/** Where only the height is short, more of the names fits on tables this much wider than real ones; more looks odd. */
+const stretch = 1.25;
 /** Between the tables, in rem. An aisle is a column or row without a table. */
 export const gaps = { list: 1.5, column: 0.75, row: 1.5, aisle: 1 };
 
@@ -41,14 +43,8 @@ export function fittedWidth(room: Room, count: number, layout: Layout | undefine
     Math.min((room.width - acrossGaps) / columns, ((room.height - downGaps) / rows - room.lines) / tableRatio);
   let width: number;
   if (layout) {
-    const columns = new Set(layout.positions.map((p) => p.column)).size;
-    const rows = new Set(layout.positions.map((p) => p.row)).size;
-    width = fit(
-      columns,
-      rows,
-      (layout.columns - 1) * gaps.column + (layout.columns - columns) * gaps.aisle,
-      (layout.rows - 1) * gaps.row + (layout.rows - rows) * gaps.aisle,
-    );
+    const { columns, rows, across, down } = spaces(layout);
+    width = fit(columns, rows, across, down);
   } else {
     const perRow = Array.from({ length: count }, (_, index) => index + 1);
     width = Math.max(
@@ -59,5 +55,34 @@ export function fittedWidth(room: Room, count: number, layout: Layout | undefine
     );
   }
   // Rounded down, or the last table of a row could miss its place by a hair.
-  return Math.min(largest, Math.max(legible, Math.floor(width * 16) / 16));
+  return Math.min(largest, Math.max(legible, roundDown(width)));
+}
+
+/** How many tables stand side by side, and how wide they are with the height of `width`. */
+export function spread(width: number, room: Room, count: number, layout: Layout | undefined) {
+  let columns: number;
+  let across: number;
+  if (layout) ({ columns, across } = spaces(layout));
+  else {
+    const most = Math.min(count, Math.max(1, Math.floor((room.width + gaps.list) / (width + gaps.list))));
+    // As few as fill the same number of rows, so that they get wider instead of leaving a gap at the end.
+    columns = Math.ceil(count / Math.ceil(count / most));
+    across = (columns - 1) * gaps.list;
+  }
+  const filling = roundDown((room.width - across) / columns);
+  return { columns, width: Math.max(width, Math.min(filling, width * stretch, largest)) };
+}
+
+const roundDown = (width: number) => Math.floor(width * 16) / 16;
+
+/** Columns and rows with tables, and the space between them. */
+function spaces(layout: Layout) {
+  const columns = new Set(layout.positions.map((p) => p.column)).size;
+  const rows = new Set(layout.positions.map((p) => p.row)).size;
+  return {
+    columns,
+    rows,
+    across: (layout.columns - 1) * gaps.column + (layout.columns - columns) * gaps.aisle,
+    down: (layout.rows - 1) * gaps.row + (layout.rows - rows) * gaps.aisle,
+  };
 }

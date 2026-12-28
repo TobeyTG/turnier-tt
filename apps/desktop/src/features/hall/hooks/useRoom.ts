@@ -1,5 +1,5 @@
 import { type RefObject, useLayoutEffect, useState } from "react";
-import { type Room, smallest, tableRatio } from "../lib/tableZoom";
+import { type Room, smallest } from "../lib/tableZoom";
 
 /** Below the tables, the padding of the page. */
 const bottom = 1.5;
@@ -18,10 +18,11 @@ export function useRoom(grid: RefObject<HTMLDivElement | null>): Room {
       // Not clientWidth: rounded up, as with 125 % scaling, the last table of a row would not fit.
       const box = grid.current.getBoundingClientRect();
       const top = box.top + window.scrollY;
+      const table = parseFloat(getComputedStyle(grid.current).getPropertyValue("--table-height"));
       const next = {
         width: box.width / rem,
         height: (window.innerHeight - top) / rem - bottom,
-        lines: (card.height - card.width * tableRatio) / rem,
+        lines: card.height / rem - table,
       };
       setRoom((r) => (r.width === next.width && same(r.height, next.height) && same(r.lines, next.lines) ? r : next));
     };

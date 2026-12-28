@@ -31,12 +31,17 @@ describe("players with the same last name", () => {
     // Large tables have the first name below.
     await expect($("span=To.")).not.toBeDisplayed();
 
+    // All in one row, so that they stay narrow.
+    await invoke("arrange_tables", {
+      positions: Array.from({ length: 10 }, (_, column) => ({ number: column + 1, column, row: 0 })),
+    });
+    await expect($('[data-testid="hall-layout"]')).toBeExisting();
     while (await $('[aria-label="Tische kleiner"]').isEnabled()) await $('[aria-label="Tische kleiner"]').click();
     await $('[aria-label="Tische größer"]').click();
     await $('[aria-label="Tische größer"]').click();
     await expect($("span=To.")).toBeDisplayed();
     await expect($("span=Ti.")).toBeDisplayed();
-    expect(await textOf(table)).toContain("Oberhuber-Müllerschön");
+    expect(await textOf($('[aria-label="Ergebnis Tisch 1 eintragen"]'))).toContain("Oberhuber-Müllerschön");
   });
 
   it("leave room for the last name when the first names differ late", async () => {
