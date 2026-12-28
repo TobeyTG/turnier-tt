@@ -12,7 +12,7 @@
     "screenshots": "./scripts/handbuch-pdf.sh --screenshots"
   },
   "dependencies": {
-    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource-variable/figtree": "^6.0.0",
     "astro": "^7.5.3"
   }
 }
