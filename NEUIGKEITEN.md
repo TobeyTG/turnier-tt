@@ -21,7 +21,7 @@ Der Text für die nächste Version sammelt sich unter „Nächste Version“ und
 - In der Turnierhalle ordnest du die Tische wie in der echten Halle an, siehst sie alle auf einen Blick und legst Spiele auf einen anderen Tisch. Die Warteschlange lässt sich durchsuchen und sagt, warum ein Spiel noch warten muss.
 - Den KO-Baum kannst du von Hand ändern, Gruppen gibt es auch als Kreuztabelle, und jeder Spieler hat eine eigene Seite.
 - Ansagen beginnen auf Wunsch mit einem Gong, sprechen Namen richtig aus und kommen auch für Spiele, die an einem anderen Rechner aufgerufen werden. Eine natürlichere Stimme kannst du herunterladen.
-- Bricht während des Turniers das Netzwerk weg, speichert Turnier-TT auf dem Hauptrechner weiter. Nach einer Trennung verbindest du dich mit einem Klick wieder.
+- Bricht während des Turniers das Netzwerk weg, speichert Turnier-TT auf dem Hauptrechner weiter. Andere Rechner finden den Hauptrechner von selbst und verbinden sich nach einer Trennung mit einem Klick wieder.
 - Einstellungen speichern sich jetzt von selbst. Turnier-TT sagt dir, wenn es eine neue Version gibt, und installiert sie auf Klick.
 
 ## v0.1.1 - 2026-12-23

@@ -44,10 +44,14 @@ Mehrere Rechner im selben Netz können an einem Turnier arbeiten, z. B. die Turn
 
 1. Am Hauptrechner in den Einstellungen im Reiter `Dieser Rechner` unter **Netzbetrieb** auf `Für andere Rechner öffnen` klicken. Dann stehen dort **Adresse**, **Code** und **Prüfzeichen**.
 2. Windows fragt beim ersten Mal, ob Turnier-TT im Netzwerk erreichbar sein darf. Erlaube es nur für **private Netzwerke**.
-3. Am anderen Rechner an derselben Stelle Adresse und Code eingeben und `Verbinden` klicken.
-4. Vergleiche das Prüfzeichen auf beiden Rechnern. Steht dort etwas anderes, hat sich ein fremdes Gerät dazwischengeschaltet: `Verbindung trennen` und Bescheid geben.
+3. Am anderen Rechner erscheint der Hauptrechner nach ein paar Sekunden an derselben Stelle, mit dem Namen des Turniers. Klicke auf `Verbinden`.
+4. Vergleiche das Prüfzeichen mit dem am Hauptrechner. Stimmt es überein, gib den Code ein. Steht dort etwas anderes, meldet sich ein fremdes Gerät: Gib den Code nicht ein.
 
-Die Verbindung ist verschlüsselt. Der verbundene Rechner merkt sich den Hauptrechner und spricht danach nur noch mit genau diesem. Wer fünfmal einen falschen Code eingibt, muss eine Minute warten. Rechner aus dem Internet lässt der Hauptrechner gar nicht herein. Der Zugangsschlüssel für Turnier-TT Live bleibt auf dem Hauptrechner, die anderen sehen nur Punkte.
+Erscheint der Hauptrechner nicht, klappe `Adresse selbst eingeben` auf und tippe Adresse und Code ab. Vergleiche das Prüfzeichen dann nach dem Verbinden.
+
+Unter Linux blockiert eine eingeschaltete Firewall oft die Suche. Gib am Hauptrechner Port 7373 für TCP und UDP frei, mit ufw z. B. `sudo ufw allow 7373`. Am suchenden Rechner müssen die Antworten durchkommen: `sudo ufw allow proto udp from any port 7373`.
+
+Die Verbindung ist verschlüsselt. Der verbundene Rechner merkt sich den Hauptrechner und spricht danach nur noch mit genau diesem. Wer fünfmal einen falschen Code eingibt, muss eine Minute warten. Rechner aus dem Internet lässt der Hauptrechner gar nicht herein. Solange der Netzbetrieb geöffnet ist, sehen Rechner im selben Netz den Namen des Turniers, aber nie den Code. Der Zugangsschlüssel für Turnier-TT Live bleibt auf dem Hauptrechner, die anderen sehen nur Punkte.
 
 Oben rechts steht dann `Verbunden mit …`, ein Klick darauf öffnet den Netzbetrieb. Jede Änderung erscheint sofort auf allen Rechnern. Der Netzbetrieb läuft auch nach einem Neustart weiter.
 
@@ -55,9 +59,9 @@ Der direkte Druck (Zettel beim Aufruf, Testseite) kommt immer aus dem Drucker de
 
 Klickst du am Hauptrechner auf `Netzbetrieb beenden`, sagen die anderen Rechner Bescheid und gehen zurück zur Übersicht. Sie arbeiten dann wieder mit ihren eigenen Daten.
 
-Willst du nach `Verbindung trennen` oder dem Ende des Netzbetriebs zurück, klicke an derselben Stelle auf `Wieder verbinden mit …`. Adresse und Code hat sich der Rechner gemerkt. Meldet sich unter der Adresse ein anderer Rechner als beim letzten Mal, verbindet er sich nicht. Hat der Hauptrechner eine neue Adresse, gib nur sie ein und klicke auf `Verbinden`. An einem geliehenen Rechner löscht `Vergessen` Adresse und Code wieder.
+Willst du nach `Verbindung trennen` oder dem Ende des Netzbetriebs zurück, klicke an derselben Stelle auf `Wieder verbinden mit …`. Adresse und Code hat sich der Rechner gemerkt. Meldet sich unter der Adresse ein anderer Rechner als beim letzten Mal, verbindet er sich nicht. Hat der Hauptrechner eine neue Adresse, findet Turnier-TT sie meistens selbst. Sonst gib unter `Adresse selbst eingeben` nur sie ein. An einem geliehenen Rechner löscht `Vergessen` Adresse und Code wieder.
 
-Steht oben rot `Keine Verbindung zu …`, ist der Hauptrechner aus oder nicht erreichbar. Sobald er wieder da ist, verbindet sich der Rechner von selbst. Hallen-WLANs für Gäste lassen Geräte oft nicht miteinander sprechen. Nimm dann einen eigenen Router, einen Handy-Hotspot oder ein Netzwerkkabel.
+Steht oben rot `Keine Verbindung zu …`, ist der Hauptrechner aus oder nicht erreichbar. Sobald er wieder da ist, verbindet sich der Rechner von selbst. Hat der Hauptrechner inzwischen eine neue Adresse, klicke auf `Verbindung trennen` und dann auf `Wieder verbinden mit …`. Hallen-WLANs für Gäste lassen Geräte oft nicht miteinander sprechen. Nimm dann einen eigenen Router, einen Handy-Hotspot oder ein Netzwerkkabel.
 
 ## Jeder Rechner zeigt, was er braucht
 

@@ -4,6 +4,7 @@
 mod app_state;
 mod backup;
 mod commands;
+mod discovery;
 mod error;
 mod network;
 mod sync;

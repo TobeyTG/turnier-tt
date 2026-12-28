@@ -8,6 +8,7 @@
 
 use crate::app_state::{AppState, Changed};
 use crate::commands;
+use crate::discovery::{self, Greeting, LocalNetwork};
 use crate::error::{AppError, AppResult};
 use axum::extract::connect_info::Connected;
 use axum::extract::{ConnectInfo, Path, Query, State as Axum};
@@ -33,7 +34,7 @@ use tauri::async_runtime::{self, JoinHandle};
 use tauri::ipc::{Invoke, InvokeBody, InvokeError};
 use tauri::{AppHandle, Manager, State};
 use tauri_specta::Event;
-use tokio::net::{TcpListener, TcpStream};
+use tokio::net::{TcpListener, TcpStream, UdpSocket};
 use tokio::sync::{OnceCell, mpsc, watch};
 use tokio_rustls::TlsAcceptor;
 use tokio_rustls::server::TlsStream;
@@ -58,6 +59,7 @@ const LOCAL: &[&str] = &[
     "close_display",
     "get_network",
     "set_hosting",
+    "find_hosts",
     "connect_host",
     "disconnect_host",
     "forget_last_host",
@@ -122,7 +124,7 @@ struct Client {
 }
 
 struct Hosting {
-    tasks: [JoinHandle<()>; 2],
+    tasks: Vec<JoinHandle<()>>,
     stopped: watch::Sender<bool>,
 }
 
@@ -149,6 +151,19 @@ struct Inner {
 pub struct LastHost {
     address: String,
     code: String,
+}
+
+/// A computer in the local network that others may connect to.
+#[derive(Serialize, specta::Type)]
+pub struct FoundHost {
+    address: String,
+    tournament: String,
+    /// What the host shows as well, to compare before giving it the code.
+    fingerprint: String,
+    /// The whole fingerprint, for `connect_host`.
+    pin: String,
+    /// The host this computer was connected to before.
+    is_last: bool,
 }
 
 #[derive(Serialize, specta::Type)]
@@ -214,8 +229,26 @@ fn config_path(app: &AppHandle) -> Option<PathBuf> {
 /// The address this computer has in the local network. Connecting a UDP socket sends nothing.
 fn local_address() -> Option<String> {
     let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
-    socket.connect("192.168.0.1:9").ok()?;
-    Some(socket.local_addr().ok()?.ip().to_string())
+    match socket.connect("192.168.0.1:9") {
+        Ok(()) => Some(socket.local_addr().ok()?.ip().to_string()),
+        // Two computers on one cable have no router.
+        Err(_) => Some(local_networks().first()?.own.to_string()),
+    }
+}
+
+/// The Wi-Fi, the cable and whatever else this computer is connected to.
+fn local_networks() -> Vec<LocalNetwork> {
+    let all = if_addrs::get_if_addrs().unwrap_or_default();
+    all.into_iter()
+        .filter(|i| i.is_oper_up() && !i.is_loopback() && is_local(i.ip()))
+        .filter_map(|interface| match interface.addr {
+            if_addrs::IfAddr::V4(v4) => Some(LocalNetwork {
+                own: v4.ip,
+                everyone: v4.broadcast?,
+            }),
+            if_addrs::IfAddr::V6(_) => None,
+        })
+        .collect()
 }
 
 fn base_url(address: &str) -> String {
@@ -253,7 +286,7 @@ fn short(fingerprint: &str) -> String {
 }
 
 /// Only computers of a local network may connect, never one from the internet.
-fn is_local(ip: IpAddr) -> bool {
+pub fn is_local(ip: IpAddr) -> bool {
     match ip {
         IpAddr::V4(ip) => ip.is_private() || ip.is_loopback() || ip.is_link_local(),
         IpAddr::V6(ip) => match ip.to_ipv4_mapped() {
@@ -479,9 +512,30 @@ fn serve(app: &AppHandle, config: &Config) -> AppResult<Hosting> {
             eprintln!("Network server stopped: {err}");
         }
     });
-    Ok(Hosting {
-        tasks: [accepting, serving],
-        stopped,
+    let mut tasks = vec![accepting, serving];
+    // Without it the others can still type the address.
+    match std::net::UdpSocket::bind(("0.0.0.0", PORT))
+        .and_then(|s| s.set_nonblocking(true).map(|()| s))
+    {
+        Ok(socket) => tasks.push(greet(app.clone(), socket, fingerprint(&config.cert))),
+        Err(err) => eprintln!("Other computers cannot find this one: {err}"),
+    }
+    Ok(Hosting { tasks, stopped })
+}
+
+/// Tells computers that look for a host about this one.
+fn greet(app: AppHandle, socket: std::net::UdpSocket, pin: String) -> JoinHandle<()> {
+    async_runtime::spawn(async move {
+        let Ok(socket) = UdpSocket::from_std(socket) else {
+            return;
+        };
+        discovery::answer(socket, || async {
+            let state = app.state::<AppState>();
+            let tournament = service::TournamentService::get_tournament(&state.db).await;
+            let name = tournament.ok().flatten().map(|t| t.name);
+            Greeting::new(&name.unwrap_or_default(), pin.clone())
+        })
+        .await;
     })
 }
 
@@ -1110,14 +1164,40 @@ pub async fn set_hosting(
     Ok(network.status())
 }
 
+/// Asks the local network for computers to connect to; takes about a second.
+#[tauri::command]
+pub async fn find_hosts(network: State<'_, Network>) -> AppResult<Vec<FoundHost>> {
+    let networks = local_networks();
+    if networks.is_empty() {
+        return Err(AppError::Invalid(
+            "Dieser Rechner ist mit keinem Netz verbunden.".into(),
+        ));
+    }
+    let hosts = discovery::find(&networks).await;
+    let inner = network.inner.lock().unwrap();
+    let last = inner.config.last_host.as_ref();
+    Ok(hosts
+        .into_iter()
+        .map(|(ip, greeting)| FoundHost {
+            address: ip.to_string(),
+            tournament: greeting.tournament(),
+            fingerprint: short(&greeting.pin),
+            is_last: last.is_some_and(|last| last.pin == greeting.pin),
+            pin: greeting.pin,
+        })
+        .collect())
+}
+
 /// Works on the host's tournament from now on, if it accepts the code. The last host's code goes
-/// only to that very computer, also where it has a new address.
+/// only to that very computer, also where it has a new address. With `pin`, from `find_hosts`, any
+/// code goes only to the computer with that certificate.
 #[tauri::command]
 pub async fn connect_host(
     app: AppHandle,
     network: State<'_, Network>,
     address: String,
     code: String,
+    pin: Option<String>,
 ) -> AppResult<NetworkStatus> {
     let mut remote = Remote {
         address: address.trim().to_string(),
@@ -1125,14 +1205,14 @@ pub async fn connect_host(
         pin: String::new(),
     };
     let seen = Arc::new(Mutex::new(None));
-    let pin = known_pin(&network.inner.lock().unwrap().config, &remote.code);
+    let pin = known_pin(&network.inner.lock().unwrap().config, &remote.code).or(pin);
     let http = http_client(pin.clone(), Arc::clone(&seen))?;
     let url = format!("{}/ping", base_url(&remote.address));
     let answer = send::<String>(http.get(&url), &remote, TIMEOUT).await;
     let seen = seen.lock().unwrap().take();
     if pin.is_some() && seen.is_some() && seen != pin {
         return Err(AppError::Invalid(format!(
-            "Unter {} meldet sich ein anderer Rechner als beim letzten Mal. Lies Adresse und Code am Hauptrechner ab.",
+            "Unter {} meldet sich jetzt ein anderer Rechner. Lies Adresse und Code am Hauptrechner ab.",
             remote.address
         )));
     }

@@ -134,6 +134,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             update::install_update,
             crate::network::get_network,
             crate::network::set_hosting,
+            crate::network::find_hosts,
             crate::network::connect_host,
             crate::network::disconnect_host,
             crate::network::forget_last_host,

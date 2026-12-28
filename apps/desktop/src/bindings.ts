@@ -171,11 +171,14 @@ export const commands = {
 	getNetwork: (options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("get_network", undefined, options),
 	/** Lets other computers connect to this one, or stops that. */
 	setHosting: (hosting: boolean, options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("set_hosting", { hosting }, options),
+	/** Asks the local network for computers to connect to; takes about a second. */
+	findHosts: (options?: InvokeOptions) => __TAURI_INVOKE<FoundHost[]>("find_hosts", undefined, options),
 	/**
 	 * Works on the host's tournament from now on, if it accepts the code. The last host's code goes
-	 * only to that very computer, also where it has a new address.
+	 * only to that very computer, also where it has a new address. With `pin`, from `find_hosts`, any
+	 * code goes only to the computer with that certificate.
 	 */
-	connectHost: (address: string, code: string, options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("connect_host", { address, code }, options),
+	connectHost: (address: string, code: string, pin: string | null, options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("connect_host", { address, code, pin }, options),
 	/** Works on this computer's own tournament again. */
 	disconnectHost: (options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("disconnect_host", undefined, options),
 	/** Forgets address and code of the last host, e.g. on a borrowed computer. */
@@ -426,6 +429,18 @@ export type DownloadedVoice_Serialize = {
 };
 
 export type FontWeight = "normal" | "bold";
+
+/**  A computer in the local network that others may connect to. */
+export type FoundHost = {
+	address: string,
+	tournament: string,
+	/**  What the host shows as well, to compare before giving it the code. */
+	fingerprint: string,
+	/**  The whole fingerprint, for `connect_host`. */
+	pin: string,
+	/**  The host this computer was connected to before. */
+	is_last: boolean,
+};
 
 export type Group = Group_Serialize | Group_Deserialize;
 

@@ -1,3 +1,4 @@
+import { createSocket } from "node:dgram";
 import { goTo, invoke } from "../helpers.ts";
 
 // The host's certificate is its own, not signed by an authority.
@@ -83,6 +84,7 @@ describe("network", () => {
     await $("button=Vergessen").click();
     await $('[role="alertdialog"]').$("button=Vergessen").click();
     await expect($("button=Wieder verbinden mit 127.0.0.1")).not.toBeExisting();
+    await $("button=Adresse selbst eingeben").click();
     await expect($("#network-code")).toHaveValue("");
     await invoke("set_hosting", { hosting: true });
 
@@ -93,6 +95,48 @@ describe("network", () => {
     await expect($("span=Verbunden mit 127.0.0.1")).toBeDisplayed();
     await invoke("disconnect_host");
     await expect($("span*=Hauptrechner ·")).toBeDisplayed();
+  });
+
+  it("finds hosts in the network and gives the code only to the one that was chosen", async () => {
+    type Found = { address: string; pin: string; fingerprint: string; is_last: boolean };
+    const { fingerprint } = await invoke<{ fingerprint: string }>("get_network");
+    // Hosts on the developer's own network may answer too.
+    const own = (await invoke<Found[]>("find_hosts")).find((host) => host.fingerprint === fingerprint)!;
+    expect(own.pin.startsWith(fingerprint.replaceAll(" ", ""))).toBe(true);
+    // The last connection went to 127.0.0.1: the host is known again at its other address.
+    expect(own.is_last).toBe(true);
+    const impostor = own.pin.replace(/./g, "0");
+    await expect(invoke("connect_host", { address: "127.0.0.1", code: "1", pin: impostor })).rejects.toThrow(
+      "ein anderer Rechner",
+    );
+
+    await invoke("connect_host", { address: own.address, code, pin: own.pin });
+    await invoke("disconnect_host");
+
+    // Another program answers in place of a second computer.
+    await invoke("forget_last_host");
+    await invoke("set_hosting", { hosting: false });
+    const other = createSocket("udp4");
+    other.on("message", (_, from) =>
+      other.send(
+        JSON.stringify({ app: "Turnier-TT", tournament: "Stadtpokal", pin: own.pin }),
+        from.port,
+        from.address,
+      ),
+    );
+    await new Promise<void>((done) => other.bind(7373, done));
+    try {
+      await goTo("/settings/computer");
+      const connect = $('button[aria-label^="Verbinden mit Stadtpokal"]');
+      await connect.waitForDisplayed();
+      await connect.click();
+      await expect($(`span=${own.fingerprint}`)).toBeDisplayed();
+      await browser.keys("Escape");
+      await expect($('[role="dialog"]')).not.toBeDisplayed();
+    } finally {
+      await new Promise<void>((done) => other.close(() => done()));
+      await invoke("set_hosting", { hosting: true });
+    }
   });
 
   it("goes back to its own data when the host stops", async () => {

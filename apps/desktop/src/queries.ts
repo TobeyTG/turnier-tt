@@ -205,6 +205,15 @@ export const networkQuery = queryOptions({
   queryFn: () => commands.getNetwork(),
 });
 
+/** Looks again and again, so that a host shows up soon after it opens. */
+export const hostsQuery = queryOptions({
+  queryKey: ["hosts"],
+  queryFn: () => commands.findHosts(),
+  // Who was there on the last visit may be gone.
+  gcTime: 0,
+  refetchInterval: 4000,
+});
+
 /** Asks GitHub, so "static": not again with every change to the tournament. */
 export const updateQuery = queryOptions({
   queryKey: ["update"],
