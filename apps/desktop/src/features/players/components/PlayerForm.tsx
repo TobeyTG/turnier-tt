@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { ChevronRight } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { CreatableComboboxField, InputField, SelectField } from "@/components/form/fields";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { divisionsQuery, playersQuery } from "@/queries";
 import { playerSchema, type PlayerFormValues } from "../lib/schema";
@@ -34,21 +37,30 @@ export function PlayerForm({ defaultValues, submitLabel, onSubmit, fromClickTt =
     formState: { errors, isSubmitting },
   } = useForm<PlayerFormValues>({ resolver: zodResolver(playerSchema), defaultValues, mode: "onTouched" });
   const number = { valueAsNumber: true } as const;
+  const [pronouncing, setPronouncing] = useState(!!defaultValues.pronunciation);
 
   return (
     <form noValidate className="flex flex-col gap-6" onSubmit={handleSubmit(onSubmit)}>
       <FieldGroup className="grid grid-cols-2 gap-4">
         <InputField label="Vorname" readOnly={fromClickTt} error={errors.first_name} {...register("first_name")} />
         <InputField label="Nachname" readOnly={fromClickTt} error={errors.last_name} {...register("last_name")} />
-        <div className="col-span-2">
-          <InputField
-            label="Aussprache (optional)"
-            placeholder="z. B. Dang Tschiu"
-            description="Der ganze Name, wie ihn die Ansage sprechen soll, falls sie ihn falsch liest."
-            error={errors.pronunciation}
-            {...register("pronunciation")}
-          />
-        </div>
+        <Collapsible className="col-span-2" open={pronouncing || !!errors.pronunciation} onOpenChange={setPronouncing}>
+          <CollapsibleTrigger
+            render={<Button type="button" variant="ghost" size="sm" className="group -ml-2 text-muted-foreground" />}
+          >
+            <ChevronRight className="transition-transform group-data-panel-open:rotate-90" />
+            Aussprache anpassen
+          </CollapsibleTrigger>
+          <CollapsibleContent className="-mx-1 h-(--collapsible-panel-height) overflow-hidden px-1 pt-2 pb-1 transition-[height] duration-200 data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none">
+            <InputField
+              label="Aussprache (optional)"
+              placeholder="z. B. Dang Tschiu"
+              description="Der ganze Name, wie ihn die Ansage sprechen soll, falls sie ihn falsch liest."
+              error={errors.pronunciation}
+              {...register("pronunciation")}
+            />
+          </CollapsibleContent>
+        </Collapsible>
         <div className="col-span-2">
           <CreatableComboboxField
             control={control}

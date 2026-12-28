@@ -25,6 +25,7 @@ describe("announcements", () => {
     await seedDivisionWithPlayers("Aussprache", 1);
     await goTo("/players");
     await $("td=Nr1").click();
+    await $("button=Aussprache anpassen").click();
     await (await byLabel("Aussprache (optional)")).setValue("Nummer Eins");
     await $("button=Speichern").click();
     await expect($("div*=Spieler wurde aktualisiert")).toBeDisplayed();
