@@ -225,18 +225,17 @@ const schema = {
       </dl>
     </section>
 
-    <div class="try">
-      <section class="wrap final">
-        <h2>Probier es beim nächsten Turnier.</h2>
-        <p>Installieren, Turnier benennen, Spieler eintragen. Bei Fragen hilft das Handbuch.</p>
-        <div class="actions">
-          <DownloadButton />
-          <a class="button outline" href="/handbuch/">
-            Handbuch lesen
-          </a>
-        </div>
-      </section>
-    </div>
+    <section class="wrap final">
+      <img src="/logo-mark.svg" alt="" width="72" height="72" loading="lazy" />
+      <h2>Probier es beim nächsten Turnier.</h2>
+      <p>Installieren, Turnier benennen, Spieler eintragen. Das Handbuch führt durch den Rest.</p>
+      <div class="actions">
+        <DownloadButton />
+        <a class="button outline" href="/handbuch/">
+          Handbuch lesen
+        </a>
+      </div>
+    </section>
   </main>
 
   <div class="on-table">
@@ -378,13 +377,9 @@ const schema = {
     background: #4a4a4a;
   }
 
-  .all,
-  .try {
-    background: oklch(0.975 0.02 155);
-  }
-
   .all {
     padding: 5rem 0;
+    background: oklch(0.975 0.02 155);
   }
 
   .stages {
@@ -444,17 +439,20 @@ const schema = {
     flex-direction: column;
     align-items: center;
     gap: 1.5rem;
-    padding: 6rem 0;
+    padding: 7rem 0;
+    border-top: 1px solid var(--border);
     text-align: center;
   }
 
-  .final p {
-    max-width: 30rem;
-    color: var(--muted-foreground);
+  .final h2 {
+    font-size: clamp(2rem, 5vw, 3rem);
   }
 
-  .final .outline {
-    box-shadow: inset 0 0 0 1px var(--primary);
+  .final p {
+    max-width: 36rem;
+    font-size: 1.2rem;
+    color: var(--muted-foreground);
+    text-wrap: balance;
   }
 
   .final .actions {
