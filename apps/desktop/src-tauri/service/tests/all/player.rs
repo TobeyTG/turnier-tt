@@ -1,7 +1,5 @@
-mod common;
-
+use crate::common::*;
 use ::entity::{division, player, player_division};
-use common::*;
 use sea_orm::*;
 use service::{PlayerImport, PlayerService};
 

@@ -62,6 +62,10 @@ custom-protocol = [ "tauri/custom-protocol" ]
 # The version Tauri uses.
 gtk = "0.19"
 
+# Backtraces keep file and line; full debug info made every test program about 500 MB.
+[profile.dev]
+debug = "line-tables-only"
+
 # Unoptimised, the voice takes minutes for a call.
 [profile.dev.package.rten]
 opt-level = 3

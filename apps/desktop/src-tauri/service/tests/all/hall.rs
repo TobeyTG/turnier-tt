@@ -1,6 +1,4 @@
-mod common;
-
-use common::*;
+use crate::common::*;
 use migration::{Migrator, MigratorTrait};
 use sea_orm::Database;
 use service::{HallService, MatchService, TablePosition};

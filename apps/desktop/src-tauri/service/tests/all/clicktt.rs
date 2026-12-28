@@ -1,5 +1,4 @@
-mod common;
-
+use crate::common;
 use ::entity::{division, r#match, player, player_division, tournament};
 use sea_orm::*;
 use service::PlayerService;

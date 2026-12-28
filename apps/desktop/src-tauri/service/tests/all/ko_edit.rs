@@ -1,7 +1,5 @@
-mod common;
-
+use crate::common::*;
 use ::entity::{division, r#match, team_game, team_lineup};
-use common::*;
 use domain::score::Side;
 use rand::rngs::StdRng;
 use rand::{RngExt, SeedableRng};

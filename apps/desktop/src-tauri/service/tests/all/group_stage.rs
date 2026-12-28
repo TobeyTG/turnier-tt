@@ -1,7 +1,5 @@
-mod common;
-
+use crate::common::*;
 use ::entity::{division, group, group_player, r#match};
-use common::*;
 use rand::SeedableRng;
 use rand::rngs::StdRng;
 use sea_orm::*;
