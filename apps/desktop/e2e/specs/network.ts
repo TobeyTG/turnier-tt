@@ -73,6 +73,28 @@ describe("network", () => {
     expect((await invoke<Tournament>("get_tournament")).sync_token).toBe("geheim-123");
   });
 
+  it("connects to the last host again until it is told to forget it", async () => {
+    // Only a computer that is not a host itself offers it.
+    await invoke("set_hosting", { hosting: false });
+    await goTo("/settings/computer");
+    await $("button=Wieder verbinden mit 127.0.0.1").click();
+    await expect($("div*=ist nicht erreichbar")).toBeDisplayed();
+
+    await $("button=Vergessen").click();
+    await $('[role="alertdialog"]').$("button=Vergessen").click();
+    await expect($("button=Wieder verbinden mit 127.0.0.1")).not.toBeExisting();
+    await expect($("#network-code")).toHaveValue("");
+    await invoke("set_hosting", { hosting: true });
+
+    await invoke("connect_host", { address: "127.0.0.1", code });
+    await invoke("disconnect_host");
+    // The remembered code and certificate still fit.
+    await invoke("connect_host", { address: "127.0.0.1", code });
+    await expect($("span=Verbunden mit 127.0.0.1")).toBeDisplayed();
+    await invoke("disconnect_host");
+    await expect($("span*=Hauptrechner ·")).toBeDisplayed();
+  });
+
   it("goes back to its own data when the host stops", async () => {
     await invoke("connect_host", { address: "127.0.0.1", code });
     await expect($("span=Verbunden mit 127.0.0.1")).toBeDisplayed();

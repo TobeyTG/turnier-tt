@@ -77,6 +77,8 @@ Der direkte Druck (Zettel beim Aufruf, Testseite) kommt immer aus dem Drucker de
 
 Klickst du am Hauptrechner auf `Netzbetrieb beenden`, sagen die anderen Rechner Bescheid und gehen zurück zur Übersicht. Sie arbeiten dann wieder mit ihren eigenen Daten.
 
+Willst du nach `Verbindung trennen` oder dem Ende des Netzbetriebs zurück, klicke an derselben Stelle auf `Wieder verbinden mit …`. Adresse und Code hat sich der Rechner gemerkt. Meldet sich unter der Adresse ein anderer Rechner als beim letzten Mal, verbindet er sich nicht. Hat der Hauptrechner eine neue Adresse, gib nur sie ein und klicke auf `Verbinden`. An einem geliehenen Rechner löscht `Vergessen` Adresse und Code wieder.
+
 Steht oben rot `Keine Verbindung zu …`, ist der Hauptrechner aus oder nicht erreichbar. Sobald er wieder da ist, verbindet sich der Rechner von selbst. Hallen-WLANs für Gäste lassen Geräte oft nicht miteinander sprechen. Nimm dann einen eigenen Router, einen Handy-Hotspot oder ein Netzwerkkabel.
 
 ## Jeder Rechner zeigt, was er braucht

@@ -171,10 +171,15 @@ export const commands = {
 	getNetwork: (options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("get_network", undefined, options),
 	/** Lets other computers connect to this one, or stops that. */
 	setHosting: (hosting: boolean, options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("set_hosting", { hosting }, options),
-	/** Works on the host's tournament from now on, if it accepts the code. */
+	/**
+	 * Works on the host's tournament from now on, if it accepts the code. The last host's code goes
+	 * only to that very computer, also where it has a new address.
+	 */
 	connectHost: (address: string, code: string, options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("connect_host", { address, code }, options),
 	/** Works on this computer's own tournament again. */
 	disconnectHost: (options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("disconnect_host", undefined, options),
+	/** Forgets address and code of the last host, e.g. on a borrowed computer. */
+	forgetLastHost: (options?: InvokeOptions) => __TAURI_INVOKE<NetworkStatus_Serialize>("forget_last_host", undefined, options),
 };
 
 /** Events */
@@ -514,6 +519,11 @@ export type KoSlot = {
 	side: Side,
 };
 
+export type LastHost = {
+	address: string,
+	code: string,
+};
+
 export type Lineup = {
 	singles: number[],
 	doubles: ([number, number])[],
@@ -661,6 +671,8 @@ export type NetworkStatus_Deserialize = {
 	/**  Where the others reach this computer, e.g. 192.168.1.20. */
 	address?: string | null,
 	host?: string | null,
+	/**  Where this computer was connected before. */
+	last_host?: LastHost | null,
 	/**  The host answered the last request. */
 	connected: boolean,
 	/**  The start of the certificate's fingerprint, the same on host and connected computer. */
@@ -673,6 +685,8 @@ export type NetworkStatus_Serialize = {
 	/**  Where the others reach this computer, e.g. 192.168.1.20. */
 	address: string | null,
 	host: string | null,
+	/**  Where this computer was connected before. */
+	last_host: LastHost | null,
 	/**  The host answered the last request. */
 	connected: boolean,
 	/**  The start of the certificate's fingerprint, the same on host and connected computer. */

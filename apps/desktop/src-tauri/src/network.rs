@@ -60,6 +60,7 @@ const LOCAL: &[&str] = &[
     "set_hosting",
     "connect_host",
     "disconnect_host",
+    "forget_last_host",
     "get_sheet_templates",
     "get_downloaded_voice",
     "install_voice",
@@ -100,6 +101,8 @@ struct Config {
     cert: Vec<u8>,
     key: Vec<u8>,
     host: Option<Remote>,
+    /// The host before that, to connect to it again.
+    last_host: Option<Remote>,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -143,12 +146,20 @@ struct Inner {
 }
 
 #[derive(Serialize, specta::Type)]
+pub struct LastHost {
+    address: String,
+    code: String,
+}
+
+#[derive(Serialize, specta::Type)]
 pub struct NetworkStatus {
     hosting: bool,
     code: String,
     /// Where the others reach this computer, e.g. 192.168.1.20.
     address: Option<String>,
     host: Option<String>,
+    /// Where this computer was connected before.
+    last_host: Option<LastHost>,
     /// The host answered the last request.
     connected: bool,
     /// The start of the certificate's fingerprint, the same on host and connected computer.
@@ -176,6 +187,10 @@ impl Network {
             code: inner.config.code.clone(),
             address: local_address(),
             host: inner.client.as_ref().map(|c| c.remote.address.clone()),
+            last_host: inner.config.last_host.as_ref().map(|r| LastHost {
+                address: r.address.clone(),
+                code: r.code.clone(),
+            }),
             connected: inner
                 .client
                 .as_ref()
@@ -484,7 +499,7 @@ struct Since {
     since: u64,
 }
 
-/// Not when `free_port` drops the sender: a computer that is told the network mode is over forgets this one for good.
+/// Not when `free_port` drops the sender: a computer that is told the network mode is over stops following this one.
 async fn switched_off(stopped: &mut watch::Receiver<bool>) {
     if stopped.wait_for(|stopped| *stopped).await.is_err() {
         std::future::pending::<()>().await;
@@ -729,12 +744,12 @@ impl ServerCertVerifier for Pinned {
         _now: UnixTime,
     ) -> Result<ServerCertVerified, rustls::Error> {
         let seen = fingerprint(end_entity);
+        *self.seen.lock().unwrap() = Some(seen.clone());
         if self.pin.as_ref().is_some_and(|pin| *pin != seen) {
             return Err(rustls::Error::General(
                 "Der Hauptrechner hat ein anderes Zertifikat als beim Verbinden".into(),
             ));
         }
-        *self.seen.lock().unwrap() = Some(seen);
         Ok(ServerCertVerified::assertion())
     }
 
@@ -1095,7 +1110,8 @@ pub async fn set_hosting(
     Ok(network.status())
 }
 
-/// Works on the host's tournament from now on, if it accepts the code.
+/// Works on the host's tournament from now on, if it accepts the code. The last host's code goes
+/// only to that very computer, also where it has a new address.
 #[tauri::command]
 pub async fn connect_host(
     app: AppHandle,
@@ -1109,14 +1125,25 @@ pub async fn connect_host(
         pin: String::new(),
     };
     let seen = Arc::new(Mutex::new(None));
-    let http = http_client(None, Arc::clone(&seen))?;
+    let pin = known_pin(&network.inner.lock().unwrap().config, &remote.code);
+    let http = http_client(pin.clone(), Arc::clone(&seen))?;
     let url = format!("{}/ping", base_url(&remote.address));
-    let _: String = request(http.get(&url), &remote).await?;
-    remote.pin = seen
-        .lock()
-        .unwrap()
-        .take()
-        .ok_or_else(|| tls_error("kein Zertifikat"))?;
+    let answer = send::<String>(http.get(&url), &remote, TIMEOUT).await;
+    let seen = seen.lock().unwrap().take();
+    if pin.is_some() && seen.is_some() && seen != pin {
+        return Err(AppError::Invalid(format!(
+            "Unter {} meldet sich ein anderer Rechner als beim letzten Mal. Lies Adresse und Code am Hauptrechner ab.",
+            remote.address
+        )));
+    }
+    answer.map_err(|failure| match failure {
+        Failure::NotSent(_) => AppError::Invalid(format!(
+            "Der Hauptrechner {} ist nicht erreichbar. Ist er an, im selben Netz und dort der Netzbetrieb geöffnet?",
+            remote.address
+        )),
+        other => other.into(),
+    })?;
+    remote.pin = seen.ok_or_else(|| tls_error("kein Zertifikat"))?;
     {
         let mut inner = network.inner.lock().unwrap();
         if let Some(old) = inner.client.take() {
@@ -1151,11 +1178,30 @@ fn forget_host(app: &AppHandle, only: Option<&Arc<AtomicBool>>) -> bool {
         if let Some(old) = inner.client.take() {
             old.stop.store(true, Ordering::Relaxed);
         }
-        inner.config.host = None;
+        if let Some(host) = inner.config.host.take() {
+            inner.config.last_host = Some(host);
+        }
     }
     network.save(app);
     let _ = Changed.emit(app);
     true
+}
+
+/// The certificate a computer with this code must have, if the code is the last host's.
+fn known_pin(config: &Config, code: &str) -> Option<String> {
+    let last = config.last_host.as_ref()?;
+    (last.code == code).then(|| last.pin.clone())
+}
+
+/// Forgets address and code of the last host, e.g. on a borrowed computer.
+#[tauri::command]
+pub async fn forget_last_host(
+    app: AppHandle,
+    network: State<'_, Network>,
+) -> AppResult<NetworkStatus> {
+    network.inner.lock().unwrap().config.last_host = None;
+    network.save(&app);
+    Ok(network.status())
 }
 
 #[cfg(test)]
@@ -1277,5 +1323,22 @@ mod tests {
         };
         assert!(verify(&host).is_ok());
         assert!(verify(&impostor).is_err());
+        // To say that it is another computer.
+        assert_eq!(*pinned.seen.lock().unwrap(), Some(fingerprint(&impostor)));
+    }
+
+    #[test]
+    fn the_last_hosts_code_goes_only_to_that_computer() {
+        let config = Config {
+            last_host: Some(Remote {
+                address: "192.168.1.20".into(),
+                code: "12345678".into(),
+                pin: "AB".into(),
+            }),
+            ..Config::default()
+        };
+        assert_eq!(known_pin(&config, "12345678"), Some("AB".into()));
+        assert_eq!(known_pin(&config, "87654321"), None);
+        assert_eq!(known_pin(&Config::default(), ""), None);
     }
 }

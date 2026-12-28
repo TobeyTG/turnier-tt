@@ -3,7 +3,7 @@ import { Lock } from "lucide-react";
 import { ContextActions, MoreActions } from "@/components/ActionMenu";
 import { useMatchCommands } from "@/features/matches/hooks/useMatchCommands";
 import { useNow } from "@/hooks/useNow";
-import type { MatchDetails } from "@/types/db";
+import type { MatchDetails, Player } from "@/types/db";
 import { cn } from "@/utils/cn";
 import { playerName } from "@/utils/format";
 import { useCanAnnounce } from "../hooks/useCanAnnounce";
@@ -12,6 +12,8 @@ import { announce } from "../lib/announce";
 interface TableCardProps {
   number: number;
   match: MatchDetails | undefined;
+  /** By player id, for players who share their last name. */
+  initials: ReadonlyMap<number, string>;
   locked: boolean;
   /** Undefined while no other table is free. */
   onMove: (() => void) | undefined;
@@ -19,7 +21,7 @@ interface TableCardProps {
   onOpen: (matchId: number) => void;
 }
 
-export function TableCard({ number, match, locked, onMove, onToggleLock, onOpen }: TableCardProps) {
+export function TableCard({ number, match, initials, locked, onMove, onToggleLock, onOpen }: TableCardProps) {
   const { setNodeRef, isOver } = useDroppable({
     id: `table-${number}`,
     data: { label: `Tisch ${number}` },
@@ -70,29 +72,65 @@ export function TableCard({ number, match, locked, onMove, onToggleLock, onOpen 
           <span className="absolute inset-y-0 left-1/2 w-1.5 -translate-x-1/2 bg-neutral-300 shadow-[0_0_4px_rgb(0_0_0/0.5)]" />
           {match && (
             <>
-              <TableSide player={match.player1} partner={match.partner1} />
-              <TableSide player={match.player2} partner={match.partner2} />
+              <TableSide player={match.player1} partner={match.partner1} initials={initials} />
+              <TableSide player={match.player2} partner={match.partner2} initials={initials} />
             </>
           )}
         </button>
-        {match && <span className="truncate text-xs text-muted-foreground">{match.division?.name}</span>}
+        {/* Also there at a free table, so that a call does not move the tables below. */}
+        <span className="min-h-4 truncate text-xs text-muted-foreground">{match?.division?.name}</span>
       </ContextActions>
     </div>
   );
 }
 
-function TableSide({ player, partner }: { player: MatchDetails["player1"]; partner: MatchDetails["partner1"] }) {
+interface TableSideProps {
+  player: MatchDetails["player1"];
+  partner: MatchDetails["partner1"];
+  initials: TableCardProps["initials"];
+}
+
+function TableSide({ player, partner, initials }: TableSideProps) {
+  // The club is all that is left to tell two players of the same name apart.
+  const fullName = (p: Player) => playerName(p) + (initials.has(p.id) && p.club ? ` (${p.club})` : "");
   return (
     <span className="relative z-10 flex min-w-0 items-center justify-center px-1">
       <span
-        title={playerName(player, partner)}
+        title={player ? [player, partner].flatMap((p) => (p ? [fullName(p)] : [])).join(" / ") : "offen"}
         className="flex min-w-0 flex-col rounded-md bg-black/45 px-1.5 py-1 leading-tight @max-[9rem]:px-1 @max-[9rem]:py-0.5"
       >
-        <span className="truncate text-sm font-semibold @max-[9rem]:text-xs">{player?.last_name}</span>
-        <span className={cn("truncate text-xs text-white/80", !partner && "@max-[9rem]:hidden")}>
-          {partner ? partner.last_name : player?.first_name}
-        </span>
+        {/* On a narrow table there is a second line in singles, but not for each of a pair. */}
+        <NameLine
+          name={player?.last_name}
+          initial={player && initials.get(player.id)}
+          className={cn("text-sm font-semibold @max-[9rem]:text-xs", !partner && "flex-wrap")}
+          // A large table has the whole first name below.
+          initialClassName={partner ? undefined : "@min-[9rem]:hidden"}
+        />
+        <NameLine
+          name={partner ? partner.last_name : player?.first_name}
+          initial={partner && initials.get(partner.id)}
+          className={cn("text-xs text-white/80", !partner && "@max-[9rem]:hidden")}
+        />
       </span>
+    </span>
+  );
+}
+
+interface NameLineProps {
+  name: string | undefined;
+  initial: string | null | undefined;
+  className: string;
+  initialClassName?: string;
+}
+
+function NameLine({ name, initial, className, initialClassName }: NameLineProps) {
+  // „To.“ always stays whole. „Christia.“ would leave nothing of the last name, so there both give way.
+  const short = !!initial && initial.length <= 3;
+  return (
+    <span className={cn("flex gap-x-[0.25em]", className)}>
+      <span className={cn("shrink-9999 truncate", !short && "min-w-[1.5ch] @min-[8rem]:min-w-[3ch]")}>{name}</span>
+      {initial && <span className={cn(short ? "shrink-0" : "min-w-0 truncate", initialClassName)}>{initial}</span>}
     </span>
   );
 }
