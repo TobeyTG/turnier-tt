@@ -22,7 +22,7 @@ export function UpdateSettings() {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Button
           variant="outline"
-          disabled={isFetching || typeof download?.progress === "number"}
+          disabled={isFetching || (!!update && typeof download?.progress === "number")}
           onClick={() => void refetch()}
         >
           Jetzt suchen
