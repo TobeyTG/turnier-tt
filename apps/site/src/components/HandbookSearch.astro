@@ -1,0 +1,270 @@
+<form class="search" role="search">
+  <input type="search" aria-label="Handbuch durchsuchen" placeholder="Suchen" autocomplete="off" />
+  <div class="results" hidden>
+    <p role="status"></p>
+    <ul></ul>
+  </div>
+</form>
+
+<script>
+  import type { Section } from "../pages/handbuch/suche.json.ts";
+
+  const MOST = 8;
+  const form = document.querySelector<HTMLFormElement>(".search")!;
+  const input = form.querySelector("input")!;
+  const results = form.querySelector<HTMLElement>(".results")!;
+  const status = form.querySelector("p")!;
+  const list = form.querySelector("ul")!;
+
+  // One letter stays one letter, so that a position in the folded text fits the original.
+  const letters: Record<string, string> = { ä: "a", ö: "o", ü: "u", ß: "s" };
+  const fold = (text: string) => text.toLowerCase().replace(/[äöüß]/g, (letter) => letters[letter]!);
+
+  let loading: Promise<Section[]> | undefined;
+  const load = () =>
+    (loading ??= fetch("/handbuch/suche.json")
+      .then((response) => {
+        if (!response.ok) throw new Error(response.statusText);
+        return response.json();
+      })
+      .catch((error) => {
+        loading = undefined;
+        throw error;
+      }));
+
+  function find(sections: Section[], words: string[]) {
+    const rank = ({ heading, chapter, text }: Section) => {
+      const places = [heading, chapter, text].map(fold);
+      if (!words.every((word) => places.some((place) => place.includes(word)))) return 0;
+      return 1 + words.filter((word) => places[0]!.includes(word)).length;
+    };
+    return sections
+      .map((section) => ({ section, rank: rank(section) }))
+      .filter((hit) => hit.rank > 0)
+      .toSorted((a, b) => b.rank - a.rank)
+      .map((hit) => hit.section);
+  }
+
+  function excerpt(text: string, words: string[]) {
+    const folded = fold(text);
+    const first = Math.min(...words.map((word) => folded.indexOf(word)).filter((at) => at >= 0), text.length);
+    const from = first < 40 || first === text.length ? 0 : text.indexOf(" ", first - 40) + 1;
+    const end = text.indexOf(" ", from + 120);
+    const to = end < 0 ? text.length : end;
+    const parts: (string | Node)[] = from > 0 ? ["… "] : [];
+    let at = from;
+    while (at < to) {
+      const next = words
+        .map((word) => ({ start: folded.indexOf(word, at), length: word.length }))
+        .filter(({ start }) => start >= 0 && start < to)
+        .toSorted((a, b) => a.start - b.start || b.length - a.length)[0];
+      if (!next) break;
+      const mark = document.createElement("mark");
+      mark.textContent = text.slice(next.start, next.start + next.length);
+      parts.push(text.slice(at, next.start), mark);
+      at = next.start + next.length;
+    }
+    if (at < to) parts.push(text.slice(at, to));
+    if (to < text.length) parts.push(" …");
+    return parts;
+  }
+
+  function row(section: Section, words: string[]) {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = section.url;
+    const heading = document.createElement("strong");
+    heading.textContent = section.heading;
+    const text = document.createElement("small");
+    text.append(...excerpt(section.text, words));
+    link.append(heading);
+    if (section.chapter !== section.heading) {
+      const chapter = document.createElement("span");
+      chapter.textContent = section.chapter;
+      link.append(chapter);
+    }
+    link.append(text);
+    item.append(link);
+    return item;
+  }
+
+  // Closing also stops a search that is still loading, or it would open the results again.
+  let run = 0;
+  const close = () => {
+    run++;
+    results.hidden = true;
+  };
+
+  async function search() {
+    const typed = input.value;
+    let words = fold(typed).split(/\s+/).filter(Boolean);
+    if (typed.trim().length < 2) {
+      close();
+      return;
+    }
+    const mine = ++run;
+    try {
+      const sections = await load();
+      if (mine !== run) return;
+      results.hidden = false;
+      let hits = find(sections, words);
+      if (hits.length === 0) {
+        // "Uebersicht" and "Groesse", typed without a German keyboard.
+        words = words.map((word) =>
+          find(sections, [word]).length > 0 ? word : word.replace(/([aou])e/g, "$1").replace(/ss/g, "s"),
+        );
+        hits = find(sections, words);
+      }
+      list.replaceChildren(...hits.slice(0, MOST).map((section) => row(section, words)));
+      status.textContent =
+        hits.length === 0
+          ? "Nichts gefunden. Versuch es mit einem anderen oder kürzeren Wort."
+          : hits.length > MOST
+            ? `Die ersten ${MOST} von ${hits.length} Stellen`
+            : hits.length === 1
+              ? "1 Stelle"
+              : `${hits.length} Stellen`;
+    } catch {
+      if (mine !== run) return;
+      results.hidden = false;
+      list.replaceChildren();
+      status.textContent = "Die Suche ist gerade nicht erreichbar.";
+    }
+  }
+
+  input.addEventListener("focus", () => {
+    load().catch(() => {});
+    void search();
+  });
+  input.addEventListener("input", search);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    await search();
+    if (!results.hidden) list.querySelector("a")?.click();
+  });
+  form.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    input.focus();
+    close();
+  });
+  list.addEventListener("click", close);
+  document.addEventListener("pointerdown", (event) => {
+    if (!form.contains(event.target as Node)) close();
+  });
+  form.addEventListener("focusout", (event) => {
+    if (event.relatedTarget && !form.contains(event.relatedTarget as Node)) close();
+  });
+</script>
+
+<style>
+  .search {
+    position: relative;
+  }
+
+  @media (scripting: none) {
+    .search {
+      display: none;
+    }
+  }
+
+  input {
+    width: 100%;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    background: var(--background);
+    color: inherit;
+    font: inherit;
+    /* iPhones zoom in on smaller text. */
+    font-size: max(1rem, 1em);
+  }
+
+  input::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+
+  /* The browser's own cross is blue. This is the one of the app (Lucide "x"). */
+  input::-webkit-search-cancel-button {
+    appearance: none;
+    width: 1rem;
+    height: 1rem;
+    margin-left: 0.5rem;
+    background: var(--muted-foreground);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    cursor: pointer;
+  }
+
+  input::-webkit-search-cancel-button:hover {
+    background: var(--foreground);
+  }
+
+  input:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -1px;
+  }
+
+  .results {
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + 0.4rem);
+    left: 0;
+    width: 100%;
+    min-width: min(32rem, 100vw - 2.5rem);
+    max-height: min(32rem, 70vh);
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    background: var(--background);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  }
+
+  p {
+    padding: 0.6rem 1rem;
+    color: var(--muted-foreground);
+    font-size: 0.85rem;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The script adds the results, so Astro cannot scope them. */
+  ul :global(a) {
+    display: block;
+    padding: 0.6rem 1rem;
+    border-top: 1px solid var(--border);
+    line-height: 1.45;
+    text-decoration: none;
+  }
+
+  ul :global(a:hover) {
+    background: var(--muted);
+  }
+
+  ul :global(a:focus-visible) {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+
+  ul :global(span) {
+    margin-left: 0.5rem;
+    color: var(--muted-foreground);
+    font-size: 0.85rem;
+  }
+
+  ul :global(small) {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: 0.88rem;
+  }
+
+  ul :global(mark) {
+    background: none;
+    color: var(--primary);
+    font-weight: 600;
+  }
+</style>
