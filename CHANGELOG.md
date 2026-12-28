@@ -12,6 +12,97 @@ SHA-256 checksums and build provenance for every download.
 Versions up to v0.0.6 were released as `app-v*` tags of the desktop app alone, before the live
 site ([turnier-tt-live](https://github.com/TobeyTG/turnier-tt-live)) moved into this repository.
 
+## [v0.2.0] - 2026-12-28
+
+### :rocket: Upgrade Notes
+
+- Windows: Score sheets print on the paper size set for the printer. With A6 paper loaded, set A6 in the printer's Windows settings.
+- Turnier-TT Live: Players can get a push message when they are called to a table. Set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` in `.env` to turn it on (see `deploy/README.md`); fetch the new `docker-compose.yml` first.
+- Network mode: Update every computer. With an older version on the main computer, the others cannot open score sheets, the hall or the Zeitplan. An older version on another computer erases the pronunciation of every player it saves.
+
+### :sparkles: New Features
+
+- [`7a79a35`](https://github.com/TobeyTG/turnier-tt/commit/7a79a3504c24fbf42c603c873be51bfa08939a91) - **site**: the last section of the start page is calmer, with the logo on top
+- [`7869398`](https://github.com/TobeyTG/turnier-tt/commit/7869398cbe489294784f1a10d41691f58be973ba) - **desktop**: every search field can be cleared with one click
+- [`4263ee1`](https://github.com/TobeyTG/turnier-tt/commit/4263ee1bdaa6f570d2ad49d9d48fbffb5caf8589) - **site**: the handbook can be searched
+- [`22db023`](https://github.com/TobeyTG/turnier-tt/commit/22db02301167372cdd5ed5107c0a5981c75035cb) - **desktop**: other computers find the main computer in the network by themselves, without typing its address
+- [`aa8a794`](https://github.com/TobeyTG/turnier-tt/commit/aa8a794aca80c2c0931d4e343461e712f9aa5619) - **desktop**: the queue in the hall can be closed, and the tables use the whole width
+- [`e7dc4d0`](https://github.com/TobeyTG/turnier-tt/commit/e7dc4d01f3b96812c6cf627c45280314c6f18869) - **desktop**: the pronunciation of a name is folded away until it is needed
+- [`d705ff1`](https://github.com/TobeyTG/turnier-tt/commit/d705ff19e26a0c461c061234f832273a430ef2ca) - **desktop**: the hall computer reads out every new call, all tables fit into the window, and other computers reconnect with one click (#55)
+- [`b4d8f11`](https://github.com/TobeyTG/turnier-tt/commit/b4d8f11ad036dd7a62367107a2bce261df1cec50) - **desktop**: Turnier-TT says when there is a new version and installs it on a click (#54)
+- [`eae6677`](https://github.com/TobeyTG/turnier-tt/commit/eae6677287349e957bf0a07f86265e445592595c) - **desktop**: settings in tabs that save by themselves, zoom for the hall, and matches that move to another table (#48)
+- [`2647ff4`](https://github.com/TobeyTG/turnier-tt/commit/2647ff495339e23bac17ca3132a3787c275fe35d) - Neuigkeiten in the app and on the website are short, in German, and written for clubs
+- [`083b4b0`](https://github.com/TobeyTG/turnier-tt/commit/083b4b01d595916fcd1fad4a9dd24423f1d2c6f8) - the website and handbook explain how to install the app when Windows or macOS warns, and downloads show their size
+- [`a2c78b3`](https://github.com/TobeyTG/turnier-tt/commit/a2c78b3efa523b6a300ac86f7400e6f79972a80d) - **desktop**: better announcements: gong, pronunciations, and a natural voice to download
+- [`7ce7bde`](https://github.com/TobeyTG/turnier-tt/commit/7ce7bde688ff203737a598d1a55bf3d6dd0b1cd6) - **web**: players get a message when they are called to a table, even with the phone locked
+- [`00f75b5`](https://github.com/TobeyTG/turnier-tt/commit/00f75b55da11b50a21f709a6c059ffb1f153e6ec) - the website's start page shows the live results in a phone and says why not just MKTT
+- [`2f238b8`](https://github.com/TobeyTG/turnier-tt/commit/2f238b8b912f4c5411a97d2ea5dae42ee86a3c7b) - the website is easier to find in search engines, with pages on switching from MKTT and organising a tournament
+- [`ab68c6c`](https://github.com/TobeyTG/turnier-tt/commit/ab68c6c8cbe45987492a21f58cc7e32ca3ff574b) - the download page is just the files, pictures are readable on phones, and pages are easier to use with a screen reader
+- [`d81601a`](https://github.com/TobeyTG/turnier-tt/commit/d81601a4a33ad0a2b3be56cb4688a7bdd7e5f432) - every page of the website has the same dark green top and bottom
+- [`1bce174`](https://github.com/TobeyTG/turnier-tt/commit/1bce174d3a4d74e4dcd89006ec5a857bfd489586) - the website's start page gets the look of the banner and larger pictures of the app
+- [`02121d3`](https://github.com/TobeyTG/turnier-tt/commit/02121d3cfcc8f4bd4b61cc1d7f74f2ae62865cd6) - the website's download button starts the installer for your computer, and the start page shows the app
+- [`e856199`](https://github.com/TobeyTG/turnier-tt/commit/e85619992f6ff5bfddb1d4a06f31d289954444e5) - **desktop**: the KO bracket can be edited by hand, or set from an empty one
+- [`bacd541`](https://github.com/TobeyTG/turnier-tt/commit/bacd5412fe1943c0ec74990d922bcc5d85636c6b) - **desktop**: every player has a page with the next match, table and results, found through the search
+- [`2aeec7a`](https://github.com/TobeyTG/turnier-tt/commit/2aeec7a4aca72ae8921b22a0d1752d23c79e94ed) - **desktop**: groups can be shown as a cross table of who played whom
+- [`06ccab4`](https://github.com/TobeyTG/turnier-tt/commit/06ccab42c361a28b9205bdc379d845fe6aa99bac) - **desktop**: the KO bracket has connecting lines and shows the group place of every qualifier
+- [`5002322`](https://github.com/TobeyTG/turnier-tt/commit/5002322ec9c4e16dea7f12992435eb75735163bf) - **desktop**: the queue can be searched, says why a match has to wait, and calls rounds by their names
+- [`55f24ad`](https://github.com/TobeyTG/turnier-tt/commit/55f24adb76f678710e6e513372af44c573b3db22) - **desktop**: tables can be arranged like the real hall, and locked tables stay locked on every computer
+- [`b8e25a2`](https://github.com/TobeyTG/turnier-tt/commit/b8e25a29b6306f722b135d72828f074e63a9aa89) - **desktop**: everything that can be dragged also moves with the keyboard, and stays under the mouse pointer
+- [`3fc38ee`](https://github.com/TobeyTG/turnier-tt/commit/3fc38ee10300e8a2fbfc462970e6d7403c44e0fd) - **desktop**: score sheets have a row for every set, up to seven, in one layout for A5 and A6
+- [`b7fa3d8`](https://github.com/TobeyTG/turnier-tt/commit/b7fa3d82c97e5497b1d54fa9f314dc0ce519a446) - **desktop**: the print view shows the very A6 sheet that prints at the table
+- [`b3b0d8d`](https://github.com/TobeyTG/turnier-tt/commit/b3b0d8d1959278e5b3278247224ebb60314e199d) - **desktop**: Windows prints score sheets by itself, on the new A6 sheet
+- [`931aae9`](https://github.com/TobeyTG/turnier-tt/commit/931aae956f99d720759274697a38c6c60f0917ff) - **desktop**: right click on a match to call it to the next free table, enter its result or print its sheet
+- [`038dd38`](https://github.com/TobeyTG/turnier-tt/commit/038dd38d668604b5ce80cbd6e58e1e73930c31f3) - **desktop**: right click on a player or team to edit or delete it, or to take it out of a class
+- [`ac866fb`](https://github.com/TobeyTG/turnier-tt/commit/ac866fbae399577a4fb8dbc64da669cf2970705d) - **desktop**: right click on a class to see its matches in the hall, print, open its settings or delete it
+
+### :bug: Bug Fixes
+
+- [`f84d007`](https://github.com/TobeyTG/turnier-tt/commit/f84d0079331024a23c4013c245e2b332697accec) - **desktop**: a click in a table is no longer lost when new data arrives at that moment
+- [`506885e`](https://github.com/TobeyTG/turnier-tt/commit/506885ebc07c1807e315ecc2c4bb9415a5da1e0c) - the website's guide to organising a tournament no longer estimates the duration too short
+- [`768e7bf`](https://github.com/TobeyTG/turnier-tt/commit/768e7bf721aa3aac46914797cae683a7dce46d3e) - **desktop**: saving again after a lost connection to the main computer no longer creates a player twice
+- [`26c0181`](https://github.com/TobeyTG/turnier-tt/commit/26c0181fe1904b62ce2a9e0f0f13019d0d2a70e3) - **desktop**: a connected computer shows within seconds that the main computer is back
+- [`a2a0809`](https://github.com/TobeyTG/turnier-tt/commit/a2a0809b269a68f1cf9c6e0adcbec676b3ded58d) - **desktop**: a page that could not be loaded loads by itself once the main computer can be reached again
+- [`6abbb76`](https://github.com/TobeyTG/turnier-tt/commit/6abbb76b1d7191049d81931e98846827ae4cead0) - **desktop**: a tournament deleted without internet also disappears from Turnier-TT Live, as soon as there is internet again
+- [`97055d5`](https://github.com/TobeyTG/turnier-tt/commit/97055d5ae4a2c77dbe09e55ebc6d9301bc80a240) - **web**: a doubles partner no longer sees or reports the other player's singles
+- [`abf1b8f`](https://github.com/TobeyTG/turnier-tt/commit/abf1b8fed3a2f5c0cf68f3d26e11b2557eaec259) - the website's numbers on the handbook picture, spacing and line breaks on phones
+- [`862253a`](https://github.com/TobeyTG/turnier-tt/commit/862253a2dfce5841da03afb32075def45759ae0c) - the website's footer stays at the bottom on short pages
+- [`b75c2d8`](https://github.com/TobeyTG/turnier-tt/commit/b75c2d8527a586b7dc4949e82f6d37ec59b56019) - no white stripe behind the picture on the website's start page
+- [`fc7b053`](https://github.com/TobeyTG/turnier-tt/commit/fc7b053ad97711d0ee36e780d09fa3589710cc57) - **desktop**: the app keeps saving and loading when the network drops during a tournament
+- [`2e24b7e`](https://github.com/TobeyTG/turnier-tt/commit/2e24b7ed42cc1a37671f10c6142d0d57f460d99f) - **desktop**: a table counts as locked at once, so filling the tables right after leaves it out
+- [`a9590a3`](https://github.com/TobeyTG/turnier-tt/commit/a9590a37a3bccb564f58a900c48467cd7418e8bc) - **desktop**: a self-reported result cannot land on a pairing that was swapped since
+- [`84eb18c`](https://github.com/TobeyTG/turnier-tt/commit/84eb18c9d4fa8cadbc09e0e61fe0032f42fd998a) - **desktop**: free places in the KO bracket are told apart by screen readers, and its player list stays in view
+- [`80edb64`](https://github.com/TobeyTG/turnier-tt/commit/80edb64f4e5575ddc94fcbeb4862ccf23776569a) - **desktop**: displays show a KO bracket only once every player is in it
+- [`e3fe680`](https://github.com/TobeyTG/turnier-tt/commit/e3fe680b091994def7b5199cd418bbfafa768f7b) - **desktop**: putting the tables back in order asks first, and quick moves are not lost
+- [`98f6f0c`](https://github.com/TobeyTG/turnier-tt/commit/98f6f0c0ff5a70eec19125ae2c6feb6a662e7814) - **desktop**: clearing the Zeitplan is one step, and completing a row skips locked tables
+- [`ca12d1c`](https://github.com/TobeyTG/turnier-tt/commit/ca12d1cc27fb934a1947e0abbe76a8b2d39881b4) - **web**: a bracket stays hidden until it is complete, and the last sixteen is called Achtelfinale
+- [`380db30`](https://github.com/TobeyTG/turnier-tt/commit/380db306e9dc7221a46b5a8a8485d53ba2d10020) - **desktop**: a result is no longer refused when the next opponent has withdrawn
+- [`d626316`](https://github.com/TobeyTG/turnier-tt/commit/d626316a20c3e46396a02657cbe15308167c6c0b) - **desktop**: dragging in the Zeitplan shows the target, swaps matches and keeps empty rows
+- [`4fd91d9`](https://github.com/TobeyTG/turnier-tt/commit/4fd91d930be398b0d9bb9918882e897d6699718e) - **desktop**: score sheets count as printed only once confirmed, and a new table prints a new one
+- [`b1ebbcb`](https://github.com/TobeyTG/turnier-tt/commit/b1ebbcb595896dd5aa84e220fddb8f2f9fcd4db1) - **desktop**: a score sheet printed beforehand does not print again when the match is called
+- [`f2c132e`](https://github.com/TobeyTG/turnier-tt/commit/f2c132eb81934a1096f072696f00c7767b2c505c) - **desktop**: the 1× A6 score sheet format prints on A6 pages
+- [`12217ba`](https://github.com/TobeyTG/turnier-tt/commit/12217ba4adad5951e515107724f7e2bc78b23980) - **desktop**: printing errors on Windows name their own reason, and docs no longer call printing Windows-only
+- [`0230d83`](https://github.com/TobeyTG/turnier-tt/commit/0230d83632ba8b0e4ed4e38518234d4ef6426a0f) - **desktop**: score sheets print only once all of them have loaded
+- [`9a54af3`](https://github.com/TobeyTG/turnier-tt/commit/9a54af3507e56f5e36e28041b347aebbce766788) - **desktop**: a cup round with results can no longer be picked to take back
+- [`6940111`](https://github.com/TobeyTG/turnier-tt/commit/6940111e61e6e239c1828ed102bbda4c6adbb2db) - **desktop**: confirm dialogs say once what is deleted, and name pairs and teams as such
+- [`c60c943`](https://github.com/TobeyTG/turnier-tt/commit/c60c94327da1bacde0dd15478105ebbf9160de47) - **desktop**: moving a player to another group no longer says twice that matches are deleted
+- [`d73004b`](https://github.com/TobeyTG/turnier-tt/commit/d73004b7d7b72c401179f5984b434afceccee7ff) - **desktop**: confirm dialogs keep their text while they fade out
+- [`4843f9d`](https://github.com/TobeyTG/turnier-tt/commit/4843f9d64ff86cf3dad1d8283ed51ddebaab0574) - **desktop**: long names on a table no longer run into each other
+- [`40bd0f0`](https://github.com/TobeyTG/turnier-tt/commit/40bd0f0997c5cf0fa4d04918f2902a74b5e8f7c9) - **desktop**: the hall display shows the next matches when they are ticked, not when they are not
+
+### :recycle: Refactors
+
+- [`7ec1c6a`](https://github.com/TobeyTG/turnier-tt/commit/7ec1c6af8110a01e238adf7e2dd84d86dcedfa0b) - **desktop**: every feature has the same folders: components, hooks and lib
+
+### :memo: Documentation
+
+- [`3c36e0b`](https://github.com/TobeyTG/turnier-tt/commit/3c36e0b4fc242f70a97918aff6b79bb6c710462e) - the handbook starts with the tournament, installing and updates are the last chapter
+- [`db6a1f6`](https://github.com/TobeyTG/turnier-tt/commit/db6a1f61e05c79ee5230833d6adbf82ea43b96ac) - the commands to check a change can be pasted as one block
+- [`bb59e27`](https://github.com/TobeyTG/turnier-tt/commit/bb59e276d4f2a5dd78fd6896f8bbc62ecb65addf) - the README says what the license means for clubs
+- [`a5a13ee`](https://github.com/TobeyTG/turnier-tt/commit/a5a13eef46fb5d86043762c9e5f3c95eb585cc80) - the handbook's pictures show placeholder names and a result being typed
+- [`2f1924b`](https://github.com/TobeyTG/turnier-tt/commit/2f1924b11422af16233475df7d48c0fc535c5ae1) - the README keeps the banner and leaves the screenshots to the website
+- [`4e32e0e`](https://github.com/TobeyTG/turnier-tt/commit/4e32e0ee087b78c720a9ad00c8a80ddc9a928747) - a README that shows the app, with a banner; developer details move to CONTRIBUTING
+- [`b22f48d`](https://github.com/TobeyTG/turnier-tt/commit/b22f48d88597f390dbdb4b991af65765b5ab3544) - the handbook covers the new hall, KO and player pages, with new screenshots
+
 ## [v0.1.1] - 2026-12-23
 
 ### :rocket: Upgrade Notes

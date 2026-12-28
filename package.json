@@ -1,6 +1,6 @@
 {
   "name": "turnier-tt",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "Turnier-TT: table tennis tournament software (desktop app) and its live results site, in one monorepo.",
   "license": "MIT",

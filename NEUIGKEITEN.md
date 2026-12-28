@@ -10,6 +10,8 @@ Der Text für die nächste Version sammelt sich unter „Nächste Version“ und
 
 ## Nächste Version
 
+## v0.2.0 - 2026-12-28
+
 ### Vor dem Update
 
 - Arbeiten bei dir mehrere Rechner zusammen, aktualisiere alle. Mit verschiedenen Versionen funktioniert manches nicht.
