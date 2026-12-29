@@ -116,7 +116,7 @@ export async function play(count: number) {
     const row = $$('[data-testid^="match-"]')[0];
     const id = (await row.getAttribute("data-testid")).replace("match-", "");
     await dragTo(row, $('[data-testid="table-1"]'));
-    // Under load the drop animation still covers the table for a moment.
+    // Under load the call takes a moment to arrive.
     await $('[aria-label="Ergebnis Tisch 1 eintragen"]').waitForClickable();
     await $('[aria-label="Ergebnis Tisch 1 eintragen"]').click();
     await $("#result-input").setValue(i % 2 ? "5,7,9" : "5 7 9");

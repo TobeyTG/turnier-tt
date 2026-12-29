@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { type DragEndEvent, DragOverlay, type DragStartEvent } from "@dnd-kit/core";
+import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { FileText, LayoutGrid, ListPlus, Megaphone } from "lucide-react";
 import { z } from "zod";
 import { commands } from "@/bindings";
 import { DragArea } from "@/components/DragArea";
+import { DragCard } from "@/components/DragCard";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ import {
   tournamentQuery,
 } from "@/queries";
 import { useForecast } from "@/features/schedule/hooks/useForecast";
+import { dragUnderPointer } from "@/utils/dragUnderPointer";
 import { playerName } from "@/utils/format";
 
 export const Route = createFileRoute("/_app/hall")({
@@ -158,7 +160,12 @@ function HallPage() {
   ));
 
   return (
-    <DragArea onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragged(undefined)}>
+    <DragArea
+      modifiers={[dragUnderPointer]}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      onDragCancel={() => setDragged(undefined)}
+    >
       <PageHeader title="Turnierhalle" description={`${onTable.length} von ${tables.length} Tischen belegt`}>
         {canAnnounce && (
           <Toggle
@@ -216,14 +223,12 @@ function HallPage() {
         />
         <TableGrid cards={cards} layout={layout} />
       </div>
-      <DragOverlay>
-        {draggedMatch && (
-          <div className="rounded-lg border bg-popover px-3 py-2 text-sm font-medium shadow-lg">
-            {playerName(draggedMatch.player1, draggedMatch.partner1)} –{" "}
-            {playerName(draggedMatch.player2, draggedMatch.partner2)}
-          </div>
-        )}
-      </DragOverlay>
+      <DragCard
+        label={
+          draggedMatch &&
+          `${playerName(draggedMatch.player1, draggedMatch.partner1)} – ${playerName(draggedMatch.player2, draggedMatch.partner2)}`
+        }
+      />
       <MoveMatchDialog
         match={onTable.find((m) => m.match.id === moving)}
         freeTables={freeTables}

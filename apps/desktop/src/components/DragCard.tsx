@@ -1,7 +1,7 @@
 import { DragOverlay } from "@dnd-kit/core";
 import { GripVertical } from "lucide-react";
 
-/** The name that follows the pointer while a player is dragged. */
+/** The name that follows the pointer while a player or match is dragged. */
 export function DragCard({ label }: { label: string | undefined }) {
   return (
     <DragOverlay dropAnimation={null}>
