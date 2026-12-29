@@ -45,6 +45,37 @@ pub async fn show_main_window(window: WebviewWindow, dark: bool) {
     let _ = window.show();
 }
 
+/// Managed once the main window exists. Until then a second start has nothing to open: the window is
+/// about to come. The lock keeps two starts in a row from opening it twice.
+#[derive(Default)]
+pub struct Reopening(tokio::sync::Mutex<()>);
+
+/// The app was started again while it is running: two copies would work on the same database.
+pub fn focus_main_window(app: &tauri::AppHandle) {
+    if let Some(main) = app.get_webview_window("main") {
+        let _ = main.unminimize();
+        let _ = main.set_focus();
+        return;
+    }
+    // Closed, but a hall display keeps the app running. On Windows, creating a window right here would hang.
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let Some(reopening) = app.try_state::<Reopening>() else {
+            return;
+        };
+        let _one = reopening.0.lock().await;
+        if app.get_webview_window("main").is_some() {
+            return;
+        }
+        if let Some(config) = app.config().app.windows.first()
+            && let Err(err) =
+                WebviewWindowBuilder::from_config(&app, config).and_then(|main| main.build())
+        {
+            eprintln!("Could not open the main window again: {err}");
+        }
+    });
+}
+
 #[derive(Serialize, specta::Type)]
 pub struct Monitor {
     /// The system's name for it; screens of the same name are numbered from left to right.

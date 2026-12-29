@@ -21,6 +21,7 @@ Der Text für die nächste Version sammelt sich unter „Nächste Version“ und
 ### Behoben
 
 - Ziehst du in der Turnierhalle ein Spiel auf einen Tisch, hängt es jetzt genau unter der Maus.
+- Öffnest du Turnier-TT ein zweites Mal, kommt das offene Fenster nach vorne. Vorher liefen dann zwei Programme mit denselben Daten.
 
 ## v0.2.0 - 2026-12-28
 

@@ -60,7 +60,8 @@ Neither is ever part of the synced data.
 
 ### Network mode on one computer
 
-A second copy needs its own data folder, else both share one database:
+A second copy needs its own data folder, else it ends and brings the running app to the front (also an installed one,
+which then keeps `bun run desktop` from starting):
 
 ```sh
 bun run desktop                                                     # first copy, the host

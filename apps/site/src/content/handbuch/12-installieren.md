@@ -17,6 +17,8 @@ Meldet macOS, die App sei beschädigt, und fehlt `Dennoch öffnen`, hilft dieser
 
 <pre>xattr -rc /Applications/TurnierTT.app &amp;&amp; codesign --force --deep --sign - /Applications/TurnierTT.app</pre>
 
+Turnier-TT läuft auf einem Rechner nur einmal. Öffnest du es noch einmal, kommt das offene Fenster nach vorne. Hast du es geschlossen und nur eine Anzeige läuft noch, geht es wieder auf.
+
 ## Updates
 
 Beim Start sucht Turnier-TT im Internet nach einer neuen Version. Gibt es eine, steht unten in der Seitenleiste zum Beispiel „Version 1.2.0 ist da“. Ein Klick zeigt, was neu ist. `Herunterladen` lädt das Update, dabei kannst du weiterarbeiten. Danach installierst du es mit `Installieren und neu starten`. Schließt du Turnier-TT vorher, musst du es neu herunterladen. Von selbst installiert Turnier-TT nichts.

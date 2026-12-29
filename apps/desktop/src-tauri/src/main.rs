@@ -27,8 +27,17 @@ async fn main() {
     #[cfg(debug_assertions)]
     commands::export_bindings();
 
+    dotenvy::dotenv().ok();
     let specta = commands::builder();
-    let app = tauri::Builder::default()
+    let mut builder = tauri::Builder::default();
+    // A copy with its own data may run beside it.
+    if std::env::var_os("TURNIER_TT_DATA_DIR").is_none() {
+        // The first plugin, so that a second copy ends before it touches anything.
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            commands::window::focus_main_window(app)
+        }));
+    }
+    let app = builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -42,10 +51,12 @@ async fn main() {
             let handler = specta.invoke_handler();
             move |invoke| network::forward(invoke, &handler)
         })
-        .setup(move |app| Ok(specta.mount_events(app)?))
+        .setup(move |app| {
+            app.manage(commands::window::Reopening::default());
+            Ok(specta.mount_events(app)?)
+        })
         .build(tauri::generate_context!())
         .expect("Error building the app");
-    dotenvy::dotenv().ok();
     let (db, sync_running) = setup_db(&app).await;
     let app_state = AppState {
         db: Arc::new(db),
@@ -70,6 +81,11 @@ async fn main() {
     tokio::spawn(async move { handle.state::<speech::Speech>().tidy().await });
 
     app.run(|app, event| {
+        // A click in the Dock starts no second copy.
+        #[cfg(target_os = "macos")]
+        if let RunEvent::Reopen { .. } = event {
+            commands::window::focus_main_window(app);
+        }
         if let RunEvent::WindowEvent {
             label,
             event: WindowEvent::CloseRequested { api, .. },
