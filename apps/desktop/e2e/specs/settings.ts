@@ -38,11 +38,13 @@ describe("settings", () => {
     await $("button=Zurück zum Feld").click();
     await expect(await byLabel("Tische")).toBeFocused();
     await expect(await byLabel("Tische")).toHaveValue("0");
+    await expect($('[role="alertdialog"]')).not.toBeExisting();
 
     await tab("Daten").click();
     await $('[role="alertdialog"]').waitForStable();
     await $("button=Änderung verwerfen").click();
     await expect($("h2=Sicherung")).toBeDisplayed();
+    await expect($('[role="alertdialog"]')).not.toBeExisting();
     expect((await tournament()).table_number).toBe(7);
   });
 
@@ -77,6 +79,7 @@ describe("settings", () => {
     await $('[role="alertdialog"]').waitForStable();
     await $("button=Zurück zum Feld").click();
     await expect(await byLabel("Adresse")).toBeFocused();
+    await expect($('[role="alertdialog"]')).not.toBeExisting();
 
     await (await byLabel("Adresse")).setValue("http://127.0.0.1:4999");
     await $("button=Live-Übertragung starten").click();
