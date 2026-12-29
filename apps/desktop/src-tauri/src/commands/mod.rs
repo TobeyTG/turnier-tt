@@ -9,7 +9,6 @@ pub mod player;
 pub mod player_division;
 pub mod print;
 pub mod speech;
-pub mod splashscreen;
 pub mod team;
 pub mod tournament;
 pub mod update;
@@ -48,7 +47,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             player::clear_start_numbers,
             player::set_paid,
             player::get_players_by_division_id,
-            splashscreen::close_splashscreen,
+            window::show_main_window,
             division::create_division,
             division::get_division_by_id,
             division::get_divisions,

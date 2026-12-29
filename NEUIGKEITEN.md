@@ -14,6 +14,10 @@ Der Text für die nächste Version sammelt sich unter „Nächste Version“ und
 
 - Turnier-TT ist umgezogen: Die Website ist jetzt `turnier-tt.de`, die Live-Ergebnisse erscheinen auf `live.turnier-tt.de`. Nach dem Update überträgt die App von selbst dorthin. Hängt schon ein Aushang mit QR-Code, drucke ihn neu.
 
+### Neu
+
+- Beim Start geht gleich das richtige Fenster auf, ohne das kleine Ladefenster davor.
+
 ### Behoben
 
 - Ziehst du in der Turnierhalle ein Spiel auf einen Tisch, hängt es jetzt genau unter der Maus.

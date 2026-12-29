@@ -50,7 +50,7 @@ const HIDDEN_KEY: &str = "••••••••";
 /// and what is the same everywhere.
 /// Printing without a dialog happens at the host, where the printer is set up.
 const LOCAL: &[&str] = &[
-    "close_splashscreen",
+    "show_main_window",
     "create_window",
     "get_monitors",
     "identify_monitors",

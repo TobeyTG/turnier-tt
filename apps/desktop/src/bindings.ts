@@ -44,8 +44,11 @@ export const commands = {
 	/** The cash desk: players paid, or their payment is cancelled. */
 	setPaid: (playerIds: number[], paid: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_paid", { playerIds, paid }, options),
 	getPlayersByDivisionId: (divisionId: number, options?: InvokeOptions) => __TAURI_INVOKE<Player_Serialize[]>("get_players_by_division_id", { divisionId }, options),
-	/** Swaps the splash screen for the main window, which calls this once its first page is there. */
-	closeSplashscreen: (dark: boolean, options?: InvokeOptions) => __TAURI_INVOKE<void>("close_splashscreen", { dark }, options),
+	/**
+	 * Called by index.html before anything else loads: only the page knows the chosen theme, and the
+	 * window needs its colour (the app's `--background`) before it appears, or it flashes white.
+	 */
+	showMainWindow: (dark: boolean, options?: InvokeOptions) => __TAURI_INVOKE<void>("show_main_window", { dark }, options),
 	createDivision: (division: Division_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("create_division", { division }, options),
 	getDivisionById: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<Division_Serialize | null>("get_division_by_id", { id }, options),
 	getDivisions: (options?: InvokeOptions) => __TAURI_INVOKE<Division_Serialize[]>("get_divisions", undefined, options),

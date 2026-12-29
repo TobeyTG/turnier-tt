@@ -64,16 +64,6 @@
         "maximized": true,
         "label": "main",
         "visible": false
-      },
-      {
-        "height": 600,
-        "width": 800,
-        "decorations": false,
-        "resizable": false,
-        "center": true,
-        "visible": false,
-        "url": "splashscreen.html",
-        "label": "splashscreen"
       }
     ],
     "security": {

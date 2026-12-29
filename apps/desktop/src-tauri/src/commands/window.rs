@@ -1,5 +1,6 @@
 use crate::error::{AppError, AppResult};
 use serde::Serialize;
+use tauri::webview::Color;
 use tauri::{Manager as _, PhysicalPosition, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 #[tauri::command]
@@ -29,6 +30,19 @@ fn build(app: &tauri::AppHandle, url: &str, label: &str, title: &str) -> AppResu
 
 fn window_error(err: tauri::Error) -> AppError {
     AppError::NotFound(err.to_string())
+}
+
+/// Called by index.html before anything else loads: only the page knows the chosen theme, and the
+/// window needs its colour (the app's `--background`) before it appears, or it flashes white.
+#[tauri::command]
+pub async fn show_main_window(window: WebviewWindow, dark: bool) {
+    let background = if dark {
+        Color(12, 10, 9, 255)
+    } else {
+        Color(255, 255, 255, 255)
+    };
+    let _ = window.set_background_color(Some(background));
+    let _ = window.show();
 }
 
 #[derive(Serialize, specta::Type)]
