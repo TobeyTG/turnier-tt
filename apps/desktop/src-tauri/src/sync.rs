@@ -68,7 +68,7 @@ impl From<DbErr> for SyncError {
     }
 }
 
-const DEFAULT_LIVE: &str = "https://turnier-tt-live.tobeytg.de";
+const DEFAULT_LIVE: &str = "https://live.turnier-tt.de";
 
 /// A club's own server from the settings, else the default.
 pub fn live_base(tournament: Option<&tournament::Model>) -> String {

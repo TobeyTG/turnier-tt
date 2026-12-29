@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { Tournament } from "@/types/db";
 import { intIn, text } from "@/utils/validation";
 
-export const DEFAULT_LIVE_HOST = "turnier-tt-live.tobeytg.de";
+export const DEFAULT_LIVE_HOST = "live.turnier-tt.de";
 
 export const tournamentSchema = z.object({
   name: text(80),

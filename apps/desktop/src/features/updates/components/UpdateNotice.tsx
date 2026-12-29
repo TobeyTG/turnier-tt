@@ -31,8 +31,8 @@ export function UpdateNotice({ update }: { update: AvailableUpdate }) {
           ) : failed ? (
             <>
               Klappt es nicht, lade Turnier-TT von der{" "}
-              <ExternalLink href="https://turnier-tt.tobeytg.de/download/">Download-Seite</ExternalLink> und installiere
-              es darüber. Deine Daten bleiben.
+              <ExternalLink href="https://turnier-tt.de/download/">Download-Seite</ExternalLink> und installiere es
+              darüber. Deine Daten bleiben.
             </>
           ) : (
             ready &&

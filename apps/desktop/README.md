@@ -51,7 +51,7 @@ e2e/                end-to-end tests
 
 The app posts outbox events to `<Live>/api/sync`, fetches player reports from `/api/reports` and asks
 `/api/delete` to remove a tournament. `<Live>` is the address in Settings → Turnier-TT Live, for clubs with their own
-server; by default it is `https://turnier-tt-live.tobeytg.de`. `LIVE_URL` in the environment (development:
+server; by default it is `https://live.turnier-tt.de`. `LIVE_URL` in the environment (development:
 `src-tauri/.env`) replaces that default.
 
 Every request carries a secret the app made up for its tournament (`X-Tournament-Secret`), so nobody else can change it on

@@ -9,14 +9,16 @@ you set one) with every request, and over plain HTTP anyone on the way could rea
 With Caddy (it sets `X-Forwarded-For` and fetches the certificate by itself):
 
 ```
-turnier-tt-live.tobeytg.de {
+live.turnier-tt.de {
 	reverse_proxy 127.0.0.1:3005
 }
 
-# Live ran here until 0.1.0: links and QR codes from earlier tournaments keep working.
-turnier-tt.tobeytg.de {
-	redir /tournament/* https://turnier-tt-live.tobeytg.de{uri} permanent
+turnier-tt.de {
 	# … the product website (apps/site/dist)
+}
+
+www.turnier-tt.de, turnier-tt.tobeytg.de {
+	redir https://turnier-tt.de{uri} permanent
 }
 ```
 

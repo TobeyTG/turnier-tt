@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://turnier-tt.tobeytg.de">Website</a> ·
+  <a href="https://turnier-tt.de">Website</a> ·
   <a href="https://github.com/TobeyTG/turnier-tt/releases/latest">Download</a> ·
-  <a href="https://turnier-tt.tobeytg.de/handbuch/">Handbook (German)</a>
+  <a href="https://turnier-tt.de/handbuch/">Handbook (German)</a>
 </p>
 
 Turnier-TT runs a whole tournament on one laptop at the venue, on Windows, macOS and Linux. It works without

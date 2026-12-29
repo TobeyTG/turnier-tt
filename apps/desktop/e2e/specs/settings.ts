@@ -108,7 +108,7 @@ describe("settings", () => {
     await $("button=Eigener Server").click();
     await $("button=Standard-Server verwenden").click();
     await $("button=Adresse und Schlüssel löschen").click();
-    await expect($("span=turnier-tt-live.tobeytg.de")).toBeDisplayed();
+    await expect($("span=live.turnier-tt.de")).toBeDisplayed();
     expect((await tournament()).live_url).toBe("");
   });
 
