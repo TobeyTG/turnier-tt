@@ -91,8 +91,11 @@ fn by_match_difference(a: &PlayerRecord, b: &PlayerRecord) -> Ordering {
 
 type Criterion = fn(&PlayerRecord, &PlayerRecord) -> Ordering;
 
-/// Better ratio first; `x:0` beats every finite ratio.
+/// Better ratio first; `x:0` beats every finite ratio. Nothing played is level: `0:0` would tie with
+/// every ratio, and unequal players with one such between them would be split forever.
 fn by_ratio(a: (u32, u32), b: (u32, u32)) -> Ordering {
+    let level = |r| if r == (0, 0) { (1, 1) } else { r };
+    let (a, b) = (level(a), level(b));
     (u64::from(b.0) * u64::from(a.1)).cmp(&(u64::from(a.0) * u64::from(b.1)))
 }
 
@@ -247,6 +250,27 @@ mod tests {
         ];
         assert_eq!(order(&[2, 3, 1], &matches), vec![2, 3, 1]);
         assert_eq!(order(&[5, 6], &[]), vec![5, 6]);
+    }
+
+    #[test]
+    fn a_circle_beside_players_without_a_match_is_ranked_in_every_draw_order() {
+        // 1 beats 2, 2 beats 3, 3 beats 1; 4 and 5 have not played yet.
+        let matches = [
+            m(1, 2, &[1, 1, 1]),
+            m(2, 3, &[1, 1, -1, 1]),
+            m(3, 1, &[1, -1, -1, 1, 1]),
+        ];
+        for code in 0..5usize.pow(5) {
+            let draw: Vec<i32> = (0..5)
+                .map(|i| (code / 5usize.pow(i) % 5) as i32 + 1)
+                .collect();
+            if (1..=5).all(|id| draw.contains(&id)) {
+                let result = order(&draw, &matches);
+                // Sets between them: 1 = 5:3, 3 = 4:5, 2 = 3:4, and level without a match.
+                assert_eq!(result[0], 1, "{draw:?}");
+                assert_eq!(result[3..], [3, 2], "{draw:?}");
+            }
+        }
     }
 
     #[test]

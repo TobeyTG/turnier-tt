@@ -27,7 +27,7 @@ impl StandingsService {
             Some(g) => crate::PlayerDivisionService::partners(db, g.division_id).await?,
             None => HashMap::new(),
         };
-        players.sort_by_key(|p| std::cmp::Reverse(p.ttr));
+        players.sort_by_key(|p| (std::cmp::Reverse(p.ttr), p.id));
 
         let matches = r#match::Entity::find()
             .filter(r#match::Column::GroupId.eq(group_id))
