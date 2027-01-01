@@ -46,7 +46,9 @@ export function GroupStandings({ group, qualifying = 0, editable = false, size =
   });
   const s = groupSizes[size];
   const averageTtr = standings.length
-    ? Math.round(standings.reduce((sum, { player }) => sum + player.ttr, 0) / standings.length)
+    ? Math.round(
+        standings.reduce((sum, { player, partner }) => sum + player.ttr + (partner?.ttr ?? 0), 0) / standings.length,
+      )
     : 0;
   const advancing = Math.min(qualifying, standings.length);
 
