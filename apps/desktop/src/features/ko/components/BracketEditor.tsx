@@ -1,17 +1,15 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { useDraggable, useDroppable, type DragEndEvent } from "@dnd-kit/core";
 import { useMutation, useSuspenseQueries } from "@tanstack/react-query";
 import { GripVertical, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { commands, type KoEntrant_Serialize as KoEntrant, type KoSlot } from "@/bindings";
 import { DragArea } from "@/components/DragArea";
-import { DragCard } from "@/components/DragCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { koEditingQuery, koEntrantsQuery, koMatchesQuery, openMatchesQuery } from "@/queries";
 import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
-import { dragUnderPointer } from "@/utils/dragUnderPointer";
 import { playerName } from "@/utils/format";
 import { useGroupPlaces } from "../hooks/useGroupPlaces";
 import { pairingNotes } from "../lib/notes";
@@ -21,7 +19,6 @@ import { KoEntrants } from "./KoEntrants";
 
 /** The bracket with a first round whose players can be dragged onto each other's place. */
 export function BracketEditor({ divisionId }: { divisionId: number }) {
-  const [dragged, setDragged] = useState<string>();
   const places = useGroupPlaces(divisionId);
   const [{ data: ko }, { data: editing }, { data: entrants }, { data: open }] = useSuspenseQueries({
     queries: [koMatchesQuery(divisionId), koEditingQuery(divisionId), koEntrantsQuery(divisionId), openMatchesQuery],
@@ -34,19 +31,13 @@ export function BracketEditor({ divisionId }: { divisionId: number }) {
     },
   });
   const onDragEnd = ({ active, over }: DragEndEvent) => {
-    setDragged(undefined);
     const target = droppedSlot(over?.id);
     if (target !== undefined) place.mutate({ playerId: Number(active.id), target });
   };
   const groups = new Map(entrants.map((e) => [e.player.id, e.group]));
 
   return (
-    <DragArea
-      modifiers={[dragUnderPointer]}
-      onDragStart={({ active }) => setDragged(active.data.current?.label)}
-      onDragEnd={onDragEnd}
-      onDragCancel={() => setDragged(undefined)}
-    >
+    <DragArea onDragEnd={onDragEnd}>
       <div className="min-w-0 flex-1">
         <Bracket
           divisionId={divisionId}
@@ -72,7 +63,6 @@ export function BracketEditor({ divisionId }: { divisionId: number }) {
       ) : (
         <KoEntrants divisionId={divisionId} />
       )}
-      <DragCard label={dragged} />
     </DragArea>
   );
 }
@@ -141,7 +131,7 @@ function Slot({ id, label, first, locked, children }: SlotProps) {
       className={cn(
         "py-1.5",
         first ? "rounded-t-xl border-b" : "rounded-b-xl",
-        isOver && "bg-primary/15 ring-2 ring-primary ring-inset",
+        isOver && "bg-primary/10 ring-2 ring-primary ring-inset",
       )}
     >
       {children}
@@ -169,7 +159,7 @@ function Draggable({ id, label, place, disabled = false, stray = false }: Dragga
       className={cn(
         "flex touch-none items-center gap-2 px-3 select-none",
         !disabled && "cursor-grab active:cursor-grabbing",
-        isDragging && "opacity-30",
+        isDragging && "opacity-40",
         stray && "text-destructive",
       )}
     >
@@ -207,7 +197,7 @@ function Pool({ entrants, ko, pending, onFinish }: PoolProps) {
       data-testid={poolId}
       className={cn(
         "sticky top-4 max-h-[calc(100vh-2rem)] w-72 shrink-0 self-start overflow-y-auto",
-        isOver && "ring-2 ring-primary",
+        isOver && "bg-primary/10 ring-2 ring-primary dark:ring-primary",
       )}
     >
       <CardHeader>

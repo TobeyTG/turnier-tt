@@ -1,12 +1,11 @@
 import { useState } from "react";
-import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
+import type { DragEndEvent } from "@dnd-kit/core";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { FileText, LayoutGrid, ListPlus, Megaphone } from "lucide-react";
 import { z } from "zod";
 import { commands } from "@/bindings";
 import { DragArea } from "@/components/DragArea";
-import { DragCard } from "@/components/DragCard";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Button } from "@/components/ui/button";
@@ -34,8 +33,6 @@ import {
   tournamentQuery,
 } from "@/queries";
 import { useForecast } from "@/features/schedule/hooks/useForecast";
-import { dragUnderPointer } from "@/utils/dragUnderPointer";
-import { playerName } from "@/utils/format";
 
 export const Route = createFileRoute("/_app/hall")({
   staticData: { title: "Turnierhalle" },
@@ -72,7 +69,6 @@ function HallPage() {
   const locked = new Set(hallTables.flatMap((t) => (t.locked ? [t.number] : [])));
   // Counts at once, so that filling the tables right after it leaves this one out.
   if (lock.isPending) locked[lock.variables.locked ? "add" : "delete"](lock.variables.number);
-  const [dragged, setDragged] = useState<number>();
   const [moving, setMoving] = useState<number>();
 
   const onTable = openMatches.filter((m) => m.match.table_name);
@@ -88,7 +84,6 @@ function HallPage() {
   const count = Math.max(usable, ...onTable.map((m) => Number(m.match.table_name) || 0));
   const tables = Array.from({ length: count }, (_, index) => index + 1);
   const layout = layoutOf(tables.length, hallTables);
-  const draggedMatch = openMatches.find((m) => m.match.id === dragged);
 
   const canAnnounce = useCanAnnounce();
   const [announcing, setAnnouncing] = useAnnouncing();
@@ -122,9 +117,7 @@ function HallPage() {
     mutationFn: () => callMatches(plan),
   });
 
-  const onDragStart = ({ active }: DragStartEvent) => setDragged(Number(String(active.id).replace("match-", "")));
   const onDragEnd = ({ active, over }: DragEndEvent) => {
-    setDragged(undefined);
     if (!over) return;
     call.mutate({
       matchId: Number(String(active.id).replace("match-", "")),
@@ -160,12 +153,7 @@ function HallPage() {
   ));
 
   return (
-    <DragArea
-      modifiers={[dragUnderPointer]}
-      onDragStart={onDragStart}
-      onDragEnd={onDragEnd}
-      onDragCancel={() => setDragged(undefined)}
-    >
+    <DragArea onDragEnd={onDragEnd}>
       <PageHeader title="Turnierhalle" description={`${onTable.length} von ${tables.length} Tischen belegt`}>
         {canAnnounce && (
           <Toggle
@@ -223,12 +211,6 @@ function HallPage() {
         />
         <TableGrid cards={cards} layout={layout} />
       </div>
-      <DragCard
-        label={
-          draggedMatch &&
-          `${playerName(draggedMatch.player1, draggedMatch.partner1)} – ${playerName(draggedMatch.player2, draggedMatch.partner2)}`
-        }
-      />
       <MoveMatchDialog
         match={onTable.find((m) => m.match.id === moving)}
         freeTables={freeTables}

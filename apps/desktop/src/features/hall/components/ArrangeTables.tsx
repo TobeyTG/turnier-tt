@@ -65,7 +65,7 @@ export function ArrangeTables({ count, layout, onDone }: ArrangeTablesProps) {
         </ConfirmButton>
         <Button onClick={onDone}>Fertig</Button>
       </PageHeader>
-      <DragArea onDragEnd={onDragEnd}>
+      <DragArea card={false} onDragEnd={onDragEnd}>
         <div className="overflow-auto pb-2">
           <div
             className="grid w-max min-w-full gap-2"

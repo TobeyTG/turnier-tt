@@ -13,7 +13,7 @@ import type { MatchDetails } from "@/types/db";
 import { cn } from "@/utils/cn";
 import { playerName } from "@/utils/format";
 import { matchesSearch } from "@/utils/search";
-import { matchSearchText, stageLabel } from "@/features/matches/lib/status";
+import { matchDragData, matchSearchText, stageLabel } from "@/features/matches/lib/status";
 import { formatTime } from "@/features/schedule/lib/formatTime";
 import type { Planned } from "@/features/schedule/lib/forecast";
 import { isBusy, restMinutes } from "../lib/fillTables";
@@ -138,7 +138,8 @@ function QueueItem({
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `match-${match.match.id}`,
-    data: { label: `${playerName(match.player1, match.partner1)} – ${playerName(match.player2, match.partner2)}` },
+    // Without a label DragArea cancels the drop: another computer may call a player during the drag.
+    data: busy ? {} : matchDragData(match),
     disabled: busy,
   });
   return (

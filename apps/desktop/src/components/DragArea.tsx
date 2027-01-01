@@ -10,6 +10,8 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
+import { DragCard } from "@/components/DragCard";
+import { dragUnderPointer } from "@/utils/dragUnderPointer";
 import { aimAt, type Arrow, nextTarget } from "@/utils/nextTarget";
 import { pointerOnTarget } from "@/utils/pointerOnTarget";
 
@@ -33,7 +35,8 @@ const jumpToTarget: KeyboardCoordinateGetter = (event, { context, currentCoordin
   return { x: x - card.width / 2, y: y - card.height / 2 };
 };
 
-const nameOf = (item: Active | Over) => item.data.current?.label ?? "Eintrag";
+const nameOf = ({ data }: Active | Over) =>
+  [data.current?.label ?? "Eintrag", data.current?.detail].filter(Boolean).join(", ");
 
 const announcements: Announcements = {
   onDragStart: ({ active }) => `${nameOf(active)} aufgenommen`,
@@ -42,6 +45,8 @@ const announcements: Announcements = {
     over ? `${nameOf(active)} abgelegt: ${nameOf(over)}` : `${nameOf(active)} nicht verschoben`,
   onDragCancel: ({ active }) => `Abgebrochen, ${nameOf(active)} bleibt, wo es war`,
 };
+
+const modifiers = [dragUnderPointer];
 
 const accessibility = {
   announcements,
@@ -52,12 +57,33 @@ const accessibility = {
 
 /**
  * Everything that can be dragged, by mouse or keyboard. `data: { label }` on draggables and
- * droppables is what screen readers say.
+ * droppables is what screen readers say, and what the card under the pointer shows,
+ * there with an optional `detail` above it.
  */
-export function DragArea(props: Omit<DndContextProps, "sensors" | "collisionDetection" | "accessibility">) {
+export function DragArea({
+  card = true,
+  children,
+  onDragEnd,
+}: Pick<DndContextProps, "children" | "onDragEnd"> & {
+  /** Without it, the dragged element moves itself. */
+  card?: boolean;
+}) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: jumpToTarget, scrollBehavior: "auto" }),
   );
-  return <DndContext {...props} sensors={sensors} collisionDetection={pointerOnTarget} accessibility={accessibility} />;
+  return (
+    <DndContext
+      onDragEnd={onDragEnd}
+      // Gone or blocked while it was dragged, for example a match another computer has called.
+      cancelDrop={({ active }) => !active.data.current?.label}
+      sensors={sensors}
+      modifiers={card ? modifiers : undefined}
+      collisionDetection={pointerOnTarget}
+      accessibility={accessibility}
+    >
+      {children}
+      {card && <DragCard />}
+    </DndContext>
+  );
 }

@@ -1,15 +1,13 @@
-import { Suspense, useState } from "react";
-import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
+import { Suspense } from "react";
+import type { DragEndEvent } from "@dnd-kit/core";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { commands } from "@/bindings";
 import { DragArea } from "@/components/DragArea";
-import { DragCard } from "@/components/DragCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { entrantOf } from "@/features/divisions/lib/labels";
 import { impactOf, impactText, involving, losesData } from "@/features/matches/lib/impact";
 import { divisionMatchesQuery, divisionQuery } from "@/queries";
 import { confirm } from "@/utils/confirm";
-import { dragUnderPointer } from "@/utils/dragUnderPointer";
 import type { Group } from "@/types/db";
 import { draggedPlayerId, droppedGroupId } from "../lib/dndIds";
 import { GroupStandings } from "./GroupStandings";
@@ -27,7 +25,6 @@ export function GroupsBoard({
   qualifying: number;
   size: GroupSize;
 }) {
-  const [dragged, setDragged] = useState<string>();
   const queryClient = useQueryClient();
   const { data: division } = useSuspenseQuery(divisionQuery(divisionId));
   const move = useMutation({
@@ -49,9 +46,7 @@ export function GroupsBoard({
       await commands.addPlayerToGroup(groupId, playerId);
     },
   });
-  const onDragStart = ({ active }: DragStartEvent) => setDragged(active.data.current?.label);
   const onDragEnd = ({ active, over }: DragEndEvent) => {
-    setDragged(undefined);
     const playerId = draggedPlayerId(active.id);
     const groupId = droppedGroupId(over?.id);
     if (playerId !== undefined && groupId !== undefined)
@@ -59,12 +54,7 @@ export function GroupsBoard({
   };
 
   return (
-    <DragArea
-      modifiers={[dragUnderPointer]}
-      onDragStart={onDragStart}
-      onDragEnd={onDragEnd}
-      onDragCancel={() => setDragged(undefined)}
-    >
+    <DragArea onDragEnd={onDragEnd}>
       <div className="flex items-start gap-8">
         <div
           className="grid min-w-0 flex-1 gap-x-10 gap-y-8"
@@ -78,7 +68,6 @@ export function GroupsBoard({
         </div>
         <UnassignedPlayers divisionId={divisionId} />
       </div>
-      <DragCard label={dragged} />
     </DragArea>
   );
 }

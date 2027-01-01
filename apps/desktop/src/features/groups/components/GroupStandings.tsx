@@ -54,7 +54,7 @@ export function GroupStandings({ group, qualifying = 0, editable = false, size =
     <section
       ref={setNodeRef}
       data-testid={`group-${group.name}`}
-      className={cn("-m-2 rounded-lg p-2 transition-colors", isOver && "bg-muted ring-1 ring-foreground/20")}
+      className={cn("-m-2 rounded-lg p-2 transition-colors", isOver && "bg-primary/10 ring-2 ring-primary")}
     >
       <header className="flex items-baseline justify-between gap-3 border-b pb-1.5">
         <h3 className={cn("font-heading font-semibold", s.title)}>{groupLabel(group.name)}</h3>
