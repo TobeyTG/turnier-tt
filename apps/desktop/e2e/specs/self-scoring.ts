@@ -4,6 +4,8 @@ import { goTo, invoke, openMatches, seedDivisionWithPlayers } from "../helpers.t
 describe("self-scoring", () => {
   const reports: { match_id: number; result: string }[] = [];
   const done: number[] = [];
+  const finished: number[] = [];
+  let clearedTooEarly = false;
   const selfScoring: boolean[] = [];
   let server: Server;
 
@@ -18,8 +20,10 @@ describe("self-scoring", () => {
         if (req.method === "POST")
           for (const event of JSON.parse(body).events ?? [])
             if (event.destination_table === "tournament") selfScoring.push(!!event.data.self_scoring);
+            else if (event.destination_table === "match" && event.data.done) finished.push(event.data.id);
         if (req.method === "DELETE" && req.url === "/api/reports") {
           const ids: number[] = JSON.parse(body).match_ids;
+          clearedTooEarly ||= ids.some((id) => !finished.includes(id));
           done.push(...ids);
           reports.splice(0, reports.length, ...reports.filter((r) => !ids.includes(r.match_id)));
         }
@@ -54,6 +58,7 @@ describe("self-scoring", () => {
       timeoutMsg: "the reported result was never entered",
     });
     await browser.waitUntil(() => done.includes(match.match.id), { timeoutMsg: "the report was never cleared" });
+    expect(clearedTooEarly).toBe(false);
   });
 
   it("shows each player's PIN and offers the PIN slips", async () => {

@@ -302,6 +302,8 @@ async fn take_over_reports(
         }
     }
     if !done.is_empty() {
+        // First the finished matches: one still running without its report looks turned down.
+        send_pending(db, client, deletions).await?;
         let match_ids = done;
         signed(client.delete(&url), &tournament)
             .json(&json!({ "tournament": uuid, "match_ids": match_ids }))
