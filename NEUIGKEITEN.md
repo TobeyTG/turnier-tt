@@ -14,7 +14,7 @@ Der Text für die nächste Version sammelt sich unter „Nächste Version“ und
 
 ### Vor dem Update
 
-- Turnier-TT ist umgezogen: Die Website ist jetzt `turnier-tt.de`, die Live-Ergebnisse erscheinen auf `live.turnier-tt.de`. Nach dem Update überträgt die App von selbst dorthin. Hängt schon ein Aushang mit QR-Code, drucke ihn neu.
+- Turnier-TT ist umgezogen: Die Website ist jetzt turnier-tt.de, die Live-Ergebnisse erscheinen auf live.turnier-tt.de. Nach dem Update überträgt die App von selbst dorthin. Hängt schon ein Aushang mit QR-Code, drucke ihn neu.
 
 ### Neu
 
