@@ -1,6 +1,6 @@
 {
   "name": "@turnier-tt/desktop",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Tournament software for table tennis. Bachelor's thesis for the Media Informatics program at the Berliner Hochschule für Technik.",
   "license": "MIT",

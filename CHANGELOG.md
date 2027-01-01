@@ -12,6 +12,31 @@ SHA-256 checksums and build provenance for every download.
 Versions up to v0.0.6 were released as `app-v*` tags of the desktop app alone, before the live
 site ([turnier-tt-live](https://github.com/TobeyTG/turnier-tt-live)) moved into this repository.
 
+## [v0.2.1] - 2027-01-01
+
+### :sparkles: New Features
+
+- [`5bcfc4c`](https://github.com/TobeyTG/turnier-tt/commit/5bcfc4cc231856e03b5d846e18c394913fcc336d) - **web**: the live results look like the app, rank ties like it and recover from a lost connection
+- [`61873e2`](https://github.com/TobeyTG/turnier-tt/commit/61873e2f6ffe8d911429c862818eb543390fda2b) - **desktop**: the app opens at once with its logo and fades in, without a splash screen before it
+- [`aa67b59`](https://github.com/TobeyTG/turnier-tt/commit/aa67b59d21f7819f03899f76ab2ba40c0fa1f15d) - the website moves to turnier-tt.de and live results to live.turnier-tt.de
+
+### :bug: Bug Fixes
+
+- [`4498922`](https://github.com/TobeyTG/turnier-tt/commit/4498922651489629870a68340a7d898f86672c28) - **web**: doubles show both names everywhere, and pages load with far fewer database queries
+- [`607348e`](https://github.com/TobeyTG/turnier-tt/commit/607348e9af6dbeb53ebec68109276bbea3d86296) - **desktop**: the average TTR of a doubles group counts both partners
+- [`9a060bd`](https://github.com/TobeyTG/turnier-tt/commit/9a060bd9abe564e5d0f64b55f804de53685de6b0) - **desktop**: a confirmed result never looks turned down on the players' phones
+- [`7c26185`](https://github.com/TobeyTG/turnier-tt/commit/7c26185c984fcb13c068c770ea7d6f13413a6230) - **desktop**: headings are no longer set too tight
+- [`dac7d91`](https://github.com/TobeyTG/turnier-tt/commit/dac7d91759afd046ac4d5868b08118bc024ab5fe) - **desktop**: a rare tie in a group that is still being played no longer crashes the app
+- [`5c9c21a`](https://github.com/TobeyTG/turnier-tt/commit/5c9c21a14a82bb697d98a41884edaa834af2ebad) - **desktop**: dragging looks the same everywhere, and a match called meanwhile by another computer stays there
+- [`37697a5`](https://github.com/TobeyTG/turnier-tt/commit/37697a5b02463e7260598dd91f1914b17a869e7b) - **desktop**: the receipt of a single player opens again, and a collective one shows who paid since
+- [`6b938e2`](https://github.com/TobeyTG/turnier-tt/commit/6b938e2b41373c7e7ebb4067683f1cf31f07bbe0) - **desktop**: the printed schedule shows every table with matches, full names and whole rows
+- [`ac09794`](https://github.com/TobeyTG/turnier-tt/commit/ac09794690bc07d08267672aa68fe2928a80c2ed) - **desktop**: starting the app again brings the open window to the front instead of running twice on the same data
+- [`fd9639f`](https://github.com/TobeyTG/turnier-tt/commit/fd9639fa85b9f385d78db943b90a68052aa6aab3) - **desktop**: a dragged match stays centred under the grabbing hand, in the hall too
+
+### :memo: Documentation
+
+- [`02d8b1c`](https://github.com/TobeyTG/turnier-tt/commit/02d8b1cfd494bf2269bff7c59dec10661cefd1c6) - shorter German news for the next version
+
 ## [v0.2.0] - 2026-12-28
 
 ### :rocket: Upgrade Notes
