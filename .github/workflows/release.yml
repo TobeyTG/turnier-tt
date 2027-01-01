@@ -4,7 +4,8 @@
 #   desktop  installers for Windows, macOS and Linux, attached to the draft
 #   docker   site and migrate images on ghcr.io, with SBOM and provenance
 #   publish  latest.json (the app looks for updates there), SHA256SUMS.txt, provenance for every installer, checksums and digests in the notes, publish
-# Nothing is public until every part worked.
+#   site     image of the website, which needs the published files; if it fails, run only this job again
+# Nothing is public until every part before "site" worked.
 name: Release
 
 on:
@@ -314,5 +315,16 @@ jobs:
             echo
             echo "Deploying Live: [deploy/README.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/deploy/README.md)"
           } >> notes.md
+          # A draft can lose its tag when the tag is moved; the upload would then not find it.
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE" -f tag_name="$GITHUB_REF_NAME" > /dev/null
           gh release upload "$GITHUB_REF_NAME" SHA256SUMS.txt latest.json --clobber --repo "$GITHUB_REPOSITORY"
           gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE" -F draft=false -f body="$(cat notes.md)" > /dev/null
+
+  site:
+    needs: publish
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/site.yml
