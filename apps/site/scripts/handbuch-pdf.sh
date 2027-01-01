@@ -22,8 +22,10 @@ python3 -m http.server --directory dist $port >/dev/null 2>&1 &
 preview=$!
 trap 'kill $preview' EXIT
 for _ in $(seq 50); do curl -sf "http://localhost:$port/handbuch/drucken/" >/dev/null && break; sleep 0.2; done
+curl -sSf "http://localhost:$port/handbuch/drucken/" >/dev/null # or the PDF would be an error page
 
-browser=$(command -v chromium || command -v google-chrome-stable || command -v google-chrome)
+# Chrome first: on GitHub's machines AppArmor keeps Chromium from starting its sandbox.
+browser=$(command -v google-chrome-stable || command -v google-chrome || command -v chromium)
 "$browser" --headless --no-pdf-header-footer --print-to-pdf=dist/Turnier-TT-Handbuch.pdf \
-  "http://localhost:$port/handbuch/drucken/" 2>/dev/null
+  "http://localhost:$port/handbuch/drucken/"
 echo "dist/Turnier-TT-Handbuch.pdf"

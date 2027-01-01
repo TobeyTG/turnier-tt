@@ -44,5 +44,14 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  # The product website and handbook (turnier-tt.de), only with COMPOSE_PROFILES=site in .env.
+  # Always the latest: its image is built after the release, and a missing one would stop the update of Live.
+  site:
+    image: ghcr.io/tobeytg/turnier-tt-site:latest
+    profiles: [site]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3006:3006"
+
 volumes:
   postgres-data:

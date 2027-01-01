@@ -21,6 +21,7 @@ jobs:
     outputs:
       desktop: ${{ steps.filter.outputs.desktop }}
       rust: ${{ steps.filter.outputs.rust }}
+      site: ${{ steps.filter.outputs.site }}
       speech: ${{ steps.filter.outputs.speech }}
       web: ${{ steps.filter.outputs.web }}
     steps:
@@ -43,6 +44,11 @@ jobs:
               - 'apps/desktop/src/tests/sheetWording.json'
               - '.github/workflows/ci.yml'
               - '.github/actions/setup-tauri/**'
+            site:
+              - *shared
+              - 'apps/site/**'
+              - 'apps/desktop/src/features/changelog/**'
+              - 'NEUIGKEITEN.md'
             speech:
               - 'apps/desktop/src-tauri/speech/**'
               - 'apps/desktop/src-tauri/Cargo.toml'
@@ -72,6 +78,16 @@ jobs:
       - uses: ./.github/actions/setup-bun
       - run: bun run typecheck --filter @turnier-tt/desktop
       - run: bun run test --filter @turnier-tt/desktop
+
+  site:
+    needs: changes
+    if: needs.changes.outputs.site == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-bun
+      - run: bun run --cwd apps/site build
+      - run: docker build apps/site
 
   rust:
     needs: changes

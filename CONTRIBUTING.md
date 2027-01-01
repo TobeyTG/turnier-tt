@@ -106,6 +106,7 @@ the release a draft until everything worked:
 
 - desktop installers for macOS (Apple Silicon and Intel), Windows and Linux,
 - `ghcr.io/tobeytg/turnier-tt-web` and `ghcr.io/tobeytg/turnier-tt-web-migrate`, with SBOM and provenance,
+- `ghcr.io/tobeytg/turnier-tt-site`, the website and handbook, built once the release is published,
 - `latest.json`, where installed apps find the update ([ADR 0013](docs/decisions/0013-updates.md)),
 - `SHA256SUMS.txt`, signed build provenance for every installer, and checksums and image digests in the notes.
 

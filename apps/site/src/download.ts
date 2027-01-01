@@ -41,7 +41,10 @@ export const checksums = `${release}/SHA256SUMS.txt`;
 export async function fileSizes(): Promise<Map<string, string>> {
   const api = `${repo.replace("github.com", "api.github.com/repos")}/releases/tags/v${version}`;
   try {
-    const response = await fetch(api, { signal: AbortSignal.timeout(5000) });
+    // Without a token GitHub answers only 60 times an hour per address, and its build machines share theirs.
+    const token = process.env.GITHUB_TOKEN;
+    const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
+    const response = await fetch(api, { headers, signal: AbortSignal.timeout(5000) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const { assets } = (await response.json()) as { assets: { browser_download_url: string; size: number }[] };
     return new Map(assets.map((a) => [a.browser_download_url, `${Math.round(a.size / 1e6)} MB`]));

@@ -14,13 +14,18 @@ live.turnier-tt.de {
 }
 
 turnier-tt.de {
-	# … the product website (apps/site/dist)
+	reverse_proxy 127.0.0.1:3006
 }
 
 www.turnier-tt.de, turnier-tt.tobeytg.de {
 	redir https://turnier-tt.de{uri} permanent
 }
 ```
+
+The last two are only for turnier-tt.de itself. The product website and handbook are an image of their own,
+`turnier-tt-site`. It starts with `COMPOSE_PROFILES=site` in `.env`, and every update of Live brings its latest
+version. To publish changes to it between releases: Actions → Site → Run workflow, then
+`docker compose pull && docker compose up -d`. To stop it: `docker compose rm -sf site`, then empty `COMPOSE_PROFILES`.
 
 Behind Cloudflare, every visitor would arrive with one of Cloudflare's addresses, and strangers would
 share the limits per address (five tournaments, PIN guesses). Pass on the real one, and let only
@@ -97,7 +102,7 @@ Every release lists the SHA-256 of each file and attaches `SHA256SUMS.txt`:
 sha256sum --check --ignore-missing SHA256SUMS.txt     # macOS: shasum -a 256 -c …
 ```
 
-Every installer, `SHA256SUMS.txt` and both container images carry a signed build provenance
+Every installer, `SHA256SUMS.txt` and all container images carry a signed build provenance
 (where, from which commit and by which workflow they were built). Check it with the GitHub CLI:
 
 ```sh

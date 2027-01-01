@@ -1,0 +1,71 @@
+# The website and handbook as an image on ghcr.io. Runs after every release (release.yml), because the download
+# page asks GitHub for the published files, and on demand (Actions → Site → Run workflow) to put changes
+# to the website online in between: that replaces the image of the current version.
+name: Site
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+      # Its download links would lead nowhere otherwise.
+      - name: Only from main, and only for a published version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] || [ "$GITHUB_REF" = refs/heads/main ] || { echo "run this from main"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$(jq -r .version package.json)" --jq .html_url
+      - uses: ./.github/actions/setup-bun
+      - run: bun run --cwd apps/site build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Version and lower-case image name
+        id: names
+        run: |
+          {
+            echo "version=$(jq -r .version package.json)"
+            echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/turnier-tt-site"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/metadata-action@v6
+        id: meta
+        with:
+          images: ${{ steps.names.outputs.image }}
+          tags: |
+            type=raw,value=${{ steps.names.outputs.version }}
+            type=raw,value=latest
+      - uses: docker/build-push-action@v7
+        id: push
+        with:
+          context: apps/site
+          push: true
+          provenance: mode=max
+          sbom: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+      # GitHub offers attestations only for public repositories (and organizations' private ones).
+      - if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-name: ${{ steps.names.outputs.image }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
