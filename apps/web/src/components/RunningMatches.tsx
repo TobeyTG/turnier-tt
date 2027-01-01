@@ -3,7 +3,7 @@
 import { getRunningMatches } from "@/backend/server";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
-import { fullName } from "@/utils/format";
+import { fullName, lastName } from "@/utils/format";
 
 export default function RunningMatches({ tournamentId }: { tournamentId: string }) {
   const { data } = useQuery({
@@ -54,9 +54,9 @@ function Row({ table, division, player1, player2 }: Running) {
         Tisch <span className="block font-heading text-2xl leading-none font-semibold text-foreground">{table}</span>
       </p>
       <div className="min-w-28 flex-1">
-        <p className="font-medium wrap-break-word">{player1 ? fullName(player1) : "offen"}</p>
+        <p className="leading-snug font-medium wrap-break-word">{player1 ? fullName(player1) : "offen"}</p>
         <span className="sr-only">gegen</span>
-        <p className="font-medium wrap-break-word">{player2 ? fullName(player2) : "offen"}</p>
+        <p className="mt-1.5 leading-snug font-medium wrap-break-word">{player2 ? fullName(player2) : "offen"}</p>
       </div>
       <p className="ml-auto max-w-24 text-right text-xs text-muted-foreground">{division}</p>
     </div>
@@ -69,14 +69,14 @@ function TableSide({ player }: { player: Running["player1"] }) {
       <span className="max-w-full rounded-md bg-black/45 px-1 py-1 text-center leading-tight">
         <span
           className={cn(
-            "line-clamp-3 font-semibold wrap-break-word hyphens-auto",
-            // Teams have long names, and no first name below.
-            player && !player.first_name ? "text-xs" : "text-sm",
+            "line-clamp-4 font-semibold wrap-break-word hyphens-auto",
+            // Teams and pairs have long names, and no first name below.
+            player && (!player.first_name || player.partner) ? "text-xs" : "text-sm",
           )}
         >
-          {player?.last_name ?? "offen"}
+          {player ? lastName(player) : "offen"}
         </span>
-        <span className="block truncate text-xs text-white/85">{player?.first_name}</span>
+        {!player?.partner && <span className="block truncate text-xs text-white/85">{player?.first_name}</span>}
       </span>
     </span>
   );

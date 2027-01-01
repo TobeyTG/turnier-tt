@@ -35,9 +35,12 @@ export default function MyMatches({
 
   const isTeam = !data.player.first_name;
   const running = data.matches.filter((m) => !m.match.done && m.match.table_name);
-  const next = data.matches.filter((m) => !m.match.done && !m.match.table_name && m.player1 && m.player2);
-  const played = data.matches.filter((m) => m.match.done && m.player1 && m.player2);
-  const section = (title: string, list: typeof data.matches) =>
+  const complete = data.matches.flatMap(({ player1, player2, ...m }) =>
+    player1 && player2 ? [{ ...m, player1, player2 }] : [],
+  );
+  const next = complete.filter((m) => !m.match.done && !m.match.table_name);
+  const played = complete.filter((m) => m.match.done);
+  const section = (title: string, list: typeof complete) =>
     list.length > 0 && (
       <section className="mb-8">
         <h2 className="mb-3 font-heading text-xl font-semibold">{title}</h2>

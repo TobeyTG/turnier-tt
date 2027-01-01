@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { bracketColumns, linkOf } from "../src/utils/bracket";
-import { groupLabel, startOf } from "../src/utils/format";
+import { groupLabel, startOf, clubs, fullName, lastName, totalTtr } from "../src/utils/format";
 
 const uuid = "0f8fad5b-d9cb-469f-a165-70867728950e";
 const match = (id: number, round: number, parent?: number) => ({
@@ -36,4 +36,22 @@ test("dates and groups read as in the app", () => {
   expect(startOf({ date: null, time: "" })).toBe("");
   expect(groupLabel("A")).toBe("Gruppe A");
   expect(groupLabel("Gruppe B")).toBe("Gruppe B");
+});
+
+test("a pair has both names, both clubs and the sum of the TTR", () => {
+  const anna = { first_name: "Anna", last_name: "Alt", club: "TSV Nord", ttr: 1500 };
+  const pair = { ...anna, partner: { first_name: "Ben", last_name: "Bär", club: "TTG Süd", ttr: 1400 } };
+  expect([fullName(pair), lastName(pair), clubs(pair), totalTtr(pair)]).toEqual([
+    "Anna Alt\u00a0/ Ben Bär",
+    "Alt\u00a0/ Bär",
+    "TSV Nord\u00a0/ TTG Süd",
+    2900,
+  ]);
+  expect([fullName(anna), lastName(anna), clubs({ ...anna, partner: anna }), totalTtr(anna)]).toEqual([
+    "Anna Alt",
+    "Alt",
+    "TSV Nord",
+    1500,
+  ]);
+  expect(fullName({ first_name: "", last_name: "TSV Nord II" })).toBe("TSV Nord II");
 });

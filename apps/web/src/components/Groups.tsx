@@ -25,7 +25,7 @@ export default function Groups({ division_id }: { division_id: string }) {
           key={group.group.id}
           group={group.group}
           qualifying={division.data?.qualifying_places ?? 0}
-          players={group.players.map((player) => player.player)}
+          players={group.players}
           matches={group.matches}
         />
       ))}

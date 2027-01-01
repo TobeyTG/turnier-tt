@@ -6,8 +6,7 @@ import {
   sortPlayers,
   teamPoints,
 } from "@/utils/matchUtils";
-import { fullName, groupLabel } from "@/utils/format";
-import { calculateAverageTTR } from "@/utils/tournament";
+import { clubs, fullName, groupLabel, lastName, totalTtr } from "@/utils/format";
 import { cn } from "@/lib/utils";
 import type { GroupType, Match, MatchSet, Player, TeamGame } from "@/types/server";
 import TeamGames from "./TeamGames";
@@ -17,7 +16,13 @@ interface GroupProps {
   group: GroupType;
   /** How many go on to the KO. */
   qualifying: number;
-  matches: { match: Match; player1: Player; player2: Player; group: GroupType; sets: MatchSet[]; games: TeamGame[] }[];
+  matches: {
+    match: Match;
+    player1: Player | undefined;
+    player2: Player | undefined;
+    sets: MatchSet[];
+    games: TeamGame[];
+  }[];
 }
 
 export default function Group({ players, group, qualifying, matches }: GroupProps) {
@@ -31,7 +36,9 @@ export default function Group({ players, group, qualifying, matches }: GroupProp
       <header className="flex items-baseline justify-between gap-3 border-b pb-1.5">
         <h2 className="font-heading text-lg font-semibold">{groupLabel(group.name)}</h2>
         <span className="text-xs text-muted-foreground tabular-nums">
-          {players.length > 0 && <>Ø TTR {calculateAverageTTR(players)} · </>}
+          {players.length > 0 && (
+            <>Ø TTR {Math.round(players.reduce((sum, player) => sum + totalTtr(player), 0) / players.length)} · </>
+          )}
           {played}/{matches.length} Spiele
         </span>
       </header>
@@ -58,7 +65,7 @@ export default function Group({ players, group, qualifying, matches }: GroupProp
             </thead>
             <tbody>
               {standings.map((player, index) => {
-                const own = matches.filter((m) => m.player1.id === player.id || m.player2.id === player.id);
+                const own = matches.filter((m) => m.player1?.id === player.id || m.player2?.id === player.id);
                 const games = (team ? teamPoints : calcuateWinLossRatioGame)(own, player.id);
                 const sets = calcuateWinLossRatioSet(own, player.id);
                 const balls = calcuateWinLossRatioScore(own, player.id);
@@ -76,10 +83,10 @@ export default function Group({ players, group, qualifying, matches }: GroupProp
                     <td className="py-1.5">
                       <div className="font-medium wrap-break-word">{fullName(player)}</div>
                       <div className="flex text-xs text-muted-foreground">
-                        {player.club && <span className="truncate">{player.club}</span>}
+                        {clubs(player) && <span className="truncate">{clubs(player)}</span>}
                         <span className="shrink-0 whitespace-pre">
-                          {player.club && " · "}
-                          {player.ttr}
+                          {clubs(player) && " · "}
+                          {totalTtr(player)}
                         </span>
                       </div>
                     </td>
@@ -107,10 +114,10 @@ export default function Group({ players, group, qualifying, matches }: GroupProp
 function MatchList({ matches }: { matches: GroupProps["matches"] }) {
   const ordered = matches.toSorted((a, b) => (a.match.round ?? 0) - (b.match.round ?? 0));
   const players = new Map(matches.flatMap((m) => [m.player1, m.player2]).map((p) => [p?.id, p]));
-  const lastName = (player?: Player | null) => {
+  const shortName = (player?: Player) => {
     if (!player) return "offen";
-    const shared = [...players.values()].some((p) => p?.id !== player.id && p?.last_name === player.last_name);
-    return shared ? fullName(player) : player.last_name;
+    const shared = [...players.values()].some((p) => p?.id !== player.id && p && lastName(p) === lastName(player));
+    return shared ? fullName(player) : lastName(player);
   };
   return (
     <details className="group mt-2 text-sm">
@@ -131,9 +138,9 @@ function MatchList({ matches }: { matches: GroupProps["matches"] }) {
             <li key={match.id} className="border-b py-1 last:border-0">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0 wrap-break-word">
-                  <span className={match.winner === player1?.id ? "font-medium" : undefined}>{lastName(player1)}</span>
+                  <span className={match.winner === player1?.id ? "font-medium" : undefined}>{shortName(player1)}</span>
                   {" – "}
-                  <span className={match.winner === player2?.id ? "font-medium" : undefined}>{lastName(player2)}</span>
+                  <span className={match.winner === player2?.id ? "font-medium" : undefined}>{shortName(player2)}</span>
                 </span>
                 {match.done ? (
                   <span className="shrink-0 text-right">

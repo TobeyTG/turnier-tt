@@ -26,6 +26,7 @@ Der Text für die nächste Version sammelt sich unter „Nächste Version“ und
 - Ruft ein anderer Rechner ein Spiel auf, während du es ziehst, bleibt es dort. Vorher wechselte es an deinen Tisch.
 - Die Quittung für einen einzelnen Spieler öffnet sich wieder, und die Sammelquittung zeigt auch, wer danach noch bezahlt hat.
 - Bei Gleichstand in der Gruppe zeigen die Live-Ergebnisse jetzt dieselbe Reihenfolge wie die App.
+- Im Doppel zeigen die Live-Ergebnisse jetzt überall beide Namen.
 - Bei Mannschaften zählen die Live-Ergebnisse jetzt Punkte, Spiele und Sätze wie die App, auch bei einem Unentschieden.
 - Melden die Spieler selbst, sperrt eine vertippte PIN nicht mehr nach einer Weile alle Handys im WLAN der Halle. Lehnt der Gegner ein Ergebnis ab, erfährt das jetzt auch, wer es gemeldet hat.
 - Ein seltener Gleichstand in einer laufenden Gruppe kann die App nicht mehr zum Absturz bringen.

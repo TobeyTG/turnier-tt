@@ -7,8 +7,8 @@ import { calcuateWinLossRatioSet } from "@/utils/matchUtils";
 
 interface MatchCardProps {
   match: Match;
-  player1: Player;
-  player2: Player;
+  player1?: Player;
+  player2?: Player;
   sets: MatchSet[];
   games?: TeamGame[];
 }
