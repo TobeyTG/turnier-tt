@@ -80,6 +80,6 @@ Was du schon eingeplant hast, bleibt dabei an seinem Platz. Steht ein Spieler in
 
 In der Halle steht bei eingeplanten Spielen Uhrzeit und Tisch, zum Beispiel „10:20 · T3“, und sie stehen in der Warteschlange vorne. `Freie Tische füllen` hält sich an den Plan: Ein Spiel kommt an seinen geplanten Tisch, wenn der frei ist. Nicht eingeplante Spiele zeigen eine geschätzte Uhrzeit, zum Beispiel „≈ 14:20“.
 
-Oben auf der Seite steht für jede Klasse, wann sie voraussichtlich fertig ist. Ist ihr KO noch nicht ausgelost, rechnet Turnier-TT es aus Gruppenzahl und Qualifikationsplätzen dazu. Mit `Drucken` hängst du den Plan im Querformat aus.
+Oben auf der Seite steht für jede Klasse, wann sie voraussichtlich fertig ist. Ist ihr KO noch nicht ausgelost, rechnet Turnier-TT es aus Gruppenzahl und Qualifikationsplätzen dazu. Mit `Drucken` hängst du den Plan im Querformat aus. Gedruckt werden nur Tische mit Spielen, bei mehr als sechs Tischen in mehreren Blöcken untereinander.
 
 Die **Spieldauer** stellst du je Spielklasse unter `Minuten pro Spiel` ein. Bleibt das Feld leer, rechnet Turnier-TT mit 15, 20 oder 30 Minuten bei 2, 3 oder 4 Gewinnsätzen.

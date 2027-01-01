@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ClassSummary } from "@/features/schedule/components/Schedule";
-import { ScheduleGrid } from "@/features/schedule/components/ScheduleGrid";
+import { PrintedPlan } from "@/features/schedule/components/PrintedPlan";
 import { formatTime } from "@/features/schedule/lib/formatTime";
 import { useNow } from "@/hooks/useNow";
 import { tournamentQuery } from "@/queries";
@@ -30,7 +30,7 @@ function PrintSchedule() {
       </header>
       <ClassSummary />
       <div className="mt-8">
-        <ScheduleGrid readOnly />
+        <PrintedPlan />
       </div>
     </div>
   );

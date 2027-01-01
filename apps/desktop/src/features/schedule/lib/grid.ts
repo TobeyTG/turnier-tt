@@ -86,3 +86,11 @@ export function proposal(unplanned: MatchDetails[], plan: Forecast, planned: Mat
     return [{ match_id: m.match.id, at: slotOf(start), table: next.table }];
   });
 }
+
+/** The tables with matches, in blocks that fit side by side on a landscape A4 page. */
+export function paperBlocks(planned: MatchDetails[]) {
+  const tables = [...new Set(planned.flatMap((m) => m.match.planned_table ?? []))].toSorted((a, b) => a - b);
+  const count = Math.ceil(tables.length / 6);
+  const size = Math.ceil(tables.length / count);
+  return Array.from({ length: count }, (_, index) => tables.slice(index * size, (index + 1) * size));
+}

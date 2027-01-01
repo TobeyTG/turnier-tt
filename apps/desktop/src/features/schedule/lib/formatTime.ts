@@ -4,3 +4,5 @@ const dayAndClock = new Intl.DateTimeFormat("de-DE", { weekday: "short", hour: "
 export function formatTime(time: number) {
   return new Date(time).toDateString() === new Date().toDateString() ? clock.format(time) : dayAndClock.format(time);
 }
+
+export const dayFormat = new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "numeric", month: "long" });

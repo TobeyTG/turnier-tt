@@ -1,4 +1,4 @@
-import { groupLabel } from "@/utils/format";
+import { groupLabel, playerName } from "@/utils/format";
 import type { Tone } from "@/components/StatusBadge";
 import type { MatchDetails } from "@/types/db";
 
@@ -60,6 +60,17 @@ function bracketOrder({ match }: MatchDetails) {
 /** Sorts groups by name, then the KO by bracket and round, so the names of the rounds do not end up in alphabetical order. */
 export const stageOrder = (m: MatchDetails) =>
   m.group ? `0 ${groupLabel(m.group.name)}` : `${bracketOrder(m)} ${m.match.round ?? 0} ${stageLabel(m)}`;
+
+/** Singles with first names: two matches can look alike by last names. */
+export const matchName = (m: MatchDetails) =>
+  m.player1 || m.player2
+    ? `${playerName(m.player1, m.partner1)} – ${playerName(m.player2, m.partner2)}`
+    : "steht noch nicht fest";
+
+export const matchDragData = (m: MatchDetails) => ({
+  label: matchName(m),
+  detail: [m.division?.name, stageLabel(m)].filter(Boolean).join(" · "),
+});
 
 export const matchSearchText = (m: MatchDetails) =>
   [m.player1, m.partner1, m.player2, m.partner2]

@@ -95,8 +95,19 @@ export async function seedDivisionWithPlayers(
   return division.id;
 }
 
+type Player = { id: number; first_name: string; last_name: string };
+
 export type MatchDetails = {
-  match: { id: number; done: boolean; winner: number | null; parent_match_id: number | null };
+  match: {
+    id: number;
+    done: boolean;
+    winner: number | null;
+    parent_match_id: number | null;
+    planned_at: string | null;
+    planned_table: number | null;
+  };
+  player1: Player | null;
+  player2: Player | null;
 };
 
 export async function openMatches(divisionId: number) {

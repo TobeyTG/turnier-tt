@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { completeRow, doubleBooked, moveTo, proposal, timeOf } from "@/features/schedule/lib/grid";
+import { completeRow, doubleBooked, moveTo, paperBlocks, proposal, timeOf } from "@/features/schedule/lib/grid";
 import type { MatchDetails } from "@/types/db";
 
 const m = (id: number, p1: number, p2: number, table: number | null = null) =>
@@ -15,6 +15,8 @@ const placed = (id: number, slot: string | null, table: number | null, state = {
   ({
     match: { id, planned_at: slot, planned_table: table, done: false, table_name: null, ...state },
   }) as MatchDetails;
+
+const on = (...tables: number[]) => tables.map((table) => placed(table, "2026-12-21T10:00", table));
 
 describe("Zeitplan grid", () => {
   it("completes a row to the right, skipping players already in it", () => {
@@ -82,5 +84,14 @@ describe("Zeitplan grid", () => {
       expect(moveTo(a, at, 2, [a, placed(2, at, 2, { table_name: "2" })])).toEqual([]);
       expect(moveTo(a, at, 2, [a, placed(2, at, 2, { done: true })])).toEqual([]);
     });
+  });
+
+  it("splits the used tables evenly into blocks for paper", () => {
+    expect(paperBlocks([])).toEqual([]);
+    expect(paperBlocks(on(3, 1, 3))).toEqual([[1, 3]]);
+    expect(paperBlocks(on(1, 2, 3, 4, 5, 6, 7, 8, 9, 10))).toEqual([
+      [1, 2, 3, 4, 5],
+      [6, 7, 8, 9, 10],
+    ]);
   });
 });
