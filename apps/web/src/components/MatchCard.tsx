@@ -1,5 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
+import { fullName } from "@/utils/format";
 import type { Match, MatchSet, Player, TeamGame } from "@/types/server";
 import TeamGames from "./TeamGames";
 import { calcuateWinLossRatioSet } from "@/utils/matchUtils";
@@ -21,28 +22,30 @@ export default function MatchCard({ match, player1, player2, sets, games = [] }:
   ];
   const running = !match.done && !!match.table_name && !!player1 && !!player2;
   return (
-    <div className="rounded-lg border text-sm">
+    <div className="rounded-xl border bg-background text-sm shadow-xs">
       {rows.map(({ player, sets: won }, i) => {
         const winner = !!player && match.winner === player.id;
-        const loser = !!match.winner && !winner;
         return (
           <div
             key={i}
             className={cn(
               "flex items-center justify-between gap-2 px-3 py-1.5",
               i === 1 && "border-t",
-              loser && "text-muted-foreground",
+              winner && "font-semibold text-primary",
+              !player && "text-muted-foreground",
             )}
           >
-            <span className={cn("truncate", winner && "font-semibold", !player && "text-muted-foreground")}>
-              {player ? `${player.first_name} ${player.last_name}` : "offen"}
+            <span className="min-w-0 wrap-break-word">
+              {player ? fullName(player) : match.done ? "Freilos" : "offen"}
             </span>
-            {match.done && <span className={cn("tabular-nums", winner && "font-semibold")}>{won}</span>}
+            {sets.length > 0 && <span className="tabular-nums">{won}</span>}
           </div>
         );
       })}
       {(match.walkover || running) && (
-        <div className="border-t px-3 py-1 text-xs text-muted-foreground">
+        <div
+          className={cn("border-t px-3 py-1 text-xs", running ? "font-medium text-primary" : "text-muted-foreground")}
+        >
           {match.walkover ? "kampflos" : `läuft an Tisch ${match.table_name}`}
         </div>
       )}

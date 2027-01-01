@@ -10,7 +10,8 @@ Runs at [live.turnier-tt.de](https://live.turnier-tt.de/); the product website i
 ## Stack
 
 Next.js 16 (App Router, React Compiler, standalone output), React 19, TanStack Query, Drizzle ORM on
-PostgreSQL, Tailwind 4. Styled like the desktop app: its light theme, Figtree and Bricolage Grotesque.
+PostgreSQL, Tailwind 4. Styled like the desktop app (its light theme, tables and bracket) with the
+website's dark green top and footer.
 
 ## Development
 

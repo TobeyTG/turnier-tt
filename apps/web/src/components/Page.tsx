@@ -1,13 +1,34 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export function PageHeader({ title, description }: { title: ReactNode; description?: ReactNode }) {
+/** Continues the dark green of the header, across the whole window. */
+function Band({ children }: { children: ReactNode }) {
   return (
-    <div className="mb-6">
-      <h1 className="font-heading text-2xl font-semibold tracking-tight">{title}</h1>
-      {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+    <div className="relative isolate mb-6 pt-2 pb-6 text-white before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-table-dark sm:mb-8 sm:pt-4 sm:pb-8 [&_a]:outline-white">
+      {children}
     </div>
+  );
+}
+
+export function PageHeader({
+  title,
+  description,
+  breadcrumbs,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  breadcrumbs?: ReactNode;
+}) {
+  return (
+    <Band>
+      {breadcrumbs}
+      <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance wrap-break-word hyphens-auto sm:text-4xl">
+        {title}
+      </h1>
+      {description && <p className="mt-2 text-on-table-muted">{description}</p>}
+    </Band>
   );
 }
 
@@ -20,18 +41,15 @@ export function LinkList({
 }) {
   const Anchor = reload ? "a" : Link;
   return (
-    <ul className="divide-y rounded-lg border">
+    <ul className="divide-y overflow-hidden rounded-xl border shadow-xs">
       {items.map((item) => (
         <li key={item.href}>
           <Anchor
             href={item.href}
-            className="flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-muted/50"
+            className="flex flex-wrap items-center justify-between gap-x-4 px-4 py-3 -outline-offset-2 transition-colors hover:bg-muted/50"
           >
             <span className="font-medium">{item.label}</span>
-            <span className="flex items-center gap-3 text-sm text-muted-foreground">
-              {item.meta}
-              <span aria-hidden="true">→</span>
-            </span>
+            <span className="ml-auto text-right text-sm text-muted-foreground">{item.meta}</span>
           </Anchor>
         </li>
       ))}
@@ -41,7 +59,7 @@ export function LinkList({
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed px-6 py-12 text-center">
+    <div className="rounded-xl border border-dashed px-6 py-12 text-center">
       <p className="font-heading text-lg font-medium">{title}</p>
       {children && <div className="mt-1 text-sm text-muted-foreground">{children}</div>}
     </div>
@@ -50,22 +68,31 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 
 export function NotFound() {
   return (
-    <Empty title="Nichts gefunden">
-      Diese Seite gibt es nicht (mehr).{" "}
-      <Link href="/" className="underline underline-offset-2 hover:text-foreground">
+    <>
+      <PageHeader title="Nichts gefunden" description="Diese Seite gibt es nicht (mehr)." />
+      <Link href="/" className={button({ variant: "outline" })}>
         Zur Startseite
       </Link>
-    </Empty>
+    </>
   );
 }
 
-export function Loading({ rows = 4 }: { rows?: number }) {
+/** `page`: the title is still to come too, or only the title without a line below it. */
+export function Loading({ rows = 4, page }: { rows?: number; page?: boolean | "title" }) {
   return (
-    <div className="space-y-3" aria-busy="true">
-      <Skeleton className="h-8 w-64" />
-      {Array.from({ length: rows }, (_, i) => (
-        <Skeleton key={i} className="h-12 w-full rounded-lg" />
-      ))}
+    <div aria-busy="true">
+      {page && (
+        <Band>
+          <Skeleton className="mt-1 mb-2 h-5 w-28 bg-white/15" />
+          <Skeleton className="h-9 w-64 bg-white/15 sm:h-10" />
+          {page !== "title" && <Skeleton className="mt-2 h-6 w-40 bg-white/15" />}
+        </Band>
+      )}
+      <div className="space-y-3">
+        {Array.from({ length: rows }, (_, i) => (
+          <Skeleton key={i} className="h-12 w-full rounded-xl" />
+        ))}
+      </div>
     </div>
   );
 }

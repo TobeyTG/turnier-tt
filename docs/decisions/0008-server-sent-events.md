@@ -13,7 +13,8 @@ to browser, and carry nothing but "refetch".
 
 The web app streams `GET /api/events` as server-sent events. The sync and delete routes call `notifyClients()`
 (`src/backend/live.ts`), which sends one `refetch` per burst within 300 ms. Browsers use `EventSource`, which
-reconnects by itself, and refetch after a reconnect in case they missed news.
+reconnects by itself except after an error answer such as a 502; then the page connects again after five seconds.
+After a reconnect they refetch in case they missed news.
 
 ## Consequences
 

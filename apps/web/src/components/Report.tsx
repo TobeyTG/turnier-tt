@@ -3,15 +3,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { answerReport, findMatch, reportResult, type MatchView } from "@/backend/report";
+import { button, input } from "@/components/ui/button";
 import type { SetScore } from "@/utils/score";
 
 const noop = () => () => {};
 
-const field =
-  "h-11 w-full rounded-md border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const primary =
-  "h-11 w-full rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50 cursor-pointer";
-const secondary = "h-11 w-full rounded-md border px-4 font-medium cursor-pointer disabled:opacity-50";
+const isUnknownPin = (data?: Result) => !!data && "error" in data && data.error === "Diese PIN gibt es nicht.";
+
+const primary = button({ className: "w-full" });
+const secondary = button({ variant: "outline", className: "w-full" });
 
 export default function Report({ tournamentId, initialPin }: { tournamentId: string; initialPin?: string }) {
   const storageKey = `pin-${tournamentId}`;
@@ -24,11 +24,14 @@ export default function Report({ tournamentId, initialPin }: { tournamentId: str
   const pin = entered ?? stored;
   const queryClient = useQueryClient();
   const queryKey = ["report", tournamentId, pin];
-  const { data, isLoading } = useQuery({
+  const { data, isPending } = useQuery({
     queryKey,
     queryFn: () => findMatch(tournamentId, pin),
-    enabled: pin.length === 6,
+    // Every wrong PIN counts against all phones on the hall's Wi-Fi, so ask for one only once.
+    enabled: ({ state }) => pin.length === 6 && !isUnknownPin(state.data),
     refetchInterval: 10_000,
+    // Keeps asking by itself; the error page would forget the PIN just typed.
+    throwOnError: false,
   });
   const save = (result: Awaited<ReturnType<typeof findMatch>>) => queryClient.setQueryData(queryKey, result);
 
@@ -41,17 +44,25 @@ export default function Report({ tournamentId, initialPin }: { tournamentId: str
     setPin("");
   };
 
-  if (pin.length !== 6 || (data && "error" in data && data.error === "Diese PIN gibt es nicht.")) {
-    return <PinForm error={data && "error" in data ? data.error : undefined} onPin={setPin} />;
+  if (pin.length !== 6 || isUnknownPin(data)) {
+    return (
+      <PinForm
+        error={data && "error" in data ? data.error : undefined}
+        onPin={(next) => {
+          void queryClient.resetQueries({ queryKey: ["report", tournamentId, next] });
+          setPin(next);
+        }}
+      />
+    );
   }
-  if (isLoading || !data) return <p className="text-muted-foreground">Einen Moment …</p>;
+  if (isPending || !data) return <p className="text-muted-foreground">Einen Moment …</p>;
   if ("error" in data) return <Notice text={data.error} onBack={logout} />;
 
   return (
     <div className="flex flex-col gap-6">
       <p className="text-sm text-muted-foreground">
         Angemeldet als <span className="font-medium text-foreground">{data.you}</span> ·{" "}
-        <button type="button" className="cursor-pointer underline" onClick={logout}>
+        <button type="button" className="-my-3 cursor-pointer py-3 underline" onClick={logout}>
           andere PIN
         </button>
       </p>
@@ -77,7 +88,7 @@ function PinForm({ error, onPin }: { error?: string; onPin: (pin: string) => voi
       <label className="flex flex-col gap-2 font-medium">
         Deine PIN
         <input
-          className={`${field} text-center font-heading text-2xl tracking-[0.4em]`}
+          className={`${input} text-center font-heading text-2xl tracking-[0.4em]`}
           inputMode="numeric"
           autoComplete="one-time-code"
           maxLength={6}
@@ -89,7 +100,11 @@ function PinForm({ error, onPin }: { error?: string; onPin: (pin: string) => voi
       <p id="pin-help" className="text-sm text-muted-foreground">
         Sechs Ziffern, du hast sie bei der Anmeldung bekommen.
       </p>
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
       <button className={primary} disabled={value.length !== 6}>
         Weiter
       </button>
@@ -99,7 +114,7 @@ function PinForm({ error, onPin }: { error?: string; onPin: (pin: string) => voi
 
 function Notice({ text, onBack }: { text: string; onBack?: () => void }) {
   return (
-    <div className="flex flex-col gap-3 rounded-lg border p-4">
+    <div className="flex flex-col gap-3 rounded-xl border p-4 shadow-xs">
       <p>{text}</p>
       {onBack && (
         <button type="button" className={secondary} onClick={onBack}>
@@ -141,27 +156,35 @@ function MatchReport({
       setEditing(false);
       onResult(result);
     },
+    onError: () => setError("Keine Verbindung. Versuch es gleich nochmal."),
   });
   const report = match.report;
+  // What this side reported last, to correct it or after the other side turned it down.
+  const [mine, setMine] = useState<string>();
+  const own = report?.side === match.side && !report.confirmed;
+  const current = report ? (own ? report.result : undefined) : mine;
+  if (mine !== current) setMine(current);
   const opponent = match.names[match.side === 1 ? 1 : 0];
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3 rounded-lg border p-3">
-        <span className="grid size-12 shrink-0 place-items-center rounded-md bg-muted font-heading text-lg font-semibold">
-          {match.table}
-        </span>
-        <span className="min-w-0">
-          <span className="block font-medium">
-            {match.names[0]} – {match.names[1]}
-          </span>
-          <span className="block text-sm text-muted-foreground">{match.division}</span>
-        </span>
+      <div>
+        <h2 className="font-heading text-xl font-semibold">Tisch {match.table}</h2>
+        <p className="text-sm text-muted-foreground">{match.division}</p>
+        <p className="mt-1 font-medium">
+          {match.names[0]} – {match.names[1]}
+        </p>
       </div>
 
+      {!report && mine && (
+        <p role="status">
+          Deine Meldung wurde nicht bestätigt. Einigt euch und meldet neu, oder geht zum Turniertisch.
+        </p>
+      )}
       {!report || editing ? (
         <SetsForm
           match={match}
+          reported={mine}
           busy={run.isPending}
           onSubmit={(sets) => run.mutate(() => reportResult(tournamentId, pin, match.id, sets))}
         />
@@ -175,7 +198,13 @@ function MatchReport({
           </p>
           <OpponentConfirm
             busy={run.isPending}
-            onConfirm={(opponentPin) => run.mutate(() => answerReport(tournamentId, opponentPin, match.id, true))}
+            onConfirm={(opponentPin) =>
+              run.mutate(async () => {
+                const answer = await answerReport(tournamentId, opponentPin, match.id, true);
+                // The answer is the opponent's view; this phone stays with its own.
+                return "error" in answer ? answer : findMatch(tournamentId, pin);
+              })
+            }
           />
           <button type="button" className={secondary} onClick={() => setEditing(true)}>
             Ergebnis ändern
@@ -209,7 +238,11 @@ function MatchReport({
           </p>
         </div>
       )}
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -225,7 +258,7 @@ function OpponentConfirm({ busy, onConfirm }: { busy: boolean; onConfirm: (pin: 
       }}
     >
       <input
-        className={`${field} text-center tracking-[0.3em]`}
+        className={`${input} text-center tracking-[0.3em]`}
         inputMode="numeric"
         maxLength={6}
         placeholder="PIN Gegner"
@@ -233,7 +266,7 @@ function OpponentConfirm({ busy, onConfirm }: { busy: boolean; onConfirm: (pin: 
         value={value}
         onChange={(event) => setValue(event.target.value.replace(/\D/g, ""))}
       />
-      <button className={`${primary} w-auto shrink-0`} disabled={busy || value.length !== 6}>
+      <button className={button({ className: "shrink-0" })} disabled={busy || value.length !== 6}>
         Bestätigen
       </button>
     </form>
@@ -242,16 +275,24 @@ function OpponentConfirm({ busy, onConfirm }: { busy: boolean; onConfirm: (pin: 
 
 function SetsForm({
   match,
+  reported,
   busy,
   onSubmit,
 }: {
   match: MatchView;
+  /** Like `11:7 9:11 11:5`, to start from. */
+  reported?: string;
   busy: boolean;
   onSubmit: (sets: SetScore[]) => void;
 }) {
   const max = match.winSets * 2 - 1;
-  const [rows, setRows] = useState<string[][]>(() => Array.from({ length: max }, () => ["", ""]));
+  const [rows, setRows] = useState<string[][]>(() => {
+    const sets = reported?.split(" ").map((set) => set.split(":")) ?? [];
+    return Array.from({ length: max }, (_, i) => sets[i] ?? ["", ""]);
+  });
   const sets = rows.filter(([a, b]) => a !== "" || b !== "").map(([a, b]) => [Number(a), Number(b)] as SetScore);
+  // An empty field would count as 0.
+  const halfFilled = rows.some(([a, b]) => (a === "") !== (b === ""));
   const set = (row: number, side: number, value: string) =>
     setRows((all) => all.map((r, i) => (i === row ? r.map((v, j) => (j === side ? value.replace(/\D/g, "") : v)) : r)));
 
@@ -265,8 +306,8 @@ function SetsForm({
     >
       <div className="grid grid-cols-[3rem_1fr_1fr] items-center gap-2 text-sm">
         <span />
-        <span className="truncate text-center font-medium">{match.names[0]}</span>
-        <span className="truncate text-center font-medium">{match.names[1]}</span>
+        <span className="min-w-0 self-end text-center font-medium wrap-break-word">{match.names[0]}</span>
+        <span className="min-w-0 self-end text-center font-medium wrap-break-word">{match.names[1]}</span>
         {rows.map((row, index) => (
           <SetRow key={index} index={index} row={row} onChange={set} />
         ))}
@@ -274,7 +315,7 @@ function SetsForm({
       <p className="text-sm text-muted-foreground">
         Bis {match.winSets} Gewinnsätze. Nicht gespielte Sätze leer lassen.
       </p>
-      <button className={primary} disabled={busy || sets.length < match.winSets}>
+      <button className={primary} disabled={busy || halfFilled || sets.length < match.winSets}>
         Ergebnis melden
       </button>
     </form>
@@ -296,7 +337,7 @@ function SetRow({
       {[0, 1].map((side) => (
         <input
           key={side}
-          className={`${field} text-center tabular-nums`}
+          className={`${input} text-center tabular-nums`}
           inputMode="numeric"
           maxLength={2}
           aria-label={`Satz ${index + 1}, ${side === 0 ? "links" : "rechts"}`}

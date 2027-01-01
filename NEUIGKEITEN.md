@@ -17,6 +17,7 @@ Der Text für die nächste Version sammelt sich unter „Nächste Version“ und
 ### Neu
 
 - Beim Start geht gleich das richtige Fenster auf, ohne das kleine Ladefenster davor.
+- Die Live-Ergebnisse sehen jetzt aus wie die App: mit Linien im KO-Baum und einer Markierung, wer in der Gruppe weiterkommt. Auf größeren Bildschirmen siehst du auch die Tische aus der Turnierhalle.
 
 ### Behoben
 
@@ -24,6 +25,10 @@ Der Text für die nächste Version sammelt sich unter „Nächste Version“ und
 - Der gedruckte Zeitplan zeigt jetzt alle Tische mit Spielen und die vollen Namen, im Doppel beide Nachnamen. Vorher fehlten Tische, die nicht auf die Seite passten.
 - Ruft ein anderer Rechner ein Spiel auf, während du es ziehst, bleibt es dort. Vorher wechselte es an deinen Tisch.
 - Die Quittung für einen einzelnen Spieler öffnet sich wieder, und die Sammelquittung zeigt auch, wer danach noch bezahlt hat.
+- Bei Gleichstand in der Gruppe zeigen die Live-Ergebnisse jetzt dieselbe Reihenfolge wie die App.
+- Bei Mannschaften zählen die Live-Ergebnisse jetzt Punkte, Spiele und Sätze wie die App, auch bei einem Unentschieden.
+- Melden die Spieler selbst, sperrt eine vertippte PIN nicht mehr nach einer Weile alle Handys im WLAN der Halle. Lehnt der Gegner ein Ergebnis ab, erfährt das jetzt auch, wer es gemeldet hat.
+- Ein seltener Gleichstand in einer laufenden Gruppe kann die App nicht mehr zum Absturz bringen.
 - Öffnest du Turnier-TT ein zweites Mal, kommt das offene Fenster nach vorne. Vorher liefen dann zwei Programme mit denselben Daten.
 
 ## v0.2.0 - 2026-12-28

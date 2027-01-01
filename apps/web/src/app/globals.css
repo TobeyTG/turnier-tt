@@ -1,8 +1,9 @@
 @import "tailwindcss";
 @import "@fontsource-variable/figtree";
-@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
 
-/* The desktop app's light theme (apps/desktop/src/styles/index.css), so the live site looks like the app. */
+/* The desktop app's light theme (apps/desktop/src/styles/index.css), so the live site looks like the app.
+   The dark green top and bottom come from the website (apps/site/src/styles/global.css). */
 @theme inline {
   --font-sans: "Figtree Variable", sans-serif;
   --font-heading: "Bricolage Grotesque Variable", sans-serif;
@@ -23,6 +24,12 @@
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+
+  --color-table: #909dc9;
+  --color-table-dark: #0c3d22;
+  --color-on-table-muted: #c9f7d8;
+  --color-logo-green: #6aec96;
 }
 
 :root {
@@ -42,10 +49,10 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-primary;
   }
   body {
-    @apply bg-background font-sans text-foreground antialiased;
+    @apply flex min-h-dvh flex-col overflow-x-clip bg-background font-sans text-foreground antialiased;
   }
   a,
   button:not(:disabled) {

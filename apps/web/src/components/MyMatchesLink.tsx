@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { button } from "@/components/ui/button";
 import { myPlayerKey } from "@/utils/me";
 
 /** Straight to the player this phone looked up last, or to the search. */
@@ -12,10 +13,7 @@ export default function MyMatchesLink({ tournamentId }: { tournamentId: string }
   );
   return (
     // A full page load, as in FindPlayer.
-    <a
-      href={`/tournament/${tournamentId}/spieler${me ? `/${encodeURIComponent(me)}` : ""}`}
-      className="mb-3 flex h-11 items-center justify-center rounded-md border px-4 font-medium"
-    >
+    <a href={`/tournament/${tournamentId}/spieler${me ? `/${encodeURIComponent(me)}` : ""}`} className={button()}>
       Meine Spiele
     </a>
   );

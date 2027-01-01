@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { button } from "@/components/ui/button";
 import { isSubscribed, subscribe, unsubscribe } from "@/backend/subscriptions";
 
 type Props = {
@@ -62,6 +63,7 @@ export default function CallNotice({ playerId, pushKey, calls }: Props) {
   const subscribed = useQuery({
     queryKey: ["push", playerId, pushKey],
     enabled: mode === "push",
+    throwOnError: false,
     queryFn: async () => {
       const { subscription, valid } = await currentSubscription(pushKey!);
       return !!subscription && valid && isSubscribed(subscription.endpoint, playerId);
@@ -153,7 +155,7 @@ export default function CallNotice({ playerId, pushKey, calls }: Props) {
           type="button"
           disabled={toggle.isPending}
           onClick={() => toggle.mutate()}
-          className="mb-2 min-h-11 w-full cursor-pointer rounded-md border text-base font-medium text-foreground disabled:opacity-50"
+          className={button({ variant: "outline", className: "mb-2 w-full text-base text-foreground" })}
         >
           {toggle.isPending
             ? "Einen Moment …"

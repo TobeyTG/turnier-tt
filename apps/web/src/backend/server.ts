@@ -33,7 +33,13 @@ export async function fetchDivisions(tournament_id: string) {
 
 export async function getDivision(id: string) {
   const division = await db.select().from(divisionTable).where(eq(divisionTable.id, id));
-  return division[0];
+  // Not undefined: TanStack Query takes that for an error and tries again.
+  if (!division[0]) return null;
+  const types = await db
+    .selectDistinct({ type: matchTable.match_type })
+    .from(matchTable)
+    .where(eq(matchTable.division_id, id));
+  return { ...division[0], koOnly: types.length === 1 && types[0].type === "ko" };
 }
 
 export async function fetchTournaments() {
@@ -201,7 +207,7 @@ export async function getTournamentPlayers(tournament_id: string) {
 /** Every match of one player in the tournament, as a partner too, in the order they come. */
 export async function getPlayerMatches(tournament_id: string, player_id: string) {
   const [player] = await db.select(publicPlayer).from(playerTable).where(eq(playerTable.id, player_id));
-  if (!player || player.tournament_id !== tournament_id) return undefined;
+  if (!player || player.tournament_id !== tournament_id) return null;
   const rows = await db
     .select({ match: matchTable, division: divisionTable })
     .from(matchTable)

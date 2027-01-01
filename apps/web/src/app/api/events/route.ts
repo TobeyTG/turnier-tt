@@ -4,7 +4,7 @@ export const dynamic = "force-dynamic";
 
 const noop = () => {};
 
-/** Server-sent events: `refetch` whenever new results arrived. EventSource reconnects by itself. */
+/** Server-sent events: `refetch` whenever new results arrived. */
 export function GET(request: Request) {
   const encoder = new TextEncoder();
   let stop = noop;
@@ -18,6 +18,8 @@ export function GET(request: Request) {
         }
       };
       const unsubscribe = subscribe(() => send("data: refetch\n\n"));
+      // The browser counts as connected only once something has arrived.
+      send(": ping\n\n");
       // Proxies close connections that stay silent; a comment every 25 seconds keeps this one open.
       const ping = setInterval(() => send(": ping\n\n"), 25_000);
       stop = () => {

@@ -1,16 +1,14 @@
 import Link from "next/link";
+import LiveUpdates from "@/providers/LiveUpdates";
 
 export default function Header() {
   return (
-    <header className="border-b">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
+    <header className="bg-table-dark text-on-table-muted [&_a]:outline-white">
+      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:h-20">
         <Link href="/" aria-label="Startseite">
-          <img src="/logo-live.svg" alt="Turnier-TT Live" className="h-7" />
+          <img src="/logo-live-dark.svg" alt="Turnier-TT Live" className="h-9" />
         </Link>
-        <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="size-2 animate-pulse rounded-full bg-primary" aria-hidden="true" />
-          Ergebnisse live
-        </span>
+        <LiveUpdates />
       </div>
     </header>
   );

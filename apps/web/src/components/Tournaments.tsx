@@ -5,12 +5,12 @@ import { useQuery } from "@tanstack/react-query";
 import { Empty, LinkList, Loading } from "@/components/Page";
 
 export default function Tournaments() {
-  const { data, isLoading } = useQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["tournaments"],
     queryFn: fetchTournaments,
   });
 
-  if (isLoading) return <Loading rows={2} />;
+  if (isPending) return <Loading rows={2} />;
   if (!data?.length) return <Empty title="Gerade läuft kein Turnier" />;
 
   return (

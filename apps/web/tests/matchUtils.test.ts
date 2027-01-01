@@ -7,6 +7,7 @@ import {
   roundLabel,
   setNotation,
   sortPlayers,
+  teamPoints,
   unsetBrackets,
 } from "../src/utils/matchUtils";
 
@@ -73,4 +74,66 @@ test("order: matches, then sets", () => {
   ];
   const order = sortPlayers([player("a"), player("b"), player("c")] as never, matches).map((p) => p.id);
   expect(order).toEqual(["b", "a", "c"]);
+});
+
+// The cases of the app's own tests, in apps/desktop/src-tauri/domain/src/standings.rs.
+const m = (a: number, b: number, ...shorthand: number[]) => {
+  const sets = shorthand.map((n, i) => {
+    const score: [number, number] = [Math.max(11, Math.abs(n) + 2), Math.abs(n)];
+    return n < 0 || Object.is(n, -0) ? set(i, score[1], score[0]) : set(i, ...score);
+  });
+  const won = sets.filter((s) => s.player1_score > s.player2_score).length;
+  return entry(String(a), String(b), String(won * 2 > sets.length ? a : b), sets);
+};
+const order = (ids: number[], matches: MatchEntry[]) =>
+  sortPlayers(ids.map((id, i) => player(String(id), 2000 - i)) as never, matches).map((p) => Number(p.id));
+
+test("two level players are decided by their own match, as in the app", () => {
+  const matches = [
+    m(2, 1, -1, 5, 5, 5),
+    m(1, 3, 0, 0, 0),
+    m(1, 4, 0, 0, 0),
+    m(2, 3, 9, -9, 9, -9, 9),
+    m(2, 4, -9, -9, -9),
+    m(3, 4, 1, 1, 1),
+  ];
+  expect(order([1, 2, 3, 4], matches)).toEqual([2, 1, 3, 4]);
+});
+
+test("three in a circle are decided by the sets, then the balls between them, as in the app", () => {
+  expect(order([3, 2, 1], [m(1, 2, 1, 1, 1), m(2, 3, 1, 1, -1, 1), m(3, 1, 1, -1, -1, 1, 1)])).toEqual([1, 3, 2]);
+  expect(order([3, 2, 1], [m(1, 2, -1, 1, 1, 5), m(2, 3, -1, 1, 1, 1), m(3, 1, -5, 1, 1, 1)])).toEqual([2, 3, 1]);
+});
+
+test("a full tie keeps the order of the TTR, and open matches do not count", () => {
+  const level = [1, -1, 1, -1, 1];
+  expect(order([2, 3, 1], [m(1, 2, ...level), m(2, 3, ...level), m(3, 1, ...level)])).toEqual([2, 3, 1]);
+  expect(order([5, 6], [entry("6", "5", null, [set(1, 11, 0)])])).toEqual([5, 6]);
+});
+
+test("a circle beside players without a match is ranked in every order of the TTR, as in the app", () => {
+  const circle = [m(1, 2, 1, 1, 1), m(2, 3, 1, 1, -1, 1), m(3, 1, 1, -1, -1, 1, 1)];
+  const orders = (ids: number[]): number[][] =>
+    ids.length ? ids.flatMap((id) => orders(ids.filter((x) => x !== id)).map((rest) => [id, ...rest])) : [[]];
+  for (const draw of orders([1, 2, 3, 4, 5])) {
+    const waiting = draw.filter((id) => id > 3);
+    expect(order(draw, circle)).toEqual([1, ...waiting, 3, 2]);
+  }
+});
+
+test("with the same TTR the app's id decides, not what the database gives first", () => {
+  const uuid = "7c9e6679-7425-40de-944b-e07fc1f90ae7";
+  const players = [10, 9, 2].map((id) => player(`${id}${uuid}`));
+  expect(sortPlayers(players as never, []).map((p) => parseInt(p.id.slice(0, -36)))).toEqual([2, 9, 10]);
+});
+
+test("a team match gives two points, a draw one each, as in the app", () => {
+  const draw = entry("a", "b", null, [set(1, 3, 0), set(2, 0, 3)]);
+  const matches = [
+    { ...draw, match: { ...draw.match, done: true } },
+    entry("c", "a", "a", []),
+    entry("a", "d", null, []),
+  ];
+  expect(teamPoints(matches, "a")).toEqual([3, 1]);
+  expect(teamPoints(matches, "b")).toEqual([1, 1]);
 });

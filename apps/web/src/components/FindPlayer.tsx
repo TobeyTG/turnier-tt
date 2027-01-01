@@ -3,15 +3,17 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getTournamentPlayers } from "@/backend/server";
+import { input } from "@/components/ui/button";
 import { Empty, LinkList, Loading } from "@/components/Page";
+import { fullName } from "@/utils/format";
 
 export default function FindPlayer({ tournamentId }: { tournamentId: string }) {
   const [query, setQuery] = useState("");
-  const { data, isLoading } = useQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["players", tournamentId],
     queryFn: () => getTournamentPlayers(tournamentId),
   });
-  if (isLoading) return <Loading />;
+  if (isPending) return <Loading />;
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const found = words.length
@@ -29,7 +31,7 @@ export default function FindPlayer({ tournamentId }: { tournamentId: string }) {
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Name oder Verein"
         aria-label="Spieler suchen"
-        className="mb-4 h-11 w-full rounded-md border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className={`${input} mb-4`}
       />
       {words.length > 0 &&
         (found.length ? (
@@ -38,7 +40,7 @@ export default function FindPlayer({ tournamentId }: { tournamentId: string }) {
             reload
             items={found.map((p) => ({
               href: `/tournament/${tournamentId}/spieler/${encodeURIComponent(p.id)}`,
-              label: `${p.first_name} ${p.last_name}`,
+              label: fullName(p),
               meta: p.club,
             }))}
           />

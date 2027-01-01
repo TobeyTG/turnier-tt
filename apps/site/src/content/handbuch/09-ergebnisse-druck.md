@@ -69,6 +69,8 @@ Mit **Turnier-TT Live** erscheinen Gruppen, KO-Bäume und Ergebnisse auf einer W
 
 > **Wichtig** Dein Turnier auf Turnier-TT Live ist durch einen geheimen Schlüssel geschützt, den die App selbst anlegt. Er steckt auch in jeder **Sicherung**: Gib Sicherungen nur an Leute weiter, die dein Turnier ändern dürfen. Auch Rechner, die über den **Netzbetrieb** verbunden sind, können das Turnier ändern. Die Adresse eines eigenen Servers sollte immer mit `https://` beginnen, sonst geht der Schlüssel unverschlüsselt durchs Netz.
 
+In den Gruppen trennt eine gestrichelte Linie, wer weiterkommt. Steht auf der Live-Seite oben `Keine Verbindung`, hat das Handy gerade kein Internet: Die Seite zeigt den letzten Stand und holt alles nach, sobald es wieder da ist.
+
 ### Meine Spiele
 
 Auf der Turnierseite führt `Meine Spiele` jeden Spieler zu seinem Tag: Er sucht sich einmal mit Namen oder Verein, danach zeigt das Handy, an welchem Tisch er gerade spielt, was als Nächstes kommt und was er schon gespielt hat, über alle Klassen und als Doppelpartner. Das Handy merkt sich den Spieler, der nächste Klick auf `Meine Spiele` führt direkt zu ihm. Unter `Spieler` im Menü `…` druckt `Aushang Live mit QR-Code` ein Blatt für die Halle: Wer den Code scannt, landet auf der Turnierseite.
@@ -96,7 +98,7 @@ Statt Zettel zum Turniertisch zu bringen, tragen die Spieler ihr Ergebnis auf de
 4. Der Gegner bestätigt: entweder auf seinem eigenen Handy mit seiner PIN, oder gleich auf demselben Handy, indem er dort seine PIN eintippt. Erst dann gilt das Ergebnis.
 5. Turnier-TT übernimmt das bestätigte Ergebnis innerhalb weniger Sekunden, genau so, als wäre es am Turniertisch eingetragen worden.
 
-Sagt der Gegner `Stimmt nicht`, wird die Meldung gelöscht. Die beiden einigen sich und melden neu, oder sie kommen zum Turniertisch. Trägt der Turniertisch selbst ein Ergebnis ein, gilt immer dieses: Eine Meldung, die danach noch bestätigt würde, wird verworfen.
+Sagt der Gegner `Stimmt nicht`, wird die Meldung gelöscht, und der andere sieht das auf seinem Handy. Die beiden einigen sich und melden neu, oder sie kommen zum Turniertisch. Trägt der Turniertisch selbst ein Ergebnis ein, gilt immer dieses: Eine Meldung, die danach noch bestätigt würde, wird verworfen.
 
 Wer kein Handy hat, gibt seinen Zettel wie immer am Turniertisch ab. Beides geht nebeneinander.
 
