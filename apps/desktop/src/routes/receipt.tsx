@@ -10,7 +10,7 @@ import { playerName } from "@/utils/format";
 
 /** A receipt for one player, or a collective one for everyone a club paid for. */
 export const Route = createFileRoute("/receipt")({
-  validateSearch: z.object({ players: z.string() }),
+  validateSearch: z.object({ players: z.coerce.string() }),
   component: Receipt,
 });
 
@@ -23,6 +23,8 @@ function Receipt() {
   const total = rows.reduce((sum, r) => sum + paid(r), 0);
   const clubs = [...new Set(rows.map((r) => r.player.club))];
   const from = rows.length === 1 ? playerName(rows[0].player) : (clubs.length === 1 && clubs[0]) || "";
+
+  if (rows.length === 0) return <p className="p-8">Hier ist nichts bezahlt.</p>;
 
   return (
     <div className="p-8 print:p-0">

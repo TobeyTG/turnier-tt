@@ -30,7 +30,7 @@ export const Route = createFileRoute("/_app/cash")({
 });
 
 const receipt = (ids: number[], title: string) =>
-  commands.createWindow(`/receipt?players=${ids.join(",")}`, `print-receipt-${ids[0]}`, title);
+  commands.createWindow(`/receipt?players=${ids.join(",")}`, `print-receipt-${ids.join("-")}`, title);
 
 const column = columnHelper<Row>();
 

@@ -22,6 +22,7 @@ Der Text für die nächste Version sammelt sich unter „Nächste Version“ und
 
 - Ziehst du in der Turnierhalle ein Spiel auf einen Tisch, hängt es jetzt genau unter der Maus.
 - Der gedruckte Zeitplan zeigt jetzt alle Tische mit Spielen und die vollen Namen, im Doppel beide Nachnamen. Vorher fehlten Tische, die nicht auf die Seite passten.
+- Die Quittung für einen einzelnen Spieler öffnet sich wieder, und die Sammelquittung zeigt auch, wer danach noch bezahlt hat.
 - Öffnest du Turnier-TT ein zweites Mal, kommt das offene Fenster nach vorne. Vorher liefen dann zwei Programme mit denselben Daten.
 
 ## v0.2.0 - 2026-12-28

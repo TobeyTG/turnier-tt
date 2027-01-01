@@ -46,4 +46,14 @@ describe("cash desk", () => {
     const players = await invoke<{ last_name: string; paid_amount: number | null }[]>("get_players");
     expect(players.find((p) => p.last_name === "Nr1")?.paid_amount).toBe(10);
   });
+
+  it("opens the receipt of a single player, and none without a payment", async () => {
+    const players = await invoke<{ id: number; last_name: string }[]>("get_players");
+    const idOf = (name: string) => players.find((p) => p.last_name === name)!.id;
+    await goTo(`/receipt?players=${idOf("Nr1")}`);
+    await expect($("h1=Quittung")).toBeDisplayed();
+    await expect($("strong=Nr1, Spieler")).toBeDisplayed();
+    await goTo(`/receipt?players=${idOf("Nr3")}`);
+    await expect($("p=Hier ist nichts bezahlt.")).toBeDisplayed();
+  });
 });
